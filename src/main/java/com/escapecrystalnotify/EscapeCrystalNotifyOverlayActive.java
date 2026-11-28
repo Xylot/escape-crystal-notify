@@ -2,9 +2,7 @@ package com.escapecrystalnotify;
 
 import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.overlay.Overlay;
-import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
-import net.runelite.client.ui.overlay.OverlayPriority;
 import net.runelite.client.ui.overlay.components.ImageComponent;
 import net.runelite.client.util.ImageUtil;
 
@@ -23,9 +21,9 @@ public class EscapeCrystalNotifyOverlayActive extends Overlay {
     @Inject
     EscapeCrystalNotifyOverlayActive(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config) throws PluginInstantiationException {
         super(plugin);
-        setPriority(OverlayPriority.MED);
+        setPriority(config.activeWidgetPriority().getPriority());
         setPosition(OverlayPosition.BOTTOM_LEFT);
-        setLayer(OverlayLayer.ALWAYS_ON_TOP);
+        setLayer(config.activeWidgetLayer().getLayer());
 
         this.plugin = plugin;
         this.config = config;

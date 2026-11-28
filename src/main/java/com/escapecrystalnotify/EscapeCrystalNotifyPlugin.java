@@ -29,6 +29,8 @@ import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.chatbox.ChatboxPanelManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.ui.overlay.Overlay;
+import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.client.ui.overlay.OverlayMenuEntry;
 import net.runelite.client.ui.ClientToolbar;
@@ -289,6 +291,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 
 		this.possibleEntrances.clear();
 
+		refreshOnScreenWidgetSettings();
 		overlayManager.add(escapeCrystalNotifyOverlayActive);
 		overlayManager.add(escapeCrystalNotifyOverlayInactive);
 		overlayManager.add(escapeCrystalNotifyInventoryOverlay);
@@ -1131,6 +1134,12 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 			return;
 		}
 		switch (key) {
+			case "activeWidgetPriority":
+			case "activeWidgetLayer":
+			case "inactiveWidgetPriority":
+			case "inactiveWidgetLayer":
+				refreshOnScreenWidgetSettings();
+				break;
 			case "showSidePanel":
 				SwingUtilities.invokeLater(this::updateThresholdNavigation);
 				break;
@@ -1177,8 +1186,27 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Subscribe
 	public void onProfileChanged(ProfileChanged event) {
 		clientThread.invoke(this::resetCrystalConsumption);
+		refreshOnScreenWidgetSettings();
 		SwingUtilities.invokeLater(this::updateThresholdNavigation);
 		refreshThresholdPanel(null);
+	}
+
+	private synchronized void refreshOnScreenWidgetSettings() {
+		updateWidgetOverlay(escapeCrystalNotifyOverlayActive,
+			config.activeWidgetPriority().getPriority(), config.activeWidgetLayer().getLayer());
+		updateWidgetOverlay(escapeCrystalNotifyOverlayInactive,
+			config.inactiveWidgetPriority().getPriority(), config.inactiveWidgetLayer().getLayer());
+	}
+
+	private void updateWidgetOverlay(Overlay overlay, float priority, OverlayLayer layer) {
+		if (overlay == null || (overlay.getPriority() == priority && overlay.getLayer() == layer)) return;
+		synchronized (overlayManager) {
+			// RuneLite groups and sorts overlays when they are registered.
+			boolean registered = overlayManager.remove(overlay);
+			overlay.setPriority(priority);
+			overlay.setLayer(layer);
+			if (registered) overlayManager.add(overlay);
+		}
 	}
 
 	private void refreshThresholdPanel(String key) {

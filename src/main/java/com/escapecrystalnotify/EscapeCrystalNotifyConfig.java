@@ -1,6 +1,9 @@
 package com.escapecrystalnotify;
 
+import lombok.Getter;
 import net.runelite.client.config.*;
+import net.runelite.client.ui.overlay.Overlay;
+import net.runelite.client.ui.overlay.OverlayLayer;
 import static com.escapecrystalnotify.EscapeCrystalNotifyCrystalDefaults.*;
 
 import java.awt.*;
@@ -55,6 +58,48 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 		public String toString() {
 			return this.formatName;
+		}
+	}
+
+	enum WidgetPriority {
+		LOW("Low", Overlay.PRIORITY_LOW),
+		NORMAL("Normal", Overlay.PRIORITY_MED),
+		HIGH("High", Overlay.PRIORITY_HIGH),
+		HIGHEST("Highest", Overlay.PRIORITY_HIGHEST);
+
+		private final String displayName;
+		@Getter
+		private final float priority;
+
+		WidgetPriority(String displayName, float priority) {
+			this.displayName = displayName;
+			this.priority = priority;
+		}
+
+		@Override
+		public String toString() {
+			return displayName;
+		}
+	}
+
+	enum WidgetLayer {
+		ABOVE_SCENE("Above Scene", OverlayLayer.ABOVE_SCENE),
+		UNDER_WIDGETS("Under Widgets", OverlayLayer.UNDER_WIDGETS),
+		ABOVE_WIDGETS("Above Widgets", OverlayLayer.ABOVE_WIDGETS),
+		ALWAYS_ON_TOP("Always on Top", OverlayLayer.ALWAYS_ON_TOP);
+
+		private final String displayName;
+		@Getter
+		private final OverlayLayer layer;
+
+		WidgetLayer(String displayName, OverlayLayer layer) {
+			this.displayName = displayName;
+			this.layer = layer;
+		}
+
+		@Override
+		public String toString() {
+			return displayName;
 		}
 	}
 
@@ -397,6 +442,42 @@ public interface EscapeCrystalNotifyConfig extends Config
 		position = 9
 	)
 	default String onScreenWidgetTimeExpiredText() { return "Tele"; }
+
+	@ConfigItem(
+		keyName = "activeWidgetPriority",
+		name = "Active Widget Priority",
+		description = "Higher priority places the active widget closer to its chosen corner when overlays share a corner.",
+		section = onScreenWidgetSettings,
+		position = 10
+	)
+	default WidgetPriority activeWidgetPriority() { return WidgetPriority.NORMAL; }
+
+	@ConfigItem(
+		keyName = "activeWidgetLayer",
+		name = "Active Widget Layer",
+		description = "Controls where the active widget draws relative to the scene and game interface.",
+		section = onScreenWidgetSettings,
+		position = 11
+	)
+	default WidgetLayer activeWidgetLayer() { return WidgetLayer.ALWAYS_ON_TOP; }
+
+	@ConfigItem(
+		keyName = "inactiveWidgetPriority",
+		name = "Inactive Widget Priority",
+		description = "Higher priority places the inactive widget closer to its chosen corner when overlays share a corner.",
+		section = onScreenWidgetSettings,
+		position = 12
+	)
+	default WidgetPriority inactiveWidgetPriority() { return WidgetPriority.LOW; }
+
+	@ConfigItem(
+		keyName = "inactiveWidgetLayer",
+		name = "Inactive Widget Layer",
+		description = "Controls where the inactive widget draws relative to the scene and game interface.",
+		section = onScreenWidgetSettings,
+		position = 13
+	)
+	default WidgetLayer inactiveWidgetLayer() { return WidgetLayer.ABOVE_SCENE; }
 
 	@ConfigSection(
 		name = "Info Box",
