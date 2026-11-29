@@ -6,6 +6,7 @@ import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.ItemImages;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
+import com.escapecrystalnotify.safeguard.SafeguardBoss;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import net.runelite.api.Point;
 import net.runelite.client.plugins.PluginInstantiationException;
@@ -43,14 +44,8 @@ public class SixHourEntranceOverlay extends Overlay {
 
     @Override
     public Dimension render(Graphics2D graphics) {
-        boolean enabledLeviathan = location.isAtLeviathanLobby() && safeguard.isLeviathanSixHourWarningEnabled()
-                && safeguard.isCloseToLeviathanSixHourLogout();
-        boolean enabledDoom = location.isAtDoomLobby() && safeguard.isDoomSixHourWarningEnabled()
-                && safeguard.isCloseToDoomSixHourLogout();
-
-        if (!enabledLeviathan && !enabledDoom) {
-            return null;
-        }
+        SafeguardBoss boss = safeguard.getLobbySixHourWarning();
+        if (boss == null) return null;
 
         List<LocatedEntrance> validEntrances = entrance.getValidEntrances();
         if (validEntrances.isEmpty()) return null;
@@ -70,16 +65,7 @@ public class SixHourEntranceOverlay extends Overlay {
                 continue;
             }
 
-            Color fillColor;
-            if (location.isAtLeviathanLobby()) {
-                fillColor = config.leviathanLogoutBugHighlightColor();
-            } else if (location.isAtDoomLobby()) {
-                fillColor = config.doomLogoutBugHighlightColor();
-            } else {
-                fillColor = entrance.isPrioritized()
-                    ? config.prioritizedEntranceOverlayFillColor() 
-                    : config.entranceOverlayFillColor();
-            }
+            Color fillColor = boss.highlightColor(config);
 
             graphics.setColor(fillColor);
             graphics.fill(entranceClickbox);
@@ -101,15 +87,7 @@ public class SixHourEntranceOverlay extends Overlay {
                 OverlayUtil.renderImageLocation(graphics, imageLocation, generatedSixHourOverlayImage);
             }
 
-            String logoutBugMessage;
-            if (location.isAtLeviathanLobby()) {
-                logoutBugMessage = config.leviathanLogoutBugMessage();
-            } else if (location.isAtDoomLobby()) {
-                logoutBugMessage = config.doomLogoutBugMessage();
-            } else {
-                logoutBugMessage = "Relog - Close to 6 hour logout";
-            }
-            
+            String logoutBugMessage = boss.logoutBugMessage(config);
             FontMetrics fontMetrics = graphics.getFontMetrics();
             int textWidth = fontMetrics.stringWidth(logoutBugMessage);
             int centeredX = baseImageLocation.getX() - (textWidth / 2);

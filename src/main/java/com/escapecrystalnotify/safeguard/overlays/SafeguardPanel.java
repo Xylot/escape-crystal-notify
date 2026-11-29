@@ -2,6 +2,7 @@ package com.escapecrystalnotify.safeguard.overlays;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
+import com.escapecrystalnotify.safeguard.SafeguardBoss;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import net.runelite.api.MenuAction;
 import net.runelite.client.plugins.PluginInstantiationException;
@@ -17,34 +18,20 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.awt.*;
 
-
+/** The lobby notice for a safeguarded boss: the logout bug, its fix, the logout setting and the six-hour warning. */
 @Singleton
 public class SafeguardPanel extends OverlayPanel {
     public static final String CONFIRM_FIX_OPTION = "Confirm fix";
-    public static final String LEVIATHAN_FIX_TARGET = "Leviathan logout bug";
-    public static final String DOOM_FIX_TARGET = "Doom logout bug";
     private static final String FIX_INSTRUCTION_TEXT = "Right-click this panel and select 'Confirm fix' to hide this notice. Enable 'Display Fix Info' in the safeguard settings to show it again.";
-    private static final String LEVIATHAN_FIX_INFO_TEXT = "The Leviathan logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting.";
-    private static final String DOOM_FIX_INFO_TEXT = "The Doom of Mokhaiotl logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting.";
+    private static final String BUG_INFO_TEXT = "Attempting to logout during the encounter can/will DISABLE ALL PLAYER ACTIONS (teleports, prayers, food, etc...) and cause an UNAVOIDABLE DEATH";
+    private static final String SIX_HOUR_WARNING_TEXT = "WARNING: You are approaching the 6-hour forced logout timer! You should re-log to avoid a potential forced death";
+    private static final String LOGOUT_STATUS_HEADER_TEXT = "Current Logout Setting:";
+    private static final String PROTECTED_TEXT = "Right-Click Required";
+    private static final String UNPROTECTED_TEXT = "Left-Click";
+    private static final String UNPROTECTED_NOTE = "NOT PROTECTED";
     private static final Font OVERLAY_PANEL_FONT = FontManager.getRunescapeSmallFont();
     private static final int OVERLAY_PANEL_WIDTH = 235;
     private static final int OVERLAY_PANEL_HEIGHT = 100;
-    private static final String SIX_HOUR_WARNING_TEXT = "WARNING: You are approaching the 6-hour forced logout timer! You should re-log to avoid a potential forced death";
-    private static final String LEVIATHAN_BUG_INFO_HEADER_TEXT = "WARNING: LEVIATHAN BUG";
-    private static final String LEVIATHAN_BUG_INFO_TEXT = "Attempting to logout during the encounter can/will DISABLE ALL PLAYER ACTIONS (teleports, prayers, food, etc...) and cause an UNAVOIDABLE DEATH";
-    private static final String LEVIATHAN_LOGOUT_STATUS_DEPRIORITIZED_TEXT_SHORT = "Right-Click Required";
-    private static final String LEVIATHAN_LOGOUT_STATUS_HEADER_TEXT = "Current Logout Setting:";
-    private static final String LEVIATHAN_LOGOUT_STATUS_PRIORITIZED_TEXT_SHORT = "Left-Click";
-    private static final String LEVIATHAN_LOGOUT_STATUS_PRIORITIZED_TEXT_SHORT_ADDITIONAL_INFO = "NOT PROTECTED";
-    private static final String LEVIATHAN_INSTRUCTION_TEXT = "Navigate to the 'Leviathan Safeguards' section in the 'Escape Crystal Notify' settings to enable left-click logout prevention and/or hide this panel";
-    private static final String DOOM_BUG_INFO_HEADER_TEXT = "WARNING: DOOM BUG";
-    private static final String DOOM_BUG_INFO_TEXT = "Attempting to logout during the encounter can/will DISABLE ALL PLAYER ACTIONS (teleports, prayers, food, etc...) and cause an UNAVOIDABLE DEATH";
-    private static final String DOOM_LOGOUT_STATUS_DEPRIORITIZED_TEXT_SHORT = "Right-Click Required";
-    private static final String DOOM_LOGOUT_STATUS_DEPRIORITIZED_TEXT_ADDITIONAL_INFO = "Left-Click enabled between floors";
-    private static final String DOOM_LOGOUT_STATUS_HEADER_TEXT = "Current Logout Setting:";
-    private static final String DOOM_LOGOUT_STATUS_PRIORITIZED_TEXT_SHORT = "Left-Click";
-    private static final String DOOM_LOGOUT_STATUS_PRIORITIZED_TEXT_SHORT_ADDITIONAL_INFO = "NOT PROTECTED";
-    private static final String DOOM_INSTRUCTION_TEXT = "Navigate to the 'Doom Safeguards' section in the 'Escape Crystal Notify' settings to enable left-click logout prevention and/or hide this panel";
 
     private final EscapeCrystalNotifyConfig config;
     private final SafeguardMonitor safeguard;
@@ -60,170 +47,101 @@ public class SafeguardPanel extends OverlayPanel {
         this.config = config;
         this.safeguard = safeguard;
     }
+
     @Override
     public Dimension render(Graphics2D graphics) {
         getMenuEntries().clear();
         panelComponent.getChildren().clear();
-        if (!safeguard.isLeviathanSafeguardPanelEnabled() && !safeguard.isDoomSafeguardPanelEnabled()) return null;
+        SafeguardBoss boss = safeguard.getPanelBoss();
+        if (boss == null) return null;
 
         String bugInfoHeaderText = null;
         String bugInfoText = null;
-        String logoutStatusHeaderText = null;
-        String logoutStatusText = null;
-        String logoutStatusAdditionalText = null;
-        Color logoutStatusTextColor = null;
-        String sixHourWarningText = null;
         String instructionText = null;
         String fixInfoText = null;
+        boolean modeSelected = boss.isLogoutModeSelected(config);
 
-        if (safeguard.isLeviathanSafeguardPanelEnabled()) {
-            boolean modeEnabled = config.leviathanLogoutSafeguardMode() != EscapeCrystalNotifyConfig.SafeguardAccountType.DISABLED;
-            if (modeEnabled && config.displayLeviathanBugInfo()) {
-                bugInfoHeaderText = LEVIATHAN_BUG_INFO_HEADER_TEXT;
-                bugInfoText = LEVIATHAN_BUG_INFO_TEXT;
-                instructionText = LEVIATHAN_INSTRUCTION_TEXT;
-            }
+        if (modeSelected && boss.displayBugInfo(config)) {
+            bugInfoHeaderText = boss.getBugHeader();
+            bugInfoText = BUG_INFO_TEXT;
+            instructionText = boss.getInstructionText();
+        }
 
-            if (config.displayLeviathanFixInfo()) {
-                fixInfoText = LEVIATHAN_FIX_INFO_TEXT;
-                if (bugInfoHeaderText == null) bugInfoHeaderText = "LEVIATHAN BUG FIXED";
-                instructionText = FIX_INSTRUCTION_TEXT;
-                addMenuEntry(MenuAction.RUNELITE_OVERLAY, CONFIRM_FIX_OPTION, LEVIATHAN_FIX_TARGET);
-            }
-
-            if (modeEnabled && config.displayLeviathanLogoutSetting()) {
-                logoutStatusHeaderText = LEVIATHAN_LOGOUT_STATUS_HEADER_TEXT;
-
-                if (safeguard.isLeviathanSafeguardEnabled()) {
-                    logoutStatusText = LEVIATHAN_LOGOUT_STATUS_DEPRIORITIZED_TEXT_SHORT;
-                    logoutStatusTextColor = Color.GREEN;
-                } else {
-                    logoutStatusText = LEVIATHAN_LOGOUT_STATUS_PRIORITIZED_TEXT_SHORT;
-                    logoutStatusAdditionalText = LEVIATHAN_LOGOUT_STATUS_PRIORITIZED_TEXT_SHORT_ADDITIONAL_INFO;
-                    logoutStatusTextColor = JagexColors.CHAT_FC_TEXT_TRANSPARENT_BACKGROUND;
-                }
-            };
-
-            if (safeguard.isLeviathanSixHourWarningEnabled()
-                    && safeguard.isCloseToLeviathanSixHourLogout()) sixHourWarningText = SIX_HOUR_WARNING_TEXT;
-        } else if (safeguard.isDoomSafeguardPanelEnabled()) {
-            boolean modeEnabled = config.doomLogoutSafeguardMode() != EscapeCrystalNotifyConfig.SafeguardAccountType.DISABLED;
-            if (modeEnabled && config.displayDoomBugInfo()) {
-                bugInfoHeaderText = DOOM_BUG_INFO_HEADER_TEXT;
-                bugInfoText = DOOM_BUG_INFO_TEXT;
-                instructionText = DOOM_INSTRUCTION_TEXT;
-            }
-
-            if (config.displayDoomFixInfo()) {
-                fixInfoText = DOOM_FIX_INFO_TEXT;
-                if (bugInfoHeaderText == null) bugInfoHeaderText = "DOOM BUG FIXED";
-                instructionText = FIX_INSTRUCTION_TEXT;
-                addMenuEntry(MenuAction.RUNELITE_OVERLAY, CONFIRM_FIX_OPTION, DOOM_FIX_TARGET);
-            }
-
-            if (modeEnabled && config.displayDoomLogoutSetting()) {
-                logoutStatusHeaderText = DOOM_LOGOUT_STATUS_HEADER_TEXT;
-
-                if (safeguard.isDoomSafeguardEnabled()) {
-                    logoutStatusText = DOOM_LOGOUT_STATUS_DEPRIORITIZED_TEXT_SHORT;
-                    logoutStatusAdditionalText = DOOM_LOGOUT_STATUS_DEPRIORITIZED_TEXT_ADDITIONAL_INFO;
-                    logoutStatusTextColor = Color.GREEN;
-                } else {
-                    logoutStatusText = DOOM_LOGOUT_STATUS_PRIORITIZED_TEXT_SHORT;
-                    logoutStatusAdditionalText = DOOM_LOGOUT_STATUS_PRIORITIZED_TEXT_SHORT_ADDITIONAL_INFO;
-                    logoutStatusTextColor = JagexColors.CHAT_FC_TEXT_TRANSPARENT_BACKGROUND;
-                }
-            }
-
-            if (safeguard.isDoomSixHourWarningEnabled()
-                    && safeguard.isCloseToDoomSixHourLogout()) sixHourWarningText = SIX_HOUR_WARNING_TEXT;
-        } else {
-            return null;
+        if (boss.displayFixInfo(config)) {
+            fixInfoText = boss.getFixInfoText();
+            if (bugInfoHeaderText == null) bugInfoHeaderText = boss.getFixedHeader();
+            instructionText = FIX_INSTRUCTION_TEXT;
+            addMenuEntry(MenuAction.RUNELITE_OVERLAY, CONFIRM_FIX_OPTION, boss.getFixTarget());
         }
 
         final FontMetrics metrics = graphics.getFontMetrics(OVERLAY_PANEL_FONT);
-
-        LineComponent newLineComponent = LineComponent.builder().left("\n").build();
-
         panelComponent.setPreferredSize(new Dimension(OVERLAY_PANEL_WIDTH, OVERLAY_PANEL_HEIGHT));
-        panelComponent.getChildren().clear();
 
         if (bugInfoHeaderText != null) {
-            panelComponent.getChildren().add(LineComponent.builder()
-                    .left(getCenteredText(bugInfoHeaderText, metrics))
-                    .leftFont(OVERLAY_PANEL_FONT)
-                    .leftColor(JagexColors.YELLOW_INTERFACE_TEXT)
-                    .build());
+            addLine(getCenteredText(bugInfoHeaderText, metrics), JagexColors.YELLOW_INTERFACE_TEXT);
         }
 
         if (bugInfoText != null) {
-            panelComponent.getChildren().add(LineComponent.builder()
-                    .left(bugInfoText)
-                    .leftFont(OVERLAY_PANEL_FONT)
-                    .leftColor(JagexColors.YELLOW_INTERFACE_TEXT)
-                    .build());
+            addLine(bugInfoText, JagexColors.YELLOW_INTERFACE_TEXT);
         }
 
         if (fixInfoText != null) {
-            if (bugInfoText != null) panelComponent.getChildren().add(newLineComponent);
-            panelComponent.getChildren().add(LineComponent.builder()
-                    .left(fixInfoText)
-                    .leftFont(OVERLAY_PANEL_FONT)
-                    .leftColor(JagexColors.YELLOW_INTERFACE_TEXT)
-                    .build());
+            if (bugInfoText != null) addSpacer();
+            addLine(fixInfoText, JagexColors.YELLOW_INTERFACE_TEXT);
         }
 
-        if (logoutStatusHeaderText != null) {
-            if (!panelComponent.getChildren().isEmpty()) {
-                panelComponent.getChildren().add(newLineComponent);
-            }
+        if (modeSelected && boss.displayLogoutSetting(config)) {
+            boolean protectedLogout = safeguard.isSafeguardEnabled(boss);
+            String statusText = protectedLogout ? PROTECTED_TEXT : UNPROTECTED_TEXT;
+            String statusNote = protectedLogout ? boss.getProtectedNote() : UNPROTECTED_NOTE;
+            Color statusColor = protectedLogout ? Color.GREEN : JagexColors.CHAT_FC_TEXT_TRANSPARENT_BACKGROUND;
 
-            LineComponent.LineComponentBuilder logoutStatusComponent = LineComponent.builder()
-                    .left(logoutStatusHeaderText)
+            addSpacerAfterContent();
+            panelComponent.getChildren().add(LineComponent.builder()
+                    .left(LOGOUT_STATUS_HEADER_TEXT)
                     .leftColor(JagexColors.DARK_ORANGE_INTERFACE_TEXT)
-                    .leftFont(OVERLAY_PANEL_FONT);
+                    .leftFont(OVERLAY_PANEL_FONT)
+                    .right(statusText)
+                    .rightColor(statusColor)
+                    .rightFont(OVERLAY_PANEL_FONT)
+                    .build());
 
-            logoutStatusComponent
-                    .right(logoutStatusText)
-                    .rightColor(logoutStatusTextColor)
-                    .rightFont(OVERLAY_PANEL_FONT);
-
-            panelComponent.getChildren().add(logoutStatusComponent.build());
-
-            if (logoutStatusAdditionalText != null) {
+            if (statusNote != null) {
                 panelComponent.getChildren().add(LineComponent.builder()
-                        .right(logoutStatusAdditionalText)
+                        .right(statusNote)
                         .rightFont(OVERLAY_PANEL_FONT)
-                        .rightColor(logoutStatusTextColor)
+                        .rightColor(statusColor)
                         .build());
             }
         }
 
-        if (sixHourWarningText != null) {
-            if (!panelComponent.getChildren().isEmpty()) {
-                panelComponent.getChildren().add(newLineComponent);
-            }
-
-            panelComponent.getChildren().add(LineComponent.builder()
-                    .left(SIX_HOUR_WARNING_TEXT)
-                    .leftFont(OVERLAY_PANEL_FONT)
-                    .leftColor(JagexColors.CHAT_FC_TEXT_TRANSPARENT_BACKGROUND)
-                    .build());
+        if (safeguard.isSixHourWarningShown(boss)) {
+            addSpacerAfterContent();
+            addLine(SIX_HOUR_WARNING_TEXT, JagexColors.CHAT_FC_TEXT_TRANSPARENT_BACKGROUND);
         }
 
         if (instructionText != null) {
-            if (!panelComponent.getChildren().isEmpty()) {
-                panelComponent.getChildren().add(newLineComponent);
-            }
-
-            panelComponent.getChildren().add(LineComponent.builder()
-                    .left(instructionText)
-                    .leftFont(OVERLAY_PANEL_FONT)
-                    .leftColor(JagexColors.YELLOW_INTERFACE_TEXT)
-                    .build());
+            addSpacerAfterContent();
+            addLine(instructionText, JagexColors.YELLOW_INTERFACE_TEXT);
         }
 
         return panelComponent.render(graphics);
+    }
+
+    private void addLine(String text, Color color) {
+        panelComponent.getChildren().add(LineComponent.builder()
+                .left(text)
+                .leftFont(OVERLAY_PANEL_FONT)
+                .leftColor(color)
+                .build());
+    }
+
+    private void addSpacer() {
+        panelComponent.getChildren().add(LineComponent.builder().left("\n").build());
+    }
+
+    private void addSpacerAfterContent() {
+        if (!panelComponent.getChildren().isEmpty()) addSpacer();
     }
 
     private static String getCenteredText(String text, FontMetrics metrics) {

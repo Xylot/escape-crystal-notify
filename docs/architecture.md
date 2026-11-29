@@ -27,7 +27,7 @@ All under `com.escapecrystalnotify`.
 | `entrance.overlays` | Entrance highlights |
 | `entrance.thresholds` | Warning thresholds: the maximum crystal setting per encounter, and the check that warns when the crystal is set higher |
 | `entrance.thresholds.ui` | The warning threshold side panel and the "Set crystal maximum" chatbox prompt |
-| `safeguard` | Leviathan and Doom logout safeguards and six-hour warnings, with their panel and entrance highlight |
+| `safeguard` | Leviathan and Doom logout safeguards and six-hour warnings. `SafeguardBoss` holds each boss's settings, lobby checks and notice wording; the monitor, panel, entrance highlight and menu code are shared |
 | `notification` | When to send the missing, inactive, time-remaining and left-click notifications |
 | `menu` | All menu changes: entrance warnings, blocked logout, "Set crystal maximum" and the fix confirmation |
 | `debug` | The developer-mode overlay (`DebugOverlay`) and debug switch |

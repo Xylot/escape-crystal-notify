@@ -1,5 +1,6 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.safeguard.SafeguardBoss;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import java.lang.reflect.Field;
@@ -182,10 +183,10 @@ public class HardcoreTypeTest {
                     @Override public SafeguardAccountType doomSixHourMode() { return mode; }
                 });
                 boolean expected = mode != EscapeCrystalNotifyConfig.SafeguardAccountType.DISABLED;
-                assertEquals(expected, PluginTestSupport.safeguard(f.plugin).isLeviathanSafeguardEnabled());
-                assertEquals(expected, PluginTestSupport.safeguard(f.plugin).isDoomSafeguardEnabled());
-                assertEquals(expected, PluginTestSupport.safeguard(f.plugin).isLeviathanSixHourWarningEnabled());
-                assertEquals(expected, PluginTestSupport.safeguard(f.plugin).isDoomSixHourWarningEnabled());
+                assertEquals(expected, PluginTestSupport.safeguard(f.plugin).isSafeguardEnabled(SafeguardBoss.LEVIATHAN));
+                assertEquals(expected, PluginTestSupport.safeguard(f.plugin).isSafeguardEnabled(SafeguardBoss.DOOM));
+                assertEquals(expected, PluginTestSupport.safeguard(f.plugin).isSixHourWarningEnabled(SafeguardBoss.LEVIATHAN));
+                assertEquals(expected, PluginTestSupport.safeguard(f.plugin).isSixHourWarningEnabled(SafeguardBoss.DOOM));
             }
         }
     }

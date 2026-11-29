@@ -9,6 +9,7 @@ import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.Encounters;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.safeguard.SafeguardBoss;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;
 import com.escapecrystalnotify.entrance.thresholds.WarningThresholdCheck;
@@ -87,8 +88,7 @@ public class MenuController
 
 	private void addFixConfirmationMenuEntry(MenuOpened event)
 	{
-		if (safeguardPanel == null
-			|| (!safeguard.isLeviathanSafeguardPanelEnabled() && !safeguard.isDoomSafeguardPanelEnabled())) return;
+		if (safeguard.getPanelBoss() == null) return;
 		net.runelite.api.Point mouse = client.getMouseCanvasPosition();
 		if (!safeguardPanel.getBounds().contains(mouse.getX(), mouse.getY())) return;
 
@@ -114,15 +114,11 @@ public class MenuController
 			|| event.getEntry().getMenuAction() != MenuAction.RUNELITE_OVERLAY
 			|| !SafeguardPanel.CONFIRM_FIX_OPTION.equals(event.getEntry().getOption())) return;
 
-		if (SafeguardPanel.LEVIATHAN_FIX_TARGET.equals(event.getEntry().getTarget())
-			&& location.isAtLeviathanLobby() && config.displayLeviathanFixInfo())
+		// Only the boss whose lobby the player is in can be confirmed, and only while its notice shows.
+		SafeguardBoss boss = SafeguardBoss.atLobby(location);
+		if (boss != null && boss.getFixTarget().equals(event.getEntry().getTarget()) && boss.displayFixInfo(config))
 		{
-			configManager.setConfiguration(EscapeCrystalNotifyConfig.GROUP, "displayLeviathanFixInfo", false);
-		}
-		else if (SafeguardPanel.DOOM_FIX_TARGET.equals(event.getEntry().getTarget())
-			&& location.isAtDoomLobby() && config.displayDoomFixInfo())
-		{
-			configManager.setConfiguration(EscapeCrystalNotifyConfig.GROUP, "displayDoomFixInfo", false);
+			configManager.setConfiguration(EscapeCrystalNotifyConfig.GROUP, boss.getFixInfoKey(), false);
 		}
 	}
 
@@ -202,13 +198,10 @@ public class MenuController
 		// Logout safeguards take priority and do not depend on the crystal reminder toggle.
 		if (located.shouldDeprioritizeForLogoutBug())
 		{
-			if (safeguard.isLeviathanSixHourWarningEnabled() && location.isAtLeviathanLobby() && safeguard.isCloseToLeviathanSixHourLogout())
+			SafeguardBoss boss = safeguard.getLobbySixHourWarning();
+			if (boss != null)
 			{
-				return ColorUtil.wrapWithColorTag(config.leviathanLogoutBugMessage(), config.leviathanLogoutBugHighlightColor().brighter());
-			}
-			if (safeguard.isDoomSixHourWarningEnabled() && location.isAtDoomLobby() && safeguard.isCloseToDoomSixHourLogout())
-			{
-				return ColorUtil.wrapWithColorTag(config.doomLogoutBugMessage(), config.doomLogoutBugHighlightColor().brighter());
+				return ColorUtil.wrapWithColorTag(boss.logoutBugMessage(config), boss.highlightColor(config).brighter());
 			}
 		}
 

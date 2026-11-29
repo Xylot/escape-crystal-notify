@@ -4,6 +4,7 @@ import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
+import com.escapecrystalnotify.safeguard.SafeguardBoss;
 import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -60,60 +61,51 @@ public class SafeguardMonitor
 	/** True while a logout or world hop could hit the logout bug. */
 	public boolean isLogoutBlocked()
 	{
-		boolean inLeviathanEncounter = isLeviathanSafeguardEnabled() && location.isAtLeviathanRegionId() && !location.isAtLeviathanLobby();
-		boolean inDoomEncounter = isDoomSafeguardEnabled() && location.isAtDoomRegionId() && !location.isAtDoomLobby() && !this.doomFloorCleared;
-		return inLeviathanEncounter || inDoomEncounter;
+		for (SafeguardBoss boss : SafeguardBoss.values())
+		{
+			// Doom unblocks logout between floors, once the current floor has no boss left.
+			boolean between = boss == SafeguardBoss.DOOM && this.doomFloorCleared;
+			if (isSafeguardEnabled(boss) && boss.isAtRegion(location) && !boss.isAtLobby(location) && !between) return true;
+		}
+		return false;
 	}
 
-	public boolean isLeviathanSafeguardPanelEnabled()
+	/** The boss whose lobby panel should show, or null when no panel applies. */
+	public SafeguardBoss getPanelBoss()
 	{
-		return location.isAtLeviathanLobby() && (config.displayLeviathanFixInfo()
-			|| (isLeviathanSixHourWarningEnabled() && isCloseToLeviathanSixHourLogout())
-			|| (config.leviathanLogoutSafeguardMode() != EscapeCrystalNotifyConfig.SafeguardAccountType.DISABLED
-				&& (config.displayLeviathanBugInfo() || config.displayLeviathanLogoutSetting())));
+		SafeguardBoss boss = SafeguardBoss.atLobby(location);
+		if (boss == null) return null;
+		boolean shown = boss.displayFixInfo(config) || isSixHourWarningShown(boss)
+			|| (boss.isLogoutModeSelected(config) && (boss.displayBugInfo(config) || boss.displayLogoutSetting(config)));
+		return shown ? boss : null;
 	}
 
-	public boolean isDoomSafeguardPanelEnabled()
+	/** The boss whose lobby the player is in when its six-hour warning applies, or null. */
+	public SafeguardBoss getLobbySixHourWarning()
 	{
-		return location.isAtDoomLobby() && (config.displayDoomFixInfo()
-			|| (isDoomSixHourWarningEnabled() && isCloseToDoomSixHourLogout())
-			|| (config.doomLogoutSafeguardMode() != EscapeCrystalNotifyConfig.SafeguardAccountType.DISABLED
-				&& (config.displayDoomBugInfo() || config.displayDoomLogoutSetting())));
+		SafeguardBoss boss = SafeguardBoss.atLobby(location);
+		return boss != null && isSixHourWarningShown(boss) ? boss : null;
 	}
 
-	public boolean isCloseToLeviathanSixHourLogout()
+	/** True when this boss's six-hour warning is switched on for this account and the login is long enough. */
+	public boolean isSixHourWarningShown(SafeguardBoss boss)
 	{
-		return isCloseToSixHourLogout(config.leviathanSixHourWarningTicks());
+		return isSixHourWarningEnabled(boss) && isCloseToSixHourLogout(boss);
 	}
 
-	public boolean isCloseToDoomSixHourLogout()
-	{
-		return isCloseToSixHourLogout(config.doomSixHourWarningTicks());
-	}
-
-	private boolean isCloseToSixHourLogout(int warningTicks)
+	public boolean isCloseToSixHourLogout(SafeguardBoss boss)
 	{
 		int ticksToUse = developerMode && config.ticksSinceLoginOverride() >= 0 ? config.ticksSinceLoginOverride() : session.getTicksSinceLogin();
-		return ticksToUse >= warningTicks;
+		return ticksToUse >= boss.sixHourWarningTicks(config);
 	}
 
-	public boolean isLeviathanSafeguardEnabled()
+	public boolean isSafeguardEnabled(SafeguardBoss boss)
 	{
-		return account.isModeEnabled(config.leviathanLogoutSafeguardMode());
+		return account.isModeEnabled(boss.logoutMode(config));
 	}
 
-	public boolean isDoomSafeguardEnabled()
+	public boolean isSixHourWarningEnabled(SafeguardBoss boss)
 	{
-		return account.isModeEnabled(config.doomLogoutSafeguardMode());
-	}
-
-	public boolean isLeviathanSixHourWarningEnabled()
-	{
-		return account.isModeEnabled(config.leviathanSixHourMode());
-	}
-
-	public boolean isDoomSixHourWarningEnabled()
-	{
-		return account.isModeEnabled(config.doomSixHourMode());
+		return account.isModeEnabled(boss.sixHourMode(config));
 	}
 }
