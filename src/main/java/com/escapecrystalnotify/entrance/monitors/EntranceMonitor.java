@@ -142,6 +142,13 @@ public class EntranceMonitor
 
 	public void onNpcSpawned(NPC spawnedNpc)
 	{
+		if (spawnedNpc.getId() == NpcID.DT2_PURSUER_HIDEOUT_COMBAT)
+		{
+			// The Mysterious Figure fight has started, so its altar is no longer an entrance. The figure is
+			// not an entrance itself, so this is checked before the entrance lookup.
+			clearPossibleEntranceId(ObjectID.DT2_HIDEOUT_ALTAR_OP);
+			return;
+		}
 		Spawn spawn = spawn(new EntranceTarget(spawnedNpc), spawnedNpc.getWorldLocation(), spawnedNpc.getLocalLocation());
 		if (spawn == null) return;
 		if (spawn.debug)
@@ -155,11 +162,6 @@ public class EntranceMonitor
 		else if (spawn.id == NpcID.WHISPERER_SPAWN)
 		{
 			spawn.addTo(WHISPERER_ENTRANCE_REGION_IDS, RegionDefinition.BOSS_THE_WHISPERER.getRegionEntrance());
-		}
-		else if (spawn.id == NpcID.DT2_PURSUER_HIDEOUT_COMBAT)
-		{
-			// The Mysterious Figure fight has started, so its altar is no longer an entrance.
-			clearPossibleEntranceId(ObjectID.DT2_HIDEOUT_ALTAR_OP);
 		}
 		else
 		{
