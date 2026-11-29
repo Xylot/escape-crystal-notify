@@ -11,24 +11,28 @@ All under `com.escapecrystalnotify`.
 | (root) | `EscapeCrystalNotifyPlugin`, `EscapeCrystalNotifyConfig`, and `ItemImages`, the item images shared by overlays |
 | `account` | `HardcoreType`, plus monitors for the account type, Western elite diary and Zulrah death (`AccountMonitor`) and login duration (`SessionMonitor`) |
 | `crystal.monitors` | The Escape Crystal's state: inventory, inactivity and the published `CrystalState` |
-| `crystal.overlays` | The on-screen widgets, inventory highlight, info box and player outline, plus the status text they share (`CrystalDisplay`) |
+| `crystal.overlays` | The inventory highlight, and the status text the crystal overlays share (`CrystalStatusText`) |
+| `crystal.overlays.widget` | The active and inactive on-screen widgets |
+| `crystal.overlays.infobox` | The info box and the controller that adds and swaps it |
+| `crystal.overlays.player` | The player outline and the crystal circle drawn on the ground |
 | `crystal.overlays.model` | The 3D crystal drawn above the player |
 | `crystal.teleport` | The NPC shown when the crystal teleports the player, and the trigger that decides when to show it |
 | `location` | `RegionTargets`: the regions and entrance IDs selected in the settings for this account type |
-| `location.regions` | The region table (`NotifyRegion`) and its region type, death rules and chunk and plane rules |
+| `location.regions` | The region table (`RegionDefinition`) and its region type, death rules and chunk and plane rules |
 | `location.monitors` | `LocationMonitor`: where the player is and which region rules apply |
 | `location.overlays` | The "teleport does not work here" panel |
-| `entrance` | Entrance definitions and located entrances |
+| `entrance` | Entrance definitions (`EntranceDefinition`), the spawned objects they match (`EntranceTarget`) and located entrances |
 | `entrance.monitors` | `EntranceMonitor`: tracks entrance objects and NPCs as they spawn, and picks the valid ones each tick |
-| `entrance.overlays` | Entrance highlights, including the six-hour logout warning |
-| `safeguard` | Leviathan and Doom logout safeguards, six-hour warnings and their panel |
-| `threshold` | Per-encounter maximum crystal settings, the side panel and the chatbox prompt |
+| `entrance.overlays` | Entrance highlights |
+| `entrance.thresholds` | Warning thresholds: the maximum crystal setting per encounter, and the check that warns when the crystal is set higher |
+| `entrance.thresholds.ui` | The warning threshold side panel and the "Set crystal maximum" chatbox prompt |
+| `safeguard` | Leviathan and Doom logout safeguards and six-hour warnings, with their panel and entrance highlight |
 | `notification` | When to send the missing, inactive, time-remaining and left-click notifications |
 | `menu` | All menu changes: entrance warnings, blocked logout, "Set crystal maximum" and the fix confirmation |
-| `debug` | The developer-mode overlay and debug switch |
+| `debug` | The developer-mode overlay (`DebugOverlay`) and debug switch |
 | `util` | Tick and second conversion, ID parsing and scene bounds |
 
-Dependencies point one way. `account` sits at the bottom. `location` reads `account`, and `entrance` reads `location`. `safeguard`, `threshold`, `notification` and `menu` read the monitors below them. Overlays read monitors and never the plugin, except for passing it to RuneLite's `Overlay(Plugin)` constructor.
+Dependencies point one way. `account` sits at the bottom. `location` reads `account`, and `entrance` reads `location`. `entrance.thresholds` reads `entrance` and the crystal. `safeguard`, `notification` and `menu` read the monitors below them. Overlays read monitors and never the plugin, except for passing it to RuneLite's `Overlay(Plugin)` constructor.
 
 ## Order within a game tick
 

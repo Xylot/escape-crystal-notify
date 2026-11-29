@@ -2,14 +2,14 @@ package com.escapecrystalnotify.entrance.monitors;
 
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.entrance.RegionEntrance;
-import com.escapecrystalnotify.entrance.RegionEntranceObject;
-import com.escapecrystalnotify.entrance.RegionEntranceObjectType;
+import com.escapecrystalnotify.entrance.EntranceDefinition;
+import com.escapecrystalnotify.entrance.EntranceTarget;
+import com.escapecrystalnotify.entrance.EntranceTargetType;
 import com.escapecrystalnotify.entrance.VarbitConstraints;
 import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.Encounters;
-import com.escapecrystalnotify.location.regions.NotifyRegion;
+import com.escapecrystalnotify.location.regions.RegionDefinition;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -54,9 +54,9 @@ public class EntranceMonitor
 	private static final Set<Integer> NPC_ENTRANCE_AUTO_RECHECK_ON_LOAD_REGION_IDS = Set.of(6045, 15256);
 	private static final Set<Integer> NPC_ENTRANCE_AUTO_RECHECK_ON_LOAD_NPC_IDS = Set.of(NpcID.NIGHTMARE_ENTRY_READY, NpcID.NIGHTMARE_ENTRY_OPEN,
 		NpcID.NIGHTMARE_ENTRY_CLOSED_01, NpcID.NIGHTMARE_ENTRY_CLOSED_02, NpcID.NIGHTMARE_ENTRY_CLOSED_03, NpcID.YAMA_THRONE_OCCUPIED);
-	private static final Set<Integer> INFERNO_ENTRANCE_REGION_IDS = NotifyRegion.BOSS_INFERNO_ENTRANCE.getRegionIdSet();
-	private static final Set<Integer> WHISPERER_ENTRANCE_REGION_IDS = NotifyRegion.BOSS_THE_WHISPERER.getRegionIdSet();
-	private static final Set<Integer> HYDRA_ENTRANCE_REGION_IDS = NotifyRegion.BOSS_HYDRA.getRegionIdSet();
+	private static final Set<Integer> INFERNO_ENTRANCE_REGION_IDS = RegionDefinition.BOSS_INFERNO_ENTRANCE.getRegionIdSet();
+	private static final Set<Integer> WHISPERER_ENTRANCE_REGION_IDS = RegionDefinition.BOSS_THE_WHISPERER.getRegionIdSet();
+	private static final Set<Integer> HYDRA_ENTRANCE_REGION_IDS = RegionDefinition.BOSS_HYDRA.getRegionIdSet();
 
 	@Inject
 	private Client client;
@@ -72,11 +72,11 @@ public class EntranceMonitor
 	@Getter
 	private List<LocatedEntrance> validEntrances = new ArrayList<>();
 	@Getter
-	private Set<NotifyRegion> nearbyBosses = Collections.emptySet();
+	private Set<RegionDefinition> nearbyBosses = Collections.emptySet();
 	private boolean recheckLocalNpcs = false;
 	/** Told about each change to {@link #getNearbyBosses()}, on the client thread. */
 	@Setter
-	private Consumer<Set<NotifyRegion>> nearbyBossesListener;
+	private Consumer<Set<RegionDefinition>> nearbyBossesListener;
 
 	public void onGameObjectSpawned(GameObject spawnedObject)
 	{
@@ -85,8 +85,8 @@ public class EntranceMonitor
 		if (!targets.getGameObjectEntranceIds().contains(spawnedObjectId) && !debugEntrance) return;
 
 		WorldPoint locatedWorldPoint = resolvePossiblyInstancedWorldPoint(spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation());
-		RegionEntrance definition = NotifyRegion.findEntrance(
-			spawnedObjectId, locatedWorldPoint, RegionEntranceObjectType.GAME_OBJECT);
+		EntranceDefinition definition = RegionDefinition.findEntrance(
+			spawnedObjectId, locatedWorldPoint, EntranceTargetType.GAME_OBJECT);
 
 		if (ENTRANCE_CLEAR_REQUIRED_IDS.contains(spawnedObjectId))
 		{
@@ -94,8 +94,8 @@ public class EntranceMonitor
 		}
 
 		addPossibleEntrance(locatedWorldPoint.getRegionID(), new LocatedEntrance(
-			new RegionEntranceObject(spawnedObject),
-			debugEntrance ? new RegionEntrance(spawnedObjectId, true) : definition,
+			new EntranceTarget(spawnedObject),
+			debugEntrance ? new EntranceDefinition(spawnedObjectId, true) : definition,
 			locatedWorldPoint,
 			spawnedObjectId));
 	}
@@ -125,15 +125,15 @@ public class EntranceMonitor
 		if (!targets.getNpcEntranceIds().contains(spawnedNpcId) && !debugEntrance) return;
 
 		WorldPoint locatedWorldPoint = resolvePossiblyInstancedWorldPoint(spawnedNpc.getWorldLocation(), spawnedNpc.getLocalLocation());
-		RegionEntrance definition = NotifyRegion.findEntrance(
-			spawnedNpcId, locatedWorldPoint, RegionEntranceObjectType.NPC);
+		EntranceDefinition definition = RegionDefinition.findEntrance(
+			spawnedNpcId, locatedWorldPoint, EntranceTargetType.NPC);
 
 		if (!debugEntrance && INFERNO_ENTRANCE_REGION_IDS.contains(locatedWorldPoint.getRegionID()))
 		{
 			for (int regionId : INFERNO_ENTRANCE_REGION_IDS)
 			{
 				addPossibleEntrance(regionId, new LocatedEntrance(
-					new RegionEntranceObject(spawnedNpc), definition, locatedWorldPoint, spawnedNpcId));
+					new EntranceTarget(spawnedNpc), definition, locatedWorldPoint, spawnedNpcId));
 			}
 		}
 		else if (!debugEntrance && spawnedNpcId == NpcID.WHISPERER_SPAWN)
@@ -141,8 +141,8 @@ public class EntranceMonitor
 			for (int regionId : WHISPERER_ENTRANCE_REGION_IDS)
 			{
 				addPossibleEntrance(regionId, new LocatedEntrance(
-					new RegionEntranceObject(spawnedNpc),
-					NotifyRegion.BOSS_THE_WHISPERER.getRegionEntrance(), locatedWorldPoint, spawnedNpcId));
+					new EntranceTarget(spawnedNpc),
+					RegionDefinition.BOSS_THE_WHISPERER.getRegionEntrance(), locatedWorldPoint, spawnedNpcId));
 			}
 		}
 		else if (!debugEntrance && spawnedNpcId == NpcID.DT2_PURSUER_HIDEOUT_COMBAT)
@@ -152,8 +152,8 @@ public class EntranceMonitor
 		else
 		{
 			addPossibleEntrance(locatedWorldPoint.getRegionID(), new LocatedEntrance(
-				new RegionEntranceObject(spawnedNpc),
-				debugEntrance ? new RegionEntrance(spawnedNpcId, true) : definition,
+				new EntranceTarget(spawnedNpc),
+				debugEntrance ? new EntranceDefinition(spawnedNpcId, true) : definition,
 				locatedWorldPoint,
 				spawnedNpcId));
 		}
@@ -189,12 +189,12 @@ public class EntranceMonitor
 		if (!targets.getGameObjectEntranceIds().contains(id) && !debugEntrance) return;
 
 		WorldPoint locatedWorldPoint = resolvePossiblyInstancedWorldPoint(spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation());
-		RegionEntrance definition = NotifyRegion.findEntrance(
-			id, locatedWorldPoint, RegionEntranceObjectType.GAME_OBJECT);
+		EntranceDefinition definition = RegionDefinition.findEntrance(
+			id, locatedWorldPoint, EntranceTargetType.GAME_OBJECT);
 
 		addPossibleEntrance(locatedWorldPoint.getRegionID(), new LocatedEntrance(
-			new RegionEntranceObject(spawnedObject),
-			debugEntrance ? new RegionEntrance(id, true) : definition,
+			new EntranceTarget(spawnedObject),
+			debugEntrance ? new EntranceDefinition(id, true) : definition,
 			locatedWorldPoint,
 			id));
 	}
@@ -214,23 +214,23 @@ public class EntranceMonitor
 		if (!targets.getGameObjectEntranceIds().contains(id) && !debugEntrance) return;
 
 		WorldPoint locatedWorldPoint = resolvePossiblyInstancedWorldPoint(spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation());
-		RegionEntrance definition = NotifyRegion.findEntrance(
-			id, locatedWorldPoint, RegionEntranceObjectType.GAME_OBJECT);
+		EntranceDefinition definition = RegionDefinition.findEntrance(
+			id, locatedWorldPoint, EntranceTargetType.GAME_OBJECT);
 
 		if (!debugEntrance && HYDRA_ENTRANCE_IDS.contains(id))
 		{
 			for (int regionId : HYDRA_ENTRANCE_REGION_IDS)
 			{
 				addPossibleEntrance(regionId, new LocatedEntrance(
-					new RegionEntranceObject(spawnedObject),
-					NotifyRegion.BOSS_HYDRA.getRegionEntrance(), locatedWorldPoint, id));
+					new EntranceTarget(spawnedObject),
+					RegionDefinition.BOSS_HYDRA.getRegionEntrance(), locatedWorldPoint, id));
 			}
 		}
 		else
 		{
 			addPossibleEntrance(locatedWorldPoint.getRegionID(), new LocatedEntrance(
-				new RegionEntranceObject(spawnedObject),
-				debugEntrance ? new RegionEntrance(id, true) : definition,
+				new EntranceTarget(spawnedObject),
+				debugEntrance ? new EntranceDefinition(id, true) : definition,
 				locatedWorldPoint,
 				id));
 		}
@@ -305,7 +305,7 @@ public class EntranceMonitor
 		this.validEntrances.clear();
 		Map<Integer, Integer> closestDistances = new HashMap<>();
 		Map<Integer, Integer> closestIndices = new HashMap<>();
-		Set<NotifyRegion> nearby = EnumSet.noneOf(NotifyRegion.class);
+		Set<RegionDefinition> nearby = EnumSet.noneOf(RegionDefinition.class);
 		for (List<LocatedEntrance> entrances : this.possibleEntrances.values())
 		{
 			for (LocatedEntrance entrance : entrances)
@@ -323,7 +323,7 @@ public class EntranceMonitor
 
 				if (entrance.getDefinition().isClosest())
 				{
-					RegionEntranceObject target = entrance.getTarget();
+					EntranceTarget target = entrance.getTarget();
 					int id = target.getId();
 
 					WorldPoint targetLocation = null;
@@ -381,7 +381,7 @@ public class EntranceMonitor
 		}
 		for (LocatedEntrance entrance : this.validEntrances)
 		{
-			NotifyRegion encounter = Encounters.forEntrance(entrance.getDefinition());
+			RegionDefinition encounter = Encounters.forEntrance(entrance.getDefinition());
 			if (encounter != null) nearby.add(encounter);
 		}
 		updateNearbyBosses(nearby);
@@ -504,7 +504,7 @@ public class EntranceMonitor
 		return debugMode.isDeveloperMode() && targets.getDebugGameObjectEntranceIds().contains(id);
 	}
 
-	private void updateNearbyBosses(Set<NotifyRegion> nearby)
+	private void updateNearbyBosses(Set<RegionDefinition> nearby)
 	{
 		if (nearbyBosses.equals(nearby)) return;
 		nearbyBosses = Collections.unmodifiableSet(nearby);

@@ -3,8 +3,8 @@ package com.escapecrystalnotify;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.location.regions.NotifyRegion;
-import com.escapecrystalnotify.entrance.RegionEntrance;
+import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.entrance.EntranceDefinition;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import net.runelite.api.Client;
@@ -19,8 +19,8 @@ public class RegionPolicyTest {
 
     @Test
     public void instancedBossOnlyNotifiesAfterEnteringInstanceInSameRegion() throws Exception {
-        RegionEntrance entrance = NotifyRegion.BOSS_BRUTUS.getRegionEntrance();
-        Field requirement = RegionEntrance.class.getDeclaredField("bossInstanced");
+        EntranceDefinition entrance = RegionDefinition.BOSS_BRUTUS.getRegionEntrance();
+        Field requirement = EntranceDefinition.class.getDeclaredField("bossInstanced");
         requirement.setAccessible(true);
         boolean original = entrance.isBossInstanced();
         try {

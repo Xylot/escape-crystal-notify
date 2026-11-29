@@ -41,7 +41,7 @@ public class InventoryOverlayTest
 					@Override public String inventoryInactiveText() { return ""; }
 				};
 				InventoryOverlay overlay = new InventoryOverlay(null, settings,
-					crystal((state & 64) != 0), account((state & 2) != 0, (state & 8) != 0), location((state & 16) != 0), blankDisplay()) {
+					crystal((state & 64) != 0), account((state & 2) != 0, (state & 8) != 0), location((state & 16) != 0), blankStatusText()) {
 					@Override Image getCrystalFillImage(Color color) {
 						BufferedImage sprite = new BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB);
 						Graphics2D g = sprite.createGraphics();
@@ -151,7 +151,7 @@ public class InventoryOverlayTest
 	private static InventoryOverlay overlay(Settings settings)
 	{
 		// A visible item fill would dereference this null ItemManager.
-		return new InventoryOverlay(null, settings, crystal(true), account(true, false), location(false), blankDisplay());
+		return new InventoryOverlay(null, settings, crystal(true), account(true, false), location(false), blankStatusText());
 	}
 
 	private static CrystalMonitor crystal(boolean active)
@@ -185,9 +185,9 @@ public class InventoryOverlayTest
 		};
 	}
 
-	private static CrystalDisplay blankDisplay()
+	private static CrystalStatusText blankStatusText()
 	{
-		return new CrystalDisplay() {
+		return new CrystalStatusText() {
 			@Override public String getItemModelDisplayText(EscapeCrystalNotifyConfig.OverlayDisplayType format,
 				EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat, String expiredText) { return ""; }
 		};

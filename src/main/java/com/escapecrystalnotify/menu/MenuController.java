@@ -8,11 +8,11 @@ import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.Encounters;
-import com.escapecrystalnotify.location.regions.NotifyRegion;
+import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;
-import com.escapecrystalnotify.threshold.ThresholdCheck;
-import com.escapecrystalnotify.threshold.ui.ThresholdInput;
+import com.escapecrystalnotify.entrance.thresholds.WarningThresholdCheck;
+import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdInput;
 import java.awt.Color;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -57,9 +57,9 @@ public class MenuController
 	@Inject
 	private CrystalMonitor crystal;
 	@Inject
-	private ThresholdCheck thresholdCheck;
+	private WarningThresholdCheck thresholdCheck;
 	@Inject
-	private ThresholdInput thresholdInput;
+	private WarningThresholdInput thresholdInput;
 	@Inject
 	private SafeguardPanel safeguardPanel;
 
@@ -67,10 +67,10 @@ public class MenuController
 	{
 		addFixConfirmationMenuEntry(event);
 		if (!config.showSetCrystalMaximumOption() || entrance.getValidEntrances().isEmpty()) return;
-		Set<NotifyRegion> added = new HashSet<>();
+		Set<RegionDefinition> added = new HashSet<>();
 		for (LocatedEntrance located : entrance.getValidEntrances())
 		{
-			NotifyRegion encounter = Encounters.forEntrance(located.getDefinition());
+			RegionDefinition encounter = Encounters.forEntrance(located.getDefinition());
 			if (encounter == null || added.contains(encounter)) continue;
 			for (MenuEntry entry : event.getMenuEntries())
 			{

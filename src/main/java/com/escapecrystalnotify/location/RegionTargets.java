@@ -2,8 +2,8 @@ package com.escapecrystalnotify.location;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
-import com.escapecrystalnotify.entrance.RegionEntranceObjectType;
-import com.escapecrystalnotify.location.regions.NotifyRegion;
+import com.escapecrystalnotify.entrance.EntranceTargetType;
+import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionDeathType;
 import com.escapecrystalnotify.location.regions.RegionType;
 import com.escapecrystalnotify.util.IdParser;
@@ -26,8 +26,8 @@ import lombok.Getter;
 @Getter
 public class RegionTargets
 {
-	private static final Set<Integer> ZULRAH_REGION_IDS = NotifyRegion.BOSS_ZULRAH.getRegionIdSet();
-	private static final Set<Integer> ZULRAH_ENTRANCE_REGION_IDS = NotifyRegion.BOSS_ZULRAH_ENTRANCE.getRegionIdSet();
+	private static final Set<Integer> ZULRAH_REGION_IDS = RegionDefinition.BOSS_ZULRAH.getRegionIdSet();
+	private static final Set<Integer> ZULRAH_ENTRANCE_REGION_IDS = RegionDefinition.BOSS_ZULRAH_ENTRANCE.getRegionIdSet();
 
 	@Getter(lombok.AccessLevel.NONE)
 	@Inject
@@ -59,13 +59,13 @@ public class RegionTargets
 		if (config.displayTeleportDisabled()) targetRegions.add(RegionType.TELEPORT_DISABLED);
 
 		List<RegionDeathType> deathTypes = getTargetDeathTypes(accountType);
-		Set<Integer> regionIds = new HashSet<>(NotifyRegion.getRegionIdsFromTypes(targetRegions, deathTypes));
+		Set<Integer> regionIds = new HashSet<>(RegionDefinition.getRegionIdsFromTypes(targetRegions, deathTypes));
 		List<Integer> includeRegionIds = parseAdditionalConfigRegionIds(config.includeRegionIds());
 		List<Integer> excludeRegionIds = parseAdditionalConfigRegionIds(config.excludeRegionIds());
 		this.manuallyExcludedRegionIds = new HashSet<>(excludeRegionIds);
-		this.entranceOnlyRegionIds = NotifyRegion.getEntranceOnlyRegionIdsFromTypes(targetRegions, deathTypes);
+		this.entranceOnlyRegionIds = RegionDefinition.getEntranceOnlyRegionIdsFromTypes(targetRegions, deathTypes);
 		this.entranceOnlyRegionIds.removeAll(excludeRegionIds);
-		this.instancedOnlyRegionIds = NotifyRegion.getInstancedOnlyRegionIdsFromTypes(targetRegions, deathTypes);
+		this.instancedOnlyRegionIds = RegionDefinition.getInstancedOnlyRegionIdsFromTypes(targetRegions, deathTypes);
 		this.instancedOnlyRegionIds.removeAll(includeRegionIds);
 		this.debugGameObjectEntranceIds = developerMode
 			? IdParser.parseIds(config.debugEntranceObjects()) : Collections.emptySet();
@@ -87,10 +87,10 @@ public class RegionTargets
 	public void refreshEntranceIds(HardcoreType accountType)
 	{
 		List<RegionDeathType> deathTypes = getTargetDeathTypes(accountType);
-		this.npcEntranceIds = new HashSet<>(NotifyRegion.getEntranceIdsFromTypes(
-			List.of(RegionEntranceObjectType.NPC, RegionEntranceObjectType.ANY), deathTypes));
-		this.gameObjectEntranceIds = new HashSet<>(NotifyRegion.getEntranceIdsFromTypes(
-			List.of(RegionEntranceObjectType.GAME_OBJECT, RegionEntranceObjectType.ANY), deathTypes));
+		this.npcEntranceIds = new HashSet<>(RegionDefinition.getEntranceIdsFromTypes(
+			List.of(EntranceTargetType.NPC, EntranceTargetType.ANY), deathTypes));
+		this.gameObjectEntranceIds = new HashSet<>(RegionDefinition.getEntranceIdsFromTypes(
+			List.of(EntranceTargetType.GAME_OBJECT, EntranceTargetType.ANY), deathTypes));
 	}
 
 	/**

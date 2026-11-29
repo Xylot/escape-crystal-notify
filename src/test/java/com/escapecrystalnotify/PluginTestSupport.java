@@ -4,10 +4,10 @@ import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
-import com.escapecrystalnotify.crystal.overlays.CrystalDisplay;
-import com.escapecrystalnotify.crystal.overlays.InfoBoxController;
-import com.escapecrystalnotify.crystal.overlays.PlayerOutlineOverlay;
-import com.escapecrystalnotify.entrance.overlays.RegionEntranceOverlay;
+import com.escapecrystalnotify.crystal.overlays.CrystalStatusText;
+import com.escapecrystalnotify.crystal.overlays.infobox.InfoBoxController;
+import com.escapecrystalnotify.crystal.overlays.player.PlayerOutlineOverlay;
+import com.escapecrystalnotify.entrance.overlays.EntranceOverlay;
 import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;
 import net.runelite.api.Client;
 import net.runelite.client.plugins.PluginInstantiationException;
@@ -19,8 +19,8 @@ import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.menu.MenuController;
 import com.escapecrystalnotify.notification.NotificationMonitor;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
-import com.escapecrystalnotify.threshold.ThresholdCheck;
-import com.escapecrystalnotify.threshold.ui.ThresholdInput;
+import com.escapecrystalnotify.entrance.thresholds.WarningThresholdCheck;
+import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdInput;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -47,10 +47,10 @@ public final class PluginTestSupport
 		EntranceMonitor.class,
 		SafeguardMonitor.class,
 		NotificationMonitor.class,
-		ThresholdCheck.class,
-		ThresholdInput.class,
+		WarningThresholdCheck.class,
+		WarningThresholdInput.class,
 		MenuController.class,
-		CrystalDisplay.class,
+		CrystalStatusText.class,
 		InfoBoxController.class,
 		TeleportNpcTrigger.class,
 		ItemImages.class);
@@ -173,19 +173,19 @@ public final class PluginTestSupport
 		return component(plugin, MenuController.class);
 	}
 
-	public static ThresholdCheck thresholdCheck(EscapeCrystalNotifyPlugin plugin)
+	public static WarningThresholdCheck thresholdCheck(EscapeCrystalNotifyPlugin plugin)
 	{
-		return component(plugin, ThresholdCheck.class);
+		return component(plugin, WarningThresholdCheck.class);
 	}
 
-	public static ThresholdInput thresholdInput(EscapeCrystalNotifyPlugin plugin)
+	public static WarningThresholdInput thresholdInput(EscapeCrystalNotifyPlugin plugin)
 	{
-		return component(plugin, ThresholdInput.class);
+		return component(plugin, WarningThresholdInput.class);
 	}
 
-	public static CrystalDisplay display(EscapeCrystalNotifyPlugin plugin)
+	public static CrystalStatusText statusText(EscapeCrystalNotifyPlugin plugin)
 	{
-		return component(plugin, CrystalDisplay.class);
+		return component(plugin, CrystalStatusText.class);
 	}
 
 	public static ItemImages images(EscapeCrystalNotifyPlugin plugin)
@@ -210,10 +210,10 @@ public final class PluginTestSupport
 		return crystal(plugin).getState();
 	}
 
-	public static RegionEntranceOverlay entranceOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config)
+	public static EntranceOverlay entranceOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config)
 		throws PluginInstantiationException
 	{
-		return new RegionEntranceOverlay(plugin, config, images(plugin), crystal(plugin), account(plugin),
+		return new EntranceOverlay(plugin, config, images(plugin), crystal(plugin), account(plugin),
 			location(plugin), entrance(plugin), thresholdCheck(plugin));
 	}
 

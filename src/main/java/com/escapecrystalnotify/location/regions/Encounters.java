@@ -1,6 +1,6 @@
 package com.escapecrystalnotify.location.regions;
 
-import com.escapecrystalnotify.entrance.RegionEntrance;
+import com.escapecrystalnotify.entrance.EntranceDefinition;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -13,13 +13,13 @@ import net.runelite.api.gameval.ItemID;
 
 /** Panel metadata only; entrance detection continues to use the existing region definitions. */
 public final class Encounters {
-    private static final Map<RegionEntrance, NotifyRegion> ENTRANCES = new IdentityHashMap<>();
-    private static final Set<NotifyRegion> WITH_ENTRANCE = EnumSet.noneOf(NotifyRegion.class);
-    private static final List<NotifyRegion> ALL = Arrays.stream(NotifyRegion.values())
+    private static final Map<EntranceDefinition, RegionDefinition> ENTRANCES = new IdentityHashMap<>();
+    private static final Set<RegionDefinition> WITH_ENTRANCE = EnumSet.noneOf(RegionDefinition.class);
+    private static final List<RegionDefinition> ALL = Arrays.stream(RegionDefinition.values())
         .filter(Encounters::supported).map(Encounters::canonical).distinct()
-        .sorted(Comparator.comparing(NotifyRegion::getRegionName)).collect(Collectors.toUnmodifiableList());
+        .sorted(Comparator.comparing(RegionDefinition::getRegionName)).collect(Collectors.toUnmodifiableList());
     static {
-        for (NotifyRegion region : NotifyRegion.values()) {
+        for (RegionDefinition region : RegionDefinition.values()) {
             if (supported(region) && region.getRegionEntrance() != null) {
                 ENTRANCES.put(region.getRegionEntrance(), canonical(region));
                 if (!region.getRegionEntrance().isEscapeCrystalDisabled() && region.getRegionEntrance().getOverlayType().canHighlight()) {
@@ -29,35 +29,35 @@ public final class Encounters {
         }
     }
 
-    public static boolean supported(NotifyRegion region) {
+    public static boolean supported(RegionDefinition region) {
         return region.getRegionType() == RegionType.BOSSES
             || region.getRegionType() == RegionType.RAIDS;
     }
 
-    public static NotifyRegion canonical(NotifyRegion region) {
+    public static RegionDefinition canonical(RegionDefinition region) {
         switch (region) {
             case BOSS_GAUNTLET_LOBBY:
-            case BOSS_CORRUPTED_GAUNTLET: return NotifyRegion.BOSS_GAUNTLET;
-            case RAIDS_OSMUMTENS_BURIAL_CHAMBER: return NotifyRegion.RAIDS_TOMBS_OF_AMASCUT;
+            case BOSS_CORRUPTED_GAUNTLET: return RegionDefinition.BOSS_GAUNTLET;
+            case RAIDS_OSMUMTENS_BURIAL_CHAMBER: return RegionDefinition.RAIDS_TOMBS_OF_AMASCUT;
             default:
                 return region.name().endsWith("_ENTRANCE")
-                    ? NotifyRegion.valueOf(region.name().replaceFirst("_ENTRANCE$", "")) : region;
+                    ? RegionDefinition.valueOf(region.name().replaceFirst("_ENTRANCE$", "")) : region;
         }
     }
 
-    public static List<NotifyRegion> all() {
+    public static List<RegionDefinition> all() {
         return ALL;
     }
 
-    public static NotifyRegion forEntrance(RegionEntrance entrance) {
+    public static RegionDefinition forEntrance(EntranceDefinition entrance) {
         return ENTRANCES.get(entrance);
     }
 
-    public static boolean hasEntrance(NotifyRegion region) {
+    public static boolean hasEntrance(RegionDefinition region) {
         return WITH_ENTRANCE.contains(canonical(region));
     }
 
-    public static int icon(NotifyRegion region) {
+    public static int icon(RegionDefinition region) {
         switch (canonical(region)) {
             case BOSS_SHELLBANE_GRYPHON: return ItemID.GRYPHONBOSSPET;
             case BOSS_MAGGOT_KING: return ItemID.MAGGOTKINGPET;

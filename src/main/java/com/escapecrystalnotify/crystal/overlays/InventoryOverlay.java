@@ -22,20 +22,20 @@ public class InventoryOverlay extends WidgetItemOverlay {
     private final CrystalMonitor crystal;
     private final AccountMonitor account;
     private final LocationMonitor location;
-    private final CrystalDisplay display;
+    private final CrystalStatusText statusText;
     private final ItemManager itemManager;
     private final Cache<Integer, Image> fillCache;
     private final TextComponent textComponent = new TextComponent();
 
     @Inject
     public InventoryOverlay(ItemManager itemManager, EscapeCrystalNotifyConfig config, CrystalMonitor crystal,
-        AccountMonitor account, LocationMonitor location, CrystalDisplay display) {
+        AccountMonitor account, LocationMonitor location, CrystalStatusText statusText) {
         this.itemManager = itemManager;
         this.config = config;
         this.crystal = crystal;
         this.account = account;
         this.location = location;
-        this.display = display;
+        this.statusText = statusText;
 
         showOnInventory();
         showOnEquipment();
@@ -114,9 +114,9 @@ public class InventoryOverlay extends WidgetItemOverlay {
 
     private void renderCrystalModelInfoText(Graphics2D graphics, Rectangle modelBounds) {
         EscapeCrystalNotifyConfig.OverlayDisplayType format = config.inventoryDisplayFormat();
-        String infoText = display.getItemModelDisplayText(format, config.inventoryInactivityTimeFormat(), config.inventoryTimeExpiredText());
+        String infoText = statusText.getItemModelDisplayText(format, config.inventoryInactivityTimeFormat(), config.inventoryTimeExpiredText());
         if (infoText.isEmpty()) return;
-        Color color = display.getItemModelDisplayTextColor(format);
+        Color color = statusText.getItemModelDisplayTextColor(format);
         if (color.getAlpha() == 0) return;
 
         FontMetrics metrics = graphics.getFontMetrics(graphics.getFont());

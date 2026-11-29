@@ -5,13 +5,13 @@ import net.runelite.api.coords.WorldPoint;
 
 @Getter
 public class LocatedEntrance {
-    public RegionEntranceObject target;
-    public RegionEntrance definition;
+    public EntranceTarget target;
+    public EntranceDefinition definition;
     public WorldPoint initialWorldPoint;
     public int initialTargetId;
 
 
-    public LocatedEntrance(RegionEntranceObject target, RegionEntrance definition, WorldPoint initialWorldPoint, int initialTargetId) {
+    public LocatedEntrance(EntranceTarget target, EntranceDefinition definition, WorldPoint initialWorldPoint, int initialTargetId) {
         this.target = target;
         this.definition = definition;
         this.initialWorldPoint = initialWorldPoint;
@@ -48,7 +48,7 @@ public class LocatedEntrance {
     }
 
     public boolean isPrioritized() {
-        return this.definition.getOverlayType() == RegionEntranceOverlayType.PRIORITIZED_WITH_HIGHLIGHT;
+        return this.definition.getOverlayType() == EntranceWarningMode.PRIORITIZED_WITH_HIGHLIGHT;
     }
 
     public boolean matchesPlayerPlane(int playerPlane) {

@@ -1,10 +1,10 @@
 package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.entrance.RegionEntrance;
-import com.escapecrystalnotify.entrance.RegionEntranceObject;
-import com.escapecrystalnotify.entrance.RegionEntranceObjectType;
-import com.escapecrystalnotify.entrance.RegionEntranceOverlayType;
+import com.escapecrystalnotify.entrance.EntranceDefinition;
+import com.escapecrystalnotify.entrance.EntranceTarget;
+import com.escapecrystalnotify.entrance.EntranceTargetType;
+import com.escapecrystalnotify.entrance.EntranceWarningMode;
 import java.lang.reflect.Proxy;
 import java.lang.reflect.Field;
 import java.util.Arrays;
@@ -23,7 +23,7 @@ public class ClosestEntranceTest {
 
     @Test
     public void defaultsOffAndSupportsFluentOptIn() {
-        RegionEntrance definition = definition();
+        EntranceDefinition definition = definition();
         assertFalse(definition.isClosest());
         assertSame(definition, definition.withClosest());
         assertTrue(definition.isClosest());
@@ -31,7 +31,7 @@ public class ClosestEntranceTest {
 
     @Test
     public void selectsUsingWorldPointDistanceAndPreservesFirstTie() {
-        RegionEntrance definition = definition().withClosest();
+        EntranceDefinition definition = definition().withClosest();
         LocatedEntrance diagonal = entrance(definition, 4, 4, 0, view);
         LocatedEntrance straight = entrance(definition, 5, 0, 0, view);
         LocatedEntrance tie = entrance(definition, 0, 4, 0, view);
@@ -40,7 +40,7 @@ public class ClosestEntranceTest {
 
     @Test
     public void excludesCloserCopyOnOtherPlaneOrInOtherWorldView() {
-        RegionEntrance definition = definition().withClosest();
+        EntranceDefinition definition = definition().withClosest();
         LocatedEntrance upstairs = entrance(definition, 0, 0, 1, view);
         LocatedEntrance otherView = entrance(definition, 0, 0, 0, proxy(WorldView.class, (n, a) -> null));
         LocatedEntrance valid = entrance(definition, 10, 10, 0, view);
@@ -50,9 +50,9 @@ public class ClosestEntranceTest {
 
     @Test
     public void selectsPerIdAndLeavesUnflaggedEntrancesAlone() {
-        RegionEntrance first = definition().withClosest(), second = definition().withClosest();
+        EntranceDefinition first = definition().withClosest(), second = definition().withClosest();
         second.entranceIds = new int[]{2};
-        RegionEntrance normal = definition();
+        EntranceDefinition normal = definition();
         LocatedEntrance a = entrance(first, 2, 2, 0, view);
         LocatedEntrance b = entrance(second, 8, 8, 0, view);
         LocatedEntrance c = entrance(normal, 0, 0, 1, view);
@@ -70,7 +70,7 @@ public class ClosestEntranceTest {
 
     @Test
     public void invalidCloserCopyDoesNotReplaceEligibleEntrance() {
-        RegionEntrance invalid = definition().withClosest();
+        EntranceDefinition invalid = definition().withClosest();
         invalid.chunkIds = List.of(-1);
         LocatedEntrance near = entrance(invalid, 1, 1, 0, view);
         LocatedEntrance far = entrance(definition().withClosest(), 8, 8, 0, view);
@@ -86,22 +86,22 @@ public class ClosestEntranceTest {
 
     @Test
     public void supportsNpcEntranceAndChecksItsPlane() {
-        RegionEntrance definition = definition().withClosest();
+        EntranceDefinition definition = definition().withClosest();
         for (int plane = 0; plane <= 1; plane++) {
             WorldPoint point = new WorldPoint(6401, 6401, plane);
             NPC npc = proxy(NPC.class, (n, a) -> n.equals("getWorldView") ? view : n.equals("getWorldLocation") ? point : null);
             LocatedEntrance entrance = new LocatedEntrance(
-                new RegionEntranceObject(npc), definition, point, 1);
+                new EntranceTarget(npc), definition, point, 1);
             assertEquals(plane == 0 ? List.of(entrance) : List.of(), select(entrance));
         }
     }
 
-    private RegionEntrance definition() {
-        return new RegionEntrance(RegionEntranceOverlayType.DEPRIORITIZED_WITH_HIGHLIGHT,
-            null, RegionEntranceObjectType.ANY, 1);
+    private EntranceDefinition definition() {
+        return new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT,
+            null, EntranceTargetType.ANY, 1);
     }
 
-    private LocatedEntrance entrance(RegionEntrance definition, int x, int y, int plane, WorldView targetView) {
+    private LocatedEntrance entrance(EntranceDefinition definition, int x, int y, int plane, WorldView targetView) {
         WorldPoint point = new WorldPoint(6400 + x, 6400 + y, plane);
         GameObject object = proxy(GameObject.class, (n, a) -> {
             switch (n) {
@@ -112,7 +112,7 @@ public class ClosestEntranceTest {
                 default: return null;
             }
         });
-        RegionEntranceObject target = new RegionEntranceObject(object) {
+        EntranceTarget target = new EntranceTarget(object) {
             @Override public WorldPoint getWorldLocation() {
                 return new WorldPoint(3200, 3200, 0);
             }

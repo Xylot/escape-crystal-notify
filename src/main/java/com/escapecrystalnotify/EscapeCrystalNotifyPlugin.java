@@ -4,29 +4,29 @@ import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
-import com.escapecrystalnotify.crystal.overlays.InfoBoxController;
+import com.escapecrystalnotify.crystal.overlays.infobox.InfoBoxController;
 import com.escapecrystalnotify.crystal.overlays.InventoryOverlay;
-import com.escapecrystalnotify.crystal.overlays.ActiveCrystalOverlay;
-import com.escapecrystalnotify.crystal.overlays.InactiveCrystalOverlay;
-import com.escapecrystalnotify.crystal.overlays.PlayerOutlineOverlay;
+import com.escapecrystalnotify.crystal.overlays.widget.ActiveCrystalOverlay;
+import com.escapecrystalnotify.crystal.overlays.widget.InactiveCrystalOverlay;
+import com.escapecrystalnotify.crystal.overlays.player.PlayerOutlineOverlay;
 import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import com.escapecrystalnotify.crystal.teleport.TeleportNpc;
 import com.escapecrystalnotify.crystal.teleport.TeleportNpcOverlay;
 import com.escapecrystalnotify.crystal.teleport.TeleportNpcTrigger;
-import com.escapecrystalnotify.debug.TestingOverlay;
+import com.escapecrystalnotify.debug.DebugOverlay;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
-import com.escapecrystalnotify.entrance.overlays.RegionEntranceOverlay;
-import com.escapecrystalnotify.entrance.overlays.RegionEntranceSixHourOverlay;
+import com.escapecrystalnotify.entrance.overlays.EntranceOverlay;
+import com.escapecrystalnotify.safeguard.overlays.SixHourEntranceOverlay;
 import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.overlays.TeleportDisabledPanel;
-import com.escapecrystalnotify.location.regions.NotifyRegion;
+import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.menu.MenuController;
 import com.escapecrystalnotify.notification.NotificationMonitor;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;
-import com.escapecrystalnotify.threshold.Thresholds;
-import com.escapecrystalnotify.threshold.ui.ThresholdPanel;
+import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
+import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdPanel;
 import com.google.inject.Provides;
 import java.util.Set;
 import javax.inject.Inject;
@@ -110,7 +110,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Inject
 	private MenuController menus;
 	@Inject
-	private Thresholds thresholds;
+	private WarningThresholds thresholds;
 	@Inject
 	private InfoBoxController infoBoxes;
 	@Inject
@@ -135,13 +135,13 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Inject
 	private TeleportDisabledPanel teleportDisabledPanel;
 	@Inject
-	private RegionEntranceOverlay regionEntranceOverlay;
+	private EntranceOverlay entranceOverlay;
 	@Inject
-	private RegionEntranceSixHourOverlay regionEntranceSixHourOverlay;
+	private SixHourEntranceOverlay sixHourEntranceOverlay;
 	@Inject
-	private TestingOverlay testingOverlay;
+	private DebugOverlay debugOverlay;
 
-	private ThresholdPanel thresholdPanel;
+	private WarningThresholdPanel thresholdPanel;
 	private NavigationButton thresholdNavigation;
 
 	@Provides
@@ -168,9 +168,9 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		overlayManager.add(teleportNpcOverlay);
 		overlayManager.add(safeguardPanel);
 		overlayManager.add(teleportDisabledPanel);
-		overlayManager.add(regionEntranceOverlay);
-		overlayManager.add(regionEntranceSixHourOverlay);
-		if (developerMode) overlayManager.add(testingOverlay);
+		overlayManager.add(entranceOverlay);
+		overlayManager.add(sixHourEntranceOverlay);
+		if (developerMode) overlayManager.add(debugOverlay);
 		crystal.startUp();
 	}
 
@@ -195,9 +195,9 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		overlayManager.remove(teleportNpcOverlay);
 		overlayManager.remove(safeguardPanel);
 		overlayManager.remove(teleportDisabledPanel);
-		overlayManager.remove(regionEntranceOverlay);
-		overlayManager.remove(regionEntranceSixHourOverlay);
-		overlayManager.remove(testingOverlay);
+		overlayManager.remove(entranceOverlay);
+		overlayManager.remove(sixHourEntranceOverlay);
+		overlayManager.remove(debugOverlay);
 		infoBoxes.removeInfoBoxes();
 	}
 
@@ -364,7 +364,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 			notifications.refreshNotificationSettings();
 			return;
 		}
-		if (key.startsWith(Thresholds.PREFIX))
+		if (key.startsWith(WarningThresholds.PREFIX))
 		{
 			refreshThresholdPanel(key);
 			return;
@@ -445,9 +445,9 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 
 	private void setupThresholdPanel()
 	{
-		thresholdPanel = new ThresholdPanel(thresholds, (id, label) -> itemManager.getImage(id).addTo(label));
+		thresholdPanel = new WarningThresholdPanel(thresholds, (id, label) -> itemManager.getImage(id).addTo(label));
 		thresholdPanel.setNearbyBosses(entrance.getNearbyBosses());
-		ThresholdPanel panel = thresholdPanel;
+		WarningThresholdPanel panel = thresholdPanel;
 		AsyncBufferedImage crystalIcon = itemManager.getImage(ItemID.TOB_TELEPORT);
 		crystalIcon.onLoaded(() -> SwingUtilities.invokeLater(() ->
 		{
@@ -480,9 +480,9 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		});
 	}
 
-	private void showNearbyBosses(Set<NotifyRegion> nearby)
+	private void showNearbyBosses(Set<RegionDefinition> nearby)
 	{
-		ThresholdPanel panel = thresholdPanel;
+		WarningThresholdPanel panel = thresholdPanel;
 		if (panel == null) return;
 		SwingUtilities.invokeLater(() ->
 		{

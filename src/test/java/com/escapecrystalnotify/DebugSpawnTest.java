@@ -3,10 +3,10 @@ package com.escapecrystalnotify;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.location.regions.NotifyRegion;
+import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionDeathType;
-import com.escapecrystalnotify.entrance.RegionEntrance;
-import com.escapecrystalnotify.entrance.RegionEntranceObjectType;
+import com.escapecrystalnotify.entrance.EntranceDefinition;
+import com.escapecrystalnotify.entrance.EntranceTargetType;
 import com.escapecrystalnotify.location.regions.RegionType;
 import java.lang.reflect.Proxy;
 import java.util.HashSet;
@@ -20,8 +20,8 @@ public class DebugSpawnTest {
     @Test
     public void ignoresKnownIdsSpawnedOutsideTheirEntranceArea() throws Exception {
         EscapeCrystalNotifyPlugin plugin = plugin(false);
-        int objectId = NotifyRegion.BOSS_ARAXXOR.getRegionEntrance().getEntranceIds()[0];
-        int npcId = NotifyRegion.BOSS_NIGHTMARE_ENTRANCE.getRegionEntrance().getEntranceIds()[0];
+        int objectId = RegionDefinition.BOSS_ARAXXOR.getRegionEntrance().getEntranceIds()[0];
+        int npcId = RegionDefinition.BOSS_NIGHTMARE_ENTRANCE.getRegionEntrance().getEntranceIds()[0];
         set(plugin, "gameObjectEntranceIds", java.util.Set.of(objectId));
         set(plugin, "npcEntranceIds", java.util.Set.of(npcId));
         plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, objectId)));
@@ -37,11 +37,11 @@ public class DebugSpawnTest {
     @Test
     public void resolvesShellbaneEntranceOutsideTheUndergroundArena() throws Exception {
         EscapeCrystalNotifyPlugin plugin = plugin(false);
-        NotifyRegion region = NotifyRegion.BOSS_SHELLBANE_GRYPHON_ENTRANCE;
+        RegionDefinition region = RegionDefinition.BOSS_SHELLBANE_GRYPHON_ENTRANCE;
         int id = region.getRegionEntrance().getEntranceIds()[0];
         WorldPoint location = new WorldPoint(3176, 2477, 0);
         assertEquals(12582, location.getRegionID());
-        assertTrue(NotifyRegion.getRegionIdsFromRegions(java.util.List.of(region)).contains(location.getRegionID()));
+        assertTrue(RegionDefinition.getRegionIdsFromRegions(java.util.List.of(region)).contains(location.getRegionID()));
         set(plugin, "gameObjectEntranceIds", java.util.Set.of(id));
         plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
         assertEquals(1, PluginTestSupport.entrance(plugin).getPossibleEntrances().get(12582).size());
@@ -50,8 +50,8 @@ public class DebugSpawnTest {
         assertTrue(PluginTestSupport.entrance(plugin).isAtEntranceLocation());
         assertEquals(1, PluginTestSupport.entrance(plugin).getValidEntrances().size());
         assertSame(region.getRegionEntrance(), PluginTestSupport.entrance(plugin).getValidEntrances().get(0).getDefinition());
-        assertEquals(java.util.Set.of(NotifyRegion.BOSS_SHELLBANE_GRYPHON), PluginTestSupport.entrance(plugin).getNearbyBosses());
-        java.util.Set<NotifyRegion> nearby = PluginTestSupport.entrance(plugin).getNearbyBosses();
+        assertEquals(java.util.Set.of(RegionDefinition.BOSS_SHELLBANE_GRYPHON), PluginTestSupport.entrance(plugin).getNearbyBosses());
+        java.util.Set<RegionDefinition> nearby = PluginTestSupport.entrance(plugin).getNearbyBosses();
         computeEntrances(plugin, location, false);
         assertSame(nearby, PluginTestSupport.entrance(plugin).getNearbyBosses()); // Unchanged ticks don't publish another panel update.
         plugin.onConfigChanged(null);
@@ -71,15 +71,15 @@ public class DebugSpawnTest {
     @Test
     public void chunkLookupMatchesTheEntranceIdAndType() throws Exception {
         EscapeCrystalNotifyPlugin plugin = plugin(false);
-        RegionEntrance definition = NotifyRegion.BOSS_ARAXXOR.getRegionEntrance();
+        EntranceDefinition definition = RegionDefinition.BOSS_ARAXXOR.getRegionEntrance();
         int chunkId = definition.getChunkIds().get(0);
         WorldPoint location = new WorldPoint((chunkId >> 11) * 8, (chunkId & 2047) * 8, 0);
         int id = definition.getEntranceIds()[0];
-        int otherId = NotifyRegion.BOSS_AMOXLIATL.getRegionEntrance().getEntranceIds()[0];
+        int otherId = RegionDefinition.BOSS_AMOXLIATL.getRegionEntrance().getEntranceIds()[0];
         set(plugin, "gameObjectEntranceIds", java.util.Set.of(id, otherId));
         plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, otherId, location)));
         assertTrue(PluginTestSupport.entrance(plugin).getPossibleEntrances().isEmpty());
-        assertNull(NotifyRegion.findEntrance(id, location, RegionEntranceObjectType.NPC));
+        assertNull(RegionDefinition.findEntrance(id, location, EntranceTargetType.NPC));
         plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
         computeEntrances(plugin, location);
         assertEquals(1, PluginTestSupport.entrance(plugin).getValidEntrances().size());
@@ -135,21 +135,21 @@ public class DebugSpawnTest {
     public void entranceOnlyRegionsKeepDestinationDeathTypeFiltering() {
         java.util.List<RegionType> bosses = java.util.List.of(RegionType.BOSSES);
         java.util.List<RegionDeathType> unsafe = java.util.List.of(RegionDeathType.UNSAFE);
-        assertFalse(NotifyRegion.getRegionIdsFromTypes(bosses, unsafe).contains(12582));
-        assertTrue(NotifyRegion.getRegionIdsFromTypes(bosses, unsafe).contains(12682));
-        assertTrue(NotifyRegion.getEntranceOnlyRegionIdsFromTypes(bosses, unsafe).contains(12582));
-        assertTrue(NotifyRegion.getEntranceOnlyRegionIdsFromTypes(bosses, java.util.List.of()).isEmpty());
-        assertTrue(NotifyRegion.getEntranceIdsFromTypes(
-            java.util.List.of(RegionEntranceObjectType.GAME_OBJECT), unsafe).contains(58439));
-        assertFalse(NotifyRegion.getEntranceIdsFromTypes(
-            java.util.List.of(RegionEntranceObjectType.GAME_OBJECT), java.util.List.of()).contains(58439));
+        assertFalse(RegionDefinition.getRegionIdsFromTypes(bosses, unsafe).contains(12582));
+        assertTrue(RegionDefinition.getRegionIdsFromTypes(bosses, unsafe).contains(12682));
+        assertTrue(RegionDefinition.getEntranceOnlyRegionIdsFromTypes(bosses, unsafe).contains(12582));
+        assertTrue(RegionDefinition.getEntranceOnlyRegionIdsFromTypes(bosses, java.util.List.of()).isEmpty());
+        assertTrue(RegionDefinition.getEntranceIdsFromTypes(
+            java.util.List.of(EntranceTargetType.GAME_OBJECT), unsafe).contains(58439));
+        assertFalse(RegionDefinition.getEntranceIdsFromTypes(
+            java.util.List.of(EntranceTargetType.GAME_OBJECT), java.util.List.of()).contains(58439));
     }
 
     @Test
     public void nearbyEncountersGroupEntrancesAndClearOnLeavingOrLoading() throws Exception {
         EscapeCrystalNotifyPlugin plugin = plugin(false);
-        NotifyRegion region = NotifyRegion.RAIDS_TOMBS_OF_AMASCUT_ENTRANCE;
-        RegionEntrance definition = region.getRegionEntrance();
+        RegionDefinition region = RegionDefinition.RAIDS_TOMBS_OF_AMASCUT_ENTRANCE;
+        EntranceDefinition definition = region.getRegionEntrance();
         int chunk = definition.getChunkIds().get(0);
         WorldPoint location = new WorldPoint((chunk >> 11) * 8, (chunk & 2047) * 8, 0);
         int id = definition.getEntranceIds()[0];
@@ -158,7 +158,7 @@ public class DebugSpawnTest {
         plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
         computeEntrances(plugin, location);
         assertEquals(2, PluginTestSupport.entrance(plugin).getValidEntrances().size());
-        assertEquals(java.util.Set.of(NotifyRegion.RAIDS_TOMBS_OF_AMASCUT), PluginTestSupport.entrance(plugin).getNearbyBosses());
+        assertEquals(java.util.Set.of(RegionDefinition.RAIDS_TOMBS_OF_AMASCUT), PluginTestSupport.entrance(plugin).getNearbyBosses());
         set(plugin, "atNotifyRegionId", false);
         PluginTestSupport.invoke(plugin, "computeEntranceObjectMetrics");
         assertTrue(PluginTestSupport.entrance(plugin).getNearbyBosses().isEmpty());
@@ -173,8 +173,8 @@ public class DebugSpawnTest {
 
     @Test
     public void indexedLookupResolvesEveryConfiguredEntranceIdAndLocation() {
-        for (NotifyRegion region : NotifyRegion.values()) {
-            RegionEntrance definition = region.getRegionEntrance();
+        for (RegionDefinition region : RegionDefinition.values()) {
+            EntranceDefinition definition = region.getRegionEntrance();
             if (definition == null) continue;
             java.util.List<WorldPoint> locations = new java.util.ArrayList<>();
             if (definition.getChunkIds() != null) {
@@ -189,12 +189,12 @@ public class DebugSpawnTest {
             for (int id : definition.getEntranceIds()) {
                 for (WorldPoint location : locations) {
                     assertSame(region.name() + " ID " + id + " at " + location, definition,
-                        NotifyRegion.findEntrance(id, location, definition.getObjectType()));
+                        RegionDefinition.findEntrance(id, location, definition.getObjectType()));
                 }
-                assertNull(NotifyRegion.findEntrance(id, new WorldPoint(0, 0, 0), definition.getObjectType()));
+                assertNull(RegionDefinition.findEntrance(id, new WorldPoint(0, 0, 0), definition.getObjectType()));
             }
         }
-        assertNull(NotifyRegion.findEntrance(-1, new WorldPoint(3200, 3200, 0), RegionEntranceObjectType.GAME_OBJECT));
+        assertNull(RegionDefinition.findEntrance(-1, new WorldPoint(3200, 3200, 0), EntranceTargetType.GAME_OBJECT));
     }
 
     @Test

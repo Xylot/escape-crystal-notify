@@ -4,7 +4,7 @@ import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.location.RegionTargets;
-import com.escapecrystalnotify.location.regions.NotifyRegion;
+import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionChunkExclusions;
 import com.escapecrystalnotify.location.regions.RegionPlaneRequirements;
 import com.escapecrystalnotify.location.regions.RegionType;
@@ -28,14 +28,14 @@ public class LocationMonitor
 	private static final int ZULRAH_ENTRANCE_REGION_ID = 8751;
 	private static final Set<Integer> LEVIATHAN_LOBBY_CHUNK_IDS = Set.of(525092, 525093, 527139, 527140, 527141, 529188);
 	private static final Set<Integer> DOOM_LOBBY_CHUNK_IDS = Set.of(335016, 335017, 335018, 337064, 337065, 337066);
-	private static final Set<Integer> LEVIATHAN_REGION_IDS = NotifyRegion.BOSS_THE_LEVIATHAN.getRegionIdSet();
-	private static final Set<Integer> DOOM_REGION_IDS = NotifyRegion.BOSS_DOOM_OF_MOKHAIOTL.getRegionIdSet();
+	private static final Set<Integer> LEVIATHAN_REGION_IDS = RegionDefinition.BOSS_THE_LEVIATHAN.getRegionIdSet();
+	private static final Set<Integer> DOOM_REGION_IDS = RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL.getRegionIdSet();
 	private static final Set<Integer> TZHAAR_ENTRANCE_REGION_IDS = tzhaarEntranceRegionIds();
-	private static final Set<Integer> TELEPORT_DISABLED_REGION_IDS = NotifyRegion.getTeleportDisabledRegionIds();
-	private static final Set<Integer> SAFE_FOR_REGULAR_HARDCORE_REGION_IDS = NotifyRegion.getSafeForRegularHardcoreRegionIds();
+	private static final Set<Integer> TELEPORT_DISABLED_REGION_IDS = RegionDefinition.getTeleportDisabledRegionIds();
+	private static final Set<Integer> SAFE_FOR_REGULAR_HARDCORE_REGION_IDS = RegionDefinition.getSafeForRegularHardcoreRegionIds();
 	private static final Set<Integer> EXCLUDED_CHUNK_IDS = RegionChunkExclusions.getAllExcludedChunkIds();
 	private static final Map<Integer, Integer> PLANE_REQUIREMENTS = RegionPlaneRequirements.getRegionPlaneMap();
-	private static final Map<Integer, List<Integer>> CHUNK_REQUIREMENTS = NotifyRegion.getRegionChunkRequirementsMap();
+	private static final Map<Integer, List<Integer>> CHUNK_REQUIREMENTS = RegionDefinition.getRegionChunkRequirementsMap();
 
 	@Inject
 	private Client client;
@@ -82,8 +82,8 @@ public class LocationMonitor
 
 	private static Set<Integer> tzhaarEntranceRegionIds()
 	{
-		Set<Integer> ids = new HashSet<>(NotifyRegion.BOSS_TZHAAR_FIGHT_CAVES_ENTRANCE.getRegionIdSet());
-		ids.addAll(NotifyRegion.BOSS_INFERNO_ENTRANCE.getRegionIdSet());
+		Set<Integer> ids = new HashSet<>(RegionDefinition.BOSS_TZHAAR_FIGHT_CAVES_ENTRANCE.getRegionIdSet());
+		ids.addAll(RegionDefinition.BOSS_INFERNO_ENTRANCE.getRegionIdSet());
 		return ids;
 	}
 
@@ -180,7 +180,7 @@ public class LocationMonitor
 	{
 		if (!TELEPORT_DISABLED_REGION_IDS.contains(regionId)) return false;
 
-		for (NotifyRegion region : NotifyRegion.values())
+		for (RegionDefinition region : RegionDefinition.values())
 		{
 			if (region.getRegionType() == RegionType.TELEPORT_DISABLED
 				&& Arrays.stream(region.getRegionIds()).anyMatch(id -> id == regionId))

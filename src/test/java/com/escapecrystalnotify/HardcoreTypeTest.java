@@ -1,7 +1,7 @@
 package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
-import com.escapecrystalnotify.location.regions.NotifyRegion;
+import com.escapecrystalnotify.location.regions.RegionDefinition;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.EnumSet;
@@ -126,7 +126,7 @@ public class HardcoreTypeTest {
                     assertEquals("options=" + mask + ", diary=" + diary + ", " + cache,
                         get(group.plugin, cache), get(main.plugin, cache));
                 }
-                for (int region : NotifyRegion.getAllRegionIds()) {
+                for (int region : RegionDefinition.getAllRegionIds()) {
                     assertEquals("options=" + mask + ", region=" + region,
                         PluginTestSupport.location(group.plugin).isRegionSafe(region), PluginTestSupport.location(main.plugin).isRegionSafe(region));
                 }
