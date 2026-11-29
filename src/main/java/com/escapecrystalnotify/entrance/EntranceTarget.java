@@ -31,6 +31,12 @@ public class EntranceTarget
 		this.npc = npc;
 	}
 
+	/** True when this target is that spawned object or NPC. */
+	public boolean refersTo(Object spawned)
+	{
+		return spawned != null && (spawned == object || spawned == npc);
+	}
+
 	public NPC getNpc()
 	{
 		return npc;

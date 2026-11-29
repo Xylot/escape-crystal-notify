@@ -176,6 +176,7 @@ public class EntranceMonitor
 		{
 			WorldPoint locatedWorldPoint = RealMap.location(despawnedNpc.getWorldView(), despawnedNpc.getWorldLocation(), despawnedNpc.getLocalLocation());
 			removeEntrance(locatedWorldPoint.getRegionID(), despawnedNpc.getId());
+			removeCopiesOf(despawnedNpc);
 		}
 	}
 
@@ -425,6 +426,13 @@ public class EntranceMonitor
 	{
 		WorldPoint locatedWorldPoint = RealMap.location(despawnedObject.getWorldView(), despawnedObject.getWorldLocation(), despawnedObject.getLocalLocation());
 		removeEntrance(locatedWorldPoint.getRegionID(), despawnedObject.getId());
+		removeCopiesOf(despawnedObject);
+	}
+
+	/** Removes the copies {@link Spawn#addTo} recorded in other regions for the same object or NPC. */
+	private void removeCopiesOf(Object despawned)
+	{
+		removeEntrancesIf(entrance -> entrance.getTarget().refersTo(despawned));
 	}
 
 	private void removeEntrance(int regionId, int id)

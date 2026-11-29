@@ -9,9 +9,13 @@ import java.util.List;
 import java.util.Map;
 import net.runelite.api.GameObject;
 import net.runelite.api.NPC;
+import net.runelite.api.WallObject;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.GameObjectSpawned;
+import net.runelite.api.events.NpcDespawned;
 import net.runelite.api.events.NpcSpawned;
+import net.runelite.api.events.WallObjectDespawned;
+import net.runelite.api.events.WallObjectSpawned;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
 import org.junit.Test;
@@ -43,6 +47,28 @@ public class EntranceLifecycleTest
 
 		plugin.onNpcSpawned(new NpcSpawned(target(NPC.class, NpcID.DT2_PURSUER_HIDEOUT_COMBAT, altar)));
 		assertEquals(0, count(possible()));
+	}
+
+	@Test
+	public void aDespawnRemovesTheCopiesKeptInOtherRegions()
+	{
+		// The Hydra door is recorded in the Hydra region even when seen from a neighbouring one.
+		WallObject door = target(WallObject.class, ObjectID.KARUULM_HYDRA_ROOM_DOOR, inRegion(5535));
+		WallObjectSpawned spawned = new WallObjectSpawned();
+		spawned.setWallObject(door);
+		plugin.onWallObjectSpawned(spawned);
+		assertEquals(List.of(5536), List.copyOf(possible().keySet()));
+
+		WallObjectDespawned despawned = new WallObjectDespawned();
+		despawned.setWallObject(door);
+		plugin.onWallObjectDespawned(despawned);
+		assertTrue(String.valueOf(possible()), possible().isEmpty());
+
+		NPC whisperer = target(NPC.class, NpcID.WHISPERER_SPAWN, inRegion(10594));
+		plugin.onNpcSpawned(new NpcSpawned(whisperer));
+		assertEquals(String.valueOf(possible()), List.of(10595), List.copyOf(possible().keySet()));
+		plugin.onNpcDespawned(new NpcDespawned(whisperer));
+		assertTrue(String.valueOf(possible()), possible().isEmpty());
 	}
 
 	static WorldPoint inRegion(int regionId)
