@@ -50,8 +50,7 @@ public class ClosestEntranceTest {
 
     @Test
     public void selectsPerIdAndLeavesUnflaggedEntrancesAlone() {
-        EntranceDefinition first = definition().withClosest(), second = definition().withClosest();
-        second.entranceIds = new int[]{2};
+        EntranceDefinition first = definition().withClosest(), second = definition(null, 2).withClosest();
         EntranceDefinition normal = definition();
         LocatedEntrance a = entrance(first, 2, 2, 0, view);
         LocatedEntrance b = entrance(second, 8, 8, 0, view);
@@ -70,8 +69,7 @@ public class ClosestEntranceTest {
 
     @Test
     public void invalidCloserCopyDoesNotReplaceEligibleEntrance() {
-        EntranceDefinition invalid = definition().withClosest();
-        invalid.chunkIds = List.of(-1);
+        EntranceDefinition invalid = definition(List.of(-1), 1).withClosest();
         LocatedEntrance near = entrance(invalid, 1, 1, 0, view);
         LocatedEntrance far = entrance(definition().withClosest(), 8, 8, 0, view);
         assertEquals(List.of(far), select(near, far));
@@ -97,8 +95,11 @@ public class ClosestEntranceTest {
     }
 
     private EntranceDefinition definition() {
-        return new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT,
-            null, EntranceTargetType.ANY, 1);
+        return definition(null, 1);
+    }
+
+    private EntranceDefinition definition(List<Integer> chunkIds, int id) {
+        return new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, chunkIds, EntranceTargetType.ANY, id);
     }
 
     private LocatedEntrance entrance(EntranceDefinition definition, int x, int y, int plane, WorldView targetView) {
@@ -112,11 +113,7 @@ public class ClosestEntranceTest {
                 default: return null;
             }
         });
-        EntranceTarget target = new EntranceTarget(object) {
-            @Override public WorldPoint getWorldLocation() {
-                return new WorldPoint(3200, 3200, 0);
-            }
-        };
+        EntranceTarget target = new EntranceTarget(object);
         return new LocatedEntrance(target, definition, target.getWorldLocation(), definition.getEntranceIds()[0]);
     }
 

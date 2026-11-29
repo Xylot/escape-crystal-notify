@@ -29,8 +29,8 @@ public class DebugEntrancesTest {
             EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, null,
             EntranceTargetType.GAME_OBJECT, 123);
         assertFalse(definition.isDebug());
-        assertFalse(new EntranceDefinition(123, false).isDebug());
-        assertArrayEquals(new int[]{123}, new EntranceDefinition(123, true).getEntranceIds());
+        assertTrue(EntranceDefinition.debug(123).isDebug());
+        assertArrayEquals(new int[]{123}, EntranceDefinition.debug(123).getEntranceIds());
     }
 
 }

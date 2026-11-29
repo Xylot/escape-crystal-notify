@@ -1,181 +1,93 @@
 package com.escapecrystalnotify.entrance;
 
-import lombok.Getter;
-import net.runelite.api.*;
+import java.awt.Graphics2D;
+import java.awt.Shape;
+import net.runelite.api.DecorativeObject;
+import net.runelite.api.GameObject;
+import net.runelite.api.NPC;
+import net.runelite.api.TileObject;
+import net.runelite.api.WallObject;
+import net.runelite.api.WorldView;
 import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
 
-import java.awt.*;
+/** The spawned scene object or NPC an entrance definition matched. Exactly one of the two is set. */
+public class EntranceTarget
+{
+	/** A game, wall or decorative object. */
+	private final TileObject object;
+	private final NPC npc;
 
-@Getter
-public class EntranceTarget {
-    public GameObject gameObject;
-    public NPC npc;
-    public DecorativeObject decorativeObject;
-    public WallObject wallObject;
+	public EntranceTarget(TileObject object)
+	{
+		this.object = object;
+		this.npc = null;
+	}
 
+	public EntranceTarget(NPC npc)
+	{
+		this.object = null;
+		this.npc = npc;
+	}
 
-    public EntranceTarget(GameObject gameObject) {
-        this.gameObject = gameObject;
-        this.npc = null;
-        this.decorativeObject = null;
-        this.wallObject = null;
-    }
+	public NPC getNpc()
+	{
+		return npc;
+	}
 
-    public EntranceTarget(NPC npc) {
-        this.gameObject = null;
-        this.npc = npc;
-        this.decorativeObject = null;
-        this.wallObject = null;
-    }
+	public int getId()
+	{
+		return object != null ? object.getId() : npc.getId();
+	}
 
-    public EntranceTarget(DecorativeObject decorativeObject) {
-        this.gameObject = null;
-        this.npc = null;
-        this.decorativeObject = decorativeObject;
-        this.wallObject = null;
-    }
+	public WorldView getWorldView()
+	{
+		return object != null ? object.getWorldView() : npc.getWorldView();
+	}
 
-    public EntranceTarget(WallObject wallObject) {
-        this.gameObject = null;
-        this.npc = null;
-        this.decorativeObject = null;
-        this.wallObject = wallObject;
-    }
+	public LocalPoint getLocalLocation()
+	{
+		return object != null ? object.getLocalLocation() : npc.getLocalLocation();
+	}
 
-    public WorldPoint getWorldLocation() {
-        WorldPoint worldPoint = null;
-        WorldView worldView = null;
-        
-        if (this.gameObject != null) {
-            worldPoint = this.gameObject.getWorldLocation();
-            worldView = this.gameObject.getWorldView();
-        }
+	/** The world location, converted from the instance copy to the real map inside instances. */
+	public WorldPoint getWorldLocation()
+	{
+		WorldPoint worldPoint = object != null ? object.getWorldLocation() : npc.getWorldLocation();
+		if (worldPoint == null) return null;
+		WorldView worldView = getWorldView();
+		if (worldView != null && worldView.isInstance())
+		{
+			return WorldPoint.fromLocalInstance(worldView.getScene(), getLocalLocation(), worldView.getPlane());
+		}
+		return worldPoint;
+	}
 
-        if (this.npc != null) {
-            worldPoint = this.npc.getWorldLocation();
-            worldView = this.npc.getWorldView();
-        }
+	/** The object's ground height, or -1 for NPCs, which are matched by plane instead. */
+	public int getZ()
+	{
+		return object != null ? object.getZ() : -1;
+	}
 
-        if (this.decorativeObject != null) {
-            worldPoint = this.decorativeObject.getWorldLocation();
-            worldView = this.decorativeObject.getWorldView();
-        }
+	public Shape getConvexHull()
+	{
+		try
+		{
+			if (npc != null) return npc.getConvexHull();
+			if (object instanceof GameObject) return ((GameObject) object).getConvexHull();
+			if (object instanceof WallObject) return ((WallObject) object).getConvexHull();
+			if (object instanceof DecorativeObject) return ((DecorativeObject) object).getConvexHull();
+			return null;
+		}
+		catch (Exception e)
+		{
+			return null;
+		}
+	}
 
-        if (this.wallObject != null) {
-            worldPoint = this.wallObject.getWorldLocation();
-            worldView = this.wallObject.getWorldView();
-        }
-
-        if (worldPoint == null) {
-            return null;
-        }
-
-        if (worldView != null && worldView.isInstance()) {
-            worldPoint = WorldPoint.fromLocalInstance(worldView.getScene(), this.getLocalLocation(), worldView.getPlane());
-        }
-
-        return worldPoint;
-    }
-
-    public LocalPoint getLocalLocation() {
-        if (this.gameObject != null) {
-            return this.gameObject.getLocalLocation();
-        }
-
-        if (this.npc != null) {
-            return this.npc.getLocalLocation();
-        }
-
-        if (this.decorativeObject != null) {
-            return this.decorativeObject.getLocalLocation();
-        }
-
-        if (this.wallObject != null) {
-            return this.wallObject.getLocalLocation();
-        }
-
-        return null;
-    }
-
-    public int getId() {
-        if (this.gameObject != null) {
-            return this.gameObject.getId();
-        }
-
-        if (this.npc != null) {
-            return this.npc.getId();
-        }
-
-        if (this.decorativeObject != null) {
-            return this.decorativeObject.getId();
-        }
-
-        if (this.wallObject != null) {
-            return this.wallObject.getId();
-        }
-
-        return -1;
-    }
-
-    public int getZ() {
-        if (this.gameObject != null) {
-            return this.gameObject.getZ();
-        }
-
-        if (this.npc != null) {
-            return -1;
-        }
-
-        if (this.decorativeObject != null) {
-            return this.decorativeObject.getZ();
-        }
-
-        if (this.wallObject != null) {
-            return this.wallObject.getZ();
-        }
-
-        return -1;
-    }
-
-    public Shape getConvexHull() {
-        try {
-            if (gameObject != null) {
-                return gameObject.getConvexHull();
-            }
-            if (npc != null) {
-                return npc.getConvexHull();
-            }
-            if (decorativeObject != null) {
-                return decorativeObject.getConvexHull();
-            }
-            if (wallObject != null) {
-                return wallObject.getConvexHull();
-            }
-        } catch (Exception e) {
-            return null;
-        }
-
-        return null;
-    }
-
-    public net.runelite.api.Point getCanvasTextLocation(Graphics2D graphics, String s, int i) {
-        if (this.gameObject != null) {
-            return this.gameObject.getCanvasTextLocation(graphics, s, i);
-        }
-
-        if (this.npc != null) {
-            return this.npc.getCanvasTextLocation(graphics, s, i);
-        }
-
-        if (this.decorativeObject != null) {
-            return this.decorativeObject.getCanvasTextLocation(graphics, s, i);
-        }
-
-        if (this.wallObject != null) {
-            return this.wallObject.getCanvasTextLocation(graphics, s, i);
-        }
-
-        return null;
-    }
+	public net.runelite.api.Point getCanvasTextLocation(Graphics2D graphics, String text, int zOffset)
+	{
+		return object != null ? object.getCanvasTextLocation(graphics, text, zOffset)
+			: npc.getCanvasTextLocation(graphics, text, zOffset);
+	}
 }

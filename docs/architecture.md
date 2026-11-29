@@ -19,7 +19,7 @@ All under `com.escapecrystalnotify`.
 | `crystal.overlays.model` | The 3D crystal drawn above the player |
 | `crystal.teleport` | The NPC shown when the crystal teleports the player, and the trigger that decides when to show it |
 | `location` | `RegionTargets`: the regions and entrance IDs selected in the settings for this account type |
-| `location.regions` | The region table (`RegionDefinition`) and its region type, death rules and chunk and plane rules |
+| `location.regions` | The region table (`RegionDefinition`) and its region type, death rules and chunk and plane rules, plus `Encounters`: the bosses and raids the side panel lists, with each one's icon, default maximum crystal setting and the regions it covers |
 | `location.monitors` | `LocationMonitor`: where the player is and which region rules apply |
 | `location.overlays` | The "teleport does not work here" panel |
 | `entrance` | Entrance definitions (`EntranceDefinition`), the spawned objects they match (`EntranceTarget`) and located entrances |

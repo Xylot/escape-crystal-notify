@@ -11,6 +11,7 @@ import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.Encounters;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -18,8 +19,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.function.IntPredicate;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
@@ -45,13 +46,16 @@ import net.runelite.api.gameval.ObjectID;
 @Singleton
 public class EntranceMonitor
 {
+	/** The Yama region with the throne, one of the encounter's two regions. */
 	private static final int YAMA_REGION_ID = 6045;
-	private static final int LEVIATHAN_BOAT_REGION_ID = 8292;
-	private static final Set<Integer> HYDRA_ENTRANCE_IDS = Set.of(34553, 34554);
+	private static final Set<Integer> LEVIATHAN_BOAT_REGION_IDS = RegionDefinition.BOSS_THE_LEVIATHAN_ENTRANCE.getRegionIdSet();
+	private static final Set<Integer> HYDRA_ENTRANCE_IDS = Arrays.stream(RegionDefinition.BOSS_HYDRA.getRegionEntrance().getEntranceIds())
+		.boxed().collect(Collectors.toUnmodifiableSet());
 	private static final Set<Integer> ENTRANCE_CLEAR_REQUIRED_IDS = Set.of(ObjectID.INFERNO_ENTRANCE, ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE);
 	private static final Set<Integer> NPC_ENTRANCE_FORCE_CLEAR_IDS = Set.of(NpcID.NIGHTMARE_ENTRY_READY, NpcID.NIGHTMARE_ENTRY_OPEN,
 		NpcID.NIGHTMARE_ENTRY_CLOSED_01, NpcID.NIGHTMARE_ENTRY_CLOSED_02, NpcID.NIGHTMARE_ENTRY_CLOSED_03, NpcID.VOICE_OF_YAMA_3OP);
-	private static final Set<Integer> NPC_ENTRANCE_AUTO_RECHECK_ON_LOAD_REGION_IDS = Set.of(6045, 15256);
+	private static final Set<Integer> NPC_ENTRANCE_AUTO_RECHECK_ON_LOAD_REGION_IDS = Set.of(YAMA_REGION_ID,
+		RegionDefinition.BOSS_NIGHTMARE_ENTRANCE.getRegionIds()[0]);
 	private static final Set<Integer> NPC_ENTRANCE_AUTO_RECHECK_ON_LOAD_NPC_IDS = Set.of(NpcID.NIGHTMARE_ENTRY_READY, NpcID.NIGHTMARE_ENTRY_OPEN,
 		NpcID.NIGHTMARE_ENTRY_CLOSED_01, NpcID.NIGHTMARE_ENTRY_CLOSED_02, NpcID.NIGHTMARE_ENTRY_CLOSED_03, NpcID.YAMA_THRONE_OCCUPIED);
 	private static final Set<Integer> INFERNO_ENTRANCE_REGION_IDS = RegionDefinition.BOSS_INFERNO_ENTRANCE.getRegionIdSet();
@@ -80,24 +84,11 @@ public class EntranceMonitor
 
 	public void onGameObjectSpawned(GameObject spawnedObject)
 	{
-		int spawnedObjectId = spawnedObject.getId();
-		boolean debugEntrance = !targets.getGameObjectEntranceIds().contains(spawnedObjectId) && isDebugEntranceObjectId(spawnedObjectId);
-		if (!targets.getGameObjectEntranceIds().contains(spawnedObjectId) && !debugEntrance) return;
-
-		WorldPoint locatedWorldPoint = resolvePossiblyInstancedWorldPoint(spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation());
-		EntranceDefinition definition = RegionDefinition.findEntrance(
-			spawnedObjectId, locatedWorldPoint, EntranceTargetType.GAME_OBJECT);
-
-		if (ENTRANCE_CLEAR_REQUIRED_IDS.contains(spawnedObjectId))
-		{
-			clearPossibleEntranceId(spawnedObjectId);
-		}
-
-		addPossibleEntrance(locatedWorldPoint.getRegionID(), new LocatedEntrance(
-			new EntranceTarget(spawnedObject),
-			debugEntrance ? new EntranceDefinition(spawnedObjectId, true) : definition,
-			locatedWorldPoint,
-			spawnedObjectId));
+		Spawn spawn = spawn(new EntranceTarget(spawnedObject), spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation());
+		if (spawn == null) return;
+		// These entrances respawn in place, so the copy that spawned before is replaced, not kept.
+		if (ENTRANCE_CLEAR_REQUIRED_IDS.contains(spawn.id)) clearPossibleEntranceId(spawn.id);
+		spawn.addHere();
 	}
 
 	public void onGameObjectDespawned(GameObject despawnedObject)
@@ -108,54 +99,70 @@ public class EntranceMonitor
 			{
 				clearPossibleEntranceId(despawnedObject.getId());
 			}
-
-			removeDespawnedEntrance(despawnedObject, despawnedObject.getId());
+			removeDespawnedEntrance(despawnedObject);
 		}
 		// The Leviathan boat despawns with a different ID from the one that spawned.
 		else if (despawnedObject.getId() == ObjectID.DT2_SCAR_BOAT_ISLAND)
 		{
-			possibleEntrances.remove(LEVIATHAN_BOAT_REGION_ID);
+			possibleEntrances.keySet().removeAll(LEVIATHAN_BOAT_REGION_IDS);
 		}
+	}
+
+	public void onDecorativeObjectSpawned(DecorativeObject spawnedObject)
+	{
+		Spawn spawn = spawn(new EntranceTarget(spawnedObject), spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation());
+		if (spawn != null) spawn.addHere();
+	}
+
+	public void onDecorativeObjectDespawned(DecorativeObject despawnedObject)
+	{
+		if (isEntranceObjectId(despawnedObject.getId())) removeDespawnedEntrance(despawnedObject);
+	}
+
+	public void onWallObjectSpawned(WallObject spawnedObject)
+	{
+		Spawn spawn = spawn(new EntranceTarget(spawnedObject), spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation());
+		if (spawn == null) return;
+		if (!spawn.debug && HYDRA_ENTRANCE_IDS.contains(spawn.id))
+		{
+			// The Hydra door is warned about from every Hydra region, wherever it was seen.
+			spawn.addTo(HYDRA_ENTRANCE_REGION_IDS, RegionDefinition.BOSS_HYDRA.getRegionEntrance());
+		}
+		else
+		{
+			spawn.addHere();
+		}
+	}
+
+	public void onWallObjectDespawned(WallObject despawnedObject)
+	{
+		if (isEntranceObjectId(despawnedObject.getId())) removeDespawnedEntrance(despawnedObject);
 	}
 
 	public void onNpcSpawned(NPC spawnedNpc)
 	{
-		int spawnedNpcId = spawnedNpc.getId();
-		boolean debugEntrance = !targets.getNpcEntranceIds().contains(spawnedNpcId) && isDebugEntranceNpcId(spawnedNpcId);
-		if (!targets.getNpcEntranceIds().contains(spawnedNpcId) && !debugEntrance) return;
-
-		WorldPoint locatedWorldPoint = resolvePossiblyInstancedWorldPoint(spawnedNpc.getWorldLocation(), spawnedNpc.getLocalLocation());
-		EntranceDefinition definition = RegionDefinition.findEntrance(
-			spawnedNpcId, locatedWorldPoint, EntranceTargetType.NPC);
-
-		if (!debugEntrance && INFERNO_ENTRANCE_REGION_IDS.contains(locatedWorldPoint.getRegionID()))
+		Spawn spawn = spawn(new EntranceTarget(spawnedNpc), spawnedNpc.getWorldLocation(), spawnedNpc.getLocalLocation());
+		if (spawn == null) return;
+		if (spawn.debug)
 		{
-			for (int regionId : INFERNO_ENTRANCE_REGION_IDS)
-			{
-				addPossibleEntrance(regionId, new LocatedEntrance(
-					new EntranceTarget(spawnedNpc), definition, locatedWorldPoint, spawnedNpcId));
-			}
+			spawn.addHere();
 		}
-		else if (!debugEntrance && spawnedNpcId == NpcID.WHISPERER_SPAWN)
+		else if (INFERNO_ENTRANCE_REGION_IDS.contains(spawn.point.getRegionID()))
 		{
-			for (int regionId : WHISPERER_ENTRANCE_REGION_IDS)
-			{
-				addPossibleEntrance(regionId, new LocatedEntrance(
-					new EntranceTarget(spawnedNpc),
-					RegionDefinition.BOSS_THE_WHISPERER.getRegionEntrance(), locatedWorldPoint, spawnedNpcId));
-			}
+			spawn.addTo(INFERNO_ENTRANCE_REGION_IDS, spawn.definition);
 		}
-		else if (!debugEntrance && spawnedNpcId == NpcID.DT2_PURSUER_HIDEOUT_COMBAT)
+		else if (spawn.id == NpcID.WHISPERER_SPAWN)
 		{
-			this.clearPossibleEntranceId(ObjectID.DT2_HIDEOUT_ALTAR_OP);
+			spawn.addTo(WHISPERER_ENTRANCE_REGION_IDS, RegionDefinition.BOSS_THE_WHISPERER.getRegionEntrance());
+		}
+		else if (spawn.id == NpcID.DT2_PURSUER_HIDEOUT_COMBAT)
+		{
+			// The Mysterious Figure fight has started, so its altar is no longer an entrance.
+			clearPossibleEntranceId(ObjectID.DT2_HIDEOUT_ALTAR_OP);
 		}
 		else
 		{
-			addPossibleEntrance(locatedWorldPoint.getRegionID(), new LocatedEntrance(
-				new EntranceTarget(spawnedNpc),
-				debugEntrance ? new EntranceDefinition(spawnedNpcId, true) : definition,
-				locatedWorldPoint,
-				spawnedNpcId));
+			spawn.addHere();
 		}
 	}
 
@@ -182,65 +189,54 @@ public class EntranceMonitor
 		}
 	}
 
-	public void onDecorativeObjectSpawned(DecorativeObject spawnedObject)
+	/**
+	 * Locates a spawned object or NPC and finds its definition, or returns null when it is neither a
+	 * listed entrance for this account nor a debug entrance.
+	 */
+	private Spawn spawn(EntranceTarget target, WorldPoint worldPoint, LocalPoint localPoint)
 	{
-		int id = spawnedObject.getId();
-		boolean debugEntrance = !targets.getGameObjectEntranceIds().contains(id) && isDebugEntranceObjectId(id);
-		if (!targets.getGameObjectEntranceIds().contains(id) && !debugEntrance) return;
-
-		WorldPoint locatedWorldPoint = resolvePossiblyInstancedWorldPoint(spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation());
-		EntranceDefinition definition = RegionDefinition.findEntrance(
-			id, locatedWorldPoint, EntranceTargetType.GAME_OBJECT);
-
-		addPossibleEntrance(locatedWorldPoint.getRegionID(), new LocatedEntrance(
-			new EntranceTarget(spawnedObject),
-			debugEntrance ? new EntranceDefinition(id, true) : definition,
-			locatedWorldPoint,
-			id));
+		int id = target.getId();
+		boolean npc = target.getNpc() != null;
+		boolean listed = (npc ? targets.getNpcEntranceIds() : targets.getGameObjectEntranceIds()).contains(id);
+		boolean debug = !listed && (npc ? isDebugEntranceNpcId(id) : isDebugEntranceObjectId(id));
+		if (!listed && !debug) return null;
+		WorldPoint point = resolvePossiblyInstancedWorldPoint(worldPoint, localPoint);
+		EntranceDefinition definition = debug ? EntranceDefinition.debug(id)
+			: RegionDefinition.findEntrance(id, point, npc ? EntranceTargetType.NPC : EntranceTargetType.GAME_OBJECT);
+		return new Spawn(target, id, point, debug, definition);
 	}
 
-	public void onDecorativeObjectDespawned(DecorativeObject despawnedObject)
+	/** A spawned entrance object or NPC, located on the real map. */
+	private final class Spawn
 	{
-		if (isEntranceObjectId(despawnedObject.getId()))
+		final EntranceTarget target;
+		final int id;
+		final WorldPoint point;
+		final boolean debug;
+		final EntranceDefinition definition;
+
+		Spawn(EntranceTarget target, int id, WorldPoint point, boolean debug, EntranceDefinition definition)
 		{
-			removeDespawnedEntrance(despawnedObject, despawnedObject.getId());
+			this.target = target;
+			this.id = id;
+			this.point = point;
+			this.debug = debug;
+			this.definition = definition;
 		}
-	}
 
-	public void onWallObjectSpawned(WallObject spawnedObject)
-	{
-		int id = spawnedObject.getId();
-		boolean debugEntrance = !targets.getGameObjectEntranceIds().contains(id) && isDebugEntranceObjectId(id);
-		if (!targets.getGameObjectEntranceIds().contains(id) && !debugEntrance) return;
-
-		WorldPoint locatedWorldPoint = resolvePossiblyInstancedWorldPoint(spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation());
-		EntranceDefinition definition = RegionDefinition.findEntrance(
-			id, locatedWorldPoint, EntranceTargetType.GAME_OBJECT);
-
-		if (!debugEntrance && HYDRA_ENTRANCE_IDS.contains(id))
+		/** Records the entrance in the region it spawned in. */
+		void addHere()
 		{
-			for (int regionId : HYDRA_ENTRANCE_REGION_IDS)
+			addPossibleEntrance(point.getRegionID(), new LocatedEntrance(target, definition, point, id));
+		}
+
+		/** Records the entrance in each of these regions, so it is warned about from all of them. */
+		void addTo(Set<Integer> regionIds, EntranceDefinition definition)
+		{
+			for (int regionId : regionIds)
 			{
-				addPossibleEntrance(regionId, new LocatedEntrance(
-					new EntranceTarget(spawnedObject),
-					RegionDefinition.BOSS_HYDRA.getRegionEntrance(), locatedWorldPoint, id));
+				addPossibleEntrance(regionId, new LocatedEntrance(target, definition, point, id));
 			}
-		}
-		else
-		{
-			addPossibleEntrance(locatedWorldPoint.getRegionID(), new LocatedEntrance(
-				new EntranceTarget(spawnedObject),
-				debugEntrance ? new EntranceDefinition(id, true) : definition,
-				locatedWorldPoint,
-				id));
-		}
-	}
-
-	public void onWallObjectDespawned(WallObject despawnedObject)
-	{
-		if (isEntranceObjectId(despawnedObject.getId()))
-		{
-			removeDespawnedEntrance(despawnedObject, despawnedObject.getId());
 		}
 	}
 
@@ -319,43 +315,16 @@ public class EntranceMonitor
 					continue;
 				}
 
-				if (!matchesVarbitConstraints(entrance.getDefinition().getVarbitConstraints())) continue;
+				if (!VarbitConstraints.matches(client, entrance.getDefinition().getVarbitConstraints())) continue;
 
 				if (entrance.getDefinition().isClosest())
 				{
 					EntranceTarget target = entrance.getTarget();
 					int id = target.getId();
-
-					WorldPoint targetLocation = null;
-					WorldView targetWorldView = null;
-
-					if (target.gameObject != null)
-					{
-						targetLocation = target.gameObject.getWorldLocation();
-						targetWorldView = target.gameObject.getWorldView();
-						if (targetWorldView != null && targetWorldView.isInstance())
-						{
-							targetLocation = resolvePossiblyInstancedWorldPoint(targetLocation, target.gameObject.getLocalLocation());
-						}
-					}
-					else if (target.npc != null)
-					{
-						targetLocation = target.npc.getWorldLocation();
-						targetWorldView = target.npc.getWorldView();
-					}
-					else if (target.decorativeObject != null)
-					{
-						targetLocation = target.decorativeObject.getWorldLocation();
-						targetWorldView = target.decorativeObject.getWorldView();
-					}
-					else if (target.wallObject != null)
-					{
-						targetLocation = target.wallObject.getWorldLocation();
-						targetWorldView = target.wallObject.getWorldView();
-					}
+					WorldPoint targetLocation = target.getWorldLocation();
 
 					WorldView playerWorldView = currentPlayer != null ? currentPlayer.getWorldView() : null;
-					if (playerWorldView != null && targetWorldView != playerWorldView) continue;
+					if (playerWorldView != null && target.getWorldView() != playerWorldView) continue;
 					if (targetLocation == null || currentWorldPoint == null) continue;
 
 					int targetZ = target.getZ();
@@ -413,11 +382,6 @@ public class EntranceMonitor
 		updateNearbyBosses(Collections.emptySet());
 	}
 
-	public boolean matchesVarbitConstraints(Map<Integer, IntPredicate> constraints)
-	{
-		return VarbitConstraints.matches(client, constraints);
-	}
-
 	public Map<Integer, Integer> getVarbitConstraintValues(Set<Integer> varbits)
 	{
 		return VarbitConstraints.currentValues(client, varbits);
@@ -446,39 +410,27 @@ public class EntranceMonitor
 	{
 		for (int regionId : List.copyOf(this.possibleEntrances.keySet()))
 		{
-			List<LocatedEntrance> entrances = this.possibleEntrances.get(regionId);
-
-			if (entrances != null)
-			{
-				entrances.removeIf(filter);
-
-				if (entrances.isEmpty())
-				{
-					this.possibleEntrances.remove(regionId);
-				}
-			}
+			removeFromRegion(regionId, filter);
 		}
 	}
 
-	private void removeDespawnedEntrance(TileObject despawnedObject, int id)
+	private void removeDespawnedEntrance(TileObject despawnedObject)
 	{
 		WorldPoint locatedWorldPoint = resolvePossiblyInstancedWorldPoint(despawnedObject.getWorldLocation(), despawnedObject.getLocalLocation());
-		removeEntrance(locatedWorldPoint.getRegionID(), id);
+		removeEntrance(locatedWorldPoint.getRegionID(), despawnedObject.getId());
 	}
 
 	private void removeEntrance(int regionId, int id)
 	{
+		removeFromRegion(regionId, entrance -> entrance.getTarget().getId() == id);
+	}
+
+	private void removeFromRegion(int regionId, Predicate<LocatedEntrance> filter)
+	{
 		List<LocatedEntrance> entrances = possibleEntrances.get(regionId);
-
-		if (entrances != null)
-		{
-			entrances.removeIf(entrance -> entrance.getTarget().getId() == id);
-
-			if (entrances.isEmpty())
-			{
-				possibleEntrances.remove(regionId);
-			}
-		}
+		if (entrances == null) return;
+		entrances.removeIf(filter);
+		if (entrances.isEmpty()) possibleEntrances.remove(regionId);
 	}
 
 	private void addPossibleEntrance(int regionId, LocatedEntrance entrance)

@@ -7,7 +7,6 @@ import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.entrance.EntranceDefinition;
 import com.escapecrystalnotify.entrance.EntranceTarget;
 import com.escapecrystalnotify.entrance.overlays.EntranceOverlay;
-import com.escapecrystalnotify.entrance.thresholds.WarningThresholdDefaults;
 import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdPanel;
 import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
 import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdInput;
@@ -68,7 +67,7 @@ public class WarningThresholdsTest {
         int id = entrance.getTarget().getId();
         NPC npc = (NPC) Proxy.newProxyInstance(NPC.class.getClassLoader(), new Class[]{NPC.class},
             (p,m,a) -> m.getName().equals("getId") ? id : null);
-        entrance.target = new EntranceTarget(npc);
+        entrance = new LocatedEntrance(new EntranceTarget(npc), entrance.getDefinition(), entrance.getInitialWorldPoint(), id);
         PluginTestSupport.entrance(plugin).getValidEntrances().add(entrance);
         MenuEntry npcEntry = (MenuEntry) Proxy.newProxyInstance(MenuEntry.class.getClassLoader(), new Class[]{MenuEntry.class},
             (p,m,a) -> m.getName().equals("getNpc") ? npc : 42);
@@ -98,23 +97,23 @@ public class WarningThresholdsTest {
         profile = new HashMap<>();
         assertTrue(PluginTestSupport.thresholdInput(plugin).saveThresholdInput(BOSS_ARAXXOR, "9", oldProfile));
         assertTrue(profile.isEmpty());
-        assertEquals(WarningThresholdDefaults.seconds(BOSS_ARAXXOR), thresholds.get(BOSS_ARAXXOR));
+        assertEquals(Encounters.defaultSeconds(BOSS_ARAXXOR), thresholds.get(BOSS_ARAXXOR));
     }
 
     @Test public void profilesPersistIndependentlyAndRejectStaleEdits() {
-        assertEquals(WarningThresholdDefaults.seconds(BOSS_ARAXXOR), thresholds.get(BOSS_ARAXXOR));
+        assertEquals(Encounters.defaultSeconds(BOSS_ARAXXOR), thresholds.get(BOSS_ARAXXOR));
         for (String invalid : Arrays.asList("", "-1", "0", "1", "2.5", "bad", "999999999999")) {
             profile.put("maximumSeconds_BOSS_ARAXXOR", invalid);
-            assertEquals(WarningThresholdDefaults.seconds(BOSS_ARAXXOR), thresholds.get(BOSS_ARAXXOR));
+            assertEquals(Encounters.defaultSeconds(BOSS_ARAXXOR), thresholds.get(BOSS_ARAXXOR));
         }
         Map<String, String> first = profile;
         thresholds.set(BOSS_ARAXXOR, 8, first);
         assertEquals(8, thresholds.get(BOSS_ARAXXOR));
-        assertEquals(WarningThresholdDefaults.seconds(BOSS_AMOXLIATL), thresholds.get(BOSS_AMOXLIATL));
+        assertEquals(Encounters.defaultSeconds(BOSS_AMOXLIATL), thresholds.get(BOSS_AMOXLIATL));
         profile = new HashMap<>();
         thresholds.set(BOSS_ARAXXOR, 9, first);
         assertTrue(profile.isEmpty());
-        assertEquals(WarningThresholdDefaults.seconds(BOSS_ARAXXOR), thresholds.get(BOSS_ARAXXOR));
+        assertEquals(Encounters.defaultSeconds(BOSS_ARAXXOR), thresholds.get(BOSS_ARAXXOR));
         thresholds.set(BOSS_ARAXXOR, 3, profile);
         assertEquals(3, thresholds.get(BOSS_ARAXXOR));
         profile = first;
@@ -136,7 +135,7 @@ public class WarningThresholdsTest {
         assertSame(RAIDS_TOMBS_OF_AMASCUT, Encounters.canonical(RAIDS_OSMUMTENS_BURIAL_CHAMBER));
         assertFalse(Encounters.hasEntrance(BOSS_BARROWS));
         assertFalse(Encounters.hasEntrance(BOSS_MYSTERIOUS_FIGURE));
-        assertNull(Encounters.forEntrance(new EntranceDefinition(123, true)));
+        assertNull(Encounters.forEntrance(EntranceDefinition.debug(123)));
     }
 
     @Test public void panelCommitsIntegersAndRefreshesWithoutWriting() throws Exception {
@@ -202,8 +201,9 @@ public class WarningThresholdsTest {
         assertNotNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
         CrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", true);
         assertEquals(0, PluginTestSupport.thresholdCheck(plugin).getExceededMaximumSeconds(entrance(BOSS_MYSTERIOUS_FIGURE)));
-        LocatedEntrance debug = entrance(BOSS_ARAXXOR);
-        debug.definition = new EntranceDefinition(debug.getTarget().getId(), true);
+        LocatedEntrance araxxor = entrance(BOSS_ARAXXOR);
+        LocatedEntrance debug = new LocatedEntrance(araxxor.getTarget(), EntranceDefinition.debug(araxxor.getTarget().getId()),
+            araxxor.getInitialWorldPoint(), araxxor.getInitialTargetId());
         assertEquals(0, PluginTestSupport.thresholdCheck(plugin).getExceededMaximumSeconds(debug));
     }
 
@@ -226,7 +226,7 @@ public class WarningThresholdsTest {
                 .filter(button -> "Reset".equals(button.getText())).findFirst().get();
             reset.doClick();
             assertEquals(firstDefault, first.getValue());
-            assertEquals(WarningThresholdDefaults.seconds(BOSS_ABYSSAL_SIRE), thresholds.get(BOSS_ABYSSAL_SIRE));
+            assertEquals(Encounters.defaultSeconds(BOSS_ABYSSAL_SIRE), thresholds.get(BOSS_ABYSSAL_SIRE));
             assertEquals("12", draft.getText());
 
             profile = new HashMap<>();

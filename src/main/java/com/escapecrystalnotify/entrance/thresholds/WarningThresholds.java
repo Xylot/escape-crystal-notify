@@ -35,11 +35,11 @@ public final class WarningThresholds {
 
     public int get(RegionDefinition encounter) {
         String saved = read.apply(key(encounter));
-        if (saved == null || saved.trim().isEmpty()) return WarningThresholdDefaults.seconds(encounter);
+        if (saved == null || saved.trim().isEmpty()) return Encounters.defaultSeconds(encounter);
         try {
             return parseSeconds(saved);
         } catch (NumberFormatException e) {
-            return WarningThresholdDefaults.seconds(encounter);
+            return Encounters.defaultSeconds(encounter);
         }
     }
 

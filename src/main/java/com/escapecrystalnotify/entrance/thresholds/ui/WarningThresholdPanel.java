@@ -3,7 +3,6 @@ package com.escapecrystalnotify.entrance.thresholds.ui;
 import com.escapecrystalnotify.location.regions.Encounters;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionType;
-import com.escapecrystalnotify.entrance.thresholds.WarningThresholdDefaults;
 import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -230,7 +229,7 @@ public final class WarningThresholdPanel extends PluginPanel {
         }
 
         private JSpinner createSpinner() {
-            JSpinner spinner = new JSpinner(new SpinnerNumberModel(WarningThresholdDefaults.seconds(encounter),
+            JSpinner spinner = new JSpinner(new SpinnerNumberModel(Encounters.defaultSeconds(encounter),
                 WarningThresholds.MIN_SECONDS, Integer.MAX_VALUE, 1));
             spinner.setEditor(new JSpinner.NumberEditor(spinner, "0"));
             spinner.setPreferredSize(new Dimension(68, 24));
@@ -250,7 +249,7 @@ public final class WarningThresholdPanel extends PluginPanel {
             ((DefaultFormatter) input.getFormatter()).setOverwriteMode(false);
             input.setFocusLostBehavior(JFormattedTextField.PERSIST);
             input.setToolTipText("Maximum inactivity setting in seconds (minimum: " + WarningThresholds.MIN_SECONDS
-                + ", default: " + WarningThresholdDefaults.seconds(encounter) + ")");
+                + ", default: " + Encounters.defaultSeconds(encounter) + ")");
             input.addActionListener(e -> commit());
             input.addFocusListener(new FocusAdapter() {
                 @Override public void focusLost(FocusEvent e) { commit(); }
@@ -267,7 +266,7 @@ public final class WarningThresholdPanel extends PluginPanel {
             reset.setBorderPainted(false);
             reset.setContentAreaFilled(false);
             reset.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
-            reset.setToolTipText("Reset to " + WarningThresholdDefaults.seconds(encounter) + " seconds");
+            reset.setToolTipText("Reset to " + Encounters.defaultSeconds(encounter) + " seconds");
             reset.addActionListener(e -> resetToDefault());
             editor.add(reset, BorderLayout.EAST);
             return editor;
@@ -281,7 +280,7 @@ public final class WarningThresholdPanel extends PluginPanel {
 
         private void resetToDefault() {
             if (!ensureCurrentProfile()) return;
-            spinner.setValue(WarningThresholdDefaults.seconds(encounter));
+            spinner.setValue(Encounters.defaultSeconds(encounter));
             input.setValue(spinner.getValue());
         }
 

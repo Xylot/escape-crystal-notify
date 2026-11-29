@@ -3,12 +3,13 @@ package com.escapecrystalnotify.entrance;
 import lombok.Getter;
 import net.runelite.api.coords.WorldPoint;
 
+/** An entrance definition matched to the object or NPC that spawned, with where and as what it first appeared. */
 @Getter
 public class LocatedEntrance {
-    public EntranceTarget target;
-    public EntranceDefinition definition;
-    public WorldPoint initialWorldPoint;
-    public int initialTargetId;
+    private final EntranceTarget target;
+    private final EntranceDefinition definition;
+    private final WorldPoint initialWorldPoint;
+    private final int initialTargetId;
 
 
     public LocatedEntrance(EntranceTarget target, EntranceDefinition definition, WorldPoint initialWorldPoint, int initialTargetId) {

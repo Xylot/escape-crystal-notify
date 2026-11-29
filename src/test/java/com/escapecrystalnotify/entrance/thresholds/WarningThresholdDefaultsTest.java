@@ -18,9 +18,9 @@ public class WarningThresholdDefaultsTest {
             saved::get, (key, value) -> saved.put(key, value.toString()), () -> saved);
         for (RegionDefinition region : RegionDefinition.values()) {
             if (!Encounters.supported(region)) continue;
-            int expected = WarningThresholdDefaults.seconds(region);
+            int expected = Encounters.defaultSeconds(region);
             assertTrue(region.name(), expected >= WarningThresholds.MIN_SECONDS);
-            assertEquals(expected, WarningThresholdDefaults.seconds(
+            assertEquals(expected, Encounters.defaultSeconds(
                 Encounters.canonical(region)));
             saved.clear();
             assertEquals(expected, thresholds.get(region));
@@ -33,7 +33,7 @@ public class WarningThresholdDefaultsTest {
             assertEquals(override, thresholds.get(region));
             for (RegionDefinition other : Encounters.all()) {
                 if (other == Encounters.canonical(region)) continue;
-                assertEquals(WarningThresholdDefaults.seconds(other), thresholds.get(other));
+                assertEquals(Encounters.defaultSeconds(other), thresholds.get(other));
             }
         }
     }
@@ -53,7 +53,7 @@ public class WarningThresholdDefaultsTest {
                     Container row = (Container) rows.get(WarningThresholds.key(region));
                     JSpinner spinner = find(row, JSpinner.class);
                     JButton reset = findReset(row);
-                    int expected = WarningThresholdDefaults.seconds(region);
+                    int expected = Encounters.defaultSeconds(region);
                     assertEquals(expected, spinner.getValue());
                     JFormattedTextField input = ((JSpinner.NumberEditor) spinner.getEditor()).getTextField();
                     assertTrue(input.getToolTipText().contains("default: " + expected + ")"));

@@ -3,6 +3,7 @@ package com.escapecrystalnotify.location.monitors;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
+import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionChunkExclusions;
@@ -110,7 +111,7 @@ public class LocationMonitor
 		this.currentWorldPoint = WorldPoint.fromLocalInstance(client, client.getLocalPlayer().getLocalLocation());
 		this.currentRegionId = this.currentWorldPoint.getRegionID();
 		this.currentPlaneId = this.currentWorldPoint.getPlane();
-		this.currentChunkId = computeChunkIdFromWorldPoint(this.currentWorldPoint);
+		this.currentChunkId = LocatedEntrance.computeChunkIdFromWorldPoint(this.currentWorldPoint);
 		this.currentPlayer = client.getLocalPlayer();
 
 		if (this.currentPlayer != null)
@@ -210,13 +211,5 @@ public class LocationMonitor
 	public boolean isTeleportDisabledPanelEnabled()
 	{
 		return this.atTeleportDisabledRegion && config.displayTeleportDisabled();
-	}
-
-	public static int computeChunkIdFromWorldPoint(WorldPoint worldPoint)
-	{
-		final int currentChunkX = worldPoint.getX() >> 3;
-		final int currentChunkY = worldPoint.getY() >> 3;
-
-		return (currentChunkX << 11) | currentChunkY;
 	}
 }

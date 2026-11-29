@@ -29,7 +29,7 @@ public enum RegionDefinition {
     BOSS_SHELLBANE_GRYPHON_ENTRANCE("Shellbane Gryphon Entrance", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, null, EntranceTargetType.GAME_OBJECT, 58439), false, 12582),
     BOSS_MAGGOT_KING("Maggot King", RegionType.BOSSES, RegionDeathType.UNSAFE, 11645),
     BOSS_MAGGOT_KING_ENTRANCE("Maggot King Entrance", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(685013), EntranceTargetType.GAME_OBJECT, ObjectID.DARKWOOD_TREE_DOORWAY01_4X3), List.of(685013), 10618),
-    BOSS_MAD_ANGEL("Mad Angel", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.WESTWARD, List.of(649492, 649493), EntranceTargetType.GAME_OBJECT, 62250), 10018),
+    BOSS_MAD_ANGEL("Mad Angel", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(649492, 649493), EntranceTargetType.GAME_OBJECT, 62250).withDirection(EntranceDirection.WESTWARD), 10018),
     BOSS_ABYSSAL_SIRE("Abyssal Sire", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.PRIORITIZED_WITH_HIGHLIGHT, List.of(774740, 774742, 780884, 780886), EntranceTargetType.GAME_OBJECT, ObjectID.NEXUS_EYE_YELLOW_MIDDLE, ObjectID.NEXUS_EYE_YELLOW_LEFT, ObjectID.NEXUS_EYE_YELLOW_RIGHT, ObjectID.NEXUS_EYE_GREEN_MIDDLE, ObjectID.NEXUS_EYE_GREEN_LEFT, ObjectID.NEXUS_EYE_GREEN_RIGHT), 11851, 11850, 12106, 12363, 12362),
     BOSS_AMOXLIATL("Amoxliatl", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(410803, 410804), EntranceTargetType.GAME_OBJECT, ObjectID.VMQ3_RUINS_DOOR_MULTI), 5446, 6294, 6550),
     BOSS_ARAXXOR("Araxxor", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(935114, 935115, 937162, 937163), EntranceTargetType.GAME_OBJECT, ObjectID.ARAXXOR_BOSS_TUNNEL_MULTI), 14489, 14745),
@@ -39,59 +39,59 @@ public enum RegionDefinition {
     BOSS_BRYOPHYTA_ENTRANCE("Bryophyta Entrance", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(812245), EntranceTargetType.GAME_OBJECT, ObjectID.GB_MOSS_DOOR_IN), List.of(812245), 12698),
     BOSS_CALVARION("Calvar'ion", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.PRIORITIZED_WITH_HIGHLIGHT, List.of(813516), EntranceTargetType.GAME_OBJECT, ObjectID.WILD_VETION_SINGLES_ENTRANCE01), 7604, 12601),
     BOSS_CERBERUS("Cerberus", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(329884, 333982, 340124), EntranceTargetType.GAME_OBJECT, ObjectID.HELLHOUND_WINCH), 4883, 5139, 5140, 5395),
-    BOSS_COMMANDER_ZILYANA("Commander Zilyana", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.WESTWARD_INCLUSIVE, List.of(744082), EntranceTargetType.GAME_OBJECT, ObjectID.GODWARS_DUNGEON_DOOR_SARADOMIN), 11601, 11602, 11858),
-    BOSS_CORP("Corporeal Beast", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.EASTWARD, List.of(760339, 760340), EntranceTargetType.GAME_OBJECT, ObjectID.CORP_BEAST_ENTRANCE), 11842, 11844),
+    BOSS_COMMANDER_ZILYANA("Commander Zilyana", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(744082), EntranceTargetType.GAME_OBJECT, ObjectID.GODWARS_DUNGEON_DOOR_SARADOMIN).withDirection(EntranceDirection.WESTWARD_INCLUSIVE), 11601, 11602, 11858),
+    BOSS_CORP("Corporeal Beast", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(760339, 760340), EntranceTargetType.GAME_OBJECT, ObjectID.CORP_BEAST_ENTRANCE).withDirection(EntranceDirection.EASTWARD), 11842, 11844),
     BOSS_CRAZY_ARCHAEOLOGIST("Crazy Archaeologist", RegionType.BOSSES, RegionDeathType.UNSAFE, 11833),
-    BOSS_DERANGED_ARCHAEOLOGIST("Deranged Archaeologist", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.SOUTHWARD, List.of(942544), EntranceTargetType.GAME_OBJECT, ObjectID.FOSSIL_FLORA_SWAMP_FALLEN_TRUNK), 14650, 14649),
+    BOSS_DERANGED_ARCHAEOLOGIST("Deranged Archaeologist", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(942544), EntranceTargetType.GAME_OBJECT, ObjectID.FOSSIL_FLORA_SWAMP_FALLEN_TRUNK).withDirection(EntranceDirection.SOUTHWARD), 14650, 14649),
     BOSS_DKS("Dagannoth Kings", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(487969), EntranceTargetType.GAME_OBJECT, ObjectID.DAGEXP_BOSSROOMLADDER_DOWN), 7492, 11588, 11589),
-    BOSS_DOOM_OF_MOKHAIOTL("Doom of Mokhaiotl", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(335018, 337066), false, true, EntranceTargetType.GAME_OBJECT, ObjectID.DOM_ENTRANCE), 5268, 5269, 13668, 14180),
-    BOSS_DUKE_SUCELLUS("Duke Sucellus", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.NORTHWARD, List.of(776996), EntranceTargetType.GAME_OBJECT, ObjectID.DT2_GHORROCK_GATE_BOSS), 12132),
+    BOSS_DOOM_OF_MOKHAIOTL("Doom of Mokhaiotl", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(335018, 337066), EntranceTargetType.GAME_OBJECT, ObjectID.DOM_ENTRANCE).withLogoutBug(), 5268, 5269, 13668, 14180),
+    BOSS_DUKE_SUCELLUS("Duke Sucellus", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(776996), EntranceTargetType.GAME_OBJECT, ObjectID.DT2_GHORROCK_GATE_BOSS).withDirection(EntranceDirection.NORTHWARD), 12132),
     BOSS_GAUNTLET_LOBBY("The Gauntlet Lobby", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(776958), EntranceTargetType.GAME_OBJECT, ObjectID.GAUNTLET_ENTRANCE_HM_ENABLED, ObjectID.GAUNTLET_ENTRANCE), 12127),
     BOSS_GAUNTLET("The Gauntlet", RegionType.BOSSES, RegionDeathType.UNSAFE, 7512),
     BOSS_CORRUPTED_GAUNTLET("Corrupted Gauntlet", RegionType.BOSSES, RegionDeathType.UNSAFE, 7768),
     BOSS_FORTIS_COLOSSEUM("Fortis Colosseum", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(464036), EntranceTargetType.GAME_OBJECT, ObjectID.COLOSSEUM_ENTRANCE), 7216, 7316),
-    BOSS_GENERAL_GRAARDOR("General Graardor", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.EASTWARD_INCLUSIVE, List.of(731805), EntranceTargetType.GAME_OBJECT, ObjectID.GODWARS_DUNGEON_DOOR_BANDOS), 11347),
+    BOSS_GENERAL_GRAARDOR("General Graardor", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(731805), EntranceTargetType.GAME_OBJECT, ObjectID.GODWARS_DUNGEON_DOOR_BANDOS).withDirection(EntranceDirection.EASTWARD_INCLUSIVE), 11347),
     BOSS_GIANT_MOLE("Giant Mole", RegionType.BOSSES, RegionDeathType.UNSAFE, 6993, 6992),
-    BOSS_GROTESQUE_GUARDIANS("Grotesque Guardians", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(876986, 876987), EntrancePlane.SECOND_FLOOR, EntranceTargetType.GAME_OBJECT, ObjectID.SLAYER_ROOF_ENTRANCE_UNLOCKED, ObjectID.SLAYER_ROOF_ENTRANCE), 6727, 13623),
+    BOSS_GROTESQUE_GUARDIANS("Grotesque Guardians", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(876986, 876987), EntranceTargetType.GAME_OBJECT, ObjectID.SLAYER_ROOF_ENTRANCE_UNLOCKED, ObjectID.SLAYER_ROOF_ENTRANCE).onPlane(EntrancePlane.SECOND_FLOOR), 6727, 13623),
     BOSS_HESPORI("Hespori", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(318700, 318701, 320748, 320749), EntranceTargetType.GAME_OBJECT, ObjectID.HESPORI_PLANT_FULLYGROWN, ObjectID.HESPORI_PATCH), 5021),
-    BOSS_HUEYCOATL("The Hueycoatl", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.SOUTHWARD, List.of(389530, 391578), EntranceTargetType.GAME_OBJECT, ObjectID.HUEY_FIGHT_ENTRANCE_OUTAREA, ObjectID.HUEY_FIGHT_ENTRANCE), List.of(383384, 383385, 383386, 383387, 383388, 385432, 385433, 385434, 385435, 385436, 387480, 387481, 387482, 387483, 387484, 389528, 389529, 389530, 389531, 389532, 391576, 391577, 391578, 391579, 391580), 5939),
-    BOSS_HYDRA("Alchemical Hydra", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.EASTWARD, null, EntranceTargetType.GAME_OBJECT, ObjectID.KARUULM_HYDRA_ROOM_DOOR, ObjectID.KARUULM_HYDRA_ROOM_DOOR_M), 5536),
+    BOSS_HUEYCOATL("The Hueycoatl", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(389530, 391578), EntranceTargetType.GAME_OBJECT, ObjectID.HUEY_FIGHT_ENTRANCE_OUTAREA, ObjectID.HUEY_FIGHT_ENTRANCE).withDirection(EntranceDirection.SOUTHWARD), List.of(383384, 383385, 383386, 383387, 383388, 385432, 385433, 385434, 385435, 385436, 387480, 387481, 387482, 387483, 387484, 389528, 389529, 389530, 389531, 389532, 391576, 391577, 391578, 391579, 391580), 5939),
+    BOSS_HYDRA("Alchemical Hydra", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, null, EntranceTargetType.GAME_OBJECT, ObjectID.KARUULM_HYDRA_ROOM_DOOR, ObjectID.KARUULM_HYDRA_ROOM_DOOR_M).withDirection(EntranceDirection.EASTWARD), 5536),
     BOSS_INFERNO("The Inferno", RegionType.BOSSES, RegionDeathType.UNSAFE_HCGIM, 9043),
     BOSS_INFERNO_ENTRANCE("The Inferno Entrance", RegionType.BOSSES, RegionDeathType.UNSAFE_HCGIM, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(637567, 637568, 637569, 639615, 639616, 639617), EntranceTargetType.GAME_OBJECT, ObjectID.INFERNO_ENTRANCE_OP, ObjectID.INFERNO_ENTRANCE), 9807, 9808, 10063, 10064),
     BOSS_KING_BLACK_DRAGON("King Black Dragon", RegionType.BOSSES, RegionDeathType.UNSAFE, 9033, 12448),
     BOSS_KING_BLACK_DRAGON_ENTRANCE("King Black Dragon Entrance", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.PRIORITIZED_WITH_HIGHLIGHT, List.of(785665), EntranceTargetType.GAME_OBJECT, ObjectID.DRAGONKINGINLEVER), List.of(785665, 785666), 12192),
     BOSS_KQ("Kalphite Queen", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(898211), EntranceTargetType.GAME_OBJECT, ObjectID.KALPHITE_CHAMBER_ENTRANCE_UPDATE, ObjectID.KALPHITE_CHAMBER_ENTRANCE_WITHROPE_NORMAL), 13972),
-    BOSS_KRAKEN("Kraken", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.NORTHWARD, List.of(584932), EntranceTargetType.GAME_OBJECT, ObjectID.SLAYER_CAVE_KRAKEN_BOSS_ENTRANCE), 9116),
-    BOSS_KREEARRA("Kree'arra", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.NORTHWARD_INCLUSIVE, List.of(725653), EntranceTargetType.GAME_OBJECT, ObjectID.GODWARS_DUNGEON_DOOR_ARMADYL), 11346),
-    BOSS_KRIL_TSUTSAROTH("K'ril Tsutsaroth", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.SOUTHWARD_INCLUSIVE, List.of(748186), EntranceTargetType.GAME_OBJECT, ObjectID.GODWARS_DUNGEON_DOOR_ZAMORAK), 11603),
+    BOSS_KRAKEN("Kraken", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(584932), EntranceTargetType.GAME_OBJECT, ObjectID.SLAYER_CAVE_KRAKEN_BOSS_ENTRANCE).withDirection(EntranceDirection.NORTHWARD), 9116),
+    BOSS_KREEARRA("Kree'arra", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(725653), EntranceTargetType.GAME_OBJECT, ObjectID.GODWARS_DUNGEON_DOOR_ARMADYL).withDirection(EntranceDirection.NORTHWARD_INCLUSIVE), 11346),
+    BOSS_KRIL_TSUTSAROTH("K'ril Tsutsaroth", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(748186), EntranceTargetType.GAME_OBJECT, ObjectID.GODWARS_DUNGEON_DOOR_ZAMORAK).withDirection(EntranceDirection.SOUTHWARD_INCLUSIVE), 11603),
     BOSS_MIMIC("The Mimic", RegionType.BOSSES, RegionDeathType.UNSAFE, 10819),
-    BOSS_MIMIC_ENTRANCE("The Mimic Entrance", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(420286), EntrancePlane.FIRST_FLOOR, EntranceTargetType.GAME_OBJECT, ObjectID.TRAIL_MIMIC_ENABLER), false, List.of(420286), 6455),
-    BOSS_MYSTERIOUS_FIGURE("Mysterious Figure", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, null, true, EntranceTargetType.GAME_OBJECT, ObjectID.DT2_HIDEOUT_ALTAR_OP), 12432),
-    BOSS_NEX("Nex", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.EASTWARD, List.of(744074), EntranceTargetType.GAME_OBJECT, ObjectID.NEX_FIGHT_BARRIER, ObjectID.NEX_FIGHT_BARRIER_BUSY), 11344, 11345, 11600, 11601),
+    BOSS_MIMIC_ENTRANCE("The Mimic Entrance", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(420286), EntranceTargetType.GAME_OBJECT, ObjectID.TRAIL_MIMIC_ENABLER).onPlane(EntrancePlane.FIRST_FLOOR), false, List.of(420286), 6455),
+    BOSS_MYSTERIOUS_FIGURE("Mysterious Figure", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, null, EntranceTargetType.GAME_OBJECT, ObjectID.DT2_HIDEOUT_ALTAR_OP).withCrystalDisabled(), 12432),
+    BOSS_NEX("Nex", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(744074), EntranceTargetType.GAME_OBJECT, ObjectID.NEX_FIGHT_BARRIER, ObjectID.NEX_FIGHT_BARRIER_BUSY).withDirection(EntranceDirection.EASTWARD), 11344, 11345, 11600, 11601),
     BOSS_NIGHTMARE("Nightmare of Ashihama", RegionType.BOSSES, RegionDeathType.UNSAFE, 15515),
     BOSS_NIGHTMARE_ENTRANCE("Nightmare of Ashihama Entrance", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(974019, 974020, 974022, 976067, 976068, 976070), EntranceTargetType.ANY, NpcID.NIGHTMARE_ENTRY_READY, NpcID.NIGHTMARE_ENTRY_OPEN, NpcID.NIGHTMARE_ENTRY_CLOSED_01, NpcID.NIGHTMARE_ENTRY_CLOSED_02, NpcID.NIGHTMARE_ENTRY_CLOSED_03, ObjectID.NIGHTMARE_CHALLENGE_PORTAL), 15256),
     BOSS_OBOR("Obor", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(791757), EntranceTargetType.GAME_OBJECT, ObjectID.HILLGIANT_BOSS_ENTRANCE_R, ObjectID.HILLGIANT_BOSS_ENTRANCE_L), 12441),
-    BOSS_PERILOUS_MOONS("Perilous Moons", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(361652, 369847, 375988), EntrancePlane.GROUND, EntranceTargetType.GAME_OBJECT, ObjectID.PMOON_ENTRY_STATUE_BLOOD, ObjectID.PMOON_ENTRY_STATUE_BLUE, ObjectID.PMOON_ENTRY_STATUE_ECLIPSE), 5525, 5526, 5527, 5528, 5782, 5783, 6037, 6038, 6039),
+    BOSS_PERILOUS_MOONS("Perilous Moons", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(361652, 369847, 375988), EntranceTargetType.GAME_OBJECT, ObjectID.PMOON_ENTRY_STATUE_BLOOD, ObjectID.PMOON_ENTRY_STATUE_BLUE, ObjectID.PMOON_ENTRY_STATUE_ECLIPSE).onPlane(EntrancePlane.GROUND), 5525, 5526, 5527, 5528, 5782, 5783, 6037, 6038, 6039),
     BOSS_PHANTOM_MUSPAH("Phantom Muspah", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(744713), EntranceTargetType.GAME_OBJECT, ObjectID.GHORROCK_DUNGEON_CAVE_ENTRY), 11330, 11681),
     BOSS_PRIFDDINAS_RABBIT("Prifddinas Rabbit", RegionType.BOSSES, RegionDeathType.UNSAFE, 13252),
     BOSS_PRIFDDINAS_RABBIT_ENTRANCE("Prifddinas Rabbit Entrance", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(580011), EntranceTargetType.GAME_OBJECT, ObjectID.PRIF_RABBIT_CAVE_ENTRANCE), false, List.of(577962, 577963, 580011), 9013),
     BOSS_ROYAL_TITANS("Royal Titans", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(754860), EntranceTargetType.GAME_OBJECT, ObjectID.ROYAL_TITANS_ENTRANCE), 11669, 11925),
-    BOSS_SARACHNIS("Sarachnis", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.SOUTHWARD, List.of(472279), EntranceTargetType.GAME_OBJECT, ObjectID.HOSDUN_SARACHNIS_ENTRANCE), 7322),
-    BOSS_SCURRIUS("Scurrius", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.EASTWARD, List.of(840913), EntranceTargetType.GAME_OBJECT, ObjectID.RAT_BOSS_ENTRANCE), 13210),
+    BOSS_SARACHNIS("Sarachnis", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(472279), EntranceTargetType.GAME_OBJECT, ObjectID.HOSDUN_SARACHNIS_ENTRANCE).withDirection(EntranceDirection.SOUTHWARD), 7322),
+    BOSS_SCURRIUS("Scurrius", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(840913), EntranceTargetType.GAME_OBJECT, ObjectID.RAT_BOSS_ENTRANCE).withDirection(EntranceDirection.EASTWARD), 13210),
     BOSS_SKOTIZO("Skotizo", RegionType.BOSSES, RegionDeathType.UNSAFE, 9048),
     BOSS_SPINDEL("Spindel", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.PRIORITIZED_WITH_HIGHLIGHT, List.of(815572), EntranceTargetType.GAME_OBJECT, ObjectID.WILD_VENENATIS_SINGLES_ENTRANCE01), 6580, 12602),
-    BOSS_SMOKE_DEVIL("Thermonuclear smoke devil", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.PRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.WESTWARD, List.of(609437), EntranceTargetType.GAME_OBJECT, ObjectID.SLAYER_CAVE_SMOKEDEVIL_BOSS_ENTRANCE), 9363, 9619),
+    BOSS_SMOKE_DEVIL("Thermonuclear smoke devil", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.PRIORITIZED_WITH_HIGHLIGHT, List.of(609437), EntranceTargetType.GAME_OBJECT, ObjectID.SLAYER_CAVE_SMOKEDEVIL_BOSS_ENTRANCE).withDirection(EntranceDirection.WESTWARD), 9363, 9619),
     BOSS_THE_LEVIATHAN("The Leviathan", RegionType.BOSSES, RegionDeathType.UNSAFE, 8291),
-    BOSS_THE_LEVIATHAN_ENTRANCE("The Leviathan Entrance", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(529188), false, true, EntranceTargetType.GAME_OBJECT, ObjectID.DT2_SCAR_BOAT_CAMP), 8292),
+    BOSS_THE_LEVIATHAN_ENTRANCE("The Leviathan Entrance", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(529188), EntranceTargetType.GAME_OBJECT, ObjectID.DT2_SCAR_BOAT_CAMP).withLogoutBug(), 8292),
     BOSS_THE_WHISPERER("The Whisperer", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, null, EntranceTargetType.NPC, NpcID.WHISPERER_SPAWN), 10595),
     BOSS_TZHAAR_FIGHT_CAVES("Tzhaar Fight Caves", RegionType.BOSSES, RegionDeathType.UNSAFE_HCGIM, 9551),
-    BOSS_TZHAAR_FIGHT_CAVES_ENTRANCE("Tzhaar Fight Caves Entrance", RegionType.BOSSES, RegionDeathType.UNSAFE_HCGIM, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(623237), true, EntranceTargetType.GAME_OBJECT, ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE), 9808),
+    BOSS_TZHAAR_FIGHT_CAVES_ENTRANCE("Tzhaar Fight Caves Entrance", RegionType.BOSSES, RegionDeathType.UNSAFE_HCGIM, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(623237), EntranceTargetType.GAME_OBJECT, ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE).withCrystalDisabled(), 9808),
     BOSS_VARDORVIS("Vardorvis", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(285100), EntranceTargetType.GAME_OBJECT, ObjectID.DT2_STRANGLEWOOD_BOSS_ENTRY_OP, ObjectID.DT2_STRANGLEWOOD_BOSS_ENTRY), 4405, 4661),
-    BOSS_VORKATH("Vorkath", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.NORTHWARD, List.of(582138), EntranceTargetType.GAME_OBJECT, ObjectID.UNGAEL_CRATER_ENTRANCE), 9023),
+    BOSS_VORKATH("Vorkath", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(582138), EntranceTargetType.GAME_OBJECT, ObjectID.UNGAEL_CRATER_ENTRANCE).withDirection(EntranceDirection.NORTHWARD), 9023),
     BOSS_WINTERTODT("Wintertodt", RegionType.BOSSES, RegionDeathType.UNSAFE, 6462),
     BOSS_WINTERTODT_ENTRANCE("Wintertodt Entrance", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.PRIORITIZED_WITH_HIGHLIGHT, List.of(416239, 418287), EntranceTargetType.GAME_OBJECT, ObjectID.WINT_DOOR), List.of(416238, 416239, 418287, 418287), 6461),
     BOSS_YAMA("Yama", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(367851, 367852, 369899, 369900, 384237), EntranceTargetType.NPC, NpcID.YAMA_THRONE_OCCUPIED, NpcID.VOICE_OF_YAMA_3OP), 5789, 6045),
-    BOSS_ZALCANO("Zalcano", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, EntranceDirection.SOUTHWARD, List.of(776949), EntranceTargetType.GAME_OBJECT, ObjectID.ZALCANO_BARRIER), 12126),
+    BOSS_ZALCANO("Zalcano", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(776949), EntranceTargetType.GAME_OBJECT, ObjectID.ZALCANO_BARRIER).withDirection(EntranceDirection.SOUTHWARD), 12126),
     BOSS_ZULRAH("Zulrah", RegionType.BOSSES, RegionDeathType.UNSAFE, 9007, 9008),
     BOSS_ZULRAH_ENTRANCE("Zulrah Entrance", RegionType.BOSSES, RegionDeathType.UNSAFE, new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, List.of(565630, 567678), EntranceTargetType.GAME_OBJECT, ObjectID.SNAKEBOSS_BOAT, ObjectID.SNAKEBOSS_BOAT_2OPS), List.of(561533, 561534, 563581, 563582, 565630, 567678),8751),
     DUNGEON_ANCIENT_CAVERN("Ancient Cavern", RegionType.DUNGEONS, RegionDeathType.UNSAFE, 6483, 6995),
@@ -207,60 +207,41 @@ public enum RegionDefinition {
 
     private static final Map<Integer, RegionDefinition[]> ENTRANCES_BY_ID = buildEntranceIndex();
 
+    // Shorthands for the table above; they all fill in the full constructor at the end.
     RegionDefinition(String regionName, RegionType regionType, RegionDeathType regionDeathType, int... regionIds) {
-        this.regionName = regionName;
-        this.regionType = regionType;
-        this.regionDeathType = regionDeathType;
-        this.regionEntrance = null;
-        this.questNotCompleted = null;
-        this.regionIds = regionIds;
-        this.chunkIds = null;
-        this.notifyRegion = true;
-    }
-
-    RegionDefinition(String regionName, RegionType regionType, RegionDeathType regionDeathType, List<Integer> chunkIds, int... regionIds) {
-        this.regionName = regionName;
-        this.regionType = regionType;
-        this.regionDeathType = regionDeathType;
-        this.regionEntrance = null;
-        this.questNotCompleted = null;
-        this.regionIds = regionIds;
-        this.chunkIds = chunkIds;
-        this.notifyRegion = true;
-    }
-
-    RegionDefinition(String regionName, RegionType regionType, RegionDeathType regionDeathType, EntranceDefinition regionEntrance, int... regionIds) {
-        this(regionName, regionType, regionDeathType, regionEntrance, true, regionIds);
-    }
-
-    RegionDefinition(String regionName, RegionType regionType, RegionDeathType regionDeathType, EntranceDefinition regionEntrance, boolean notifyRegion, int... regionIds) {
-        this(regionName, regionType, regionDeathType, regionEntrance, notifyRegion, null, regionIds);
-    }
-
-    RegionDefinition(String regionName, RegionType regionType, RegionDeathType regionDeathType, EntranceDefinition regionEntrance, List<Integer> chunkIds, int... regionIds) {
-        this(regionName, regionType, regionDeathType, regionEntrance, true, chunkIds, regionIds);
-    }
-
-    RegionDefinition(String regionName, RegionType regionType, RegionDeathType regionDeathType, EntranceDefinition regionEntrance, boolean notifyRegion, List<Integer> chunkIds, int... regionIds) {
-        this.regionName = regionName;
-        this.regionType = regionType;
-        this.regionDeathType = regionDeathType;
-        this.regionEntrance = regionEntrance;
-        this.questNotCompleted = null;
-        this.regionIds = regionIds;
-        this.chunkIds = chunkIds;
-        this.notifyRegion = notifyRegion;
+        this(regionName, regionType, regionDeathType, null, null, true, null, regionIds);
     }
 
     RegionDefinition(String regionName, RegionType regionType, RegionDeathType regionDeathType, Quest questNotCompleted, int... regionIds) {
+        this(regionName, regionType, regionDeathType, questNotCompleted, null, true, null, regionIds);
+    }
+
+    RegionDefinition(String regionName, RegionType regionType, RegionDeathType regionDeathType, EntranceDefinition regionEntrance, int... regionIds) {
+        this(regionName, regionType, regionDeathType, null, regionEntrance, true, null, regionIds);
+    }
+
+    RegionDefinition(String regionName, RegionType regionType, RegionDeathType regionDeathType, EntranceDefinition regionEntrance, boolean notifyRegion, int... regionIds) {
+        this(regionName, regionType, regionDeathType, null, regionEntrance, notifyRegion, null, regionIds);
+    }
+
+    RegionDefinition(String regionName, RegionType regionType, RegionDeathType regionDeathType, EntranceDefinition regionEntrance, List<Integer> chunkIds, int... regionIds) {
+        this(regionName, regionType, regionDeathType, null, regionEntrance, true, chunkIds, regionIds);
+    }
+
+    RegionDefinition(String regionName, RegionType regionType, RegionDeathType regionDeathType, EntranceDefinition regionEntrance, boolean notifyRegion, List<Integer> chunkIds, int... regionIds) {
+        this(regionName, regionType, regionDeathType, null, regionEntrance, notifyRegion, chunkIds, regionIds);
+    }
+
+    RegionDefinition(String regionName, RegionType regionType, RegionDeathType regionDeathType, Quest questNotCompleted,
+        EntranceDefinition regionEntrance, boolean notifyRegion, List<Integer> chunkIds, int... regionIds) {
         this.regionName = regionName;
         this.regionType = regionType;
         this.regionDeathType = regionDeathType;
-        this.regionEntrance = null;
         this.questNotCompleted = questNotCompleted;
+        this.regionEntrance = regionEntrance;
+        this.notifyRegion = notifyRegion;
+        this.chunkIds = chunkIds;
         this.regionIds = regionIds;
-        this.chunkIds = null;
-        this.notifyRegion = true;
     }
 
     public static List<Integer> getAllRegionIds() {

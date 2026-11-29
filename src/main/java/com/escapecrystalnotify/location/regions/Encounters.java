@@ -1,8 +1,8 @@
 package com.escapecrystalnotify.location.regions;
 
 import com.escapecrystalnotify.entrance.EntranceDefinition;
-import java.util.Arrays;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -11,12 +11,85 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import net.runelite.api.gameval.ItemID;
 
-/** Panel metadata only; entrance detection continues to use the existing region definitions. */
+import static com.escapecrystalnotify.location.regions.RegionDefinition.*;
+
+/**
+ * The bosses and raids the side panel lists, each with its icon and default maximum crystal setting.
+ * Entrance detection uses the region table directly; this only groups its regions into encounters.
+ */
 public final class Encounters {
+    /** Used when an encounter has not chosen its own default. */
+    public static final int DEFAULT_SECONDS = 4;
+
+    private static final Map<RegionDefinition, Encounter> ENCOUNTERS = new EnumMap<>(RegionDefinition.class);
+    /** Each region that belongs to an encounter listed under another region, such as its entrance or lobby. */
+    private static final Map<RegionDefinition, RegionDefinition> PARTS = new EnumMap<>(RegionDefinition.class);
+    static {
+        // Encounter, side panel icon, default maximum crystal setting in seconds, then the other regions it covers.
+        add(BOSS_ABYSSAL_SIRE, ItemID.ABYSSALSIRE_PET, 2);
+        add(BOSS_AMOXLIATL, ItemID.AMOXLIATLPET, 4);
+        add(BOSS_ARAXXOR, ItemID.ARAXXORPET, 2);
+        add(BOSS_ARTIO, ItemID.CALLISTO_PET, 2);
+        add(BOSS_BARROWS, ItemID.BARROWS_DHAROK_HEAD, 5);
+        add(BOSS_BRUTUS, ItemID.COWBOSSPET, 5);
+        add(BOSS_BRYOPHYTA, ItemID.GB_MOSS_ESSENCE, 4, BOSS_BRYOPHYTA_ENTRANCE);
+        add(BOSS_CALVARION, ItemID.VETION_PET, 2);
+        add(BOSS_CERBERUS, ItemID.HELL_PET, 2);
+        add(BOSS_COMMANDER_ZILYANA, ItemID.SARADOMINPET, 2);
+        add(BOSS_CORP, ItemID.COREPET, 2);
+        add(BOSS_CRAZY_ARCHAEOLOGIST, ItemID.FEDORA, 2);
+        add(BOSS_DERANGED_ARCHAEOLOGIST, ItemID.FEDORA, 2);
+        add(BOSS_DKS, ItemID.REXPET, 2);
+        add(BOSS_DOOM_OF_MOKHAIOTL, ItemID.DOMPET, 2);
+        add(BOSS_DUKE_SUCELLUS, ItemID.DUKESUCELLUSPET, 2);
+        add(BOSS_FORTIS_COLOSSEUM, ItemID.SOLHEREDITPET, 2);
+        add(BOSS_GAUNTLET, ItemID.GAUNTLETPET, 2, BOSS_GAUNTLET_LOBBY, BOSS_CORRUPTED_GAUNTLET);
+        add(BOSS_GENERAL_GRAARDOR, ItemID.BANDOSPET, 2);
+        add(BOSS_GIANT_MOLE, ItemID.MOLEPET, 4);
+        add(BOSS_GROTESQUE_GUARDIANS, ItemID.DAWNPET, 2);
+        add(BOSS_HESPORI, ItemID.HESPORI_SEED, 4);
+        add(BOSS_HUEYCOATL, ItemID.HUEYPET, 4);
+        add(BOSS_HYDRA, ItemID.HYDRAPET, 2);
+        add(BOSS_INFERNO, ItemID.INFERNOPET, 2, BOSS_INFERNO_ENTRANCE);
+        add(BOSS_KING_BLACK_DRAGON, ItemID.KBDPET, 2, BOSS_KING_BLACK_DRAGON_ENTRANCE);
+        add(BOSS_KQ, ItemID.KQPET_WALKING, 2);
+        add(BOSS_KRAKEN, ItemID.KRAKENPET, 4);
+        add(BOSS_KREEARRA, ItemID.ARMADYLPET, 2);
+        add(BOSS_KRIL_TSUTSAROTH, ItemID.ZAMORAKPET, 2);
+        add(BOSS_MAD_ANGEL, ItemID.MADANGELPET, 2);
+        add(BOSS_MAGGOT_KING, ItemID.MAGGOTKINGPET, 2, BOSS_MAGGOT_KING_ENTRANCE);
+        add(BOSS_MIMIC, ItemID.TRAIL_MIMIC_CASKET, 2, BOSS_MIMIC_ENTRANCE);
+        add(BOSS_MYSTERIOUS_FIGURE, ItemID.ANCIENT_ICON, 2);
+        add(BOSS_NEX, ItemID.NEXPET, 2);
+        add(BOSS_NIGHTMARE, ItemID.NIGHTMAREPET, 2, BOSS_NIGHTMARE_ENTRANCE);
+        add(BOSS_OBOR, ItemID.HILLGIANT_BOSS_CLUB, 4);
+        add(BOSS_PERILOUS_MOONS, ItemID.DUAL_MACUAHUITL, 3);
+        add(BOSS_PHANTOM_MUSPAH, ItemID.MUSPAHPET, 2);
+        add(BOSS_PRIFDDINAS_RABBIT, ItemID.HUNTING_RABBIT_FOOT, 2, BOSS_PRIFDDINAS_RABBIT_ENTRANCE);
+        add(BOSS_ROYAL_TITANS, ItemID.RTBRANDAPET, 3);
+        add(BOSS_SARACHNIS, ItemID.SARACHNISPET, 3);
+        add(BOSS_SCURRIUS, ItemID.SCURRIUSPET, 4);
+        add(BOSS_SHELLBANE_GRYPHON, ItemID.GRYPHONBOSSPET, 3, BOSS_SHELLBANE_GRYPHON_ENTRANCE);
+        add(BOSS_SKOTIZO, ItemID.SKOTIZOPET, 2);
+        add(BOSS_SMOKE_DEVIL, ItemID.SMOKEPET, 4);
+        add(BOSS_SPINDEL, ItemID.VENENATIS_PET, 2);
+        add(BOSS_THE_LEVIATHAN, ItemID.LEVIATHANPET, 2, BOSS_THE_LEVIATHAN_ENTRANCE);
+        add(BOSS_THE_WHISPERER, ItemID.WHISPERERPET, 2);
+        add(BOSS_TZHAAR_FIGHT_CAVES, ItemID.JAD_PET, 2, BOSS_TZHAAR_FIGHT_CAVES_ENTRANCE);
+        add(BOSS_VARDORVIS, ItemID.VARDORVISPET, 2);
+        add(BOSS_VORKATH, ItemID.VORKATHPET, 2);
+        add(BOSS_WINTERTODT, ItemID.PHOENIXPET, 8, BOSS_WINTERTODT_ENTRANCE);
+        add(BOSS_YAMA, ItemID.YAMAPET, 2);
+        add(BOSS_ZALCANO, ItemID.ZALCANOPET, 2);
+        add(BOSS_ZULRAH, ItemID.SNAKEPET, 2, BOSS_ZULRAH_ENTRANCE);
+        add(RAIDS_CHAMBERS_OF_XERIC, ItemID.OLMPET, 2);
+        add(RAIDS_THEATRE_OF_BLOOD, ItemID.VERZIKPET, 2, RAIDS_THEATRE_OF_BLOOD_ENTRANCE);
+        add(RAIDS_TOMBS_OF_AMASCUT, ItemID.WARDENPET_TUMEKEN, 2, RAIDS_TOMBS_OF_AMASCUT_ENTRANCE, RAIDS_OSMUMTENS_BURIAL_CHAMBER);
+    }
+
     private static final Map<EntranceDefinition, RegionDefinition> ENTRANCES = new IdentityHashMap<>();
     private static final Set<RegionDefinition> WITH_ENTRANCE = EnumSet.noneOf(RegionDefinition.class);
-    private static final List<RegionDefinition> ALL = Arrays.stream(RegionDefinition.values())
-        .filter(Encounters::supported).map(Encounters::canonical).distinct()
+    private static final List<RegionDefinition> ALL = ENCOUNTERS.keySet().stream()
         .sorted(Comparator.comparing(RegionDefinition::getRegionName)).collect(Collectors.toUnmodifiableList());
     static {
         for (RegionDefinition region : RegionDefinition.values()) {
@@ -29,20 +102,21 @@ public final class Encounters {
         }
     }
 
+    private Encounters() {}
+
+    private static void add(RegionDefinition encounter, int icon, int defaultSeconds, RegionDefinition... parts) {
+        ENCOUNTERS.put(encounter, new Encounter(icon, defaultSeconds));
+        for (RegionDefinition part : parts) PARTS.put(part, encounter);
+    }
+
     public static boolean supported(RegionDefinition region) {
         return region.getRegionType() == RegionType.BOSSES
             || region.getRegionType() == RegionType.RAIDS;
     }
 
+    /** The encounter a region belongs to, such as the boss for its entrance region; otherwise the region itself. */
     public static RegionDefinition canonical(RegionDefinition region) {
-        switch (region) {
-            case BOSS_GAUNTLET_LOBBY:
-            case BOSS_CORRUPTED_GAUNTLET: return RegionDefinition.BOSS_GAUNTLET;
-            case RAIDS_OSMUMTENS_BURIAL_CHAMBER: return RegionDefinition.RAIDS_TOMBS_OF_AMASCUT;
-            default:
-                return region.name().endsWith("_ENTRANCE")
-                    ? RegionDefinition.valueOf(region.name().replaceFirst("_ENTRANCE$", "")) : region;
-        }
+        return PARTS.getOrDefault(region, region);
     }
 
     public static List<RegionDefinition> all() {
@@ -58,67 +132,23 @@ public final class Encounters {
     }
 
     public static int icon(RegionDefinition region) {
-        switch (canonical(region)) {
-            case BOSS_SHELLBANE_GRYPHON: return ItemID.GRYPHONBOSSPET;
-            case BOSS_MAGGOT_KING: return ItemID.MAGGOTKINGPET;
-            case BOSS_MAD_ANGEL: return ItemID.MADANGELPET;
-            case BOSS_ABYSSAL_SIRE: return ItemID.ABYSSALSIRE_PET;
-            case BOSS_AMOXLIATL: return ItemID.AMOXLIATLPET;
-            case BOSS_ARAXXOR: return ItemID.ARAXXORPET;
-            case BOSS_ARTIO: return ItemID.CALLISTO_PET;
-            case BOSS_BARROWS: return ItemID.BARROWS_DHAROK_HEAD;
-            case BOSS_BRYOPHYTA: return ItemID.GB_MOSS_ESSENCE;
-            case BOSS_CALVARION: return ItemID.VETION_PET;
-            case BOSS_CERBERUS: return ItemID.HELL_PET;
-            case BOSS_COMMANDER_ZILYANA: return ItemID.SARADOMINPET;
-            case BOSS_CORP: return ItemID.COREPET;
-            case BOSS_CRAZY_ARCHAEOLOGIST:
-            case BOSS_DERANGED_ARCHAEOLOGIST: return ItemID.FEDORA;
-            case BOSS_DKS: return ItemID.REXPET;
-            case BOSS_DOOM_OF_MOKHAIOTL: return ItemID.DOMPET;
-            case BOSS_DUKE_SUCELLUS: return ItemID.DUKESUCELLUSPET;
-            case BOSS_GAUNTLET: return ItemID.GAUNTLETPET;
-            case BOSS_FORTIS_COLOSSEUM: return ItemID.SOLHEREDITPET;
-            case BOSS_GENERAL_GRAARDOR: return ItemID.BANDOSPET;
-            case BOSS_GIANT_MOLE: return ItemID.MOLEPET;
-            case BOSS_GROTESQUE_GUARDIANS: return ItemID.DAWNPET;
-            case BOSS_HESPORI: return ItemID.HESPORI_SEED;
-            case BOSS_HUEYCOATL: return ItemID.HUEYPET;
-            case BOSS_HYDRA: return ItemID.HYDRAPET;
-            case BOSS_INFERNO: return ItemID.INFERNOPET;
-            case BOSS_KING_BLACK_DRAGON: return ItemID.KBDPET;
-            case BOSS_KQ: return ItemID.KQPET_WALKING;
-            case BOSS_KRAKEN: return ItemID.KRAKENPET;
-            case BOSS_KREEARRA: return ItemID.ARMADYLPET;
-            case BOSS_KRIL_TSUTSAROTH: return ItemID.ZAMORAKPET;
-            case BOSS_MIMIC: return ItemID.TRAIL_MIMIC_CASKET;
-            case BOSS_MYSTERIOUS_FIGURE: return ItemID.ANCIENT_ICON;
-            case BOSS_NEX: return ItemID.NEXPET;
-            case BOSS_NIGHTMARE: return ItemID.NIGHTMAREPET;
-            case BOSS_OBOR: return ItemID.HILLGIANT_BOSS_CLUB;
-            case BOSS_PERILOUS_MOONS: return ItemID.DUAL_MACUAHUITL;
-            case BOSS_PHANTOM_MUSPAH: return ItemID.MUSPAHPET;
-            case BOSS_PRIFDDINAS_RABBIT: return ItemID.HUNTING_RABBIT_FOOT;
-            case BOSS_ROYAL_TITANS: return ItemID.RTBRANDAPET;
-            case BOSS_SARACHNIS: return ItemID.SARACHNISPET;
-            case BOSS_SCURRIUS: return ItemID.SCURRIUSPET;
-            case BOSS_SKOTIZO: return ItemID.SKOTIZOPET;
-            case BOSS_SPINDEL: return ItemID.VENENATIS_PET;
-            case BOSS_SMOKE_DEVIL: return ItemID.SMOKEPET;
-            case BOSS_THE_LEVIATHAN: return ItemID.LEVIATHANPET;
-            case BOSS_THE_WHISPERER: return ItemID.WHISPERERPET;
-            case BOSS_TZHAAR_FIGHT_CAVES: return ItemID.JAD_PET;
-            case BOSS_VARDORVIS: return ItemID.VARDORVISPET;
-            case BOSS_VORKATH: return ItemID.VORKATHPET;
-            case BOSS_WINTERTODT: return ItemID.PHOENIXPET;
-            case BOSS_YAMA: return ItemID.YAMAPET;
-            case BOSS_ZALCANO: return ItemID.ZALCANOPET;
-            case BOSS_ZULRAH: return ItemID.SNAKEPET;
-            case RAIDS_CHAMBERS_OF_XERIC: return ItemID.OLMPET;
-            case RAIDS_THEATRE_OF_BLOOD: return ItemID.VERZIKPET;
-            case RAIDS_TOMBS_OF_AMASCUT: return ItemID.WARDENPET_TUMEKEN;
-            case BOSS_BRUTUS: return ItemID.COWBOSSPET;
-            default: return ItemID.TOB_TELEPORT;
+        Encounter encounter = ENCOUNTERS.get(canonical(region));
+        return encounter == null ? ItemID.TOB_TELEPORT : encounter.icon;
+    }
+
+    /** The default maximum crystal setting in seconds, used until the player chooses their own. */
+    public static int defaultSeconds(RegionDefinition region) {
+        Encounter encounter = ENCOUNTERS.get(canonical(region));
+        return encounter == null ? DEFAULT_SECONDS : encounter.defaultSeconds;
+    }
+
+    private static final class Encounter {
+        final int icon;
+        final int defaultSeconds;
+
+        Encounter(int icon, int defaultSeconds) {
+            this.icon = icon;
+            this.defaultSeconds = defaultSeconds;
         }
     }
 }
