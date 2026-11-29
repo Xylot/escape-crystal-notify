@@ -126,6 +126,13 @@ public class ClosestEntranceTest {
             EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
             set(plugin, "client", selectedClient);
             set(plugin, "atNotifyRegionId", true);
+            // The location monitor sets these each tick before entrances are checked.
+            Player player = selectedClient == null ? null : selectedClient.getLocalPlayer();
+            if (player != null) {
+                set(plugin, "currentPlayer", player);
+                set(plugin, "currentWorldPoint", player.getWorldLocation());
+                set(plugin, "currentPlaneId", player.getWorldLocation().getPlane());
+            }
             set(plugin, "possibleEntrances", Map.of(1, Arrays.asList(entries)));
             PluginTestSupport.invoke(plugin, "computeEntranceObjectMetrics");
             return PluginTestSupport.entrance(plugin).getValidEntrances();

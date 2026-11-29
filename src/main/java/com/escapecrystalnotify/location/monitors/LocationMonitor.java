@@ -110,28 +110,6 @@ public class LocationMonitor
 		this.currentZ = Perspective.getTileHeight(client, player.getLocalLocation(), player.getWorldLocation().getPlane());
 	}
 
-	/**
-	 * Fills in the player's location from the local player when no tick has computed it yet,
-	 * so entrance checks can run before the first location update.
-	 */
-	public void ensureWorldPoint()
-	{
-		if (this.currentWorldPoint != null) return;
-
-		Player player = this.currentPlayer != null
-			? this.currentPlayer
-			: this.client != null
-				? this.client.getLocalPlayer()
-				: null;
-
-		if (player != null && player.getWorldLocation() != null)
-		{
-			this.currentWorldPoint = player.getWorldLocation();
-			this.currentPlaneId = this.currentWorldPoint.getPlane();
-			this.currentPlayer = player;
-		}
-	}
-
 	private boolean checkAtNotifyLocation()
 	{
 		if (this.atSafeRegionId) return false;

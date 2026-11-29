@@ -293,7 +293,6 @@ public class EntranceMonitor
 			return;
 		}
 
-		location.ensureWorldPoint();
 		WorldPoint currentWorldPoint = location.getCurrentWorldPoint();
 		Player currentPlayer = location.getCurrentPlayer();
 
