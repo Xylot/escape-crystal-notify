@@ -82,32 +82,30 @@ public class ActiveCrystalOverlay extends Overlay {
     private BufferedImage generateEscapeCrystalImage() {
         double targetScale = Math.max(config.activeCrystalWidgetScale(), 1);
 
-        boolean escapeCrystalImageScaleChanged = previouslyGeneratedImage.scale != targetScale;
-        boolean escapeCrystalLeftClickTeleportEnabledChanged = previouslyGeneratedImage.escapeCrystalLeftClickTeleportEnabled != crystal.getState().isLeftClickTeleportEnabled();
-        boolean escapeCrystalInactivityTicksChanged = previouslyGeneratedImage.escapeCrystalInactivityTicks != crystal.getState().getInactivityTicks();
-        boolean expectedServerInactivityTicksChanged = previouslyGeneratedImage.expectedServerInactivityTicks != crystal.getState().getExpectedServerInactivityTicks();
+        // Cache on exactly what is drawn, so any setting that changes the text, colour or warning redraws it.
+        String overlayText = determineActiveEscapeCrystalOverlayText();
+        Color textColor = statusText.getItemModelDisplayTextColor(config.onScreenWidgetDisplayFormat());
+        boolean displayLeftClickWarning = !crystal.getState().isLeftClickTeleportEnabled() && config.displayDisabledLeftClickTeleportText();
 
-        if (!escapeCrystalInactivityTicksChanged && !expectedServerInactivityTicksChanged && !escapeCrystalImageScaleChanged && !escapeCrystalLeftClickTeleportEnabledChanged) {
+        boolean scaleChanged = previouslyGeneratedImage.scale != targetScale;
+        if (!scaleChanged && overlayText.equals(previouslyGeneratedImage.text)
+            && textColor.equals(previouslyGeneratedImage.textColor)
+            && displayLeftClickWarning == previouslyGeneratedImage.leftClickWarning) {
             return previouslyGeneratedImage.generatedImage;
         }
 
-        BufferedImage scaledEscapeCrystalImage;
-        if (!escapeCrystalImageScaleChanged) {
-            scaledEscapeCrystalImage = previouslyGeneratedImage.scaledBaseImage;
-        } else {
-            scaledEscapeCrystalImage = scaleImage(escapeCrystalImage, targetScale / 5);
-        }
-
-        String overlayText = determineActiveEscapeCrystalOverlayText();
-        boolean displayLeftClickWarning = !crystal.getState().isLeftClickTeleportEnabled() && config.displayDisabledLeftClickTeleportText();
-        BufferedImage generatedEscapeCrystalImage = drawInfoTextOnImage(scaledEscapeCrystalImage, targetScale, overlayText, displayLeftClickWarning);
+        BufferedImage scaledEscapeCrystalImage = scaleChanged
+            ? scaleImage(escapeCrystalImage, targetScale / 5)
+            : previouslyGeneratedImage.scaledBaseImage;
+        BufferedImage generatedEscapeCrystalImage = drawInfoTextOnImage(scaledEscapeCrystalImage, targetScale,
+            overlayText, textColor, displayLeftClickWarning);
 
         previouslyGeneratedImage.scaledBaseImage = scaledEscapeCrystalImage;
         previouslyGeneratedImage.generatedImage = generatedEscapeCrystalImage;
         previouslyGeneratedImage.scale = targetScale;
-        previouslyGeneratedImage.escapeCrystalLeftClickTeleportEnabled = crystal.getState().isLeftClickTeleportEnabled();
-        previouslyGeneratedImage.escapeCrystalInactivityTicks = crystal.getState().getInactivityTicks();
-        previouslyGeneratedImage.expectedServerInactivityTicks = crystal.getState().getExpectedServerInactivityTicks();
+        previouslyGeneratedImage.text = overlayText;
+        previouslyGeneratedImage.textColor = textColor;
+        previouslyGeneratedImage.leftClickWarning = displayLeftClickWarning;
 
         return generatedEscapeCrystalImage;
     }
@@ -131,7 +129,7 @@ public class ActiveCrystalOverlay extends Overlay {
         return statusText.getItemModelDisplayText(config.onScreenWidgetDisplayFormat(), config.onScreenWidgetInactivityTimeFormat(), config.onScreenWidgetTimeExpiredText());
     }
 
-    private BufferedImage drawInfoTextOnImage(BufferedImage image, double scale, String overlayText, boolean addLeftClickWarning) {
+    private BufferedImage drawInfoTextOnImage(BufferedImage image, double scale, String overlayText, Color textColor, boolean addLeftClickWarning) {
         BufferedImage imageWithInfoText = new BufferedImage(image.getWidth(), image.getHeight(), image.getType());
 
         Graphics g = imageWithInfoText.getGraphics();
@@ -150,7 +148,7 @@ public class ActiveCrystalOverlay extends Overlay {
         g.setColor(Color.BLACK);
         drawTextLowerFourth(g, font, overlayText, imageWithInfoText.getWidth() + 1, imageWithInfoText.getHeight() + 1);
 
-        g.setColor(statusText.getItemModelDisplayTextColor(config.onScreenWidgetDisplayFormat()));
+        g.setColor(textColor);
 
         drawTextLowerFourth(g, font, overlayText, imageWithInfoText.getWidth() - 1, imageWithInfoText.getHeight() - 1);
 
@@ -192,10 +190,8 @@ public class ActiveCrystalOverlay extends Overlay {
         private double scale;
         private BufferedImage scaledBaseImage;
         private BufferedImage generatedImage;
-        private boolean escapeCrystalLeftClickTeleportEnabled;
-        private int escapeCrystalInactivityTicks;
-        private int expectedServerInactivityTicks;
-
-
+        private String text;
+        private Color textColor;
+        private boolean leftClickWarning;
     }
 }

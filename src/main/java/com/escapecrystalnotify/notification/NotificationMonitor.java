@@ -52,20 +52,12 @@ public class NotificationMonitor
 
 	public void refreshNotificationSettings()
 	{
+		// The threshold is entered in the notification section's own time format.
+		boolean inTicks = config.notificationInactivityTimeFormat() == EscapeCrystalNotifyConfig.InactivityTimeFormat.GAME_TICKS;
+		int threshold = config.notifyTimeUntilTeleportThreshold();
 		this.notifyTimeRemainingThresholdMessage = String.format("Your escape crystal will teleport you in %s %s!",
-			config.notifyTimeUntilTeleportThreshold(), config.notificationInactivityTimeFormat().toString().toLowerCase());
-		this.timeRemainingThresholdTicks = normalizeTimeRemainingThresholdValue();
-	}
-
-	private int normalizeTimeRemainingThresholdValue()
-	{
-		switch (config.onScreenWidgetInactivityTimeFormat())
-		{
-			case SECONDS:
-				return Ticks.toTicks(config.notifyTimeUntilTeleportThreshold());
-			default:
-				return config.notifyTimeUntilTeleportThreshold();
-		}
+			threshold, inTicks ? "ticks" : "seconds");
+		this.timeRemainingThresholdTicks = inTicks ? threshold : Ticks.toTicks(threshold);
 	}
 
 	/** A new login or world hop starts the combat grace period again. */

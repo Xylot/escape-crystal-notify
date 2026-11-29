@@ -21,8 +21,7 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 
 public class EntranceOverlay extends Overlay {
-    private static final EntranceOverlayImage previouslyGeneratedImage = new EntranceOverlayImage();
-    private static BufferedImage entranceOverlayImage;
+    private final EntranceOverlayImage previouslyGeneratedImage = new EntranceOverlayImage();
     private final EscapeCrystalNotifyConfig config;
     private final ItemImages images;
     private final CrystalMonitor crystal;
@@ -49,13 +48,6 @@ public class EntranceOverlay extends Overlay {
         this.location = location;
         this.entrance = entrance;
         this.thresholdCheck = thresholdCheck;
-
-        initializePreviouslyGeneratedImage();
-    }
-
-    private void initializePreviouslyGeneratedImage() {
-        previouslyGeneratedImage.scale = 1;
-        previouslyGeneratedImage.generatedImage = entranceOverlayImage;
     }
 
     @Override
@@ -71,11 +63,6 @@ public class EntranceOverlay extends Overlay {
 
         List<LocatedEntrance> validEntrances = entrance.getValidEntrances();
         if (validEntrances.isEmpty()) return null;
-
-        if (entranceOverlayImage == null) {
-            entranceOverlayImage = images.getEntranceOverlayImage();
-            initializePreviouslyGeneratedImage();
-        }
 
         for (LocatedEntrance entrance : validEntrances) {
             if (!entrance.canHighlight() || entrance.isPlayerPastEntrance(location.getCurrentWorldPoint())) {
@@ -110,10 +97,12 @@ public class EntranceOverlay extends Overlay {
             }
 
             BufferedImage generatedEntranceOverlayImage = generateEntranceOverlayImage();
-            int xOffset = generatedEntranceOverlayImage.getWidth() / 2;
-            int yOffset = generatedEntranceOverlayImage.getHeight() / 2;
-            Point imageLocation = new Point(baseImageLocation.getX() - xOffset, baseImageLocation.getY() - yOffset);
-            OverlayUtil.renderImageLocation(graphics, imageLocation, generatedEntranceOverlayImage);
+            if (generatedEntranceOverlayImage != null) {
+                int xOffset = generatedEntranceOverlayImage.getWidth() / 2;
+                int yOffset = generatedEntranceOverlayImage.getHeight() / 2;
+                Point imageLocation = new Point(baseImageLocation.getX() - xOffset, baseImageLocation.getY() - yOffset);
+                OverlayUtil.renderImageLocation(graphics, imageLocation, generatedEntranceOverlayImage);
+            }
 
             if (entrance.getDefinition().isEscapeCrystalDisabled() || settingTooHigh) {
                 String[] textLines = settingTooHigh ? new String[]{"ESCAPE CRYSTAL SETTING TOO HIGH",
@@ -136,16 +125,19 @@ public class EntranceOverlay extends Overlay {
         return null;
     }
 
+    /** Returns null until the item images have loaded, so a blank copy is never cached. */
     private BufferedImage generateEntranceOverlayImage() {
+        BufferedImage source = images.getEntranceOverlayImage();
+        if (source == null) return null;
         double targetScale = Math.max(config.entranceOverlayImageScale(), 0.1);
-        boolean entranceOverlayImageScaleChanged = previouslyGeneratedImage.scale != targetScale;
 
-        if (!entranceOverlayImageScaleChanged) {
+        if (source == previouslyGeneratedImage.source && previouslyGeneratedImage.scale == targetScale) {
             return previouslyGeneratedImage.generatedImage;
         }
 
-        BufferedImage generatedEntranceOverlayImage = scaleImage(entranceOverlayImage, targetScale);
+        BufferedImage generatedEntranceOverlayImage = targetScale == 1 ? source : scaleImage(source, targetScale);
 
+        previouslyGeneratedImage.source = source;
         previouslyGeneratedImage.generatedImage = generatedEntranceOverlayImage;
         previouslyGeneratedImage.scale = targetScale;
 
@@ -168,8 +160,8 @@ public class EntranceOverlay extends Overlay {
     }
 
     private static class EntranceOverlayImage {
+        private BufferedImage source;
         private double scale;
         private BufferedImage generatedImage;
-
     }
 }

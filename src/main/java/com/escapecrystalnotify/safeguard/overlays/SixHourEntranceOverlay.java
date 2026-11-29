@@ -19,8 +19,7 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 
 public class SixHourEntranceOverlay extends Overlay {
-    private static final SixHourOverlayImage previouslyGeneratedImage = new SixHourOverlayImage();
-    private static BufferedImage entranceSixHourOverlayImage;
+    private final SixHourOverlayImage previouslyGeneratedImage = new SixHourOverlayImage();
     private final EscapeCrystalNotifyConfig config;
     private final ItemImages images;
     private final LocationMonitor location;
@@ -40,13 +39,6 @@ public class SixHourEntranceOverlay extends Overlay {
         this.location = location;
         this.entrance = entrance;
         this.safeguard = safeguard;
-
-        initializePreviouslyGeneratedImage();
-    }
-
-    private void initializePreviouslyGeneratedImage() {
-        previouslyGeneratedImage.scale = 1;
-        previouslyGeneratedImage.generatedImage = entranceSixHourOverlayImage;
     }
 
     @Override
@@ -62,11 +54,6 @@ public class SixHourEntranceOverlay extends Overlay {
 
         List<LocatedEntrance> validEntrances = entrance.getValidEntrances();
         if (validEntrances.isEmpty()) return null;
-
-        if (entranceSixHourOverlayImage == null) {
-            entranceSixHourOverlayImage = images.getEntranceSixHourOverlayImage();
-            initializePreviouslyGeneratedImage();
-        }
 
         for (LocatedEntrance entrance : validEntrances) {
             if (!entrance.canHighlight() || entrance.isPlayerPastEntrance(location.getCurrentWorldPoint())) {
@@ -107,10 +94,12 @@ public class SixHourEntranceOverlay extends Overlay {
             }
 
             BufferedImage generatedSixHourOverlayImage = generateSixHourOverlayImage();
-            int xOffset = generatedSixHourOverlayImage.getWidth() / 2;
-            int yOffset = generatedSixHourOverlayImage.getHeight() / 2;
-            Point imageLocation = new Point(baseImageLocation.getX() - xOffset, baseImageLocation.getY() - yOffset);
-            OverlayUtil.renderImageLocation(graphics, imageLocation, generatedSixHourOverlayImage);
+            if (generatedSixHourOverlayImage != null) {
+                int xOffset = generatedSixHourOverlayImage.getWidth() / 2;
+                int yOffset = generatedSixHourOverlayImage.getHeight() / 2;
+                Point imageLocation = new Point(baseImageLocation.getX() - xOffset, baseImageLocation.getY() - yOffset);
+                OverlayUtil.renderImageLocation(graphics, imageLocation, generatedSixHourOverlayImage);
+            }
 
             String logoutBugMessage;
             if (location.isAtLeviathanLobby()) {
@@ -133,16 +122,19 @@ public class SixHourEntranceOverlay extends Overlay {
         return null;
     }
 
+    /** Returns null until the stopwatch image has loaded, so a blank copy is never cached. */
     private BufferedImage generateSixHourOverlayImage() {
+        BufferedImage source = images.getEntranceSixHourOverlayImage();
+        if (source == null) return null;
         double targetScale = Math.max(config.entranceOverlayImageScale(), 0.1);
-        boolean sixHourOverlayImageScaleChanged = previouslyGeneratedImage.scale != targetScale;
 
-        if (!sixHourOverlayImageScaleChanged) {
+        if (source == previouslyGeneratedImage.source && previouslyGeneratedImage.scale == targetScale) {
             return previouslyGeneratedImage.generatedImage;
         }
 
-        BufferedImage generatedSixHourOverlayImage = scaleImage(entranceSixHourOverlayImage, targetScale);
+        BufferedImage generatedSixHourOverlayImage = targetScale == 1 ? source : scaleImage(source, targetScale);
 
+        previouslyGeneratedImage.source = source;
         previouslyGeneratedImage.generatedImage = generatedSixHourOverlayImage;
         previouslyGeneratedImage.scale = targetScale;
 
@@ -165,6 +157,7 @@ public class SixHourEntranceOverlay extends Overlay {
     }
 
     private static class SixHourOverlayImage {
+        private BufferedImage source;
         private double scale;
         private BufferedImage generatedImage;
     }

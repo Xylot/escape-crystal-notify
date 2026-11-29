@@ -17,7 +17,7 @@ public class ConfigRoutingTest
 			"displayDungeons", "displayMinigames", "displayTeleportDisabled", "excludeZulrahWithEliteDiary",
 			"includeRegionIds", "excludeRegionIds", "debugEntranceObjects", "debugEntranceNpcs");
 		Set<String> notificationKeys = Set.of("notifyTimeUntilTeleportThreshold",
-			"notificationInactivityTimeFormat", "onScreenWidgetInactivityTimeFormat");
+			"notificationInactivityTimeFormat");
 		int checked = 0;
 		for (Method method : EscapeCrystalNotifyConfig.class.getDeclaredMethods())
 		{

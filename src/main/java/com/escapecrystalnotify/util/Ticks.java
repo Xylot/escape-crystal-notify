@@ -12,6 +12,6 @@ public final class Ticks
 
 	public static int toTicks(int seconds)
 	{
-		return (int) Math.round(seconds * 1.6);
+		return (int) Math.round(seconds / 0.6);
 	}
 }

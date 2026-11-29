@@ -48,7 +48,8 @@ public class InactiveCrystalOverlay extends Overlay {
     }
 
     private void initializePreviouslyGeneratedImage() {
-        previouslyGeneratedImage.scale = 1;
+        // No size has been drawn yet; the raw resource is five times the size-1 widget.
+        previouslyGeneratedImage.scale = -1;
         previouslyGeneratedImage.generatedImage = escapeCrystalImage;
     }
     @Override

@@ -41,7 +41,7 @@ public class CrystalStatusText
 			}
 			if (timeFormat == EscapeCrystalNotifyConfig.InactivityTimeFormat.SECONDS_MMSS)
 			{
-				return formatMinutesSeconds(state.getInactivitySeconds());
+				return formatMinutesSeconds(state.getExpectedSecondsUntilTeleport());
 			}
 			return Integer.toString(state.getExpectedTicksUntilTeleport());
 		}

@@ -395,7 +395,6 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 				break;
 			case "notifyTimeUntilTeleportThreshold":
 			case "notificationInactivityTimeFormat":
-			case "onScreenWidgetInactivityTimeFormat":
 				notifications.refreshNotificationSettings();
 				break;
 			default:
@@ -419,7 +418,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 
 	private void refreshRegionTargets()
 	{
-		targets.refreshRegions(account.getAccountType(), account.isCompletedWesternEliteDiary());
+		targets.refreshRegions(account.getAccountType());
 	}
 
 	private synchronized void refreshOnScreenWidgetSettings()

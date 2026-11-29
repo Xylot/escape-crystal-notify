@@ -25,7 +25,6 @@ import net.runelite.api.coords.WorldPoint;
 @Singleton
 public class LocationMonitor
 {
-	private static final int ZULRAH_ENTRANCE_REGION_ID = 8751;
 	private static final Set<Integer> LEVIATHAN_LOBBY_CHUNK_IDS = Set.of(525092, 525093, 527139, 527140, 527141, 529188);
 	private static final Set<Integer> DOOM_LOBBY_CHUNK_IDS = Set.of(335016, 335017, 335018, 337064, 337065, 337066);
 	private static final Set<Integer> LEVIATHAN_REGION_IDS = RegionDefinition.BOSS_THE_LEVIATHAN.getRegionIdSet();
@@ -152,12 +151,8 @@ public class LocationMonitor
 
 		if (config.displayEverywhere()) return true;
 
-		if (this.currentRegionId == ZULRAH_ENTRANCE_REGION_ID)
-		{
-			targets.updateZulrahRegions(account.isCompletedWesternEliteDiary(), account.hasDiedAtZulrah());
-		}
-
-		if (!targets.getTargetRegionIds().contains(this.currentRegionId)) return false;
+		if (!targets.isTargetRegion(this.currentRegionId, account.isCompletedWesternEliteDiary(), account::hasDiedAtZulrah))
+			return false;
 		if (targets.getInstancedOnlyRegionIds().contains(this.currentRegionId) && !client.isInInstancedRegion()) return false;
 
 		return this.regionLocationRequirementsMet;

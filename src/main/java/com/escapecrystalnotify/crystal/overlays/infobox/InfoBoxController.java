@@ -60,14 +60,12 @@ public class InfoBoxController
 			{
 				this.activeInfoBox.setImage(image);
 				this.activeInfoBox.imageId = imageId;
-				this.activeInfoBox.setTooltip(statusText.getInfoBoxTooltip());
 				infoBoxManager.updateInfoBoxImage(this.activeInfoBox);
 			}
 			return;
 		}
 
 		this.activeInfoBox = new CrystalInfoBox(imageId, image, plugin, config, statusText, location);
-		this.activeInfoBox.setTooltip(statusText.getInfoBoxTooltip());
 		infoBoxManager.addInfoBox(this.activeInfoBox);
 	}
 

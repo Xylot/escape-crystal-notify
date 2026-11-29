@@ -432,7 +432,8 @@ public interface EscapeCrystalNotifyConfig extends Config
 	)
 	default int inactiveCrystalWidgetScale()
 	{
-		return 4;
+		// Larger than the active widget so a switched-off crystal stands out.
+		return 5;
 	}
 
 	@ConfigItem(

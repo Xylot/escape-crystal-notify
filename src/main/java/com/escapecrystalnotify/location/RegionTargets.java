@@ -13,6 +13,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
@@ -48,7 +49,7 @@ public class RegionTargets
 	private Set<Integer> gameObjectEntranceIds = new HashSet<>();
 
 	/** Rebuilds the region sets from the region settings. */
-	public void refreshRegions(HardcoreType accountType, boolean completedWesternEliteDiary)
+	public void refreshRegions(HardcoreType accountType)
 	{
 		ArrayList<RegionType> targetRegions = new ArrayList<>();
 
@@ -75,11 +76,6 @@ public class RegionTargets
 		regionIds.addAll(includeRegionIds);
 		regionIds.removeAll(excludeRegionIds);
 
-		if (config.excludeZulrahWithEliteDiary() && completedWesternEliteDiary)
-		{
-			regionIds.removeAll(ZULRAH_REGION_IDS);
-		}
-
 		this.targetRegionIds = regionIds;
 	}
 
@@ -94,23 +90,15 @@ public class RegionTargets
 	}
 
 	/**
-	 * Zulrah stays dangerous with the elite diary until the free revive is used.
-	 * Updates the target regions while the player is at the Zulrah entrance.
+	 * True when the settings select this region. With the elite diary setting on, Zulrah and its
+	 * entrance are skipped while the diary's free revive is still unused. Diary and death are read
+	 * live, so the target sets never change outside {@link #refreshRegions}.
 	 */
-	public void updateZulrahRegions(boolean completedWesternEliteDiary, boolean diedAtZulrah)
+	public boolean isTargetRegion(int regionId, boolean completedWesternEliteDiary, BooleanSupplier diedAtZulrah)
 	{
-		if (!config.excludeZulrahWithEliteDiary() || !completedWesternEliteDiary) return;
-
-		if (diedAtZulrah)
-		{
-			this.targetRegionIds.addAll(ZULRAH_REGION_IDS);
-			this.targetRegionIds.addAll(ZULRAH_ENTRANCE_REGION_IDS);
-		}
-		else
-		{
-			this.targetRegionIds.removeAll(ZULRAH_REGION_IDS);
-			this.targetRegionIds.removeAll(ZULRAH_ENTRANCE_REGION_IDS);
-		}
+		if (!targetRegionIds.contains(regionId)) return false;
+		if (!ZULRAH_REGION_IDS.contains(regionId) && !ZULRAH_ENTRANCE_REGION_IDS.contains(regionId)) return true;
+		return !config.excludeZulrahWithEliteDiary() || !completedWesternEliteDiary || diedAtZulrah.getAsBoolean();
 	}
 
 	private static List<Integer> parseAdditionalConfigRegionIds(String regionIds)
