@@ -9,6 +9,7 @@ import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.notification.NotificationMonitor;
+import com.escapecrystalnotify.safeguard.SafeguardBoss;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.plugins.PluginInstantiationException;
@@ -467,9 +468,9 @@ public class DebugOverlay extends OverlayPanel {
                 .left("At Leviathan Region:")
                 .leftFont(OVERLAY_PANEL_FONT)
                 .leftColor(Color.WHITE)
-                .right(String.valueOf(location.isAtLeviathanRegionId()))
+                .right(String.valueOf(SafeguardBoss.LEVIATHAN.isAtRegion(location)))
                 .rightFont(OVERLAY_PANEL_FONT)
-                .rightColor(location.isAtLeviathanRegionId() ? Color.GREEN : Color.RED)
+                .rightColor(SafeguardBoss.LEVIATHAN.isAtRegion(location) ? Color.GREEN : Color.RED)
                 .build());
         height += 15;
 
@@ -477,9 +478,9 @@ public class DebugOverlay extends OverlayPanel {
                 .left("At Leviathan Lobby:")
                 .leftFont(OVERLAY_PANEL_FONT)
                 .leftColor(Color.WHITE)
-                .right(String.valueOf(location.isAtLeviathanLobby()))
+                .right(String.valueOf(SafeguardBoss.LEVIATHAN.isAtLobby(location)))
                 .rightFont(OVERLAY_PANEL_FONT)
-                .rightColor(location.isAtLeviathanLobby() ? Color.GREEN : Color.RED)
+                .rightColor(SafeguardBoss.LEVIATHAN.isAtLobby(location) ? Color.GREEN : Color.RED)
                 .build());
         height += 15;
 
@@ -487,9 +488,9 @@ public class DebugOverlay extends OverlayPanel {
                 .left("At Doom Region:")
                 .leftFont(OVERLAY_PANEL_FONT)
                 .leftColor(Color.WHITE)
-                .right(String.valueOf(location.isAtDoomRegionId()))
+                .right(String.valueOf(SafeguardBoss.DOOM.isAtRegion(location)))
                 .rightFont(OVERLAY_PANEL_FONT)
-                .rightColor(location.isAtDoomRegionId() ? Color.GREEN : Color.RED)
+                .rightColor(SafeguardBoss.DOOM.isAtRegion(location) ? Color.GREEN : Color.RED)
                 .build());
         height += 15;
 
@@ -497,9 +498,9 @@ public class DebugOverlay extends OverlayPanel {
                 .left("At Doom Lobby:")
                 .leftFont(OVERLAY_PANEL_FONT)
                 .leftColor(Color.WHITE)
-                .right(String.valueOf(location.isAtDoomLobby()))
+                .right(String.valueOf(SafeguardBoss.DOOM.isAtLobby(location)))
                 .rightFont(OVERLAY_PANEL_FONT)
-                .rightColor(location.isAtDoomLobby() ? Color.GREEN : Color.RED)
+                .rightColor(SafeguardBoss.DOOM.isAtLobby(location) ? Color.GREEN : Color.RED)
                 .build());
         height += 15;
 

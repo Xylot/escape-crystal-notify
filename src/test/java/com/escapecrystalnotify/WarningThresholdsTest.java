@@ -1,5 +1,6 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.safeguard.SafeguardBoss;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.regions.Encounters;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
@@ -443,7 +444,7 @@ public class WarningThresholdsTest {
         LocatedEntrance doom = entrance(BOSS_DOOM_OF_MOKHAIOTL);
         PluginTestSupport.entrance(plugin).getValidEntrances().clear();
         PluginTestSupport.entrance(plugin).getValidEntrances().add(doom);
-        set(plugin, "atDoomLobby", true);
+        set(plugin, "currentChunkId", lobbyChunk(SafeguardBoss.DOOM));
         set(plugin, "ticksSinceLogin", 31500);
         set(plugin, "config", new EscapeCrystalNotifyConfig() {
             @Override public SafeguardAccountType doomSixHourMode() { return SafeguardAccountType.HC_ONLY; }
@@ -473,8 +474,7 @@ public class WarningThresholdsTest {
         });
         for (RegionDefinition region : Arrays.asList(BOSS_THE_LEVIATHAN_ENTRANCE, BOSS_DOOM_OF_MOKHAIOTL)) {
             boolean leviathan = region == BOSS_THE_LEVIATHAN_ENTRANCE;
-            set(plugin, "atLeviathanLobby", leviathan);
-            set(plugin, "atDoomLobby", !leviathan);
+            set(plugin, "currentChunkId", lobbyChunk(leviathan ? SafeguardBoss.LEVIATHAN : SafeguardBoss.DOOM));
             LocatedEntrance entrance = entrance(region);
             int threshold = leviathan ? 32000 : 33000;
             set(plugin, "ticksSinceLogin", threshold - 1);
@@ -490,8 +490,7 @@ public class WarningThresholdsTest {
             @Override public SafeguardAccountType doomSixHourMode() { return SafeguardAccountType.DISABLED; }
         });
         for (RegionDefinition region : Arrays.asList(BOSS_THE_LEVIATHAN_ENTRANCE, BOSS_DOOM_OF_MOKHAIOTL)) {
-            set(plugin, "atLeviathanLobby", region == BOSS_THE_LEVIATHAN_ENTRANCE);
-            set(plugin, "atDoomLobby", region == BOSS_DOOM_OF_MOKHAIOTL);
+            set(plugin, "currentChunkId", lobbyChunk(region == BOSS_THE_LEVIATHAN_ENTRANCE ? SafeguardBoss.LEVIATHAN : SafeguardBoss.DOOM));
             assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(entrance(region)));
         }
     }
@@ -596,6 +595,11 @@ public class WarningThresholdsTest {
         set(plugin, "currentWorldPoint", new WorldPoint(3200, 3200, 0));
         installClient(plugin, new MenuEntry[][]{new MenuEntry[0]}, EnumSet.noneOf(WorldType.class));
         return plugin;
+    }
+
+    /** Puts the player in a safeguarded boss's lobby, or in neither lobby when null. */
+    private static int lobbyChunk(SafeguardBoss boss) {
+        return boss == null ? 0 : boss.getLobbyChunkIds().iterator().next();
     }
 
     private LocatedEntrance entrance(RegionDefinition region) {

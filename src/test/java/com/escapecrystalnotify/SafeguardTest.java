@@ -84,6 +84,29 @@ public class SafeguardTest {
         assertFalse(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(SafeguardBoss.DOOM));
     }
 
+    @Test public void logoutIsBlockedInTheFightButNotItsLobbyOrBetweenDoomFloors() throws Exception {
+        manager.setConfiguration(GROUP, "leviathanLogoutSafeguardMode", ALWAYS);
+        manager.setConfiguration(GROUP, "doomLogoutSafeguardMode", ALWAYS);
+        set("currentRegionId", 8291);
+        set("currentChunkId", lobbyChunk(null));
+        assertTrue("In the Leviathan fight", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
+        set("currentRegionId", 8292);
+        set("currentChunkId", lobbyChunk(SafeguardBoss.LEVIATHAN));
+        assertFalse("In the Leviathan lobby", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
+
+        set("currentRegionId", 5269);
+        set("currentChunkId", lobbyChunk(null));
+        assertTrue("On a Doom floor", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
+        set("currentChunkId", lobbyChunk(SafeguardBoss.DOOM));
+        assertFalse("In the Doom lobby, which is inside a Doom region", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
+        set("currentChunkId", lobbyChunk(null));
+        set("doomFloorCleared", true);
+        assertFalse("Between Doom floors", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
+        set("doomFloorCleared", false);
+        manager.setConfiguration(GROUP, "doomLogoutSafeguardMode", DISABLED);
+        assertFalse("With the safeguard off", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
+    }
+
     @Test public void sixHourThresholdsAreIndependentAndHonorLoginOverrideAndBounds() throws Exception {
         assertEquals(31500, config.leviathanSixHourWarningTicks());
         assertEquals(31500, config.doomSixHourWarningTicks());
@@ -251,7 +274,7 @@ public class SafeguardTest {
         plugin.onOverlayMenuClicked(new OverlayMenuClicked(entry, overlay));
         assertTrue(config.displayLeviathanFixInfo());
         assertTrue(config.displayDoomFixInfo());
-        set("atDoomLobby", false);
+        set("currentChunkId", lobbyChunk(null));
         assertNull(render());
         assertTrue(overlay.getMenuEntries().isEmpty());
     }
@@ -315,8 +338,12 @@ public class SafeguardTest {
     }
 
     private void lobby(String boss) throws Exception {
-        set("atLeviathanLobby", boss.equals("Leviathan"));
-        set("atDoomLobby", boss.equals("Doom"));
+        set("currentChunkId", lobbyChunk(boss.equals("Leviathan") ? SafeguardBoss.LEVIATHAN : SafeguardBoss.DOOM));
+    }
+
+    /** Puts the player in a safeguarded boss's lobby, or in neither lobby when null. */
+    private static int lobbyChunk(SafeguardBoss boss) {
+        return boss == null ? 0 : boss.getLobbyChunkIds().iterator().next();
     }
 
     private Dimension render() {

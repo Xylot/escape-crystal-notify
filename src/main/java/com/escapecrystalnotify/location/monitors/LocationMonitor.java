@@ -26,10 +26,6 @@ import net.runelite.api.coords.WorldPoint;
 @Singleton
 public class LocationMonitor
 {
-	private static final Set<Integer> LEVIATHAN_LOBBY_CHUNK_IDS = Set.of(525092, 525093, 527139, 527140, 527141, 529188);
-	private static final Set<Integer> DOOM_LOBBY_CHUNK_IDS = Set.of(335016, 335017, 335018, 337064, 337065, 337066);
-	private static final Set<Integer> LEVIATHAN_REGION_IDS = RegionDefinition.BOSS_THE_LEVIATHAN.getRegionIdSet();
-	private static final Set<Integer> DOOM_REGION_IDS = RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL.getRegionIdSet();
 	private static final Set<Integer> TZHAAR_ENTRANCE_REGION_IDS = tzhaarEntranceRegionIds();
 	private static final Set<Integer> TELEPORT_DISABLED_REGION_IDS = RegionDefinition.getTeleportDisabledRegionIds();
 	private static final Set<Integer> SAFE_FOR_REGULAR_HARDCORE_REGION_IDS = RegionDefinition.getSafeForRegularHardcoreRegionIds();
@@ -68,14 +64,6 @@ public class LocationMonitor
 	@Getter
 	private boolean regionLocationRequirementsMet = false;
 	@Getter
-	private boolean atLeviathanRegionId = false;
-	@Getter
-	private boolean atLeviathanLobby = false;
-	@Getter
-	private boolean atDoomRegionId = false;
-	@Getter
-	private boolean atDoomLobby = false;
-	@Getter
 	private boolean inTzhaarEntranceRegion = false;
 	@Getter
 	private boolean atTeleportDisabledRegion = false;
@@ -98,10 +86,6 @@ public class LocationMonitor
 		this.atNotifyRegionId = this.checkAtNotifyLocation();
 		this.enteredNotifyRegionId = !this.previouslyAtNotifyRegionId && this.atNotifyRegionId;
 
-		this.atLeviathanRegionId = LEVIATHAN_REGION_IDS.contains(this.currentRegionId);
-		this.atLeviathanLobby = LEVIATHAN_LOBBY_CHUNK_IDS.contains(this.currentChunkId);
-		this.atDoomRegionId = DOOM_REGION_IDS.contains(this.currentRegionId);
-		this.atDoomLobby = DOOM_LOBBY_CHUNK_IDS.contains(this.currentChunkId);
 		this.inTzhaarEntranceRegion = TZHAAR_ENTRANCE_REGION_IDS.contains(this.currentRegionId);
 		this.atTeleportDisabledRegion = this.isRegionTeleportDisabled(this.currentRegionId);
 	}
@@ -201,11 +185,6 @@ public class LocationMonitor
 			&& accountType != HardcoreType.HARDCORE_MAIN;
 		boolean atManuallyExcludedConfigRegion = targets.getManuallyExcludedRegionIds().contains(regionId);
 		return atExcludedSafeForRegularHardcoreRegion || atManuallyExcludedConfigRegion;
-	}
-
-	public boolean isDoomRegion(int regionId)
-	{
-		return DOOM_REGION_IDS.contains(regionId);
 	}
 
 	public boolean isTeleportDisabledPanelEnabled()

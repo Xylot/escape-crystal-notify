@@ -43,14 +43,14 @@ public class SafeguardMonitor
 
 	public void onGameObjectSpawned(GameObject spawnedObject)
 	{
-		if (!location.isDoomRegion(location.getCurrentRegionId())) return;
+		if (!SafeguardBoss.DOOM.isAtRegion(location)) return;
 
 		if (DOOM_BURROW_HOLE_IDS.contains(spawnedObject.getId())) this.doomFloorCleared = true;
 	}
 
 	public void onNpcSpawned(NPC spawnedNpc)
 	{
-		if (!location.isDoomRegion(location.getCurrentRegionId()))
+		if (!SafeguardBoss.DOOM.isAtRegion(location))
 		{
 			this.doomFloorCleared = true;
 			return;

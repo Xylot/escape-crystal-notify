@@ -3,24 +3,27 @@ package com.escapecrystalnotify.safeguard;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
+import com.escapecrystalnotify.location.regions.RegionDefinition;
 import java.awt.Color;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
  * A boss with a logout safeguard and six-hour warning: its settings, where its lobby and
  * encounter are, and the names used in its notices. Everything else about the two bosses is shared.
+ * The lobby is where its notice panel and six-hour warning show; logout is blocked in its regions outside it.
  */
 public enum SafeguardBoss
 {
 	LEVIATHAN("Leviathan", "Leviathan", null, "displayLeviathanFixInfo",
-		LocationMonitor::isAtLeviathanLobby, LocationMonitor::isAtLeviathanRegionId,
+		RegionDefinition.BOSS_THE_LEVIATHAN, Set.of(525092, 525093, 527139, 527140, 527141, 529188),
 		EscapeCrystalNotifyConfig::leviathanLogoutSafeguardMode, EscapeCrystalNotifyConfig::leviathanSixHourMode,
 		EscapeCrystalNotifyConfig::leviathanSixHourWarningTicks, EscapeCrystalNotifyConfig::displayLeviathanBugInfo,
 		EscapeCrystalNotifyConfig::displayLeviathanFixInfo, EscapeCrystalNotifyConfig::displayLeviathanLogoutSetting,
 		EscapeCrystalNotifyConfig::leviathanLogoutBugHighlightColor, EscapeCrystalNotifyConfig::leviathanLogoutBugMessage),
 	DOOM("Doom", "Doom of Mokhaiotl", "Left-Click enabled between floors", "displayDoomFixInfo",
-		LocationMonitor::isAtDoomLobby, LocationMonitor::isAtDoomRegionId,
+		RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL, Set.of(335016, 335017, 335018, 337064, 337065, 337066),
 		EscapeCrystalNotifyConfig::doomLogoutSafeguardMode, EscapeCrystalNotifyConfig::doomSixHourMode,
 		EscapeCrystalNotifyConfig::doomSixHourWarningTicks, EscapeCrystalNotifyConfig::displayDoomBugInfo,
 		EscapeCrystalNotifyConfig::displayDoomFixInfo, EscapeCrystalNotifyConfig::displayDoomLogoutSetting,
@@ -33,8 +36,9 @@ public enum SafeguardBoss
 	/** Extra protected-status line for bosses whose logout is unblocked between floors, or null. */
 	private final String protectedNote;
 	private final String fixInfoKey;
-	private final Predicate<LocationMonitor> lobby;
-	private final Predicate<LocationMonitor> region;
+	/** The regions of the encounter itself. */
+	private final Set<Integer> regionIds;
+	private final Set<Integer> lobbyChunkIds;
 	private final Function<EscapeCrystalNotifyConfig, SafeguardAccountType> logoutMode;
 	private final Function<EscapeCrystalNotifyConfig, SafeguardAccountType> sixHourMode;
 	private final Function<EscapeCrystalNotifyConfig, Integer> sixHourWarningTicks;
@@ -45,7 +49,7 @@ public enum SafeguardBoss
 	private final Function<EscapeCrystalNotifyConfig, String> logoutBugMessage;
 
 	SafeguardBoss(String shortName, String fullName, String protectedNote, String fixInfoKey,
-		Predicate<LocationMonitor> lobby, Predicate<LocationMonitor> region,
+		RegionDefinition encounter, Set<Integer> lobbyChunkIds,
 		Function<EscapeCrystalNotifyConfig, SafeguardAccountType> logoutMode,
 		Function<EscapeCrystalNotifyConfig, SafeguardAccountType> sixHourMode,
 		Function<EscapeCrystalNotifyConfig, Integer> sixHourWarningTicks,
@@ -58,8 +62,8 @@ public enum SafeguardBoss
 		this.fullName = fullName;
 		this.protectedNote = protectedNote;
 		this.fixInfoKey = fixInfoKey;
-		this.lobby = lobby;
-		this.region = region;
+		this.regionIds = encounter.getRegionIdSet();
+		this.lobbyChunkIds = lobbyChunkIds;
 		this.logoutMode = logoutMode;
 		this.sixHourMode = sixHourMode;
 		this.sixHourWarningTicks = sixHourWarningTicks;
@@ -80,8 +84,10 @@ public enum SafeguardBoss
 		return null;
 	}
 
-	public boolean isAtLobby(LocationMonitor location) { return lobby.test(location); }
-	public boolean isAtRegion(LocationMonitor location) { return region.test(location); }
+	public boolean isAtLobby(LocationMonitor location) { return lobbyChunkIds.contains(location.getCurrentChunkId()); }
+	public boolean isAtRegion(LocationMonitor location) { return isRegion(location.getCurrentRegionId()); }
+	public boolean isRegion(int regionId) { return regionIds.contains(regionId); }
+	public Set<Integer> getLobbyChunkIds() { return lobbyChunkIds; }
 
 	public SafeguardAccountType logoutMode(EscapeCrystalNotifyConfig config) { return logoutMode.apply(config); }
 	/** True when the logout safeguard is set to anything but disabled, whatever the account type. */
