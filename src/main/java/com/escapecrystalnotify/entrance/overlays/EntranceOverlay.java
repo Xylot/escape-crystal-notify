@@ -3,7 +3,7 @@ package com.escapecrystalnotify.entrance.overlays;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.ItemImages;
+import com.escapecrystalnotify.ImageCache;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
@@ -15,15 +15,12 @@ import net.runelite.client.ui.overlay.*;
 
 import javax.inject.Inject;
 import java.awt.*;
-import java.awt.geom.AffineTransform;
-import java.awt.image.AffineTransformOp;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
 public class EntranceOverlay extends Overlay {
-    private final EntranceOverlayImage previouslyGeneratedImage = new EntranceOverlayImage();
     private final EscapeCrystalNotifyConfig config;
-    private final ItemImages images;
+    private final ImageCache images;
     private final CrystalMonitor crystal;
     private final AccountMonitor account;
     private final LocationMonitor location;
@@ -33,7 +30,7 @@ public class EntranceOverlay extends Overlay {
     private static final String[] disabledTextLines = ESCAPE_CRYSTAL_DISABLED_TEXT.split("\n");
 
     @Inject
-    public EntranceOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config, ItemImages images,
+    public EntranceOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config, ImageCache images,
         CrystalMonitor crystal, AccountMonitor account, LocationMonitor location,
         EntranceMonitor entrance, WarningThresholdCheck thresholdCheck) throws PluginInstantiationException {
         super(plugin);
@@ -127,41 +124,6 @@ public class EntranceOverlay extends Overlay {
 
     /** Returns null until the item images have loaded, so a blank copy is never cached. */
     private BufferedImage generateEntranceOverlayImage() {
-        BufferedImage source = images.getEntranceOverlayImage();
-        if (source == null) return null;
-        double targetScale = Math.max(config.entranceOverlayImageScale(), 0.1);
-
-        if (source == previouslyGeneratedImage.source && previouslyGeneratedImage.scale == targetScale) {
-            return previouslyGeneratedImage.generatedImage;
-        }
-
-        BufferedImage generatedEntranceOverlayImage = targetScale == 1 ? source : scaleImage(source, targetScale);
-
-        previouslyGeneratedImage.source = source;
-        previouslyGeneratedImage.generatedImage = generatedEntranceOverlayImage;
-        previouslyGeneratedImage.scale = targetScale;
-
-        return generatedEntranceOverlayImage;
-    }
-
-    private BufferedImage scaleImage(BufferedImage image, double scale) {
-        BufferedImage scaledImage = new BufferedImage(
-                (int) (scale * image.getWidth()),
-                (int) (scale * image.getHeight()),
-                BufferedImage.TYPE_INT_ARGB
-        );
-
-        AffineTransform at = new AffineTransform();
-        at.scale(scale, scale);
-        AffineTransformOp scaleOp = new AffineTransformOp(at, AffineTransformOp.TYPE_BILINEAR);
-        scaledImage = scaleOp.filter(image, scaledImage);
-
-        return scaledImage;
-    }
-
-    private static class EntranceOverlayImage {
-        private BufferedImage source;
-        private double scale;
-        private BufferedImage generatedImage;
+        return images.getEntranceIcon(Math.max(config.entranceOverlayImageScale(), 0.1));
     }
 }

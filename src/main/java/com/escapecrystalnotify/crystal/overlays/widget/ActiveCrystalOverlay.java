@@ -5,31 +5,30 @@ import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.overlays.CrystalStatusText;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
+import com.escapecrystalnotify.ImageCache;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.components.ImageComponent;
-import net.runelite.client.util.ImageUtil;
 
 import javax.inject.Inject;
 import java.awt.*;
-import java.awt.geom.AffineTransform;
-import java.awt.image.AffineTransformOp;
 import java.awt.image.BufferedImage;
 
 public class ActiveCrystalOverlay extends Overlay {
-    private static final EscapeCrystalImage previouslyGeneratedImage = new EscapeCrystalImage();
-    private static BufferedImage escapeCrystalImage;
+    private final EscapeCrystalImage previouslyGeneratedImage = new EscapeCrystalImage();
     private final EscapeCrystalNotifyConfig config;
     private final CrystalMonitor crystal;
     private final AccountMonitor account;
     private final LocationMonitor location;
     private final CrystalStatusText statusText;
+    private final ImageCache images;
 
     @Inject
     ActiveCrystalOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config, CrystalMonitor crystal,
-        AccountMonitor account, LocationMonitor location, CrystalStatusText statusText) throws PluginInstantiationException {
+        AccountMonitor account, LocationMonitor location, CrystalStatusText statusText, ImageCache images)
+        throws PluginInstantiationException {
         super(plugin);
         setPriority(config.activeWidgetPriority().getPriority());
         setPosition(OverlayPosition.BOTTOM_LEFT);
@@ -40,20 +39,9 @@ public class ActiveCrystalOverlay extends Overlay {
         this.account = account;
         this.location = location;
         this.statusText = statusText;
-
-        escapeCrystalImage = loadEscapeCrystalImage();
-
-        initializePreviouslyGeneratedImage();
+        this.images = images;
     }
 
-    private static BufferedImage loadEscapeCrystalImage() {
-        return ImageUtil.loadImageResource(EscapeCrystalNotifyPlugin.class, "/escape-crystal-active.png");
-    }
-
-    private void initializePreviouslyGeneratedImage() {
-        previouslyGeneratedImage.scale = -1;
-        previouslyGeneratedImage.generatedImage = escapeCrystalImage;
-    }
     @Override
     public Dimension render(Graphics2D graphics) {
         boolean enabled = config.enableOnScreenWidget();
@@ -87,42 +75,24 @@ public class ActiveCrystalOverlay extends Overlay {
         Color textColor = statusText.getItemModelDisplayTextColor(config.onScreenWidgetDisplayFormat());
         boolean displayLeftClickWarning = !crystal.getState().isLeftClickTeleportEnabled() && config.displayDisabledLeftClickTeleportText();
 
-        boolean scaleChanged = previouslyGeneratedImage.scale != targetScale;
-        if (!scaleChanged && overlayText.equals(previouslyGeneratedImage.text)
+        BufferedImage scaledEscapeCrystalImage = images.getWidget(true, config.activeCrystalWidgetScale());
+        if (scaledEscapeCrystalImage == previouslyGeneratedImage.scaledBaseImage
+            && overlayText.equals(previouslyGeneratedImage.text)
             && textColor.equals(previouslyGeneratedImage.textColor)
             && displayLeftClickWarning == previouslyGeneratedImage.leftClickWarning) {
             return previouslyGeneratedImage.generatedImage;
         }
 
-        BufferedImage scaledEscapeCrystalImage = scaleChanged
-            ? scaleImage(escapeCrystalImage, targetScale / 5)
-            : previouslyGeneratedImage.scaledBaseImage;
         BufferedImage generatedEscapeCrystalImage = drawInfoTextOnImage(scaledEscapeCrystalImage, targetScale,
             overlayText, textColor, displayLeftClickWarning);
 
         previouslyGeneratedImage.scaledBaseImage = scaledEscapeCrystalImage;
         previouslyGeneratedImage.generatedImage = generatedEscapeCrystalImage;
-        previouslyGeneratedImage.scale = targetScale;
         previouslyGeneratedImage.text = overlayText;
         previouslyGeneratedImage.textColor = textColor;
         previouslyGeneratedImage.leftClickWarning = displayLeftClickWarning;
 
         return generatedEscapeCrystalImage;
-    }
-
-    private BufferedImage scaleImage(BufferedImage image, double scale) {
-        BufferedImage scaledImage = new BufferedImage(
-                (int) (scale * image.getWidth()),
-                (int) (scale * image.getHeight()),
-                BufferedImage.TYPE_INT_ARGB
-        );
-
-        AffineTransform at = new AffineTransform();
-        at.scale(scale, scale);
-        AffineTransformOp scaleOp = new AffineTransformOp(at, AffineTransformOp.TYPE_BILINEAR);
-        scaledImage = scaleOp.filter(image, scaledImage);
-
-        return scaledImage;
     }
 
     private String determineActiveEscapeCrystalOverlayText() {
@@ -187,7 +157,6 @@ public class ActiveCrystalOverlay extends Overlay {
     }
 
     private static class EscapeCrystalImage {
-        private double scale;
         private BufferedImage scaledBaseImage;
         private BufferedImage generatedImage;
         private String text;

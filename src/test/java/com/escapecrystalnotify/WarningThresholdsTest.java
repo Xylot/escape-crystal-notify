@@ -521,7 +521,7 @@ public class WarningThresholdsTest {
             return profile.get(key);
         }, (key, value) -> profile.put(key, value.toString()), () -> profile));
         PluginTestSupport.entrance(plugin).getValidEntrances().add(entrance(BOSS_ARAXXOR));
-        set(plugin, "entranceOverlayImage", new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB));
+        set(plugin, "entranceIcon", new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB));
         EntranceOverlay overlay = PluginTestSupport.entranceOverlay(plugin, new EscapeCrystalNotifyConfig() {});
         BufferedImage image = new BufferedImage(400, 250, BufferedImage.TYPE_INT_ARGB);
         java.awt.Graphics2D graphics = image.createGraphics();
@@ -562,7 +562,7 @@ public class WarningThresholdsTest {
         set(plugin, "currentRegionId", 12582);
         set(plugin, "regionLocationRequirementsMet", true);
         set(plugin, "currentWorldPoint", new WorldPoint(3176, 2477, 0));
-        set(plugin, "entranceOverlayImage", new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB));
+        set(plugin, "entranceIcon", new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB));
         PluginTestSupport.entrance(plugin).getValidEntrances().add(entrance(BOSS_SHELLBANE_GRYPHON_ENTRANCE));
         EntranceOverlay overlay = PluginTestSupport.entranceOverlay(plugin, new EscapeCrystalNotifyConfig() {});
         BufferedImage image = new BufferedImage(400, 250, BufferedImage.TYPE_INT_ARGB);

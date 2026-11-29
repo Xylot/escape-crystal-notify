@@ -53,7 +53,7 @@ public final class PluginTestSupport
 		CrystalStatusText.class,
 		InfoBoxController.class,
 		TeleportNpcTrigger.class,
-		ItemImages.class);
+		ImageCache.class);
 
 	private static final Map<EscapeCrystalNotifyPlugin, Map<Class<?>, Object>> GRAPHS = new WeakHashMap<>();
 
@@ -188,9 +188,9 @@ public final class PluginTestSupport
 		return component(plugin, CrystalStatusText.class);
 	}
 
-	public static ItemImages images(EscapeCrystalNotifyPlugin plugin)
+	public static ImageCache images(EscapeCrystalNotifyPlugin plugin)
 	{
-		return component(plugin, ItemImages.class);
+		return component(plugin, ImageCache.class);
 	}
 
 	public static CrystalMonitor crystal(EscapeCrystalNotifyPlugin plugin)

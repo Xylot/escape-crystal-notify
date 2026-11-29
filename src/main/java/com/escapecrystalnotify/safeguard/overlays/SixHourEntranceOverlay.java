@@ -3,7 +3,7 @@ package com.escapecrystalnotify.safeguard.overlays;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.ItemImages;
+import com.escapecrystalnotify.ImageCache;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardBoss;
@@ -14,21 +14,18 @@ import net.runelite.client.ui.overlay.*;
 
 import javax.inject.Inject;
 import java.awt.*;
-import java.awt.geom.AffineTransform;
-import java.awt.image.AffineTransformOp;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
 public class SixHourEntranceOverlay extends Overlay {
-    private final SixHourOverlayImage previouslyGeneratedImage = new SixHourOverlayImage();
     private final EscapeCrystalNotifyConfig config;
-    private final ItemImages images;
+    private final ImageCache images;
     private final LocationMonitor location;
     private final EntranceMonitor entrance;
     private final SafeguardMonitor safeguard;
 
     @Inject
-    SixHourEntranceOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config, ItemImages images,
+    SixHourEntranceOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config, ImageCache images,
         LocationMonitor location, EntranceMonitor entrance, SafeguardMonitor safeguard) throws PluginInstantiationException {
         super(plugin);
 
@@ -102,41 +99,6 @@ public class SixHourEntranceOverlay extends Overlay {
 
     /** Returns null until the stopwatch image has loaded, so a blank copy is never cached. */
     private BufferedImage generateSixHourOverlayImage() {
-        BufferedImage source = images.getEntranceSixHourOverlayImage();
-        if (source == null) return null;
-        double targetScale = Math.max(config.entranceOverlayImageScale(), 0.1);
-
-        if (source == previouslyGeneratedImage.source && previouslyGeneratedImage.scale == targetScale) {
-            return previouslyGeneratedImage.generatedImage;
-        }
-
-        BufferedImage generatedSixHourOverlayImage = targetScale == 1 ? source : scaleImage(source, targetScale);
-
-        previouslyGeneratedImage.source = source;
-        previouslyGeneratedImage.generatedImage = generatedSixHourOverlayImage;
-        previouslyGeneratedImage.scale = targetScale;
-
-        return generatedSixHourOverlayImage;
-    }
-
-    private BufferedImage scaleImage(BufferedImage image, double scale) {
-        BufferedImage scaledImage = new BufferedImage(
-                (int) (scale * image.getWidth()),
-                (int) (scale * image.getHeight()),
-                BufferedImage.TYPE_INT_ARGB
-        );
-
-        AffineTransform at = new AffineTransform();
-        at.scale(scale, scale);
-        AffineTransformOp scaleOp = new AffineTransformOp(at, AffineTransformOp.TYPE_BILINEAR);
-        scaledImage = scaleOp.filter(image, scaledImage);
-
-        return scaledImage;
-    }
-
-    private static class SixHourOverlayImage {
-        private BufferedImage source;
-        private double scale;
-        private BufferedImage generatedImage;
+        return images.getSixHourIcon(Math.max(config.entranceOverlayImageScale(), 0.1));
     }
 }

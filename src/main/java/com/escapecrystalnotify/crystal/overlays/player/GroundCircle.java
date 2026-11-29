@@ -1,6 +1,6 @@
 package com.escapecrystalnotify.crystal.overlays.player;
 
-import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
+import com.escapecrystalnotify.ImageCache;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -15,7 +15,6 @@ import net.runelite.api.Client;
 import net.runelite.api.Perspective;
 import net.runelite.api.Player;
 import net.runelite.api.coords.LocalPoint;
-import net.runelite.client.util.ImageUtil;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.PlayerCircleDisplay;
 
 final class GroundCircle
@@ -26,7 +25,7 @@ final class GroundCircle
 	private static final float[] GROUND_X = {HALF_GROUND_SIZE, -HALF_GROUND_SIZE, -HALF_GROUND_SIZE, HALF_GROUND_SIZE};
 	private static final float[] GROUND_Y = {-HALF_GROUND_SIZE, -HALF_GROUND_SIZE, HALF_GROUND_SIZE, HALF_GROUND_SIZE};
 	private static final float[] GROUND_HEIGHT = new float[4];
-	private static final BufferedImage CRYSTAL = ImageUtil.loadImageResource(EscapeCrystalNotifyPlugin.class, "/escape-crystal-active.png");
+	private static final BufferedImage CRYSTAL = ImageCache.ACTIVE_CRYSTAL;
 	private BufferedImage texture;
 	private Color textureColor;
 	private int textureWidth, textureGlow;

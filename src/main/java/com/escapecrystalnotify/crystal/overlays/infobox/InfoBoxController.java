@@ -5,7 +5,7 @@ import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.overlays.CrystalStatusText;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
-import com.escapecrystalnotify.ItemImages;
+import com.escapecrystalnotify.ImageCache;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import java.awt.image.BufferedImage;
 import javax.inject.Inject;
@@ -24,7 +24,7 @@ public class InfoBoxController
 	@Inject
 	private InfoBoxManager infoBoxManager;
 	@Inject
-	private ItemImages images;
+	private ImageCache images;
 	@Inject
 	private CrystalStatusText statusText;
 	@Inject
@@ -52,7 +52,7 @@ public class InfoBoxController
 	{
 		boolean active = crystal.getState().isInactivityTeleportActive();
 		int imageId = active ? ItemID.TOB_TELEPORT : ItemID.GAUNTLET_ESCAPE_CRYSTAL_HM;
-		BufferedImage image = active ? images.getActiveEscapeCrystalImage() : images.getInactiveEscapeCrystalImage();
+		BufferedImage image = active ? images.getActiveCrystalItem() : images.getInactiveCrystalItem();
 
 		if (infoBoxManager.getInfoBoxes().contains(this.activeInfoBox))
 		{
