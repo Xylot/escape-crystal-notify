@@ -326,6 +326,7 @@ public class DebugSpawnTest {
         set(plugin, "developerMode", developerMode);
         set(plugin, "client", client);
         set(plugin, "crystal3d", new Crystal3d(client, config, PluginTestSupport.visibility(plugin)));
+        set(plugin, "teleportNpc", new com.escapecrystalnotify.crystal.teleport.TeleportNpc(client, config));
         set(plugin, "gameObjectEntranceIds", new HashSet<Integer>());
         set(plugin, "npcEntranceIds", new HashSet<Integer>());
         set(plugin, "accountType", HardcoreType.NON_HARDCORE);

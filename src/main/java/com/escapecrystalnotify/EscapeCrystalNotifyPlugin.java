@@ -207,7 +207,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	{
 		session.onGameTick();
 		computeAccountTypeMetrics();
-		location.computeLocationMetrics();
+		if (!location.computeLocationMetrics()) return;
 		for (NPC npc : entrance.takeNpcsToRecheck())
 		{
 			onNpcSpawned(new NpcSpawned(npc));
@@ -267,7 +267,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		crystal.onGameStateChanged(state);
 		if (state != GameState.LOGGED_IN)
 		{
-			if (teleportNpc != null) teleportNpc.reset();
+			teleportNpc.reset();
 			crystal3d.reset();
 		}
 

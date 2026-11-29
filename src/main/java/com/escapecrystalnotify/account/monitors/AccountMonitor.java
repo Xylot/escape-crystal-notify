@@ -48,16 +48,10 @@ public class AccountMonitor
 
 	private HardcoreType determineAccountType()
 	{
-		if (developerMode && config.testingAccountTypeOverride() != EscapeCrystalNotifyConfig.TestingAccountType.DEFAULT)
+		HardcoreType override = config.testingAccountTypeOverride().getAccountType();
+		if (developerMode && override != null)
 		{
-			switch (config.testingAccountTypeOverride())
-			{
-				case NON_HARDCORE: return HardcoreType.NON_HARDCORE;
-				case STANDARD_HARDCORE: return HardcoreType.STANDARD_HARDCORE;
-				case GROUP_HARDCORE: return HardcoreType.GROUP_HARDCORE;
-				case HARDCORE_MAIN: return HardcoreType.HARDCORE_MAIN;
-				default: break;
-			}
+			return override;
 		}
 
 		// Hardcore Main uses the same death rules as HCGIM, but is identified by world type.

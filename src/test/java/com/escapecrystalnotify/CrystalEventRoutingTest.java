@@ -50,6 +50,7 @@ public class CrystalEventRoutingTest
 		CrystalTestSupport.install(plugin, crystal);
 		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig() {});
 		PluginTestSupport.set(plugin, "crystal3d", new Crystal3d(null, null, null));
+		PluginTestSupport.set(plugin, "teleportNpc", new com.escapecrystalnotify.crystal.teleport.TeleportNpc(null, null));
 	}
 
 	@Test

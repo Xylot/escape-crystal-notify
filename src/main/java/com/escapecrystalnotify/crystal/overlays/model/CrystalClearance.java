@@ -12,6 +12,9 @@ import net.runelite.api.coords.WorldPoint;
 
 class CrystalClearance
 {
+	/** The crystal's bounding box is measured at both ends of each axis. */
+	private static final int[] BOX_CORNERS = {-1, 1};
+
 	private double reservedPixels;
 	private long holdUntil;
 	private int previousLift = -1;
@@ -158,11 +161,11 @@ class CrystalClearance
 	{
 		int left = Integer.MAX_VALUE, top = Integer.MAX_VALUE;
 		int right = Integer.MIN_VALUE, bottom = Integer.MIN_VALUE;
-		for (int x = -1; x <= HINT_DISTANCE_TILES; x += 2)
+		for (int x : BOX_CORNERS)
 		{
-			for (int y = -1; y <= HINT_DISTANCE_TILES; y += 2)
+			for (int y : BOX_CORNERS)
 			{
-				for (int z = -1; z <= HINT_DISTANCE_TILES; z += 2)
+				for (int z : BOX_CORNERS)
 				{
 					Point point = Perspective.localToCanvas(client, location.getWorldView(),
 						location.getX() + x * radius, location.getY() + y * radius, centerZ + z * halfHeight);

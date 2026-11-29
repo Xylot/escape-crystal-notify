@@ -1,5 +1,6 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.crystal.teleport.TeleportNpcType;
 import lombok.Getter;
 import net.runelite.client.config.*;
@@ -1459,16 +1460,23 @@ public interface EscapeCrystalNotifyConfig extends Config
 	default boolean debugTeleportNpcOnAnyTeleport() { return false; }
 
 	enum TestingAccountType {
-		DEFAULT ("Default (Actual Account Type)"),
-		NON_HARDCORE ("Non-Hardcore"),
-		STANDARD_HARDCORE ("Standard Hardcore"),
-		GROUP_HARDCORE ("Group Hardcore"),
-		HARDCORE_MAIN ("Hardcore Main");
+		DEFAULT ("Default (Actual Account Type)", null),
+		NON_HARDCORE ("Non-Hardcore", HardcoreType.NON_HARDCORE),
+		STANDARD_HARDCORE ("Standard Hardcore", HardcoreType.STANDARD_HARDCORE),
+		GROUP_HARDCORE ("Group Hardcore", HardcoreType.GROUP_HARDCORE),
+		HARDCORE_MAIN ("Hardcore Main", HardcoreType.HARDCORE_MAIN);
 
 		private final String displayName;
+		/** The account type to act as, or null to use the real one. */
+		private final HardcoreType accountType;
 
-		TestingAccountType(String displayName) {
+		TestingAccountType(String displayName, HardcoreType accountType) {
 			this.displayName = displayName;
+			this.accountType = accountType;
+		}
+
+		public HardcoreType getAccountType() {
+			return this.accountType;
 		}
 
 		public String toString() {

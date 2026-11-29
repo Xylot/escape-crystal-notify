@@ -384,13 +384,6 @@ public enum RegionDefinition {
         return Collections.unmodifiableMap(index);
     }
 
-    public static Set<Integer> getTeleportDisabledRegionIds() {
-        return Arrays.stream(RegionDefinition.values())
-                .filter(region -> region.getRegionType() == RegionType.TELEPORT_DISABLED)
-                .flatMap(region -> Arrays.stream(region.getRegionIds()).boxed())
-                .collect(Collectors.toSet());
-    }
-
     public static Set<Integer> getSafeForRegularHardcoreRegionIds() {
         return Arrays.stream(RegionDefinition.values())
                 .filter(region -> region.getRegionDeathType() == RegionDeathType.UNSAFE_HCGIM)

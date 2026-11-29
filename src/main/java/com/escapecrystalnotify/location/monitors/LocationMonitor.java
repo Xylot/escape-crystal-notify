@@ -9,7 +9,7 @@ import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionChunkExclusions;
 import com.escapecrystalnotify.location.regions.RegionPlaneRequirements;
 import com.escapecrystalnotify.location.regions.RegionType;
-import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -27,7 +27,8 @@ import net.runelite.api.coords.WorldPoint;
 public class LocationMonitor
 {
 	private static final Set<Integer> TZHAAR_ENTRANCE_REGION_IDS = tzhaarEntranceRegionIds();
-	private static final Set<Integer> TELEPORT_DISABLED_REGION_IDS = RegionDefinition.getTeleportDisabledRegionIds();
+	/** The first teleport-disabled table entry covering each region ID. */
+	private static final Map<Integer, RegionDefinition> TELEPORT_DISABLED_REGIONS = teleportDisabledRegions();
 	private static final Set<Integer> SAFE_FOR_REGULAR_HARDCORE_REGION_IDS = RegionDefinition.getSafeForRegularHardcoreRegionIds();
 	private static final Set<Integer> EXCLUDED_CHUNK_IDS = RegionChunkExclusions.getAllExcludedChunkIds();
 	private static final Map<Integer, Integer> PLANE_REQUIREMENTS = RegionPlaneRequirements.getRegionPlaneMap();
@@ -75,11 +76,18 @@ public class LocationMonitor
 		return ids;
 	}
 
-	public void computeLocationMetrics()
+	/**
+	 * Updates the player's location and region rules. Returns false, changing nothing, when there is no
+	 * local player, such as while logging in; the rest of that tick's updates are then skipped.
+	 */
+	public boolean computeLocationMetrics()
 	{
+		Player player = client.getLocalPlayer();
+		if (player == null) return false;
+
 		this.previouslyAtNotifyRegionId = this.atNotifyRegionId;
 
-		this.computeWorldPointMetrics();
+		this.computeWorldPointMetrics(player);
 
 		this.regionLocationRequirementsMet = this.meetsRegionLocationRequirements();
 		this.atSafeRegionId = this.isRegionSafe(this.currentRegionId);
@@ -88,24 +96,18 @@ public class LocationMonitor
 
 		this.inTzhaarEntranceRegion = TZHAAR_ENTRANCE_REGION_IDS.contains(this.currentRegionId);
 		this.atTeleportDisabledRegion = this.isRegionTeleportDisabled(this.currentRegionId);
+		return true;
 	}
 
-	private void computeWorldPointMetrics()
+	private void computeWorldPointMetrics(Player player)
 	{
-		this.currentWorldPoint = WorldPoint.fromLocalInstance(client, client.getLocalPlayer().getLocalLocation());
+		// The player's own floor is the current floor, so RuneLite's conversion is right here.
+		this.currentWorldPoint = WorldPoint.fromLocalInstance(client, player.getLocalLocation());
 		this.currentRegionId = this.currentWorldPoint.getRegionID();
 		this.currentPlaneId = this.currentWorldPoint.getPlane();
 		this.currentChunkId = LocatedEntrance.computeChunkIdFromWorldPoint(this.currentWorldPoint);
-		this.currentPlayer = client.getLocalPlayer();
-
-		if (this.currentPlayer != null)
-		{
-			this.currentZ = Perspective.getTileHeight(
-				client,
-				currentPlayer.getLocalLocation(),
-				currentPlayer.getWorldLocation().getPlane()
-			);
-		}
+		this.currentPlayer = player;
+		this.currentZ = Perspective.getTileHeight(client, player.getLocalLocation(), player.getWorldLocation().getPlane());
 	}
 
 	/**
@@ -156,24 +158,24 @@ public class LocationMonitor
 		return this.currentPlaneId == planeRequirement;
 	}
 
+	/** True where the crystal cannot teleport. Some regions only block it until a quest is completed. */
 	public boolean isRegionTeleportDisabled(int regionId)
 	{
-		if (!TELEPORT_DISABLED_REGION_IDS.contains(regionId)) return false;
+		RegionDefinition region = TELEPORT_DISABLED_REGIONS.get(regionId);
+		if (region == null) return false;
+		// Read the quest each time: completing it lifts the block straight away.
+		return region.getQuestNotCompleted() == null || !account.isQuestCompleted(region.getQuestNotCompleted());
+	}
 
+	private static Map<Integer, RegionDefinition> teleportDisabledRegions()
+	{
+		Map<Integer, RegionDefinition> regions = new HashMap<>();
 		for (RegionDefinition region : RegionDefinition.values())
 		{
-			if (region.getRegionType() == RegionType.TELEPORT_DISABLED
-				&& Arrays.stream(region.getRegionIds()).anyMatch(id -> id == regionId))
-			{
-				if (region.getQuestNotCompleted() != null)
-				{
-					return !account.isQuestCompleted(region.getQuestNotCompleted());
-				}
-				return true;
-			}
+			if (region.getRegionType() != RegionType.TELEPORT_DISABLED) continue;
+			for (int regionId : region.getRegionIds()) regions.putIfAbsent(regionId, region);
 		}
-
-		return false;
+		return Map.copyOf(regions);
 	}
 
 	public boolean isRegionSafe(int regionId)

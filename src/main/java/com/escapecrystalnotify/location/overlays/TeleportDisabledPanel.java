@@ -9,7 +9,7 @@ import net.runelite.client.ui.overlay.OverlayPanel;
 import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.OverlayPriority;
 import net.runelite.client.ui.overlay.components.LineComponent;
-import org.apache.commons.lang3.StringUtils;
+import com.escapecrystalnotify.util.PanelText;
 
 import javax.inject.Inject;
 import java.awt.*;
@@ -42,19 +42,11 @@ public class TeleportDisabledPanel extends OverlayPanel {
         panelComponent.getChildren().clear();
 
         panelComponent.getChildren().add(LineComponent.builder()
-                .left(getCenteredText(TELEPORT_DISABLED_WARNING_TEXT, metrics))
+                .left(PanelText.centered(TELEPORT_DISABLED_WARNING_TEXT, metrics, OVERLAY_PANEL_WIDTH))
                 .leftFont(OVERLAY_PANEL_FONT)
                 .leftColor(JagexColors.CHAT_FC_TEXT_TRANSPARENT_BACKGROUND)
                 .build());
 
         return panelComponent.render(graphics);
-    }
-
-    private static String getCenteredText(String text, FontMetrics metrics) {
-        int spaceWidth = metrics.stringWidth(" ");
-        int remainingWidth = OVERLAY_PANEL_WIDTH - metrics.stringWidth(text);
-        int requiredSpaces = remainingWidth / spaceWidth;
-        int characterCount = text.length() + requiredSpaces;
-        return StringUtils.center(text, characterCount);
     }
 }

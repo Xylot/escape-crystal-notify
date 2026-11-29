@@ -12,7 +12,7 @@ import net.runelite.client.ui.overlay.OverlayPanel;
 import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.OverlayPriority;
 import net.runelite.client.ui.overlay.components.LineComponent;
-import org.apache.commons.lang3.StringUtils;
+import com.escapecrystalnotify.util.PanelText;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -78,7 +78,7 @@ public class SafeguardPanel extends OverlayPanel {
         panelComponent.setPreferredSize(new Dimension(OVERLAY_PANEL_WIDTH, OVERLAY_PANEL_HEIGHT));
 
         if (bugInfoHeaderText != null) {
-            addLine(getCenteredText(bugInfoHeaderText, metrics), JagexColors.YELLOW_INTERFACE_TEXT);
+            addLine(PanelText.centered(bugInfoHeaderText, metrics, OVERLAY_PANEL_WIDTH), JagexColors.YELLOW_INTERFACE_TEXT);
         }
 
         if (bugInfoText != null) {
@@ -142,13 +142,5 @@ public class SafeguardPanel extends OverlayPanel {
 
     private void addSpacerAfterContent() {
         if (!panelComponent.getChildren().isEmpty()) addSpacer();
-    }
-
-    private static String getCenteredText(String text, FontMetrics metrics) {
-        int spaceWidth = metrics.stringWidth(" ");
-        int remainingWidth = OVERLAY_PANEL_WIDTH - metrics.stringWidth(text);
-        int requiredSpaces = remainingWidth / spaceWidth;
-        int characterCount = text.length() + requiredSpaces;
-        return StringUtils.center(text, characterCount);
     }
 }

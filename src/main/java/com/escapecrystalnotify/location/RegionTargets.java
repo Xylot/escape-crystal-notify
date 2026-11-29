@@ -39,14 +39,15 @@ public class RegionTargets
 	@Named("developerMode")
 	private boolean developerMode;
 
-	private Set<Integer> targetRegionIds = new HashSet<>();
-	private Set<Integer> entranceOnlyRegionIds = new HashSet<>();
-	private Set<Integer> instancedOnlyRegionIds = new HashSet<>();
-	private Set<Integer> manuallyExcludedRegionIds = new HashSet<>();
-	private Set<Integer> debugGameObjectEntranceIds = new HashSet<>();
-	private Set<Integer> debugNpcEntranceIds = new HashSet<>();
-	private Set<Integer> npcEntranceIds = new HashSet<>();
-	private Set<Integer> gameObjectEntranceIds = new HashSet<>();
+	// Read-only once built; a refresh replaces each set rather than editing it.
+	private Set<Integer> targetRegionIds = Set.of();
+	private Set<Integer> entranceOnlyRegionIds = Set.of();
+	private Set<Integer> instancedOnlyRegionIds = Set.of();
+	private Set<Integer> manuallyExcludedRegionIds = Set.of();
+	private Set<Integer> debugGameObjectEntranceIds = Set.of();
+	private Set<Integer> debugNpcEntranceIds = Set.of();
+	private Set<Integer> npcEntranceIds = Set.of();
+	private Set<Integer> gameObjectEntranceIds = Set.of();
 
 	/** Rebuilds the region sets from the region settings. */
 	public void refreshRegions(HardcoreType accountType)
@@ -63,29 +64,30 @@ public class RegionTargets
 		Set<Integer> regionIds = new HashSet<>(RegionDefinition.getRegionIdsFromTypes(targetRegions, deathTypes));
 		List<Integer> includeRegionIds = parseAdditionalConfigRegionIds(config.includeRegionIds());
 		List<Integer> excludeRegionIds = parseAdditionalConfigRegionIds(config.excludeRegionIds());
-		this.manuallyExcludedRegionIds = new HashSet<>(excludeRegionIds);
-		this.entranceOnlyRegionIds = RegionDefinition.getEntranceOnlyRegionIdsFromTypes(targetRegions, deathTypes);
-		this.entranceOnlyRegionIds.removeAll(excludeRegionIds);
-		this.instancedOnlyRegionIds = RegionDefinition.getInstancedOnlyRegionIdsFromTypes(targetRegions, deathTypes);
-		this.instancedOnlyRegionIds.removeAll(includeRegionIds);
-		this.debugGameObjectEntranceIds = developerMode
-			? IdParser.parseIds(config.debugEntranceObjects()) : Collections.emptySet();
-		this.debugNpcEntranceIds = developerMode
-			? IdParser.parseIds(config.debugEntranceNpcs()) : Collections.emptySet();
-
+		Set<Integer> entranceOnly = RegionDefinition.getEntranceOnlyRegionIdsFromTypes(targetRegions, deathTypes);
+		entranceOnly.removeAll(excludeRegionIds);
+		Set<Integer> instancedOnly = RegionDefinition.getInstancedOnlyRegionIdsFromTypes(targetRegions, deathTypes);
+		instancedOnly.removeAll(includeRegionIds);
 		regionIds.addAll(includeRegionIds);
 		regionIds.removeAll(excludeRegionIds);
 
-		this.targetRegionIds = regionIds;
+		this.manuallyExcludedRegionIds = Set.copyOf(excludeRegionIds);
+		this.entranceOnlyRegionIds = Collections.unmodifiableSet(entranceOnly);
+		this.instancedOnlyRegionIds = Collections.unmodifiableSet(instancedOnly);
+		this.debugGameObjectEntranceIds = developerMode
+			? Collections.unmodifiableSet(IdParser.parseIds(config.debugEntranceObjects())) : Set.of();
+		this.debugNpcEntranceIds = developerMode
+			? Collections.unmodifiableSet(IdParser.parseIds(config.debugEntranceNpcs())) : Set.of();
+		this.targetRegionIds = Collections.unmodifiableSet(regionIds);
 	}
 
 	/** Rebuilds which NPC and object IDs count as entrances. These only depend on the account type. */
 	public void refreshEntranceIds(HardcoreType accountType)
 	{
 		List<RegionDeathType> deathTypes = getTargetDeathTypes(accountType);
-		this.npcEntranceIds = new HashSet<>(RegionDefinition.getEntranceIdsFromTypes(
+		this.npcEntranceIds = Set.copyOf(RegionDefinition.getEntranceIdsFromTypes(
 			List.of(EntranceTargetType.NPC, EntranceTargetType.ANY), deathTypes));
-		this.gameObjectEntranceIds = new HashSet<>(RegionDefinition.getEntranceIdsFromTypes(
+		this.gameObjectEntranceIds = Set.copyOf(RegionDefinition.getEntranceIdsFromTypes(
 			List.of(EntranceTargetType.GAME_OBJECT, EntranceTargetType.ANY), deathTypes));
 	}
 

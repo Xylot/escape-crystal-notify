@@ -47,7 +47,6 @@ public class NotificationMonitor
 	private boolean inTimeRemainingThreshold = false;
 	private boolean previouslyInTimeRemainingThreshold = false;
 	private boolean enteredTimeRemainingThreshold = false;
-	@Getter
 	private Instant lastCombatTime;
 
 	public void refreshNotificationSettings()

@@ -31,7 +31,7 @@ All under `com.escapecrystalnotify`.
 | `notification` | When to send the missing, inactive, time-remaining and left-click notifications |
 | `menu` | All menu changes: entrance warnings, blocked logout, "Set crystal maximum" and the fix confirmation |
 | `debug` | The developer-mode overlay (`DebugOverlay`) and debug switch |
-| `util` | Tick and second conversion, ID parsing, scene bounds, and `RealMap`, which converts entrance locations inside instances back to the real map |
+| `util` | Tick and second conversion, ID parsing, scene bounds, centred panel text (`PanelText`), and `RealMap`, which converts entrance locations inside instances back to the real map |
 
 Dependencies point one way. `account` sits at the bottom. `location` reads `account`, and `entrance` reads `location`. `entrance.thresholds` reads `entrance` and the crystal. `safeguard`, `notification` and `menu` read the monitors below them. Overlays read monitors and never the plugin, except for passing it to RuneLite's `Overlay(Plugin)` constructor.
 
