@@ -31,7 +31,7 @@ public class ImageCache
 	private ItemManager itemManager;
 
 	private BufferedImage inactiveCrystalItem;
-	private BufferedImage activeCrystalItem;
+	private AsyncBufferedImage activeCrystalItem;
 	private BufferedImage entranceIcon;
 	/** Item images requested for copying or combining; usable only once their ID is in {@link #loaded}. */
 	private final Map<Integer, AsyncBufferedImage> requested = new ConcurrentHashMap<>();
@@ -47,7 +47,7 @@ public class ImageCache
 	}
 
 	/** The info box image while the crystal is switched on. RuneLite repaints it once it loads. */
-	public BufferedImage getActiveCrystalItem()
+	public AsyncBufferedImage getActiveCrystalItem()
 	{
 		if (activeCrystalItem == null) activeCrystalItem = itemManager.getImage(ItemID.TOB_TELEPORT);
 		return activeCrystalItem;

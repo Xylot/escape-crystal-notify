@@ -21,6 +21,7 @@ import com.escapecrystalnotify.menu.MenuController;
 import com.escapecrystalnotify.notification.NotificationMonitor;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import com.escapecrystalnotify.entrance.thresholds.WarningThresholdCheck;
+import com.escapecrystalnotify.entrance.thresholds.ui.SidePanelController;
 import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdInput;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -50,6 +51,7 @@ public final class PluginTestSupport
 		NotificationMonitor.class,
 		WarningThresholdCheck.class,
 		WarningThresholdInput.class,
+		SidePanelController.class,
 		MenuController.class,
 		CrystalStatusText.class,
 		CrystalVisibility.class,

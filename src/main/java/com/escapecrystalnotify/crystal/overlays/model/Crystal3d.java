@@ -1,6 +1,7 @@
 package com.escapecrystalnotify.crystal.overlays.model;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
+import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import com.escapecrystalnotify.util.SceneBounds;
 import java.awt.Color;
@@ -45,6 +46,12 @@ public class Crystal3d
 		this.client = client;
 		this.config = config;
 		this.visibility = visibility;
+	}
+
+	/** Takes the crystal's carried, active and time-left state from this tick's snapshot. */
+	public void updateState(CrystalState state)
+	{
+		updateState(state.isWithPlayer(), state.isActive(), state.getExpectedTicksUntilTeleport(), state.getInactivityTicks());
 	}
 
 	public void updateState(boolean carried, boolean active, int remainingTicks, int totalTicks)
