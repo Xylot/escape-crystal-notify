@@ -10,17 +10,17 @@ import lombok.Getter;
 
 /**
  * An entrance the plugin warns about: which objects or NPCs it is, where they count, and how to warn.
- * The constructor takes what every entrance has; the {@code with} methods add the optional rules and
- * are only called while the region table is built.
+ * Region table entries start from {@link #object}, {@link #npc} or {@link #objectOrNpc} and add only
+ * the rules that differ from the defaults; the rule methods are only called while the table is built.
  */
 @Getter
 public class EntranceDefinition
 {
-	private final EntranceWarningMode overlayType;
-	/** The chunks the entrance must be in, or null to accept anywhere in its regions. */
-	private final List<Integer> chunkIds;
 	private final EntranceTargetType objectType;
 	private final int[] entranceIds;
+	private EntranceWarningMode overlayType = EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT;
+	/** The chunks the entrance must be in, or null to accept anywhere in its regions. */
+	private List<Integer> chunkIds;
 	/** The side of the entrance that counts as already inside, or null when there is none. */
 	private EntranceDirection entranceDirection;
 	private EntrancePlane planeLevel = EntrancePlane.ANY;
@@ -42,16 +42,53 @@ public class EntranceDefinition
 		this.entranceIds = entranceIds;
 	}
 
+	private EntranceDefinition(EntranceTargetType objectType, int... entranceIds)
+	{
+		this.objectType = objectType;
+		this.entranceIds = entranceIds;
+	}
+
+	/** A game, wall or decorative object entrance, deprioritized and highlighted unless told otherwise. */
+	public static EntranceDefinition object(int... objectIds)
+	{
+		return new EntranceDefinition(EntranceTargetType.GAME_OBJECT, objectIds);
+	}
+
+	public static EntranceDefinition npc(int... npcIds)
+	{
+		return new EntranceDefinition(EntranceTargetType.NPC, npcIds);
+	}
+
+	/** An entrance whose IDs may be objects or NPCs, such as one that changes form. */
+	public static EntranceDefinition objectOrNpc(int... ids)
+	{
+		return new EntranceDefinition(EntranceTargetType.ANY, ids);
+	}
+
 	/** An object or NPC ID added in the developer debug settings, highlighted wherever it appears. */
 	public static EntranceDefinition debug(int entranceId)
 	{
-		EntranceDefinition definition = new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, null,
-			EntranceTargetType.ANY, entranceId);
+		EntranceDefinition definition = objectOrNpc(entranceId);
 		definition.debug = true;
 		return definition;
 	}
 
-	public EntranceDefinition withDirection(EntranceDirection direction)
+	/** Highlighted, but its "Enter" option stays first. */
+	public EntranceDefinition prioritized()
+	{
+		this.overlayType = EntranceWarningMode.PRIORITIZED_WITH_HIGHLIGHT;
+		return this;
+	}
+
+	/** Only counts in these chunks, rather than anywhere in its regions. */
+	public EntranceDefinition inChunks(Integer... chunkIds)
+	{
+		this.chunkIds = List.of(chunkIds);
+		return this;
+	}
+
+	/** The player is already inside once they are on this side of the entrance. */
+	public EntranceDefinition insideWhen(EntranceDirection direction)
 	{
 		this.entranceDirection = direction;
 		return this;
@@ -63,38 +100,35 @@ public class EntranceDefinition
 		return this;
 	}
 
-	public EntranceDefinition withCrystalDisabled()
+	public EntranceDefinition crystalDisabled()
 	{
 		this.escapeCrystalDisabled = true;
 		return this;
 	}
 
-	public EntranceDefinition withLogoutBug()
+	public EntranceDefinition logoutBug()
 	{
 		this.logoutBugPossible = true;
 		return this;
 	}
 
-	public EntranceDefinition withClosest()
+	public EntranceDefinition closest()
 	{
 		this.closest = true;
 		return this;
 	}
 
-	public EntranceDefinition withInstancedBoss()
+	public EntranceDefinition instancedBoss()
 	{
 		this.bossInstanced = true;
 		return this;
 	}
 
-	public EntranceDefinition withVarbitConstraints(List<Map<Integer, IntPredicate>> constraints)
+	/** Only counts while this varbit has this value. Several calls must all match. */
+	public EntranceDefinition whenVarbit(int varbitId, int value)
 	{
-		Map<Integer, IntPredicate> combined = new HashMap<>();
-		for (Map<Integer, IntPredicate> map : constraints)
-		{
-			combined.putAll(map);
-		}
-		this.varbitConstraints = combined;
+		if (varbitConstraints == null) varbitConstraints = new HashMap<>();
+		varbitConstraints.put(varbitId, current -> current == value);
 		return this;
 	}
 

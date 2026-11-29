@@ -25,7 +25,7 @@ public class RegionPolicyTest {
         requirement.setAccessible(true);
         boolean original = entrance.isBossInstanced();
         try {
-            assertSame(entrance, entrance.withInstancedBoss());
+            assertSame(entrance, entrance.instancedBoss());
             for (HardcoreType account : HardcoreType.values()) {
                 EscapeCrystalNotifyPlugin plugin = plugin(account);
                 CrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", false);

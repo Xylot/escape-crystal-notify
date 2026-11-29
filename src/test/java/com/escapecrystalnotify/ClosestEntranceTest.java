@@ -25,13 +25,13 @@ public class ClosestEntranceTest {
     public void defaultsOffAndSupportsFluentOptIn() {
         EntranceDefinition definition = definition();
         assertFalse(definition.isClosest());
-        assertSame(definition, definition.withClosest());
+        assertSame(definition, definition.closest());
         assertTrue(definition.isClosest());
     }
 
     @Test
     public void selectsUsingWorldPointDistanceAndPreservesFirstTie() {
-        EntranceDefinition definition = definition().withClosest();
+        EntranceDefinition definition = definition().closest();
         LocatedEntrance diagonal = entrance(definition, 4, 4, 0, view);
         LocatedEntrance straight = entrance(definition, 5, 0, 0, view);
         LocatedEntrance tie = entrance(definition, 0, 4, 0, view);
@@ -40,7 +40,7 @@ public class ClosestEntranceTest {
 
     @Test
     public void excludesCloserCopyOnOtherPlaneOrInOtherWorldView() {
-        EntranceDefinition definition = definition().withClosest();
+        EntranceDefinition definition = definition().closest();
         LocatedEntrance upstairs = entrance(definition, 0, 0, 1, view);
         LocatedEntrance otherView = entrance(definition, 0, 0, 0, proxy(WorldView.class, (n, a) -> null));
         LocatedEntrance valid = entrance(definition, 10, 10, 0, view);
@@ -50,7 +50,7 @@ public class ClosestEntranceTest {
 
     @Test
     public void selectsPerIdAndLeavesUnflaggedEntrancesAlone() {
-        EntranceDefinition first = definition().withClosest(), second = definition(null, 2).withClosest();
+        EntranceDefinition first = definition().closest(), second = definition(null, 2).closest();
         EntranceDefinition normal = definition();
         LocatedEntrance a = entrance(first, 2, 2, 0, view);
         LocatedEntrance b = entrance(second, 8, 8, 0, view);
@@ -61,30 +61,30 @@ public class ClosestEntranceTest {
 
     @Test
     public void replacesByIdAcrossDefinitionsWithoutMovingOtherEntries() {
-        LocatedEntrance far = entrance(definition().withClosest(), 8, 8, 0, view);
+        LocatedEntrance far = entrance(definition().closest(), 8, 8, 0, view);
         LocatedEntrance normal = entrance(definition(), 6, 6, 0, view);
-        LocatedEntrance near = entrance(definition().withClosest(), 1, 1, 0, view);
+        LocatedEntrance near = entrance(definition().closest(), 1, 1, 0, view);
         assertEquals(List.of(near, normal), select(far, normal, near));
     }
 
     @Test
     public void invalidCloserCopyDoesNotReplaceEligibleEntrance() {
-        EntranceDefinition invalid = definition(List.of(-1), 1).withClosest();
+        EntranceDefinition invalid = definition(List.of(-1), 1).closest();
         LocatedEntrance near = entrance(invalid, 1, 1, 0, view);
-        LocatedEntrance far = entrance(definition().withClosest(), 8, 8, 0, view);
+        LocatedEntrance far = entrance(definition().closest(), 8, 8, 0, view);
         assertEquals(List.of(far), select(near, far));
     }
 
     @Test
     public void missingPlayerOnlyRemovesFlaggedEntrances() {
-        LocatedEntrance a = entrance(definition().withClosest(), 1, 1, 0, view);
+        LocatedEntrance a = entrance(definition().closest(), 1, 1, 0, view);
         LocatedEntrance b = entrance(definition(), 2, 2, 0, view);
         assertEquals(List.of(b), selectWithClient(null, a, b));
     }
 
     @Test
     public void supportsNpcEntranceAndChecksItsPlane() {
-        EntranceDefinition definition = definition().withClosest();
+        EntranceDefinition definition = definition().closest();
         for (int plane = 0; plane <= 1; plane++) {
             WorldPoint point = new WorldPoint(6401, 6401, plane);
             NPC npc = proxy(NPC.class, (n, a) -> n.equals("getWorldView") ? view : n.equals("getWorldLocation") ? point : null);
