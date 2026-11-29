@@ -191,7 +191,10 @@ public class DebugSpawnTest {
                     assertSame(region.name() + " ID " + id + " at " + location, definition,
                         RegionDefinition.findEntrance(id, location, definition.getObjectType()));
                 }
-                assertNull(RegionDefinition.findEntrance(id, new WorldPoint(0, 0, 0), definition.getObjectType()));
+                // Entrances matched from any region are found wherever they are seen.
+                WorldPoint elsewhere = new WorldPoint(0, 0, 0);
+                if (definition.isFromAnyRegion()) assertSame(definition, RegionDefinition.findEntrance(id, elsewhere, definition.getObjectType()));
+                else assertNull(RegionDefinition.findEntrance(id, elsewhere, definition.getObjectType()));
             }
         }
         assertNull(RegionDefinition.findEntrance(-1, new WorldPoint(3200, 3200, 0), EntranceTargetType.GAME_OBJECT));

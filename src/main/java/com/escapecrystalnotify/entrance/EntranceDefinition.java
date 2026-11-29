@@ -1,11 +1,13 @@
 package com.escapecrystalnotify.entrance;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.IntPredicate;
+import java.util.stream.Collectors;
 import lombok.Getter;
 
 /**
@@ -32,6 +34,20 @@ public class EntranceDefinition
 	/** Only the nearest copy of each entrance ID is warned about. */
 	private boolean closest;
 	private Map<Integer, IntPredicate> varbitConstraints;
+	/** IDs that respawn in place: a new copy replaces the old one, and a despawn removes every copy. */
+	private Set<Integer> respawnIds = Set.of();
+	/** NPC IDs whose despawn removes every copy, wherever it was recorded. */
+	private Set<Integer> despawnClearIds = Set.of();
+	/** NPC IDs already standing when a region finishes loading, so they send no spawn event. */
+	private Set<Integer> recheckIds = Set.of();
+	/** IDs that stop being an entrance once their NPC changes into something else. */
+	private Set<Integer> goneWhenChangedIds = Set.of();
+	/** Matched wherever it is seen, and recorded under its own table entry's regions. */
+	private boolean fromAnyRegion;
+	/** The object ID it despawns as, when that differs from the ID it spawned with, or -1. */
+	private int despawnId = -1;
+	/** The NPC whose spawn means this is no longer an entrance, such as a fight starting, or -1. */
+	private int endingNpcId = -1;
 
 	public EntranceDefinition(EntranceWarningMode overlayType, List<Integer> chunkIds, EntranceTargetType objectType,
 		int... entranceIds)
@@ -122,6 +138,60 @@ public class EntranceDefinition
 	{
 		this.bossInstanced = true;
 		return this;
+	}
+
+	/** These IDs, or all of the entrance's IDs when none are given, respawn in place. */
+	public EntranceDefinition respawnsInPlace(int... ids)
+	{
+		this.respawnIds = idsOrAll(ids);
+		return this;
+	}
+
+	/** Each copy of these NPC IDs, or all of them, is removed when one despawns. */
+	public EntranceDefinition clearedOnDespawn(int... ids)
+	{
+		this.despawnClearIds = idsOrAll(ids);
+		return this;
+	}
+
+	/** These NPC IDs, or all of them, are checked again once a region finishes loading. */
+	public EntranceDefinition recheckAfterLoad(int... ids)
+	{
+		this.recheckIds = idsOrAll(ids);
+		return this;
+	}
+
+	/** These IDs, or all of them, stop counting once their NPC changes into something else. */
+	public EntranceDefinition goneWhenChanged(int... ids)
+	{
+		this.goneWhenChangedIds = idsOrAll(ids);
+		return this;
+	}
+
+	/** Seen from a neighbouring region, it still belongs to and is warned about from its own regions. */
+	public EntranceDefinition fromAnyRegion()
+	{
+		this.fromAnyRegion = true;
+		return this;
+	}
+
+	/** The object despawns with this ID rather than the one it spawned with. */
+	public EntranceDefinition despawnsAs(int objectId)
+	{
+		this.despawnId = objectId;
+		return this;
+	}
+
+	/** No longer an entrance once this NPC spawns. */
+	public EntranceDefinition goneWhenNpcSpawns(int npcId)
+	{
+		this.endingNpcId = npcId;
+		return this;
+	}
+
+	private Set<Integer> idsOrAll(int[] ids)
+	{
+		return Arrays.stream(ids.length == 0 ? entranceIds : ids).boxed().collect(Collectors.toUnmodifiableSet());
 	}
 
 	/** Only counts while this varbit has this value. Several calls must all match. */

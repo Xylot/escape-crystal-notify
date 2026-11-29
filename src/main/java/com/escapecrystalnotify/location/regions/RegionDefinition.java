@@ -84,10 +84,11 @@ public enum RegionDefinition {
     BOSS_HUEYCOATL(boss("The Hueycoatl").regions(5939).chunks(383384, 383385, 383386, 383387, 383388, 385432, 385433, 385434, 385435, 385436, 387480, 387481, 387482, 387483, 387484, 389528, 389529, 389530, 389531, 389532, 391576, 391577, 391578, 391579, 391580)
         .entrance(object(ObjectID.HUEY_FIGHT_ENTRANCE_OUTAREA, ObjectID.HUEY_FIGHT_ENTRANCE).inChunks(389530, 391578).insideWhen(EntranceDirection.SOUTHWARD))),
     BOSS_HYDRA(boss("Alchemical Hydra").regions(5536)
-        .entrance(object(ObjectID.KARUULM_HYDRA_ROOM_DOOR, ObjectID.KARUULM_HYDRA_ROOM_DOOR_M).insideWhen(EntranceDirection.EASTWARD))),
+        .entrance(object(ObjectID.KARUULM_HYDRA_ROOM_DOOR, ObjectID.KARUULM_HYDRA_ROOM_DOOR_M).insideWhen(EntranceDirection.EASTWARD).fromAnyRegion())),
     BOSS_INFERNO(boss("The Inferno").groupHardcoreOnly().regions(9043)),
     BOSS_INFERNO_ENTRANCE(boss("The Inferno Entrance").groupHardcoreOnly().regions(9807, 9808, 10063, 10064)
-        .entrance(object(ObjectID.INFERNO_ENTRANCE_OP, ObjectID.INFERNO_ENTRANCE).inChunks(637567, 637568, 637569, 639615, 639616, 639617))),
+        .entrance(object(ObjectID.INFERNO_ENTRANCE_OP, ObjectID.INFERNO_ENTRANCE).inChunks(637567, 637568, 637569, 639615, 639616, 639617)
+            .respawnsInPlace(ObjectID.INFERNO_ENTRANCE))),
     BOSS_KING_BLACK_DRAGON(boss("King Black Dragon").regions(9033, 12448)),
     BOSS_KING_BLACK_DRAGON_ENTRANCE(boss("King Black Dragon Entrance").regions(12192).chunks(785665, 785666)
         .entrance(object(ObjectID.DRAGONKINGINLEVER).prioritized().inChunks(785665))),
@@ -103,12 +104,13 @@ public enum RegionDefinition {
     BOSS_MIMIC_ENTRANCE(boss("The Mimic Entrance").warnOnlyAtEntrance().regions(6455).chunks(420286)
         .entrance(object(ObjectID.TRAIL_MIMIC_ENABLER).inChunks(420286).onPlane(EntrancePlane.FIRST_FLOOR))),
     BOSS_MYSTERIOUS_FIGURE(boss("Mysterious Figure").regions(12432)
-        .entrance(object(ObjectID.DT2_HIDEOUT_ALTAR_OP).crystalDisabled())),
+        .entrance(object(ObjectID.DT2_HIDEOUT_ALTAR_OP).crystalDisabled().goneWhenNpcSpawns(NpcID.DT2_PURSUER_HIDEOUT_COMBAT))),
     BOSS_NEX(boss("Nex").regions(11344, 11345, 11600, 11601)
         .entrance(object(ObjectID.NEX_FIGHT_BARRIER, ObjectID.NEX_FIGHT_BARRIER_BUSY).inChunks(744074).insideWhen(EntranceDirection.EASTWARD))),
     BOSS_NIGHTMARE(boss("Nightmare of Ashihama").regions(15515)),
     BOSS_NIGHTMARE_ENTRANCE(boss("Nightmare of Ashihama Entrance").regions(15256)
-        .entrance(objectOrNpc(NpcID.NIGHTMARE_ENTRY_READY, NpcID.NIGHTMARE_ENTRY_OPEN, NpcID.NIGHTMARE_ENTRY_CLOSED_01, NpcID.NIGHTMARE_ENTRY_CLOSED_02, NpcID.NIGHTMARE_ENTRY_CLOSED_03, ObjectID.NIGHTMARE_CHALLENGE_PORTAL).inChunks(974019, 974020, 974022, 976067, 976068, 976070))),
+        .entrance(objectOrNpc(Ids.NIGHTMARE_ENTRY_PORTAL_AND_NPCS).inChunks(974019, 974020, 974022, 976067, 976068, 976070)
+            .clearedOnDespawn(Ids.NIGHTMARE_ENTRY_NPCS).recheckAfterLoad(Ids.NIGHTMARE_ENTRY_NPCS))),
     BOSS_OBOR(boss("Obor").regions(12441)
         .entrance(object(ObjectID.HILLGIANT_BOSS_ENTRANCE_R, ObjectID.HILLGIANT_BOSS_ENTRANCE_L).inChunks(791757))),
     BOSS_PERILOUS_MOONS(boss("Perilous Moons").regions(5525, 5526, 5527, 5528, 5782, 5783, 6037, 6038, 6039)
@@ -131,12 +133,12 @@ public enum RegionDefinition {
         .entrance(object(ObjectID.SLAYER_CAVE_SMOKEDEVIL_BOSS_ENTRANCE).prioritized().inChunks(609437).insideWhen(EntranceDirection.WESTWARD))),
     BOSS_THE_LEVIATHAN(boss("The Leviathan").regions(8291)),
     BOSS_THE_LEVIATHAN_ENTRANCE(boss("The Leviathan Entrance").regions(8292)
-        .entrance(object(ObjectID.DT2_SCAR_BOAT_CAMP).inChunks(529188).logoutBug())),
+        .entrance(object(ObjectID.DT2_SCAR_BOAT_CAMP).inChunks(529188).logoutBug().despawnsAs(ObjectID.DT2_SCAR_BOAT_ISLAND))),
     BOSS_THE_WHISPERER(boss("The Whisperer").regions(10595)
-        .entrance(npc(NpcID.WHISPERER_SPAWN))),
+        .entrance(npc(NpcID.WHISPERER_SPAWN).fromAnyRegion().goneWhenChanged())),
     BOSS_TZHAAR_FIGHT_CAVES(boss("Tzhaar Fight Caves").groupHardcoreOnly().regions(9551)),
     BOSS_TZHAAR_FIGHT_CAVES_ENTRANCE(boss("Tzhaar Fight Caves Entrance").groupHardcoreOnly().regions(9808)
-        .entrance(object(ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE).inChunks(623237).crystalDisabled())),
+        .entrance(object(ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE).inChunks(623237).crystalDisabled().respawnsInPlace())),
     BOSS_VARDORVIS(boss("Vardorvis").regions(4405, 4661)
         .entrance(object(ObjectID.DT2_STRANGLEWOOD_BOSS_ENTRY_OP, ObjectID.DT2_STRANGLEWOOD_BOSS_ENTRY).inChunks(285100))),
     BOSS_VORKATH(boss("Vorkath").regions(9023)
@@ -145,7 +147,9 @@ public enum RegionDefinition {
     BOSS_WINTERTODT_ENTRANCE(boss("Wintertodt Entrance").regions(6461).chunks(416238, 416239, 418287, 418287)
         .entrance(object(ObjectID.WINT_DOOR).prioritized().inChunks(416239, 418287))),
     BOSS_YAMA(boss("Yama").regions(5789, 6045)
-        .entrance(npc(NpcID.YAMA_THRONE_OCCUPIED, NpcID.VOICE_OF_YAMA_3OP).inChunks(367851, 367852, 369899, 369900, 384237))),
+        .entrance(npc(NpcID.YAMA_THRONE_OCCUPIED, NpcID.VOICE_OF_YAMA_3OP).inChunks(367851, 367852, 369899, 369900, 384237)
+            .clearedOnDespawn(NpcID.VOICE_OF_YAMA_3OP).recheckAfterLoad(NpcID.YAMA_THRONE_OCCUPIED)
+            .goneWhenChanged(NpcID.YAMA_THRONE_OCCUPIED))),
     BOSS_ZALCANO(boss("Zalcano").regions(12126)
         .entrance(object(ObjectID.ZALCANO_BARRIER).inChunks(776949).insideWhen(EntranceDirection.SOUTHWARD))),
     BOSS_ZULRAH(boss("Zulrah").regions(9007, 9008)),
@@ -263,7 +267,16 @@ public enum RegionDefinition {
     @Getter
     private final boolean notifyRegion;
 
+    /** IDs that more than one rule needs. A nested class, since enum entries cannot read the enum's own constants. */
+    private static final class Ids {
+        static final int[] NIGHTMARE_ENTRY_NPCS = {NpcID.NIGHTMARE_ENTRY_READY, NpcID.NIGHTMARE_ENTRY_OPEN,
+            NpcID.NIGHTMARE_ENTRY_CLOSED_01, NpcID.NIGHTMARE_ENTRY_CLOSED_02, NpcID.NIGHTMARE_ENTRY_CLOSED_03};
+        static final int[] NIGHTMARE_ENTRY_PORTAL_AND_NPCS = java.util.stream.IntStream.concat(
+            Arrays.stream(NIGHTMARE_ENTRY_NPCS), java.util.stream.IntStream.of(ObjectID.NIGHTMARE_CHALLENGE_PORTAL)).toArray();
+    }
+
     private static final Map<Integer, RegionDefinition[]> ENTRANCES_BY_ID = buildEntranceIndex();
+    private static final Map<EntranceDefinition, RegionDefinition> ENTRANCE_OWNERS = buildEntranceOwners();
 
     RegionDefinition(RegionBuilder region) {
         this.regionName = region.name;
@@ -359,6 +372,7 @@ public enum RegionDefinition {
             if (entrance.getObjectType() != type
                 && entrance.getObjectType() != EntranceTargetType.ANY) continue;
 
+            if (entrance.isFromAnyRegion()) return entrance;
             if (entrance.getChunkIds() != null) {
                 if (entrance.getChunkIds().contains(chunkId)) return entrance;
             } else {
@@ -368,6 +382,28 @@ public enum RegionDefinition {
             }
         }
         return null;
+    }
+
+    /** The table entry an entrance belongs to, or null for one made outside the table, such as a debug entrance. */
+    public static RegionDefinition owning(EntranceDefinition entrance) {
+        return ENTRANCE_OWNERS.get(entrance);
+    }
+
+    private static Map<EntranceDefinition, RegionDefinition> buildEntranceOwners() {
+        Map<EntranceDefinition, RegionDefinition> owners = new IdentityHashMap<>();
+        for (RegionDefinition region : values()) {
+            if (region.regionEntrance != null) owners.put(region.regionEntrance, region);
+        }
+        return Collections.unmodifiableMap(owners);
+    }
+
+    /** Every ID that one of the table's entrance rules lists. */
+    public static Set<Integer> entranceIds(java.util.function.Function<EntranceDefinition, Set<Integer>> rule) {
+        return Arrays.stream(values())
+                .map(RegionDefinition::getRegionEntrance)
+                .filter(Objects::nonNull)
+                .flatMap(entrance -> rule.apply(entrance).stream())
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     private static Map<Integer, RegionDefinition[]> buildEntranceIndex() {
