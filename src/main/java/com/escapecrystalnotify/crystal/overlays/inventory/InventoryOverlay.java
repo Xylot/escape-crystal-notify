@@ -3,8 +3,8 @@ package com.escapecrystalnotify.crystal.overlays.inventory;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.overlays.CrystalStatusText;
+import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
-import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import net.runelite.api.gameval.ItemID;
@@ -22,7 +22,7 @@ public class InventoryOverlay extends WidgetItemOverlay {
     private final EscapeCrystalNotifyConfig config;
     private final CrystalMonitor crystal;
     private final AccountMonitor account;
-    private final LocationMonitor location;
+    private final CrystalVisibility visibility;
     private final CrystalStatusText statusText;
     private final ItemManager itemManager;
     private final Cache<Integer, Image> fillCache;
@@ -30,12 +30,12 @@ public class InventoryOverlay extends WidgetItemOverlay {
 
     @Inject
     public InventoryOverlay(ItemManager itemManager, EscapeCrystalNotifyConfig config, CrystalMonitor crystal,
-        AccountMonitor account, LocationMonitor location, CrystalStatusText statusText) {
+        AccountMonitor account, CrystalVisibility visibility, CrystalStatusText statusText) {
         this.itemManager = itemManager;
         this.config = config;
         this.crystal = crystal;
         this.account = account;
-        this.location = location;
+        this.visibility = visibility;
         this.statusText = statusText;
 
         showOnInventory();
@@ -50,10 +50,9 @@ public class InventoryOverlay extends WidgetItemOverlay {
             return;
         }
 
-        boolean atNotifyRegion = location.isAtNotifyRegionId() || config.alwaysDisplayInventory();
-        if (!atNotifyRegion) return;
+        if (!visibility.isInDisplayArea(CrystalVisibility.Category.ALWAYS_WHEN_EVERYWHERE, config.alwaysDisplayInventory())) return;
 
-        boolean shouldRenderMainDisplay = config.enableInventoryDisplay() && account.isAccountTypeEnabled();
+        boolean shouldRenderMainDisplay = visibility.isShown(CrystalVisibility.Category.ALWAYS_WHEN_EVERYWHERE, config.enableInventoryDisplay(), true);
         
         boolean shouldRenderNonHardcoreHighlight = !shouldRenderMainDisplay &&
             config.enableNonHardcoreInventoryHighlight() && !account.isHardcoreAccountType();

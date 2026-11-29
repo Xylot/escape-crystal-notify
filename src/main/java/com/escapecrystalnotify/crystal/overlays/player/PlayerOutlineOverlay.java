@@ -1,9 +1,8 @@
 package com.escapecrystalnotify.crystal.overlays.player;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
-import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
-import com.escapecrystalnotify.location.monitors.LocationMonitor;
+import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
@@ -22,19 +21,17 @@ public class PlayerOutlineOverlay extends Overlay
 	private final Client client;
 	private final EscapeCrystalNotifyConfig config;
 	private final CrystalMonitor crystal;
-	private final AccountMonitor account;
-	private final LocationMonitor location;
+	private final CrystalVisibility visibility;
 	private final ModelOutlineRenderer outlines;
 
 	@Inject
 	public PlayerOutlineOverlay(Client client, EscapeCrystalNotifyConfig config, ModelOutlineRenderer outlines,
-		CrystalMonitor crystal, AccountMonitor account, LocationMonitor location)
+		CrystalMonitor crystal, CrystalVisibility visibility)
 	{
 		this.client = client;
 		this.config = config;
 		this.crystal = crystal;
-		this.account = account;
-		this.location = location;
+		this.visibility = visibility;
 		this.outlines = outlines;
 		setPosition(OverlayPosition.DYNAMIC);
 		setLayer(OverlayLayer.ABOVE_SCENE);
@@ -54,8 +51,7 @@ public class PlayerOutlineOverlay extends Overlay
 
 	private Color indicatorColor(boolean enabled, boolean everywhere, Color active, Color inactive)
 	{
-		if (!enabled || !account.isAccountTypeEnabled()
-			|| (!everywhere && !location.isAtNotifyRegionId())) return null;
+		if (!visibility.isShown(CrystalVisibility.Category.STANDARD, enabled, everywhere)) return null;
 		return crystal.getState().isInactivityTeleportActive()
 			? active : inactive;
 	}

@@ -1,12 +1,11 @@
 package com.escapecrystalnotify.crystal.overlays.widget;
 
-import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.overlays.CrystalStatusText;
+import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
 import com.escapecrystalnotify.ImageCache;
-import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayPosition;
@@ -20,14 +19,13 @@ public class ActiveCrystalOverlay extends Overlay {
     private final EscapeCrystalImage previouslyGeneratedImage = new EscapeCrystalImage();
     private final EscapeCrystalNotifyConfig config;
     private final CrystalMonitor crystal;
-    private final AccountMonitor account;
-    private final LocationMonitor location;
+    private final CrystalVisibility visibility;
     private final CrystalStatusText statusText;
     private final ImageCache images;
 
     @Inject
     ActiveCrystalOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config, CrystalMonitor crystal,
-        AccountMonitor account, LocationMonitor location, CrystalStatusText statusText, ImageCache images)
+        CrystalVisibility visibility, CrystalStatusText statusText, ImageCache images)
         throws PluginInstantiationException {
         super(plugin);
         setPriority(config.activeWidgetPriority().getPriority());
@@ -36,29 +34,15 @@ public class ActiveCrystalOverlay extends Overlay {
 
         this.config = config;
         this.crystal = crystal;
-        this.account = account;
-        this.location = location;
+        this.visibility = visibility;
         this.statusText = statusText;
         this.images = images;
     }
 
     @Override
     public Dimension render(Graphics2D graphics) {
-        boolean enabled = config.enableOnScreenWidget();
-        boolean active = crystal.getState().isInactivityTeleportActive();
-        boolean notHardcore = account.isExcludedByHardcoreRequirement();
-        boolean inactiveOnly = config.onlyDisplayInactiveOnScreenWidget();
-        boolean atSafeRegion = location.isAtSafeRegionId();
-
-        boolean atNotifyRegion;
-
-        if (location.isAtNotifyRegionId()) {
-            atNotifyRegion = true;
-        } else {
-            atNotifyRegion = this.config.alwaysDisplayOnScreenWidget();
-        }
-
-        if (!enabled || notHardcore || !atNotifyRegion || !active || inactiveOnly || atSafeRegion) {
+        if (!visibility.isShown(CrystalVisibility.Category.STANDARD, config.enableOnScreenWidget(), config.alwaysDisplayOnScreenWidget())
+            || !crystal.getState().isInactivityTeleportActive() || config.onlyDisplayInactiveOnScreenWidget()) {
             return null;
         }
 

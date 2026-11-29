@@ -1,6 +1,9 @@
 package com.escapecrystalnotify.crystal.overlays.model;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
+import com.escapecrystalnotify.account.monitors.AccountMonitor;
+import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
+import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import java.lang.reflect.Proxy;
 import java.awt.Color;
 import net.runelite.api.Skill;
@@ -425,6 +428,27 @@ public class Crystal3dTest
 	}
 
 	@Test
+	public void hidesInSafeRegionsAndForAccountsTheHardcoreSettingExcludes()
+	{
+		Fixture f = new Fixture();
+		f.config.everywhere = true;
+		f.update(true, true);
+		RuneLiteObject original = f.object;
+		assertTrue(original.isActive());
+		f.safeRegion = true;
+		f.update(true, true);
+		assertFalse("Show everywhere still skips safe regions", original.isActive());
+		f.safeRegion = false;
+		f.accountAllowed = false;
+		f.update(true, true);
+		assertFalse("Hardcore-only hides it on other accounts", original.isActive());
+		f.accountAllowed = true;
+		f.update(true, true);
+		assertSame("Hiding keeps the model for when it returns", original, f.object);
+		assertTrue(original.isActive());
+	}
+
+	@Test
 	public void countdownUpdatesAndRefillsWithoutReloadingTheMesh()
 	{
 		Fixture f = new Fixture();
@@ -473,7 +497,7 @@ public class Crystal3dTest
 		RuneLiteObject original = f.object;
 		int fullColor = f.lit1[0];
 		f.notifyLocation = false;
-		f.renderer.updateState(true, true, false, 50, 100);
+		f.renderer.updateState(true, true, 50, 100);
 		for (int i = 0; i < 100; i++) f.renderer.update();
 		assertFalse(original.isActive());
 		assertEquals(fullColor, f.lit1[0]);
@@ -513,14 +537,14 @@ public class Crystal3dTest
 		f.remainingTicks = f.totalTicks = 100;
 		f.update(true, true);
 		int full = f.lit1[0];
-		f.renderer.updateState(true, true, true, 50, 100);
+		f.renderer.updateState(true, true, 50, 100);
 		f.location = new LocalPoint(6500, 6600);
 		for (int i = 0; i < 100; i++) f.renderer.update();
 		assertEquals(1, f.loads);
 		assertEquals(6500, f.object.getX());
 		assertEquals(6600, f.object.getY());
 		assertTrue((f.lit1[0] & 127) < (full & 127));
-		f.renderer.updateState(true, false, true, 0, 100);
+		f.renderer.updateState(true, false, 0, 100);
 		f.renderer.update();
 		assertEquals(2, f.loads);
 		assertEquals(Short.toUnsignedInt(f.colors[0]), f.lit1[0]); // Inactive restores full shading.
@@ -622,7 +646,7 @@ public class Crystal3dTest
 		f.config.fillMode = EscapeCrystalNotifyConfig.Crystal3dFillMode.HITPOINTS;
 		f.renderer.update();
 		assertEquals(hpColor, f.lit1[0]);
-		f.renderer.updateState(true, true, true, 0, 100);
+		f.renderer.updateState(true, true, 0, 100);
 		f.renderer.update();
 		assertEquals(Short.toUnsignedInt(f.colors[0]), f.lit1[0]);
 		assertEquals(reads + 4, f.skillReads);
@@ -671,7 +695,7 @@ public class Crystal3dTest
 		f.renderer.reset();
 		assertTrue(f.registered.isEmpty());
 		f.maxHitpoints = 0;
-		f.renderer.updateState(false, false, true, 0, 0);
+		f.renderer.updateState(false, false, 0, 0);
 		f.renderer.update();
 		assertEquals(Short.toUnsignedInt(f.colors[0]), f.lit1[0]);
 	}
@@ -761,6 +785,8 @@ public class Crystal3dTest
 		int orientation = 1024;
 		int logicalHeightReads, worldLocationReads;
 		boolean notifyLocation;
+		boolean accountAllowed = true;
+		boolean safeRegion;
 		int remainingTicks;
 		int hitpoints = 99, maxHitpoints = 99, prayerPoints = 99, maxPrayerPoints = 99, skillReads;
 		int totalTicks;
@@ -817,11 +843,19 @@ public class Crystal3dTest
 			}
 		});
 		final Client client = stub(Client.class, this::callClient);
-		final Crystal3d renderer = new Crystal3d(client, config);
+		/** Stands in for the location and account rules; the warning region follows {@link #notifyLocation}. */
+		final CrystalVisibility visibility = new CrystalVisibility(
+			new AccountMonitor() { @Override public boolean isAccountTypeEnabled() { return accountAllowed; } },
+			new LocationMonitor()
+			{
+				@Override public boolean isAtNotifyRegionId() { return notifyLocation; }
+				@Override public boolean isAtSafeRegionId() { return safeRegion; }
+			});
+		final Crystal3d renderer = new Crystal3d(client, config, visibility);
 
 		void update(boolean carried, boolean active)
 		{
-			renderer.updateState(carried, active, notifyLocation, remainingTicks, totalTicks);
+			renderer.updateState(carried, active, remainingTicks, totalTicks);
 			renderer.update();
 		}
 

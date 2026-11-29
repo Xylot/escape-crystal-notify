@@ -1,6 +1,7 @@
 package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
+import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
@@ -208,12 +209,11 @@ public class RegionPolicyTest {
     public void crystalReceivesExistingTickMetricsAndFramesOnlyRender() throws Exception {
         EscapeCrystalNotifyPlugin plugin = plugin(HardcoreType.STANDARD_HARDCORE);
         int[] calls = {0, 0};
-        set(plugin, "crystal3d", new Crystal3d(null, null) {
-            @Override public void updateState(boolean carried, boolean active, boolean notify, int remaining, int total) {
+        set(plugin, "crystal3d", new Crystal3d(null, null, null) {
+            @Override public void updateState(boolean carried, boolean active, int remaining, int total) {
                 calls[0]++;
                 assertTrue(carried);
                 assertTrue(active);
-                assertTrue(notify);
                 assertEquals(25, remaining);
                 assertEquals(100, total);
             }
@@ -230,16 +230,9 @@ public class RegionPolicyTest {
         assertEquals(100, calls[1]);
     }
 
+    /** Where the 3D crystal shows when it is not set to show everywhere. */
     private static boolean crystalNotifyLocation(EscapeCrystalNotifyPlugin plugin) throws Exception {
-        boolean[] notifyLocation = {false};
-        CrystalTestSupport.ensureInstalled(plugin);
-        set(plugin, "crystal3d", new Crystal3d(null, null) {
-            @Override public void updateState(boolean carried, boolean active, boolean notify, int remaining, int total) {
-                notifyLocation[0] = notify;
-            }
-        });
-        plugin.updateCrystal3dState();
-        return notifyLocation[0];
+        return PluginTestSupport.visibility(plugin).isShown(CrystalVisibility.Category.STANDARD, true, false);
     }
 
     private static EscapeCrystalNotifyPlugin plugin(HardcoreType account) throws Exception {

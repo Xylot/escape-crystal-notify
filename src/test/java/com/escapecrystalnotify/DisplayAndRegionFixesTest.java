@@ -53,7 +53,7 @@ public class DisplayAndRegionFixesTest
 	{
 		EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
 		CrystalInfoBox box = new CrystalInfoBox(0, null, plugin, new EscapeCrystalNotifyConfig() {},
-			PluginTestSupport.statusText(plugin), PluginTestSupport.location(plugin));
+			PluginTestSupport.statusText(plugin), PluginTestSupport.visibility(plugin));
 		CrystalTestSupport.updateState(plugin, s -> s.withPlayer(true).active(true).inactivityTicks(100));
 		assertTrue(box.getTooltip(), box.getTooltip().contains("60 seconds / 100 ticks"));
 

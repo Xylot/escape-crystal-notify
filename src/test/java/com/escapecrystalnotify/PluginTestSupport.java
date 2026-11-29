@@ -5,6 +5,7 @@ import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.crystal.overlays.CrystalStatusText;
+import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import com.escapecrystalnotify.crystal.overlays.infobox.InfoBoxController;
 import com.escapecrystalnotify.crystal.overlays.player.PlayerOutlineOverlay;
 import com.escapecrystalnotify.entrance.overlays.EntranceOverlay;
@@ -51,6 +52,7 @@ public final class PluginTestSupport
 		WarningThresholdInput.class,
 		MenuController.class,
 		CrystalStatusText.class,
+		CrystalVisibility.class,
 		InfoBoxController.class,
 		TeleportNpcTrigger.class,
 		ImageCache.class);
@@ -188,6 +190,11 @@ public final class PluginTestSupport
 		return component(plugin, CrystalStatusText.class);
 	}
 
+	public static CrystalVisibility visibility(EscapeCrystalNotifyPlugin plugin)
+	{
+		return component(plugin, CrystalVisibility.class);
+	}
+
 	public static ImageCache images(EscapeCrystalNotifyPlugin plugin)
 	{
 		return component(plugin, ImageCache.class);
@@ -226,7 +233,7 @@ public final class PluginTestSupport
 	public static PlayerOutlineOverlay playerOutlineOverlay(Client client, EscapeCrystalNotifyPlugin plugin,
 		EscapeCrystalNotifyConfig config)
 	{
-		return new PlayerOutlineOverlay(client, config, null, crystal(plugin), account(plugin), location(plugin));
+		return new PlayerOutlineOverlay(client, config, null, crystal(plugin), visibility(plugin));
 	}
 
 	private static boolean accepts(Field field, Object value)

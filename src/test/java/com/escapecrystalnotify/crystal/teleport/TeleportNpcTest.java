@@ -374,7 +374,7 @@ public class TeleportNpcTest
 			EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
 			CrystalTestSupport.installDefault(plugin);
 			PluginTestSupport.set(plugin, "teleportNpc", npc);
-			PluginTestSupport.set(plugin, "crystal3d", new Crystal3d(client, config));
+			PluginTestSupport.set(plugin, "crystal3d", new Crystal3d(client, config, PluginTestSupport.visibility(plugin)));
 			net.runelite.api.events.GameStateChanged event = new net.runelite.api.events.GameStateChanged();
 			event.setGameState(state);
 			plugin.onGameStateChanged(event);

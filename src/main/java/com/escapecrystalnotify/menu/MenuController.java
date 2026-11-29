@@ -208,7 +208,7 @@ public class MenuController
 		boolean enabled = config.deprioritizeEntranceEnterOption();
 		boolean isInPvpWorld = WorldType.isPvpWorld(client.getWorldType());
 
-		if (!enabled || account.isExcludedByHardcoreRequirement() || !entrance.isAtEntranceLocation() || isInPvpWorld) return null;
+		if (!enabled || !account.isAccountTypeEnabled() || !entrance.isAtEntranceLocation() || isInPvpWorld) return null;
 		CrystalState state = crystal.getState();
 		if (!state.isInactivityTeleportActive())
 		{

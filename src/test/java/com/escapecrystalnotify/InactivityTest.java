@@ -403,7 +403,7 @@ public class InactivityTest
 				return "menuentryswapper".equals(group) && ("item_" + ItemID.TOB_TELEPORT).equals(key) ? menuSwap : null;
 			});
 			CrystalTestSupport.install(plugin, crystal);
-			PluginTestSupport.set(plugin, "crystal3d", new Crystal3d(client, null));
+			PluginTestSupport.set(plugin, "crystal3d", new Crystal3d(client, null, null));
 		}
 
 		private int varc(int id)

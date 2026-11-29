@@ -3,10 +3,10 @@ package com.escapecrystalnotify.crystal.overlays.infobox;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.overlays.CrystalStatusText;
+import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
 import com.escapecrystalnotify.ImageCache;
-import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import java.awt.image.BufferedImage;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -32,7 +32,7 @@ public class InfoBoxController
 	@Inject
 	private AccountMonitor account;
 	@Inject
-	private LocationMonitor location;
+	private CrystalVisibility visibility;
 
 	private CrystalInfoBox activeInfoBox;
 
@@ -65,7 +65,7 @@ public class InfoBoxController
 			return;
 		}
 
-		this.activeInfoBox = new CrystalInfoBox(imageId, image, plugin, config, statusText, location);
+		this.activeInfoBox = new CrystalInfoBox(imageId, image, plugin, config, statusText, visibility);
 		infoBoxManager.addInfoBox(this.activeInfoBox);
 	}
 

@@ -1,6 +1,7 @@
 package com.escapecrystalnotify.crystal.overlays.model;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
+import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import com.escapecrystalnotify.util.SceneBounds;
 import java.awt.Color;
 import java.util.Arrays;
@@ -22,6 +23,7 @@ public class Crystal3d
 {
 	private final Client client;
 	private final EscapeCrystalNotifyConfig config;
+	private final CrystalVisibility visibility;
 	private RuneLiteObject crystal;
 	private Model model;
 	private CrystalFill crystalFill;
@@ -31,24 +33,24 @@ public class Crystal3d
 	private long nextModelAttempt;
 	private double rotation;
 	private double bobPhase;
-	private boolean carried, active, notifyLocation;
+	private boolean carried, active;
 	private double inactivityFraction = 1, hitpointsFraction = 1, prayerFraction = 1;
 	private Color convertedFrom;
 	private short convertedColor;
 	private final CrystalClearance clearance = new CrystalClearance();
 
 	@Inject
-	public Crystal3d(Client client, EscapeCrystalNotifyConfig config)
+	public Crystal3d(Client client, EscapeCrystalNotifyConfig config, CrystalVisibility visibility)
 	{
 		this.client = client;
 		this.config = config;
+		this.visibility = visibility;
 	}
 
-	public void updateState(boolean carried, boolean active, boolean notifyLocation, int remainingTicks, int totalTicks)
+	public void updateState(boolean carried, boolean active, int remainingTicks, int totalTicks)
 	{
 		this.carried = carried;
 		this.active = active;
-		this.notifyLocation = notifyLocation;
 		inactivityFraction = CrystalFill.fraction(carried, active, remainingTicks, totalTicks);
 		hitpointsFraction = resourceFraction(Skill.HITPOINTS);
 		prayerFraction = resourceFraction(Skill.PRAYER);
@@ -82,7 +84,7 @@ public class Crystal3d
 			reset();
 			return;
 		}
-		if (!config.crystal3dDisplayEverywhere() && !notifyLocation)
+		if (!visibility.isShown(CrystalVisibility.Category.STANDARD, true, config.crystal3dDisplayEverywhere()))
 		{
 			hide();
 			return;

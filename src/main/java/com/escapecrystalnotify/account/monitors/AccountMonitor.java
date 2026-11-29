@@ -84,12 +84,6 @@ public class AccountMonitor
 		return true;
 	}
 
-	/** True when the player is limited to hardcore accounts and this one is not. */
-	public boolean isExcludedByHardcoreRequirement()
-	{
-		return config.requireHardcoreAccountType() && !hardcoreAccountType;
-	}
-
 	/** Applies a per-feature account mode such as "always" or "hardcore only". */
 	public boolean isModeEnabled(EscapeCrystalNotifyConfig.SafeguardAccountType mode)
 	{

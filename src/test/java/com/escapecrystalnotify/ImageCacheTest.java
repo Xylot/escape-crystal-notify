@@ -93,9 +93,9 @@ public class ImageCacheTest
 		PluginTestSupport.set(plugin, "config", config);
 		ImageCache images = PluginTestSupport.images(plugin);
 		ActiveCrystalOverlay active = construct(ActiveCrystalOverlay.class, plugin, config, PluginTestSupport.crystal(plugin),
-			PluginTestSupport.account(plugin), PluginTestSupport.location(plugin), PluginTestSupport.statusText(plugin), images);
+			PluginTestSupport.visibility(plugin), PluginTestSupport.statusText(plugin), images);
 		InactiveCrystalOverlay inactive = construct(InactiveCrystalOverlay.class, plugin, config, PluginTestSupport.crystal(plugin),
-			PluginTestSupport.account(plugin), PluginTestSupport.location(plugin), images);
+			PluginTestSupport.visibility(plugin), images);
 		for (size[0] = 1; size[0] <= 6; size[0]++)
 		{
 			int expectedHeight = (int) (size[0] / 5.0 * ImageCache.ACTIVE_CRYSTAL.getHeight());

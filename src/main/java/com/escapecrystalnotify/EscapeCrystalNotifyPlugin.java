@@ -237,7 +237,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	void updateCrystal3dState()
 	{
 		CrystalState state = crystal.getState();
-		crystal3d.updateState(state.isWithPlayer(), state.isActive(), location.isAtNotifyRegionId(),
+		crystal3d.updateState(state.isWithPlayer(), state.isActive(),
 			state.getExpectedTicksUntilTeleport(), state.getInactivityTicks());
 	}
 

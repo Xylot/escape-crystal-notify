@@ -51,7 +51,7 @@ public class EntranceOverlay extends Overlay {
     public Dimension render(Graphics2D graphics) {
         boolean enabled = config.displayEntranceOverlay();
         boolean active = crystal.getState().isInactivityTeleportActive();
-        boolean notHardcore = account.isExcludedByHardcoreRequirement();
+        boolean notHardcore = !account.isAccountTypeEnabled();
         boolean atEntranceLocation = entrance.isAtEntranceLocation();
 
         if (!enabled || notHardcore || !atEntranceLocation) {

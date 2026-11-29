@@ -77,7 +77,7 @@ public class NotificationMonitor
 
 	public void computeNotificationMetrics()
 	{
-		if (!location.isAtNotifyRegionId() || account.isExcludedByHardcoreRequirement())
+		if (!location.isAtNotifyRegionId() || !account.isAccountTypeEnabled())
 		{
 			resetNotificationFlags();
 			return;
