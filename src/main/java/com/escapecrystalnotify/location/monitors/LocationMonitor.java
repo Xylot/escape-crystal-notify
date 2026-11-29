@@ -1,7 +1,6 @@
 package com.escapecrystalnotify.location.monitors;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
-import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.location.RegionTargets;
@@ -157,11 +156,9 @@ public class LocationMonitor
 
 	public boolean isRegionSafe(int regionId)
 	{
-		HardcoreType accountType = account.getAccountType();
 		boolean atExcludedSafeForRegularHardcoreRegion = this.config.excludeSafeForRegularHardcoreRegions()
 			&& SAFE_FOR_REGULAR_HARDCORE_REGION_IDS.contains(regionId)
-			&& accountType != HardcoreType.GROUP_HARDCORE
-			&& accountType != HardcoreType.HARDCORE_MAIN;
+			&& !account.getAccountType().isAtRiskInGroupHardcoreRegions();
 		boolean atManuallyExcludedConfigRegion = targets.getManuallyExcludedRegionIds().contains(regionId);
 		return atExcludedSafeForRegularHardcoreRegion || atManuallyExcludedConfigRegion;
 	}

@@ -8,7 +8,6 @@ import com.escapecrystalnotify.location.regions.RegionDeathType;
 import com.escapecrystalnotify.location.regions.RegionType;
 import com.escapecrystalnotify.util.IdParser;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -110,13 +109,8 @@ public class RegionTargets
 
 	private static List<RegionDeathType> getTargetDeathTypes(HardcoreType accountType)
 	{
-		switch (accountType)
-		{
-			case HARDCORE_MAIN:
-			case GROUP_HARDCORE:
-				return Arrays.asList(RegionDeathType.UNSAFE, RegionDeathType.UNSAFE_HCGIM);
-			default:
-				return List.of(RegionDeathType.UNSAFE);
-		}
+		return accountType.isAtRiskInGroupHardcoreRegions()
+			? List.of(RegionDeathType.UNSAFE, RegionDeathType.UNSAFE_HCGIM)
+			: List.of(RegionDeathType.UNSAFE);
 	}
 }
