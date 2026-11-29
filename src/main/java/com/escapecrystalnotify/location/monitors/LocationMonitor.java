@@ -30,7 +30,6 @@ public class LocationMonitor
 	private static final Set<Integer> SAFE_FOR_REGULAR_HARDCORE_REGION_IDS = RegionDefinition.getSafeForRegularHardcoreRegionIds();
 	private static final Set<Integer> EXCLUDED_CHUNK_IDS = RegionChunkExclusions.getAllExcludedChunkIds();
 	private static final Map<Integer, Integer> PLANE_REQUIREMENTS = RegionDefinition.getRegionPlaneMap();
-	private static final Map<Integer, List<Integer>> CHUNK_REQUIREMENTS = RegionDefinition.getRegionChunkRequirementsMap();
 
 	@Inject
 	private Client client;
@@ -125,10 +124,8 @@ public class LocationMonitor
 	{
 		if (EXCLUDED_CHUNK_IDS.contains(this.currentChunkId)) return false;
 
-		if (CHUNK_REQUIREMENTS.containsKey(this.currentRegionId))
-		{
-			if (!CHUNK_REQUIREMENTS.get(this.currentRegionId).contains(this.currentChunkId)) return false;
-		}
+		List<Integer> chunks = targets.getChunkRequirements().get(this.currentRegionId);
+		if (chunks != null && !chunks.contains(this.currentChunkId)) return false;
 
 		int planeRequirement = PLANE_REQUIREMENTS.getOrDefault(this.currentRegionId, this.currentPlaneId);
 		return this.currentPlaneId == planeRequirement;

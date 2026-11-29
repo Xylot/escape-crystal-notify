@@ -360,19 +360,24 @@ public enum RegionDefinition {
     }
 
     /**
-     * The chunks each region is limited to, for regions with a chunk rule. The rule covers the whole region
-     * ID, including other entries that share it, and no region may have two chunk rules.
+     * The chunks each selected region is limited to. A chunk rule is dropped where another selected entry
+     * warns across the whole region, as Edgeville Dungeon does around the Bryophyta entrance's chunk.
+     * No region may have two chunk rules.
      */
-    public static Map<Integer, List<Integer>> getRegionChunkRequirementsMap() {
+    public static Map<Integer, List<Integer>> getChunkRequirementsFromTypes(List<RegionType> types, List<RegionDeathType> deaths) {
         Map<Integer, List<Integer>> requirements = new HashMap<>();
-        for (RegionDefinition region : values()) {
-            if (region.chunkIds == null) continue;
+        Set<Integer> unrestricted = new HashSet<>();
+        selected(types, deaths).forEach(region -> {
             for (int regionId : region.regionIds) {
-                List<Integer> previous = requirements.put(regionId, region.chunkIds);
-                if (previous != null) throw new IllegalStateException("Region " + regionId + " has two chunk rules");
+                if (region.chunkIds == null) {
+                    if (region.notifyRegion) unrestricted.add(regionId);
+                } else if (requirements.put(regionId, region.chunkIds) != null) {
+                    throw new IllegalStateException("Region " + regionId + " has two chunk rules");
+                }
             }
-        }
-        return Map.copyOf(requirements);
+        });
+        requirements.keySet().removeAll(unrestricted);
+        return requirements;
     }
 
     public Set<Integer> getRegionIdSet() {

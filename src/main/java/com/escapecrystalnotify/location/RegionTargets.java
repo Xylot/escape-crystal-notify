@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import javax.inject.Inject;
@@ -43,6 +44,8 @@ public class RegionTargets
 	private Set<Integer> entranceOnlyRegionIds = Set.of();
 	private Set<Integer> instancedOnlyRegionIds = Set.of();
 	private Set<Integer> manuallyExcludedRegionIds = Set.of();
+	/** The chunks each selected region is limited to, for regions with a chunk rule. */
+	private Map<Integer, List<Integer>> chunkRequirements = Map.of();
 	private Set<Integer> debugGameObjectEntranceIds = Set.of();
 	private Set<Integer> debugNpcEntranceIds = Set.of();
 	private Set<Integer> npcEntranceIds = Set.of();
@@ -67,12 +70,15 @@ public class RegionTargets
 		entranceOnly.removeAll(excludeRegionIds);
 		Set<Integer> instancedOnly = RegionDefinition.getInstancedOnlyRegionIdsFromTypes(targetRegions, deathTypes);
 		instancedOnly.removeAll(includeRegionIds);
+		Map<Integer, List<Integer>> chunks = RegionDefinition.getChunkRequirementsFromTypes(targetRegions, deathTypes);
+		chunks.keySet().removeAll(includeRegionIds);
 		regionIds.addAll(includeRegionIds);
 		regionIds.removeAll(excludeRegionIds);
 
 		this.manuallyExcludedRegionIds = Set.copyOf(excludeRegionIds);
 		this.entranceOnlyRegionIds = Collections.unmodifiableSet(entranceOnly);
 		this.instancedOnlyRegionIds = Collections.unmodifiableSet(instancedOnly);
+		this.chunkRequirements = Map.copyOf(chunks);
 		this.debugGameObjectEntranceIds = developerMode
 			? Collections.unmodifiableSet(IdParser.parseIds(config.debugEntranceObjects())) : Set.of();
 		this.debugNpcEntranceIds = developerMode

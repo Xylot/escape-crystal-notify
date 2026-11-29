@@ -130,6 +130,24 @@ public class RegionPolicyTest {
     }
 
     @Test
+    public void chunkRuleOnlyAppliesWhenNoOtherSelectedEntryCoversTheWholeRegion() throws Exception {
+        // Region 12698 holds the Bryophyta entrance, limited to chunk 812245, and part of Edgeville Dungeon.
+        EscapeCrystalNotifyPlugin plugin = plugin(HardcoreType.STANDARD_HARDCORE);
+        at(plugin, region(12698, 0));
+        assertTrue("Edgeville Dungeon warns across the region", PluginTestSupport.location(plugin).isAtNotifyRegionId());
+
+        set(plugin, "config", new EscapeCrystalNotifyConfig() {
+            @Override
+            public boolean displayDungeons() { return false; }
+        });
+        plugin.onConfigChanged(null);
+        at(plugin, region(12698, 0));
+        assertFalse("Only the Bryophyta chunk warns without dungeons", PluginTestSupport.location(plugin).isAtNotifyRegionId());
+        at(plugin, chunk(812245));
+        assertTrue(PluginTestSupport.location(plugin).isAtNotifyRegionId());
+    }
+
+    @Test
     public void allAccountTypesKeepSafeEntranceSeparateAndInfernoRequiresGroupHardcoreOrHardcoreMain() throws Exception {
         for (HardcoreType account : HardcoreType.values()) {
             EscapeCrystalNotifyPlugin plugin = plugin(account);

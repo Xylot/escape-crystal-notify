@@ -30,7 +30,7 @@ public class HardcoreTypeTest {
         assertTrue(PluginTestSupport.account(main.plugin).isHardcoreAccountType());
         assertTrue(PluginTestSupport.account(main.plugin).isAccountTypeEnabled());
         for (String cache : new String[]{"targetRegionIds", "npcEntranceIds", "gameObjectEntranceIds",
-            "entranceOnlyRegionIds", "instancedOnlyRegionIds"}) {
+            "entranceOnlyRegionIds", "instancedOnlyRegionIds", "chunkRequirements"}) {
             assertEquals(cache, get(group.plugin, cache), get(main.plugin, cache));
         }
         assertFalse("Inferno remains dangerous on Hardcore Main", PluginTestSupport.location(main.plugin).isRegionSafe(9043));
@@ -123,7 +123,7 @@ public class HardcoreTypeTest {
                     f.plugin.onConfigChanged(null);
                 }
                 for (String cache : new String[]{"targetRegionIds", "npcEntranceIds", "gameObjectEntranceIds",
-                    "entranceOnlyRegionIds", "instancedOnlyRegionIds", "manuallyExcludedRegionIds"}) {
+                    "entranceOnlyRegionIds", "instancedOnlyRegionIds", "chunkRequirements", "manuallyExcludedRegionIds"}) {
                     assertEquals("options=" + mask + ", diary=" + diary + ", " + cache,
                         get(group.plugin, cache), get(main.plugin, cache));
                 }
