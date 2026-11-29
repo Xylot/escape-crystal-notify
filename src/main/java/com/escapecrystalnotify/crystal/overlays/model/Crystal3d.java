@@ -72,14 +72,13 @@ public class Crystal3d
 		}
 	}
 
+	/**
+	 * Places the crystal for this frame. Each step can stop early: reset releases the crystal when it can no
+	 * longer be drawn, hide keeps it for when it returns, and a model still loading simply waits.
+	 */
 	public void update()
 	{
-		if (client.getGameState() != GameState.LOGGED_IN)
-		{
-			reset();
-			return;
-		}
-		if (!config.enableCrystal3d())
+		if (client.getGameState() != GameState.LOGGED_IN || !config.enableCrystal3d())
 		{
 			reset();
 			return;
@@ -95,7 +94,6 @@ public class Crystal3d
 			reset();
 			return;
 		}
-
 		LocalPoint location = player.getLocalLocation();
 		WorldView worldView = player.getWorldView();
 		if (!SceneBounds.contains(location, worldView))
@@ -104,51 +102,98 @@ public class Crystal3d
 			return;
 		}
 
-		EscapeCrystalNotifyConfig.Crystal3dDisplayStyle placement = config.crystal3dDisplayStyle();
-		boolean leftOfHead = placement == EscapeCrystalNotifyConfig.Crystal3dDisplayStyle.LEFT_OF_HEAD;
-		boolean besideHead = placement != EscapeCrystalNotifyConfig.Crystal3dDisplayStyle.ABOVE_HEAD;
-		int requestedSize = !besideHead ? config.crystal3dSize()
-			: leftOfHead ? config.crystal3dLeftSize() : config.crystal3dRightSize();
-		int bobHeight = config.crystal3dBobHeight();
-		if (besideHead)
+		Placement placement = new Placement(config);
+		short color = crystalColor();
+		long now = System.nanoTime();
+		if (!ensureModel(placement.size, color, now)) return;
+		applyFill();
+
+		if (crystal == null)
 		{
-			requestedSize = (int) Math.round(requestedSize * SMALL_STYLE_SCALE);
-			bobHeight = (int) Math.round(bobHeight * SMALL_STYLE_SCALE);
+			crystal = client.createRuneLiteObject();
+			crystal.setModel(model);
 		}
+		// setLocation also sets terrain height, and re-registers when moving between world views.
+		crystal.setLocation(location, worldView.getPlane());
+		double elapsed = advanceFrame(now);
+		int bob = bobOffset(elapsed, placement.bobHeight);
+		Integer lift = lift(placement, player, location, worldView, now, elapsed, bob);
+		if (lift == null)
+		{
+			if (crystal.isActive()) crystal.setActive(false);
+			return;
+		}
+		crystal.setZ(crystal.getZ() - lift);
+		crystal.setOrientation((int) rotation);
+		if (!crystal.isActive())
+		{
+			crystal.setActive(true);
+		}
+	}
+
+	/** Size and bob height for the chosen placement. The smaller beside-the-head styles scale both down. */
+	private static final class Placement
+	{
+		final boolean leftOfHead;
+		final boolean besideHead;
+		final int size;
+		final int bobHeight;
+
+		Placement(EscapeCrystalNotifyConfig config)
+		{
+			EscapeCrystalNotifyConfig.Crystal3dDisplayStyle style = config.crystal3dDisplayStyle();
+			leftOfHead = style == EscapeCrystalNotifyConfig.Crystal3dDisplayStyle.LEFT_OF_HEAD;
+			besideHead = style != EscapeCrystalNotifyConfig.Crystal3dDisplayStyle.ABOVE_HEAD;
+			int requestedSize = !besideHead ? config.crystal3dSize()
+				: leftOfHead ? config.crystal3dLeftSize() : config.crystal3dRightSize();
+			int requestedBob = config.crystal3dBobHeight();
+			size = besideHead ? (int) Math.round(requestedSize * SMALL_STYLE_SCALE) : requestedSize;
+			bobHeight = besideHead ? (int) Math.round(requestedBob * SMALL_STYLE_SCALE) : requestedBob;
+		}
+	}
+
+	/** The model colour for the crystal's state, converted to the game's colour format once per change. */
+	private short crystalColor()
+	{
 		Color color = carried && active ? config.crystal3dActiveColor() : config.crystal3dInactiveColor();
 		if (!color.equals(convertedFrom))
 		{
 			convertedColor = JagexColor.rgbToHSL(color.getRGB(), COLOR_BRIGHTNESS);
 			convertedFrom = color;
 		}
-		short requestedColor = convertedColor;
-		long now = System.nanoTime();
-		if (model == null || modelSize != requestedSize || modelColor != requestedColor)
+		return convertedColor;
+	}
+
+	/**
+	 * Builds a model when there is none or the size or colour changed. Returns false while no model exists yet.
+	 * Cache assets can be temporarily unavailable, so a failed build is only retried after a short wait.
+	 */
+	private boolean ensureModel(int size, short color, long now)
+	{
+		if (model != null && modelSize == size && modelColor == color) return true;
+		if (now >= nextModelAttempt)
 		{
-			// Cache assets can be temporarily unavailable; avoid trying to load them every frame.
-			if (now >= nextModelAttempt)
+			Model replacement = buildModel(size, color);
+			if (replacement == null)
 			{
-				Model replacement = buildModel(requestedSize, requestedColor);
-				if (replacement == null)
-				{
-					nextModelAttempt = now + MODEL_RETRY_NANOS;
-				}
-				else
-				{
-					model = replacement;
-					crystalFill = null;
-					modelSize = requestedSize;
-					modelColor = requestedColor;
-					if (crystal != null) crystal.setModel(model);
-					nextModelAttempt = 0;
-				}
+				nextModelAttempt = now + MODEL_RETRY_NANOS;
 			}
-			if (model == null)
+			else
 			{
-				return;
+				model = replacement;
+				crystalFill = null;
+				modelSize = size;
+				modelColor = color;
+				if (crystal != null) crystal.setModel(model);
+				nextModelAttempt = 0;
 			}
 		}
+		// Until a replacement is ready, keep showing the installed model.
+		return model != null;
+	}
 
+	private void applyFill()
+	{
 		EscapeCrystalNotifyConfig.Crystal3dFillMode fillMode = config.crystal3dFillMode();
 		if (fillMode != EscapeCrystalNotifyConfig.Crystal3dFillMode.DISABLED)
 		{
@@ -159,14 +204,11 @@ public class Crystal3d
 		{
 			crystalFill.apply(1);
 		}
+	}
 
-		if (crystal == null)
-		{
-			crystal = client.createRuneLiteObject();
-			crystal.setModel(model);
-		}
-		// setLocation also sets terrain height, and re-registers when moving between world views.
-		crystal.setLocation(location, worldView.getPlane());
+	/** Seconds since the previous frame, capped so a pause does not jump the motion, and advances the spin. */
+	private double advanceFrame(long now)
+	{
 		double elapsed = lastFrame == 0 ? 0 : Math.min((now - lastFrame) / 1_000_000_000.0, MAX_FRAME_SECONDS);
 		lastFrame = now;
 		int period = config.crystal3dSpinSeconds();
@@ -174,59 +216,51 @@ public class Crystal3d
 		{
 			rotation = (rotation + elapsed * FULL_TURN / period) % FULL_TURN;
 		}
-		int bob = 0;
-		if (bobHeight > 0)
-		{
-			bobPhase = (bobPhase + elapsed * Math.PI * 2 / BOB_PERIOD_SECONDS) % (Math.PI * 2);
-			bob = (int) Math.round(Math.sin(bobPhase) * bobHeight);
-		}
-		int lift;
-		if (besideHead)
+		return elapsed;
+	}
+
+	private int bobOffset(double elapsed, int bobHeight)
+	{
+		if (bobHeight <= 0) return 0;
+		bobPhase = (bobPhase + elapsed * Math.PI * 2 / BOB_PERIOD_SECONDS) % (Math.PI * 2);
+		return (int) Math.round(Math.sin(bobPhase) * bobHeight);
+	}
+
+	/**
+	 * How far to raise the crystal above the ground this frame, or null to hide it. Beside the head, this also
+	 * moves the crystal to the side. Above the head, it either clears the overheads or uses the manual height.
+	 */
+	private Integer lift(Placement placement, Player player, LocalPoint location, WorldView worldView, long now,
+		double elapsed, int bob)
+	{
+		if (placement.besideHead)
 		{
 			clearance.clear();
 			// Use the rendered facing direction and the player's ground height, not the camera or offset tile.
 			int distance = Math.max(0, Math.min(MAX_SIDE_OFFSET,
-				leftOfHead ? config.crystal3dLeftOffset() : config.crystal3dSideOffset()));
+				placement.leftOfHead ? config.crystal3dLeftOffset() : config.crystal3dSideOffset()));
 			LocalPoint side = CrystalSidePosition.position(location, player.getCurrentOrientation(),
-				leftOfHead ? -distance : distance,
-				leftOfHead ? config.crystal3dLeftForwardOffset() : config.crystal3dForwardOffset());
-			if (!SceneBounds.contains(side, worldView))
-			{
-				if (crystal.isActive()) crystal.setActive(false);
-				return;
-			}
+				placement.leftOfHead ? -distance : distance,
+				placement.leftOfHead ? config.crystal3dLeftForwardOffset() : config.crystal3dForwardOffset());
+			if (!SceneBounds.contains(side, worldView)) return null;
 			crystal.setX(side.getX());
 			crystal.setY(side.getY());
-			lift = player.getLogicalHeight()
-				+ (leftOfHead ? config.crystal3dLeftHeight() : config.crystal3dSideHeight()) + bob;
+			return player.getLogicalHeight()
+				+ (placement.leftOfHead ? config.crystal3dLeftHeight() : config.crystal3dSideHeight()) + bob;
 		}
-		else if (config.crystal3dAutomaticClearance())
+		if (config.crystal3dAutomaticClearance())
 		{
 			// Use the installed size while a replacement model is waiting for cache assets.
 			int radius = (int) Math.ceil(modelSize * MODEL_WIDTH_RATIO / 2 * Math.sqrt(2));
-			int halfHeight = (int) Math.ceil(modelSize / 2.0) + bobHeight;
+			int halfHeight = (int) Math.ceil(modelSize / 2.0) + placement.bobHeight;
 			int safeLift = clearance.lift(client, player, location, crystal.getZ(), radius, halfHeight,
 				config.crystal3dClearancePadding(), now, elapsed);
-			if (safeLift < 0)
-			{
-				// Give game overheads priority when the camera leaves no safe room for the crystal.
-				if (crystal.isActive()) crystal.setActive(false);
-				return;
-			}
-			lift = safeLift + bob;
+			// Give game overheads priority when the camera leaves no safe room for the crystal.
+			return safeLift < 0 ? null : safeLift + bob;
 		}
-		else
-		{
-			clearance.clear();
-			// Negative Z is upwards; the centered model needs half its height above the manual gap.
-			lift = player.getLogicalHeight() + config.crystal3dHeight() + modelSize / 2 + bob;
-		}
-		crystal.setZ(crystal.getZ() - lift);
-		crystal.setOrientation((int) rotation);
-		if (!crystal.isActive())
-		{
-			crystal.setActive(true);
-		}
+		clearance.clear();
+		// Negative Z is upwards; the centered model needs half its height above the manual gap.
+		return player.getLogicalHeight() + config.crystal3dHeight() + modelSize / 2 + bob;
 	}
 
 	private void hide()
