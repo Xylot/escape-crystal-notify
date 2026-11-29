@@ -7,7 +7,7 @@ import net.runelite.api.Quest;
 /**
  * Builds one {@link RegionDefinition} table entry. Start from the factory for the region's type, then add
  * only what differs from the defaults: dangerous for every hardcore account, a warning region on its own,
- * no entrance, and no chunk or quest rules.
+ * no entrance, and no chunk, floor or quest rules.
  */
 final class RegionBuilder
 {
@@ -19,6 +19,10 @@ final class RegionBuilder
 	Quest questNotCompleted;
 	EntranceDefinition entrance;
 	boolean notifyRegion = true;
+	/** The floor the player must be on to count, or -1 for any floor. */
+	int plane = -1;
+	/** The regions the floor rule covers, or null for all of them. */
+	int[] planeRegionIds;
 
 	private RegionBuilder(String name, RegionType type)
 	{
@@ -42,6 +46,14 @@ final class RegionBuilder
 	RegionBuilder chunks(Integer... chunkIds)
 	{
 		this.chunkIds = List.of(chunkIds);
+		return this;
+	}
+
+	/** The player only counts as here on this floor, in these regions or, when none are given, all of them. */
+	RegionBuilder onPlane(int plane, int... regionIds)
+	{
+		this.plane = plane;
+		this.planeRegionIds = regionIds.length == 0 ? null : regionIds;
 		return this;
 	}
 

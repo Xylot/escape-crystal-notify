@@ -114,6 +114,7 @@ public enum RegionDefinition {
     BOSS_OBOR(boss("Obor").regions(12441)
         .entrance(object(ObjectID.HILLGIANT_BOSS_ENTRANCE_R, ObjectID.HILLGIANT_BOSS_ENTRANCE_L).inChunks(791757))),
     BOSS_PERILOUS_MOONS(boss("Perilous Moons").regions(5525, 5526, 5527, 5528, 5782, 5783, 6037, 6038, 6039)
+        .onPlane(0, 5525, 5526, 5527, 5528, 5783, 6037, 6038, 6039)
         .entrance(object(ObjectID.PMOON_ENTRY_STATUE_BLOOD, ObjectID.PMOON_ENTRY_STATUE_BLUE, ObjectID.PMOON_ENTRY_STATUE_ECLIPSE).inChunks(361652, 369847, 375988).onPlane(EntrancePlane.GROUND))),
     BOSS_PHANTOM_MUSPAH(boss("Phantom Muspah").regions(11330, 11681)
         .entrance(object(ObjectID.GHORROCK_DUNGEON_CAVE_ENTRY).inChunks(744713))),
@@ -266,6 +267,9 @@ public enum RegionDefinition {
     private final Quest questNotCompleted;
     @Getter
     private final boolean notifyRegion;
+    /** The floor the player must be on, or -1 for any. */
+    private final int plane;
+    private final int[] planeRegionIds;
 
     /** IDs that more than one rule needs. A nested class, since enum entries cannot read the enum's own constants. */
     private static final class Ids {
@@ -287,6 +291,18 @@ public enum RegionDefinition {
         this.notifyRegion = region.notifyRegion;
         this.chunkIds = region.chunkIds;
         this.regionIds = region.regionIds;
+        this.plane = region.plane;
+        this.planeRegionIds = region.planeRegionIds != null ? region.planeRegionIds : region.regionIds;
+    }
+
+    /** The floor each region requires, for regions with a floor rule. */
+    public static Map<Integer, Integer> getRegionPlaneMap() {
+        Map<Integer, Integer> planes = new HashMap<>();
+        for (RegionDefinition region : values()) {
+            if (region.plane < 0) continue;
+            for (int regionId : region.planeRegionIds) planes.put(regionId, region.plane);
+        }
+        return Map.copyOf(planes);
     }
 
     public static List<Integer> getAllRegionIds() {

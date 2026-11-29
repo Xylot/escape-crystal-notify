@@ -7,7 +7,6 @@ import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionChunkExclusions;
-import com.escapecrystalnotify.location.regions.RegionPlaneRequirements;
 import com.escapecrystalnotify.location.regions.RegionType;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -31,7 +30,7 @@ public class LocationMonitor
 	private static final Map<Integer, RegionDefinition> TELEPORT_DISABLED_REGIONS = teleportDisabledRegions();
 	private static final Set<Integer> SAFE_FOR_REGULAR_HARDCORE_REGION_IDS = RegionDefinition.getSafeForRegularHardcoreRegionIds();
 	private static final Set<Integer> EXCLUDED_CHUNK_IDS = RegionChunkExclusions.getAllExcludedChunkIds();
-	private static final Map<Integer, Integer> PLANE_REQUIREMENTS = RegionPlaneRequirements.getRegionPlaneMap();
+	private static final Map<Integer, Integer> PLANE_REQUIREMENTS = RegionDefinition.getRegionPlaneMap();
 	private static final Map<Integer, List<Integer>> CHUNK_REQUIREMENTS = RegionDefinition.getRegionChunkRequirementsMap();
 
 	@Inject

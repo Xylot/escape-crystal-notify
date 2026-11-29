@@ -26,6 +26,14 @@ public class CleanupBehaviourTest
 		assertFalse(targets.getTargetRegionIds().isEmpty());
 	}
 
+	@Test
+	public void theFloorRulesMatchTheOldPerilousMoonsList()
+	{
+		java.util.Map<Integer, Integer> expected = new java.util.HashMap<>();
+		for (int region : new int[]{5525, 5526, 5527, 5528, 5783, 6037, 6038, 6039}) expected.put(region, 0);
+		assertEquals(expected, com.escapecrystalnotify.location.regions.RegionDefinition.getRegionPlaneMap());
+	}
+
 	/** JUnit 4.12 has no assertThrows. */
 	private static void assertThrows(Class<? extends Throwable> expected, Runnable action)
 	{
