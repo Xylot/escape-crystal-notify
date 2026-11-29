@@ -1,8 +1,9 @@
-package com.escapecrystalnotify.crystal.overlays;
+package com.escapecrystalnotify.crystal.overlays.inventory;
 
-import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
+import com.escapecrystalnotify.crystal.overlays.CrystalStatusText;
+import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;

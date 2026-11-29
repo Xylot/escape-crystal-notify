@@ -11,7 +11,8 @@ All under `com.escapecrystalnotify`.
 | (root) | `EscapeCrystalNotifyPlugin`, `EscapeCrystalNotifyConfig`, and `ItemImages`, the item images shared by overlays |
 | `account` | `HardcoreType`, plus monitors for the account type, Western elite diary and Zulrah death (`AccountMonitor`) and login duration (`SessionMonitor`) |
 | `crystal.monitors` | The Escape Crystal's state: inventory, inactivity and the published `CrystalState` |
-| `crystal.overlays` | The inventory highlight, and the status text the crystal overlays share (`CrystalStatusText`) |
+| `crystal.overlays` | The status text the crystal overlays share (`CrystalStatusText`) |
+| `crystal.overlays.inventory` | The crystal's highlight and text in the inventory and equipment |
 | `crystal.overlays.widget` | The active and inactive on-screen widgets |
 | `crystal.overlays.infobox` | The info box and the controller that adds and swaps it |
 | `crystal.overlays.player` | The player outline and the crystal circle drawn on the ground |

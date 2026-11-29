@@ -5,7 +5,7 @@ import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.crystal.overlays.infobox.InfoBoxController;
-import com.escapecrystalnotify.crystal.overlays.InventoryOverlay;
+import com.escapecrystalnotify.crystal.overlays.inventory.InventoryOverlay;
 import com.escapecrystalnotify.crystal.overlays.widget.ActiveCrystalOverlay;
 import com.escapecrystalnotify.crystal.overlays.widget.InactiveCrystalOverlay;
 import com.escapecrystalnotify.crystal.overlays.player.PlayerOutlineOverlay;
