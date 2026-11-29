@@ -1,5 +1,7 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.crystal.EscapeCrystalNotifyCrystalMonitor;
+import com.escapecrystalnotify.crystal.EscapeCrystalNotifyCrystalState;
 import com.google.inject.Provides;
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -58,10 +60,6 @@ import java.util.function.Predicate;
 )
 public class EscapeCrystalNotifyPlugin extends Plugin
 {
-	private static final int ESCAPE_CRYSTAL_ACTIVE_VARBIT = VarbitID.TELEPORT_CRYSTAL_AFK_MODE;
-	private static final int ESCAPE_CRYSTAL_INACTIVITY_TICKS_VARBIT = VarbitID.TELEPORT_CRYSTAL_AFK_DELAY;
-	private static final int ESCAPE_CRYSTAL_RING_OF_LIFE_ACTIVE_VARBIT = VarbitID.TELEPORT_CRYSTAL_ROL;
-	private static final int ITEMS_STORED_VARBIT = VarbitID.HOLDING_INVENTORY_LOCATION;
 	private static final int STANDARD_HARDCORE_ACCOUNT_TYPE_VARBIT_VALUE = 3;
 	private static final int GROUP_HARDCORE_ACCOUNT_TYPE_VARBIT_VALUE = 5;
 	private static final int ZULRAH_REVIVE_VARBIT = VarbitID.ZULRAH_REVIVE;
@@ -81,6 +79,8 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	private Notifier notifier;
 	@Inject
 	private Client client;
+	@Inject
+	private EscapeCrystalNotifyCrystalMonitor crystal;
 	@Inject
 	private ConfigManager configManager;
 	@Inject
@@ -158,8 +158,6 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	private Instant lastCombatTime;
 
 	private boolean ready;
-	private boolean revealTeleportNpc;
-	private int crystalCount = -1;
 	private int teleportDuration;
 	private boolean recheckLocalNpcs = false;
 	private boolean notifyMissing = false;
@@ -173,22 +171,6 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	private boolean hardcoreAccountType = false;
 	@Getter
 	private boolean completedWesternEliteDiary = false;
-	@Getter
-	private boolean escapeCrystalWithPlayer = true;
-	@Getter
-	private boolean escapeCrystalActive = true;
-	@Getter
-	private boolean escapeCrystalRingOfLifeActive = true;
-	@Getter
-	private boolean escapeCrystalLeftClickTeleportEnabled = true;
-	@Getter
-	private int escapeCrystalInactivityTicks;
-	@Getter
-	private int clientInactivityTicks;
-	@Getter
-	private int expectedServerInactivityTicks = 0;
-	@Getter
-	private int expectedTicksUntilTeleport;
 	@Getter
 	private Player currentPlayer;
 	@Getter
@@ -302,6 +284,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		overlayManager.add(escapeCrystalNotifyRegionEntranceOverlay);
 		overlayManager.add(escapeCrystalNotifyRegionEntranceSixHourOverlay);
 		if (developerMode) overlayManager.add(escapeCrystalNotifyTestingOverlay);
+		crystal.startUp();
 	}
 
 	private void setupThresholdPanel() {
@@ -330,11 +313,11 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Override
 	protected void shutDown() throws Exception
 	{
+		crystal.shutDown();
 		clientThread.invoke(() ->
 		{
 			crystal3d.reset();
 			teleportNpc.shutDown();
-			resetCrystalConsumption();
 		});
 		if (thresholdNavigation != null) clientToolbar.removeNavigation(thresholdNavigation);
 		thresholdPanel = null;
@@ -360,8 +343,8 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	}
 
 	void updateCrystal3dState() {
-		crystal3d.updateState(escapeCrystalWithPlayer, escapeCrystalActive, isAtNotifyRegionId(),
-			expectedTicksUntilTeleport, escapeCrystalInactivityTicks);
+		crystal3d.updateState(isEscapeCrystalWithPlayer(), isEscapeCrystalActive(), isAtNotifyRegionId(),
+			getExpectedTicksUntilTeleport(), getEscapeCrystalInactivityTicks());
 	}
 
 	@Subscribe
@@ -385,10 +368,9 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Subscribe
 	public void onClientTick(ClientTick event)
 	{
-		if (revealTeleportNpc)
+		if (crystal.pollCrystalCountDecrease())
 		{
 			teleportNpc.show();
-			revealTeleportNpc = false;
 		}
 		teleportNpc.tick();
 	}
@@ -413,23 +395,6 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		}
 		teleportNpc.spawnHidden(player, client.getGameCycle() + teleportDuration);
 		if (isDebugModeEnabled() && config.debugTeleportNpcOnAnyTeleport()) teleportNpc.show();
-	}
-
-	@Subscribe
-	public void onItemContainerChanged(ItemContainerChanged event)
-	{
-		int id = event.getContainerId();
-		if (id != InventoryID.INVENTORY.getId() && id != InventoryID.EQUIPMENT.getId()) return;
-		ItemContainer inventory = client.getItemContainer(InventoryID.INVENTORY);
-		ItemContainer equipment = client.getItemContainer(InventoryID.EQUIPMENT);
-		int count = inventory == null || equipment == null ? -1
-			: inventory.count(ItemID.TOB_TELEPORT) + equipment.count(ItemID.TOB_TELEPORT);
-		if (count != crystalCount)
-		{
-			// An increase cancels a pending reveal when a crystal moves between containers.
-			revealTeleportNpc = crystalCount >= 0 && count >= 0 && count < crystalCount;
-		}
-		crystalCount = count;
 	}
 
 
@@ -763,7 +728,6 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		GameState state = event.getGameState();
 		if (state != GameState.LOGGED_IN) {
 			if (teleportNpc != null) teleportNpc.reset();
-			resetCrystalConsumption();
 			crystal3d.reset();
 		}
 
@@ -1021,46 +985,11 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		return this.currentPlaneId == planeRequirement;
 	}
 
-	private boolean checkEscapeCrystalWithPlayer()
-	{
-		ItemContainer inventory = client.getItemContainer(InventoryID.INVENTORY);
-		ItemContainer equipment = client.getItemContainer(InventoryID.EQUIPMENT);
-		return (inventory != null && inventory.contains(ItemID.TOB_TELEPORT))
-			|| (equipment != null && equipment.contains(ItemID.TOB_TELEPORT));
-	}
-
-	void resetCrystalConsumption()
-	{
-		crystalCount = -1;
-		revealTeleportNpc = false;
-	}
-	private void computeEscapeCrystalMetrics() {
-		if (client.getVarbitValue(ITEMS_STORED_VARBIT) == 0) {
-			this.escapeCrystalWithPlayer = checkEscapeCrystalWithPlayer();
-		}
-
-		this.escapeCrystalActive = client.getVarbitValue(ESCAPE_CRYSTAL_ACTIVE_VARBIT) == 1;
-		this.escapeCrystalInactivityTicks = client.getVarbitValue(ESCAPE_CRYSTAL_INACTIVITY_TICKS_VARBIT);
-		this.escapeCrystalRingOfLifeActive = client.getVarbitValue(ESCAPE_CRYSTAL_RING_OF_LIFE_ACTIVE_VARBIT) == 1;
-
-		int currentClientInactivityTicks = Math.min(client.getKeyboardIdleTicks(), client.getMouseIdleTicks());
-
-		if (currentClientInactivityTicks > this.clientInactivityTicks) {
-			this.expectedServerInactivityTicks += 1;
-		}
-		else {
-			this.expectedServerInactivityTicks = 0;
+	void computeEscapeCrystalMetrics() {
+		crystal.update();
+		if (getExpectedServerInactivityTicks() == 0) {
 			this.notifyTimeRemainingThreshold = false;
 		}
-
-		this.clientInactivityTicks = currentClientInactivityTicks;
-		this.expectedTicksUntilTeleport = this.escapeCrystalInactivityTicks - this.expectedServerInactivityTicks;
-
-		if (this.expectedTicksUntilTeleport < 0) {
-			this.expectedTicksUntilTeleport = 0;
-		}
-
-		this.escapeCrystalLeftClickTeleportEnabled = configManager.getConfiguration("menuentryswapper", "item_" + ItemID.TOB_TELEPORT) == null;
 	}
 
 	private void computeNotificationMetrics() {
@@ -1073,23 +1002,23 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 			this.lastCombatTime = Instant.now();
 		}
 
-		if (!this.escapeCrystalWithPlayer && this.enteredNotifyRegionId) {
+		if (!isEscapeCrystalWithPlayer() && this.enteredNotifyRegionId) {
 			this.notifyMissing = true;
 		}
 
-		if (!this.escapeCrystalActive && this.enteredNotifyRegionId) {
+		if (!isEscapeCrystalActive() && this.enteredNotifyRegionId) {
 			this.notifyInactive = true;
 		}
 
 		this.previouslyInTimeRemainingThreshold = this.inTimeRemainingThreshold;
-		this.inTimeRemainingThreshold = this.expectedTicksUntilTeleport <= this.timeRemainingThresholdTicks;
+		this.inTimeRemainingThreshold = getExpectedTicksUntilTeleport() <= this.timeRemainingThresholdTicks;
 		this.enteredTimeRemainingThreshold = !this.previouslyInTimeRemainingThreshold && this.inTimeRemainingThreshold;
 
-		if (this.inTimeRemainingThreshold && this.enteredTimeRemainingThreshold && this.escapeCrystalActive && this.escapeCrystalWithPlayer && this.atNotifyRegionId) {
+		if (this.inTimeRemainingThreshold && this.enteredTimeRemainingThreshold && isEscapeCrystalInactivityTeleportActive() && this.atNotifyRegionId) {
 			this.notifyTimeRemainingThreshold = true;
 		}
 
-		if (!this.escapeCrystalLeftClickTeleportEnabled && this.enteredNotifyRegionId && this.escapeCrystalWithPlayer) {
+		if (!isEscapeCrystalLeftClickTeleportEnabled() && this.enteredNotifyRegionId && isEscapeCrystalWithPlayer()) {
 			this.notifyNonLeftClickTeleport = true;
 		}
 	}
@@ -1185,7 +1114,6 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 
 	@Subscribe
 	public void onProfileChanged(ProfileChanged event) {
-		clientThread.invoke(this::resetCrystalConsumption);
 		refreshOnScreenWidgetSettings();
 		SwingUtilities.invokeLater(this::updateThresholdNavigation);
 		refreshThresholdPanel(null);
@@ -1284,7 +1212,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	private void createInfoBox() {
 		List<InfoBox> currentInfoBoxes = infoBoxManager.getInfoBoxes();
 
-		if (this.isEscapeCrystalActive() && this.escapeCrystalWithPlayer){
+		if (isEscapeCrystalInactivityTeleportActive()) {
 			if (currentInfoBoxes.contains(this.activeInfoBox)) {
 				if (this.activeInfoBox.imageId != ItemID.TOB_TELEPORT) {
 					this.activeInfoBox.setImage(this.getActiveEscapeCrystalImage());
@@ -1401,7 +1329,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	public String getItemModelDisplayText(EscapeCrystalNotifyConfig.OverlayDisplayType displayFormat, EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat, String timeExpiredText) {
 		String displayText;
 
-		if (!escapeCrystalWithPlayer) {
+		if (!isEscapeCrystalWithPlayer()) {
 			displayText = this.config.infoBoxMissingCrystalText();
 		}
 		else if (displayFormat == EscapeCrystalNotifyConfig.OverlayDisplayType.REMAINING_TIME) {
@@ -1421,7 +1349,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 				displayText = String.format("%02d:%02d", minutes, seconds);
 			}
 			else {
-				displayText = Integer.toString(this.getExpectedTicksUntilTeleport());
+				displayText = Integer.toString(getExpectedTicksUntilTeleport());
 			}
 		} else if (displayFormat == EscapeCrystalNotifyConfig.OverlayDisplayType.CURRENT_SETTING) {
 			displayText = getItemModelCurrentSettingDisplayText(timeFormat);
@@ -1434,7 +1362,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 
 	public String getItemModelCurrentSettingDisplayText(EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat) {
 		switch (timeFormat) {
-			case GAME_TICKS: return this.getEscapeCrystalInactivityTicks() + "t";
+			case GAME_TICKS: return getEscapeCrystalInactivityTicks() + "t";
 			case SECONDS: return this.getEscapeCrystalInactivitySeconds() + "s";
 			case SECONDS_MMSS: {
 				if (this.getEscapeCrystalInactivitySeconds() < 0) return "00:00";
@@ -1450,19 +1378,19 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	}
 
 	public String getInfoBoxTooltip() {
-		if (!this.escapeCrystalWithPlayer) {
+		if (!isEscapeCrystalWithPlayer()) {
 			return "Status: MISSING";
 		}
-		else if (this.isEscapeCrystalActive()) {
-			return "Status: ACTIVE (set to " + this.getEscapeCrystalInactivitySeconds() + " seconds / " + this.getEscapeCrystalInactivityTicks() + " ticks)";
+		else if (isEscapeCrystalActive()) {
+			return "Status: ACTIVE (set to " + this.getEscapeCrystalInactivitySeconds() + " seconds / " + getEscapeCrystalInactivityTicks() + " ticks)";
 		}
 		else {
-			return "Status: DISABLED (set to " + this.getEscapeCrystalInactivitySeconds() + " seconds / " + this.getEscapeCrystalInactivityTicks() + " ticks)";
+			return "Status: DISABLED (set to " + this.getEscapeCrystalInactivitySeconds() + " seconds / " + getEscapeCrystalInactivityTicks() + " ticks)";
 		}
 	}
 
 	public Color getItemModelDisplayTextColor(EscapeCrystalNotifyConfig.OverlayDisplayType displayFormat) {
-		if (!escapeCrystalWithPlayer) {
+		if (!isEscapeCrystalWithPlayer()) {
 			return Color.RED;
 		}
 		else if (displayFormat == EscapeCrystalNotifyConfig.OverlayDisplayType.REMAINING_TIME) {
@@ -1507,24 +1435,60 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		return true;
 	}
 
+	public EscapeCrystalNotifyCrystalState getCrystalState() {
+		return crystal.getState();
+	}
+
+	public boolean isEscapeCrystalWithPlayer() {
+		return getCrystalState().isWithPlayer();
+	}
+
+	public boolean isEscapeCrystalActive() {
+		return getCrystalState().isActive();
+	}
+
+	public boolean isEscapeCrystalRingOfLifeActive() {
+		return getCrystalState().isRingOfLifeActive();
+	}
+
+	public boolean isEscapeCrystalLeftClickTeleportEnabled() {
+		return getCrystalState().isLeftClickTeleportEnabled();
+	}
+
+	public int getEscapeCrystalInactivityTicks() {
+		return getCrystalState().getInactivityTicks();
+	}
+
+	public int getClientInactivityTicks() {
+		return getCrystalState().getClientInactivityTicks();
+	}
+
+	public int getExpectedServerInactivityTicks() {
+		return getCrystalState().getExpectedServerInactivityTicks();
+	}
+
+	public int getExpectedTicksUntilTeleport() {
+		return getCrystalState().getExpectedTicksUntilTeleport();
+	}
+
 	public boolean isEscapeCrystalInactivityTeleportActive() {
-		return escapeCrystalWithPlayer && escapeCrystalActive;
+		return isEscapeCrystalWithPlayer() && isEscapeCrystalActive();
 	}
 
 	public int getEscapeCrystalInactivitySeconds() {
-		return convertTicksToSeconds(escapeCrystalInactivityTicks);
+		return convertTicksToSeconds(getEscapeCrystalInactivityTicks());
 	}
 
 	public int getExpectedServerInactivitySeconds() {
-		return convertTicksToSeconds(expectedServerInactivityTicks);
+		return convertTicksToSeconds(getExpectedServerInactivityTicks());
 	}
 
 	public int getExpectedSecondsUntilTeleport() {
-		return convertTicksToSeconds(expectedTicksUntilTeleport);
+		return convertTicksToSeconds(getExpectedTicksUntilTeleport());
 	}
 
 	public boolean isTimeExpired() {
-		return expectedTicksUntilTeleport == 0;
+		return getExpectedTicksUntilTeleport() == 0;
 	}
 
 	public void resetLocatedEntrance() {

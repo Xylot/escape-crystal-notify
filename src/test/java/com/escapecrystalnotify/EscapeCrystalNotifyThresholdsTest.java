@@ -173,23 +173,23 @@ public class EscapeCrystalNotifyThresholdsTest {
         EscapeCrystalNotifyLocatedEntrance entrance = entrance(BOSS_ARAXXOR);
         plugin.getValidEntrances().add(entrance);
         for (int ticks : new int[]{5, 6, 7}) {
-            set(plugin, "escapeCrystalInactivityTicks", ticks);
+            EscapeCrystalNotifyCrystalTestSupport.set(plugin, "escapeCrystalInactivityTicks", ticks);
             assertEquals(0, plugin.getExceededMaximumSeconds(entrance));
         }
-        set(plugin, "escapeCrystalInactivityTicks", 8); // 4.8 seconds displays as 5.
-        set(plugin, "expectedTicksUntilTeleport", 0);
+        EscapeCrystalNotifyCrystalTestSupport.set(plugin, "escapeCrystalInactivityTicks", 8); // 4.8 seconds displays as 5.
+        EscapeCrystalNotifyCrystalTestSupport.set(plugin, "expectedTicksUntilTeleport", 0);
         assertEquals(4, plugin.getExceededMaximumSeconds(entrance));
         assertNotNull(plugin.getEntranceMenuWarning(plugin.getValidEntrances().get(0)));
         thresholds.set(BOSS_ARAXXOR, 5, profile);
         assertEquals(0, plugin.getExceededMaximumSeconds(entrance));
-        set(plugin, "escapeCrystalActive", false);
+        EscapeCrystalNotifyCrystalTestSupport.set(plugin, "escapeCrystalActive", false);
         assertEquals(0, plugin.getExceededMaximumSeconds(entrance));
         assertNotNull(plugin.getEntranceMenuWarning(plugin.getValidEntrances().get(0)));
-        set(plugin, "escapeCrystalActive", true);
-        set(plugin, "escapeCrystalWithPlayer", false);
+        EscapeCrystalNotifyCrystalTestSupport.set(plugin, "escapeCrystalActive", true);
+        EscapeCrystalNotifyCrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", false);
         assertEquals(0, plugin.getExceededMaximumSeconds(entrance));
         assertNotNull(plugin.getEntranceMenuWarning(plugin.getValidEntrances().get(0)));
-        set(plugin, "escapeCrystalWithPlayer", true);
+        EscapeCrystalNotifyCrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", true);
         assertEquals(0, plugin.getExceededMaximumSeconds(entrance(BOSS_MYSTERIOUS_FIGURE)));
         EscapeCrystalNotifyLocatedEntrance debug = entrance(BOSS_ARAXXOR);
         debug.definition = new EscapeCrystalNotifyRegionEntrance(debug.getTarget().getId(), true);
@@ -422,12 +422,12 @@ public class EscapeCrystalNotifyThresholdsTest {
             reads.clear();
         }
         for (String field : Arrays.asList("escapeCrystalActive", "escapeCrystalWithPlayer")) {
-            set(plugin, field, false);
+            EscapeCrystalNotifyCrystalTestSupport.set(plugin, field, false);
             menu[0] = new MenuEntry[]{menuEntry(araxxor.getTarget().getId())};
             plugin.onPostMenuSort(new PostMenuSort());
             assertTrue(menu[0][1].getOption().contains("Where's Your Crystal?"));
             assertTrue(reads.isEmpty());
-            set(plugin, field, true);
+            EscapeCrystalNotifyCrystalTestSupport.set(plugin, field, true);
         }
         EscapeCrystalNotifyLocatedEntrance doom = entrance(BOSS_DOOM_OF_MOKHAIOTL);
         plugin.getValidEntrances().clear();
@@ -564,8 +564,8 @@ public class EscapeCrystalNotifyThresholdsTest {
         assertEquals(BOSS_SHELLBANE_GRYPHON, EscapeCrystalNotifyEncounters.forEntrance(
             plugin.getValidEntrances().get(0).getDefinition()));
 
-        set(plugin, "escapeCrystalWithPlayer", true);
-        set(plugin, "escapeCrystalActive", true);
+        EscapeCrystalNotifyCrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", true);
+        EscapeCrystalNotifyCrystalTestSupport.set(plugin, "escapeCrystalActive", true);
         thresholds.set(BOSS_SHELLBANE_GRYPHON, 6, profile);
         BufferedImage ready = new BufferedImage(400, 250, BufferedImage.TYPE_INT_ARGB);
         graphics = ready.createGraphics();
@@ -581,7 +581,7 @@ public class EscapeCrystalNotifyThresholdsTest {
         set(plugin, "thresholds", thresholds);
         set(plugin, "hardcoreAccountType", true);
         set(plugin, "atNotifyRegionId", true);
-        set(plugin, "escapeCrystalInactivityTicks", 10);
+        EscapeCrystalNotifyCrystalTestSupport.set(plugin, "escapeCrystalInactivityTicks", 10);
         set(plugin, "currentWorldPoint", new WorldPoint(3200, 3200, 0));
         installClient(plugin, new MenuEntry[][]{new MenuEntry[0]}, EnumSet.noneOf(WorldType.class));
         return plugin;

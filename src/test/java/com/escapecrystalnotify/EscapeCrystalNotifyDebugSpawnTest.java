@@ -324,6 +324,7 @@ public class EscapeCrystalNotifyDebugSpawnTest {
         EscapeCrystalNotifyConfig config = debugConfig(enabled);
         Client client = (Client) Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class},
             (proxy, method, args) -> method.getName().equals("isInInstancedRegion") ? false : null);
+        EscapeCrystalNotifyCrystalTestSupport.installDefault(plugin);
         set(plugin, "config", config);
         set(plugin, "developerMode", developerMode);
         set(plugin, "client", client);

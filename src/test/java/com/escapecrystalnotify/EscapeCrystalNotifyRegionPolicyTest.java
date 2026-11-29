@@ -23,7 +23,7 @@ public class EscapeCrystalNotifyRegionPolicyTest {
             assertSame(entrance, entrance.withInstancedBoss());
             for (EscapeCrystalNotifyAccountType account : EscapeCrystalNotifyAccountType.values()) {
                 EscapeCrystalNotifyPlugin plugin = plugin(account);
-                set(plugin, "escapeCrystalWithPlayer", false);
+                EscapeCrystalNotifyCrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", false);
                 boolean[] instanced = {false};
                 Player player = (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class},
                     (p, m, a) -> m.getName().equals("getHealthScale") ? -1 : null);
@@ -77,8 +77,8 @@ public class EscapeCrystalNotifyRegionPolicyTest {
     @Test
     public void safeApproachDoesNotConsumeArenaEntryNotificationAndClearsWarningsOnReturn() throws Exception {
         EscapeCrystalNotifyPlugin plugin = plugin(EscapeCrystalNotifyAccountType.STANDARD_HARDCORE);
-        set(plugin, "escapeCrystalWithPlayer", false);
-        set(plugin, "escapeCrystalActive", false);
+        EscapeCrystalNotifyCrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", false);
+        EscapeCrystalNotifyCrystalTestSupport.set(plugin, "escapeCrystalActive", false);
         at(plugin, SHELLBANE_ENTRANCE);
         invoke(plugin, "computeNotificationMetrics");
         assertFalse(flag(plugin, "notifyMissing"));
@@ -215,11 +215,11 @@ public class EscapeCrystalNotifyRegionPolicyTest {
             }
             @Override void update() { calls[1]++; }
         });
-        set(plugin, "escapeCrystalWithPlayer", true);
-        set(plugin, "escapeCrystalActive", true);
+        EscapeCrystalNotifyCrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", true);
+        EscapeCrystalNotifyCrystalTestSupport.set(plugin, "escapeCrystalActive", true);
         set(plugin, "atNotifyRegionId", true);
-        set(plugin, "expectedTicksUntilTeleport", 25);
-        set(plugin, "escapeCrystalInactivityTicks", 100);
+        EscapeCrystalNotifyCrystalTestSupport.set(plugin, "escapeCrystalInactivityTicks", 100);
+        EscapeCrystalNotifyCrystalTestSupport.set(plugin, "expectedTicksUntilTeleport", 25);
         plugin.updateCrystal3dState();
         for (int i = 0; i < 100; i++) plugin.onBeforeRender(null);
         assertEquals(1, calls[0]);
@@ -228,6 +228,7 @@ public class EscapeCrystalNotifyRegionPolicyTest {
 
     private static boolean crystalNotifyLocation(EscapeCrystalNotifyPlugin plugin) throws Exception {
         boolean[] notifyLocation = {false};
+        EscapeCrystalNotifyCrystalTestSupport.ensureInstalled(plugin);
         set(plugin, "crystal3d", new EscapeCrystalNotifyCrystal3d(null, null) {
             @Override void updateState(boolean carried, boolean active, boolean notify, int remaining, int total) {
                 notifyLocation[0] = notify;

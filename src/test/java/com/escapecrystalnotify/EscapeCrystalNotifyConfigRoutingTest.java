@@ -29,7 +29,7 @@ public class EscapeCrystalNotifyConfigRoutingTest
 			assertEquals(item.keyName(), notificationKeys.contains(item.keyName()), f.settings.notificationReads > 0);
 			checked++;
 		}
-		assertEquals("Update the audit when config options are added or removed", 127, checked);
+		assertEquals("Update the audit when config options are added or removed", 131, checked);
 	}
 
 	@Test
@@ -48,7 +48,8 @@ public class EscapeCrystalNotifyConfigRoutingTest
 		for (String key : new String[]{"playerOutlineActiveColor", "enablePlayerOutline",
 			"alwaysDisplayPlayerOutline", "requireHardcoreAccountType", "crystal3dSize", "enableCrystal3d",
 			"enableTeleportNpc", "teleportNpcType", "debugTeleportNpcOnAnyTeleport", "inventoryActiveFillColor",
-			"alwaysDisplayInventory", "enableNonHardcoreInventoryHighlight", "entranceOverlayFillColor"})
+			"alwaysDisplayInventory", "enableNonHardcoreInventoryHighlight", "entranceOverlayFillColor",
+			"activeWidgetPriority", "activeWidgetLayer", "inactiveWidgetPriority", "inactiveWidgetLayer"})
 		{
 			f.change(key);
 		}

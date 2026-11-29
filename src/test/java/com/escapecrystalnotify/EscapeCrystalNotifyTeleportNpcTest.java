@@ -367,6 +367,7 @@ public class EscapeCrystalNotifyTeleportNpcTest
 		void changeGameState(GameState state) throws Exception
 		{
 			EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
+			EscapeCrystalNotifyCrystalTestSupport.installDefault(plugin);
 			java.lang.reflect.Field npcField = EscapeCrystalNotifyPlugin.class.getDeclaredField("teleportNpc");
 			npcField.setAccessible(true);
 			npcField.set(plugin, npc);

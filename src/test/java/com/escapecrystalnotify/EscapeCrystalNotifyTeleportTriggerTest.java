@@ -1,5 +1,6 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.crystal.EscapeCrystalNotifyCrystalMonitor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.function.BiFunction;
@@ -7,6 +8,8 @@ import net.runelite.api.*;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.AnimationChanged;
 import net.runelite.api.events.ItemContainerChanged;
+import net.runelite.api.gameval.VarbitID;
+import net.runelite.client.eventbus.EventBus;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -32,6 +35,41 @@ public class EscapeCrystalNotifyTeleportTriggerTest
 	}
 
 	@Test
+	public void storingItemsDoesNotRevealNpcAndStartsANewBaseline()
+	{
+		Fixture f = new Fixture(1, 0);
+		f.animate(714);
+		f.itemsStored = true;
+		f.inventoryCount = 0;
+		f.inventoryChanged();
+		f.plugin.onClientTick(null);
+		assertFalse(f.npc.visible);
+
+		f.itemsStored = false;
+		f.inventoryCount = 1;
+		f.inventoryChanged();
+		f.plugin.onClientTick(null);
+		assertFalse(f.npc.visible);
+
+		f.inventoryCount = 0;
+		f.inventoryChanged();
+		f.plugin.onClientTick(null);
+		assertTrue(f.npc.visible);
+	}
+
+	@Test
+	public void decreaseRecordedJustBeforeStorageIsDiscarded()
+	{
+		Fixture f = new Fixture(1, 0);
+		f.animate(714);
+		f.inventoryCount = 0;
+		f.inventoryChanged();
+		f.itemsStored = true;
+		f.plugin.onClientTick(null);
+		assertFalse(f.npc.visible);
+	}
+
+	@Test
 	public void equippingCrystalDoesNotRevealNpc()
 	{
 		Fixture f = new Fixture(1, 0);
@@ -39,11 +77,11 @@ public class EscapeCrystalNotifyTeleportTriggerTest
 		f.inventoryCount = 0;
 		f.inventoryChanged();
 		f.equipmentCount = 1;
-		f.plugin.onItemContainerChanged(new ItemContainerChanged(InventoryID.EQUIPMENT.getId(), f.equipment));
+		f.eventBus.post(new ItemContainerChanged(InventoryID.EQUIPMENT.getId(), f.equipment));
 		f.plugin.onClientTick(null);
 		assertFalse(f.npc.visible);
 		f.equipmentCount = 0;
-		f.plugin.onItemContainerChanged(new ItemContainerChanged(InventoryID.EQUIPMENT.getId(), f.equipment));
+		f.eventBus.post(new ItemContainerChanged(InventoryID.EQUIPMENT.getId(), f.equipment));
 		f.plugin.onClientTick(null);
 		assertTrue(f.npc.visible);
 	}
@@ -131,7 +169,7 @@ public class EscapeCrystalNotifyTeleportTriggerTest
 	private static class Fixture
 	{
 		int inventoryCount, equipmentCount, containerReads, tick, cycle, animationLoads, animation = -1;
-		boolean containersAvailable = true;
+		boolean containersAvailable = true, itemsStored;
 		WorldPoint location = new WorldPoint(3200, 3200, 0);
 		final Settings settings = new Settings();
 		final RecordingNpc npc = new RecordingNpc();
@@ -150,6 +188,9 @@ public class EscapeCrystalNotifyTeleportTriggerTest
 				case "getLocalPlayer": return player;
 				case "getTickCount": return tick;
 				case "getGameCycle": return cycle;
+				case "getVarbitValue":
+					if ((int) args[0] != VarbitID.HOLDING_INVENTORY_LOCATION) throw new AssertionError(args[0]);
+					return itemsStored ? 1 : 0;
 				case "loadAnimation":
 					animationLoads++;
 					return stub(Animation.class, (method, ignored) -> {
@@ -164,6 +205,7 @@ public class EscapeCrystalNotifyTeleportTriggerTest
 			}
 		});
 		final EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
+		final EventBus eventBus = new EventBus();
 		Fixture(int inventoryCount, int equipmentCount)
 		{
 			this.inventoryCount = inventoryCount;
@@ -171,6 +213,11 @@ public class EscapeCrystalNotifyTeleportTriggerTest
 			try
 			{
 				set(plugin, "client", client);
+				EscapeCrystalNotifyCrystalMonitor crystal = new EscapeCrystalNotifyCrystalMonitor(client, null, eventBus,
+					EscapeCrystalNotifyCrystalTestSupport.createKeyManager(client, eventBus),
+					(group, key) -> null);
+				EscapeCrystalNotifyCrystalTestSupport.install(plugin, crystal);
+				crystal.startUp();
 				set(plugin, "config", settings);
 				set(plugin, "teleportNpc", npc);
 			}
@@ -186,7 +233,7 @@ public class EscapeCrystalNotifyTeleportTriggerTest
 		}
 		void inventoryChanged()
 		{
-			plugin.onItemContainerChanged(new ItemContainerChanged(InventoryID.INVENTORY.getId(), inventory));
+			eventBus.post(new ItemContainerChanged(InventoryID.INVENTORY.getId(), inventory));
 		}
 	}
 

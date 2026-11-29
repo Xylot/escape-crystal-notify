@@ -170,11 +170,11 @@ public class EscapeCrystalNotifyPlayerOutlineTest
 		assertNull(f.overlay.circleColor());
 		set(f.plugin, "atNotifyRegionId", true);
 		assertEquals(Color.ORANGE, f.overlay.circleColor());
-		set(f.plugin, "escapeCrystalActive", false);
+		EscapeCrystalNotifyCrystalTestSupport.set(f.plugin, "escapeCrystalActive", false);
 		assertEquals(Color.MAGENTA, f.overlay.outlineColor());
 		assertEquals(Color.BLUE, f.overlay.circleColor());
-		set(f.plugin, "escapeCrystalActive", true);
-		set(f.plugin, "escapeCrystalWithPlayer", false);
+		EscapeCrystalNotifyCrystalTestSupport.set(f.plugin, "escapeCrystalActive", true);
+		EscapeCrystalNotifyCrystalTestSupport.set(f.plugin, "escapeCrystalWithPlayer", false);
 		assertEquals(Color.BLUE, f.overlay.circleColor());
 		f.settings.hardcoreOnly = true;
 		assertNull(f.overlay.outlineColor());
@@ -186,10 +186,10 @@ public class EscapeCrystalNotifyPlayerOutlineTest
 	{
 		Fixture f = new Fixture();
 		assertEquals(Color.CYAN, f.color());
-		set(f.plugin, "escapeCrystalActive", false);
+		EscapeCrystalNotifyCrystalTestSupport.set(f.plugin, "escapeCrystalActive", false);
 		assertEquals(Color.MAGENTA, f.color());
-		set(f.plugin, "escapeCrystalActive", true);
-		set(f.plugin, "escapeCrystalWithPlayer", false);
+		EscapeCrystalNotifyCrystalTestSupport.set(f.plugin, "escapeCrystalActive", true);
+		EscapeCrystalNotifyCrystalTestSupport.set(f.plugin, "escapeCrystalWithPlayer", false);
 		assertEquals(Color.MAGENTA, f.color());
 	}
 
@@ -245,6 +245,7 @@ public class EscapeCrystalNotifyPlayerOutlineTest
 		Fixture() throws Exception
 		{
 			set(plugin, "config", settings);
+			EscapeCrystalNotifyCrystalTestSupport.installDefault(plugin);
 		}
 		Color color()
 		{
@@ -257,9 +258,9 @@ public class EscapeCrystalNotifyPlayerOutlineTest
 	{
 		Fixture f = new Fixture();
 		assertEquals(Color.CYAN, f.overlay.outlineColor());
-		set(f.plugin, "escapeCrystalActive", false);
+		EscapeCrystalNotifyCrystalTestSupport.set(f.plugin, "escapeCrystalActive", false);
 		assertEquals(Color.MAGENTA, f.overlay.outlineColor());
-		set(f.plugin, "escapeCrystalActive", true);
+		EscapeCrystalNotifyCrystalTestSupport.set(f.plugin, "escapeCrystalActive", true);
 		f.settings.activeColor = Color.YELLOW;
 		assertEquals(Color.YELLOW, f.overlay.outlineColor());
 	}
@@ -278,7 +279,7 @@ public class EscapeCrystalNotifyPlayerOutlineTest
 	{
 		Fixture f = new Fixture();
 		assertEquals(Color.CYAN, f.overlay.outlineColor());
-		set(f.plugin, "escapeCrystalWithPlayer", false);
+		EscapeCrystalNotifyCrystalTestSupport.set(f.plugin, "escapeCrystalWithPlayer", false);
 		assertEquals(Color.MAGENTA, f.overlay.outlineColor());
 	}
 

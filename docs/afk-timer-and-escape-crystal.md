@@ -67,12 +67,42 @@ Jagex lists typing, clicking, and tapping as activity. The OSRS Wiki records the
 | Clicking or tapping in the game, including to walk or run | Counts as activity when the input is made. |
 | Moving the mouse over the game | Counts as activity. |
 | Panning or zooming the camera | Counts as activity. This includes scrolling when it changes the camera zoom. |
-| Holding an arrow key | Can keep producing camera reports. Whether the server counts every report or only a change in angle is unverified. |
+| Holding any key | Counts as activity for as long as the key is held. Verified in game. |
 | Character still walking or running | Delays activation until the character stops. Continued movement from an earlier command has no verified timer-reset effect of its own. |
 | Taking a hit, including a zero | Can trigger auto-teleport once the inactivity delay and other activation conditions are met. |
-| Focus gain or loss by itself, scrolling without zooming, or holding a key that does not move the camera | Timer-reset behavior is unverified. |
+| Focus gain or loss by itself, or scrolling without zooming | Timer-reset behavior is unverified. |
 
 ## What RuneLite can observe
 
 - `Client.getKeyboardIdleTicks()` returns the number of client ticks since the last key press.
 - `Client.getMouseIdleTicks()` returns the number of client ticks since the last mouse movement.
+- `Client.getGameCycle()` counts client cycles, the same unit as both idle counters. One game tick is 30 client cycles: `Constants.GAME_TICK_LENGTH` (600 ms) divided by `Constants.CLIENT_TICK_LENGTH` (20 ms).
+- A RuneLite `KeyListener` receives key presses and releases before the game handles them, including presses the game later discards, unless an earlier listener consumes them.
+- `VarClientID.CAMERA_ZOOM_SMALL` and `CAMERA_ZOOM_BIG` hold the camera zoom for fixed and resizable mode.
+
+## How the plugin estimates the crystal's timer
+
+The plugin samples once per game tick and counts the ticks since the last activity. The countdown is the configured delay minus that count, never below zero.
+
+A tick resets the count to zero when any of these hold:
+
+- **New input since the previous sample.** The smaller idle counter is lower than the client cycles that passed since the previous sample. Comparing against the previous idle value instead would miss input that lands early in a tick.
+- **A key is held.** The plugin keeps a synchronized set of held keys from RuneLite's key listener events: a press adds the key and a release removes it. Left and right copies of a modifier are tracked separately. The set is cleared on focus loss, when leaving the game, and on shutdown. `KeyManager` only delivers keys aimed at the game canvas, so typing into the sidebar or other RuneLite panels is not counted.
+- **The camera zoom changed.** Scrolling to zoom may not move the mouse, so the idle counters can miss it. Zoom changes are ignored while `CUTSCENE_STATUS` (varbit `542`) is 1 and on the tick it changes, because the game sets and restores the camera itself around a cutscene.
+
+Camera rotation is not tracked separately. Every player-driven rotation already comes with mouse movement or a held key. A rotation without either comes from the game, such as a cutscene, and should not reset the count.
+
+The first sample after the plugin starts, or after logging in or hopping, has no history. The plugin then seeds the count from the current idle time, rounded down to whole ticks. A held key seeds it at zero. Region loading keeps the running count, because the player stays in the game.
+
+Known limits:
+
+- With Num Lock on, the game discards presses of the numpad digit and decimal keys. In the deobfuscated Java client (revision 206), those keys translate to game codes with a 128 flag, and the key-press handler drops any press with that flag, so it never reaches the game's held-key table or resets its keyboard idle counter. The key still types its character into text input such as the chatbox. The plugin sees the press before the game discards it, so holding numpad 5 keeps the countdown at full. Whether the server counts it toward the crystal's timer is unverified. [Discarded numpad press](https://github.com/open-osrs/runelite/blob/915fb55c0a2a1c000dc04a431e68f3bbb29a40cf/runescape-client/src/main/java/KeyHandler.java#L111) · [Key-typed handler](https://github.com/open-osrs/runelite/blob/915fb55c0a2a1c000dc04a431e68f3bbb29a40cf/runescape-client/src/main/java/KeyHandler.java#L175-L189)
+- RuneLite's `KeyManager` stops delivering an event once a listener consumes it. A press consumed by an earlier listener is not counted. If a release is consumed first, the key stays held until focus loss or leaving the game. RuneLite most likely does not pass a consumed event on to the game either, in which case the game also still treats the key as held. This is not confirmed in public source.
+- The game resets the keyboard idle counter only on a new key press, not while a key stays held, and clears the held-key table on focus loss. [Key queue processing](https://github.com/open-osrs/runelite/blob/915fb55c0a2a1c000dc04a431e68f3bbb29a40cf/runescape-client/src/main/java/Client.java#L1856-L1882)
+- A zoom change made by the game outside a cutscene also resets the count.
+
+## Possession while items are stored
+
+While `HOLDING_INVENTORY_LOCATION` (varbit `14283`) is non-zero, the game holds the player's items and the inventory and equipment no longer show them. The plugin then reads `HOLDING_INVENTORY_CONTAINS_TELEPORT_CRYSTAL` (varbit `15262`) to tell whether a crystal is among the stored items. A drop in the crystal count while items are stored is not treated as the crystal being used.
+
+Until the inventory or equipment container has loaded, such as just after login, the plugin keeps the last known possession. Leaving the game resets it to carrying a crystal, so a fresh login does not raise a missing-crystal alert before the containers arrive.

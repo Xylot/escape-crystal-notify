@@ -151,11 +151,11 @@ public class EscapeCrystalNotifyAccountTypeTest {
                 set(f.plugin, "config", new EscapeCrystalNotifyConfig() {
                     @Override public boolean requireHardcoreAccountType() { return (options & 64) != 0; }
                 });
-                for (int i = 0; i < inputs.length; i++) set(f.plugin, inputs[i], (mask & (1 << i)) != 0);
+                for (int i = 0; i < inputs.length; i++) EscapeCrystalNotifyCrystalTestSupport.set(f.plugin, inputs[i], (mask & (1 << i)) != 0);
                 for (String flag : new String[]{"notifyMissing", "notifyInactive", "notifyTimeRemainingThreshold",
                     "notifyNonLeftClickTeleport"}) set(f.plugin, flag, false);
                 set(f.plugin, "timeRemainingThresholdTicks", 10);
-                set(f.plugin, "expectedTicksUntilTeleport", (mask & 128) != 0 ? 5 : 20);
+                EscapeCrystalNotifyCrystalTestSupport.set(f.plugin, "expectedTicksUntilTeleport", (mask & 128) != 0 ? 5 : 20);
                 invoke(f.plugin, "computeNotificationMetrics");
             }
             for (String output : outputs) {
