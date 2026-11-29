@@ -59,7 +59,6 @@ public class EntranceMonitor
 		RegionDefinition.BOSS_NIGHTMARE_ENTRANCE.getRegionIds()[0]);
 	private static final Set<Integer> NPC_ENTRANCE_AUTO_RECHECK_ON_LOAD_NPC_IDS = Set.of(NpcID.NIGHTMARE_ENTRY_READY, NpcID.NIGHTMARE_ENTRY_OPEN,
 		NpcID.NIGHTMARE_ENTRY_CLOSED_01, NpcID.NIGHTMARE_ENTRY_CLOSED_02, NpcID.NIGHTMARE_ENTRY_CLOSED_03, NpcID.YAMA_THRONE_OCCUPIED);
-	private static final Set<Integer> INFERNO_ENTRANCE_REGION_IDS = RegionDefinition.BOSS_INFERNO_ENTRANCE.getRegionIdSet();
 	private static final Set<Integer> WHISPERER_ENTRANCE_REGION_IDS = RegionDefinition.BOSS_THE_WHISPERER.getRegionIdSet();
 	private static final Set<Integer> HYDRA_ENTRANCE_REGION_IDS = RegionDefinition.BOSS_HYDRA.getRegionIdSet();
 
@@ -154,10 +153,6 @@ public class EntranceMonitor
 		if (spawn.debug)
 		{
 			spawn.addHere();
-		}
-		else if (INFERNO_ENTRANCE_REGION_IDS.contains(spawn.point.getRegionID()))
-		{
-			spawn.addTo(INFERNO_ENTRANCE_REGION_IDS, spawn.definition);
 		}
 		else if (spawn.id == NpcID.WHISPERER_SPAWN)
 		{
