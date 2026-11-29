@@ -300,61 +300,79 @@ public class EntranceMonitor
 		Player currentPlayer = location.getCurrentPlayer();
 
 		this.validEntrances.clear();
-		Map<Integer, Integer> closestDistances = new HashMap<>();
-		Map<Integer, Integer> closestIndices = new HashMap<>();
-		Set<RegionDefinition> nearby = EnumSet.noneOf(RegionDefinition.class);
+		ClosestChoice closest = new ClosestChoice(currentWorldPoint, currentPlayer != null ? currentPlayer.getWorldView() : null);
 		for (List<LocatedEntrance> entrances : this.possibleEntrances.values())
 		{
 			for (LocatedEntrance entrance : entrances)
 			{
-				if ((entrance.getDefinition().isDebug() && !debugMode.isEnabled())
-					|| !entrance.isEntranceInValidChunk()
-					|| entrance.hasMoved()
-					|| entrance.isPlayerPastEntrance(currentWorldPoint)
-					|| !entrance.matchesPlayerPlane(location.getCurrentPlaneId()))
-				{
-					continue;
-				}
-
-				if (!VarbitConstraints.matches(client, entrance.getDefinition().getVarbitConstraints())) continue;
-
-				if (entrance.getDefinition().isClosest())
-				{
-					EntranceTarget target = entrance.getTarget();
-					int id = target.getId();
-					WorldPoint targetLocation = target.getWorldLocation();
-
-					WorldView playerWorldView = currentPlayer != null ? currentPlayer.getWorldView() : null;
-					if (playerWorldView != null && target.getWorldView() != playerWorldView) continue;
-					if (targetLocation == null || currentWorldPoint == null) continue;
-
-					int targetZ = target.getZ();
-					if (targetZ != -1 && targetZ != location.getCurrentZ()) continue;
-					if (targetZ == -1 && targetLocation.getPlane() != location.getCurrentPlaneId()) continue;
-
-					int distance = currentWorldPoint.distanceTo(targetLocation);
-					if (distance >= closestDistances.getOrDefault(id, Integer.MAX_VALUE)) continue;
-
-					closestDistances.put(id, distance);
-					Integer index = closestIndices.get(id);
-
-					if (index != null)
-					{
-						this.validEntrances.set(index, entrance);
-						continue;
-					}
-					closestIndices.put(id, this.validEntrances.size());
-				}
-
-				this.validEntrances.add(entrance);
+				if (!isValid(entrance, currentWorldPoint)) continue;
+				if (entrance.getDefinition().isClosest()) closest.offer(entrance);
+				else this.validEntrances.add(entrance);
 			}
 		}
+
+		Set<RegionDefinition> nearby = EnumSet.noneOf(RegionDefinition.class);
 		for (LocatedEntrance entrance : this.validEntrances)
 		{
 			RegionDefinition encounter = Encounters.forEntrance(entrance.getDefinition());
 			if (encounter != null) nearby.add(encounter);
 		}
 		updateNearbyBosses(nearby);
+	}
+
+	/** True when the entrance counts where the player is now: right debug mode, chunk, side, floor and varbits. */
+	private boolean isValid(LocatedEntrance entrance, WorldPoint playerPoint)
+	{
+		return !(entrance.getDefinition().isDebug() && !debugMode.isEnabled())
+			&& entrance.isEntranceInValidChunk()
+			&& !entrance.hasMoved()
+			&& !entrance.isPlayerPastEntrance(playerPoint)
+			&& entrance.matchesPlayerPlane(location.getCurrentPlaneId())
+			&& VarbitConstraints.matches(client, entrance.getDefinition().getVarbitConstraints());
+	}
+
+	/**
+	 * For entrances marked closest, keeps only the nearest copy of each ID on the player's floor and world
+	 * view. A nearer copy takes the place of the first one in the list; on a tie the first copy stays.
+	 */
+	private final class ClosestChoice
+	{
+		private final WorldPoint playerPoint;
+		private final WorldView playerView;
+		private final Map<Integer, Integer> distances = new HashMap<>();
+		private final Map<Integer, Integer> indices = new HashMap<>();
+
+		ClosestChoice(WorldPoint playerPoint, WorldView playerView)
+		{
+			this.playerPoint = playerPoint;
+			this.playerView = playerView;
+		}
+
+		void offer(LocatedEntrance entrance)
+		{
+			EntranceTarget target = entrance.getTarget();
+			int id = target.getId();
+			WorldPoint targetLocation = target.getWorldLocation();
+			if (playerView != null && target.getWorldView() != playerView) return;
+			if (targetLocation == null || playerPoint == null) return;
+
+			int targetZ = target.getZ();
+			if (targetZ != -1 && targetZ != location.getCurrentZ()) return;
+			if (targetZ == -1 && targetLocation.getPlane() != location.getCurrentPlaneId()) return;
+
+			int distance = playerPoint.distanceTo(targetLocation);
+			if (distance >= distances.getOrDefault(id, Integer.MAX_VALUE)) return;
+			distances.put(id, distance);
+
+			Integer index = indices.get(id);
+			if (index != null)
+			{
+				validEntrances.set(index, entrance);
+				return;
+			}
+			indices.put(id, validEntrances.size());
+			validEntrances.add(entrance);
+		}
 	}
 
 	/** Drops debug entrances that the current debug settings no longer cover. */
