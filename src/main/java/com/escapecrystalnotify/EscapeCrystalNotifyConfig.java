@@ -1,10 +1,11 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.crystal.teleport.TeleportNpcType;
 import lombok.Getter;
 import net.runelite.client.config.*;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
-import static com.escapecrystalnotify.EscapeCrystalNotifyCrystalDefaults.*;
+import static com.escapecrystalnotify.crystal.overlays.model.CrystalDefaults.*;
 
 import java.awt.*;
 
@@ -1035,7 +1036,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		description = "Choose the NPC that appears during your next escape crystal teleport",
 		section = teleportNpcSettings, position = 2
 	)
-	default EscapeCrystalNotifyTeleportNpcType teleportNpcType() { return EscapeCrystalNotifyTeleportNpcType.DEATH; }
+	default TeleportNpcType teleportNpcType() { return TeleportNpcType.DEATH; }
 
 	@ConfigItem(
 		keyName = "teleportNpcText", name = "NPC Text",

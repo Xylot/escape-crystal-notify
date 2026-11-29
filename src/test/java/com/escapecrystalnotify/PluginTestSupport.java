@@ -1,0 +1,259 @@
+package com.escapecrystalnotify;
+
+import com.escapecrystalnotify.account.monitors.AccountMonitor;
+import com.escapecrystalnotify.account.monitors.SessionMonitor;
+import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
+import com.escapecrystalnotify.crystal.monitors.CrystalState;
+import com.escapecrystalnotify.crystal.overlays.CrystalDisplay;
+import com.escapecrystalnotify.crystal.overlays.InfoBoxController;
+import com.escapecrystalnotify.crystal.overlays.PlayerOutlineOverlay;
+import com.escapecrystalnotify.entrance.overlays.RegionEntranceOverlay;
+import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;
+import net.runelite.api.Client;
+import net.runelite.client.plugins.PluginInstantiationException;
+import com.escapecrystalnotify.crystal.teleport.TeleportNpcTrigger;
+import com.escapecrystalnotify.debug.DebugMode;
+import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
+import com.escapecrystalnotify.location.RegionTargets;
+import com.escapecrystalnotify.location.monitors.LocationMonitor;
+import com.escapecrystalnotify.menu.MenuController;
+import com.escapecrystalnotify.notification.NotificationMonitor;
+import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
+import com.escapecrystalnotify.threshold.ThresholdCheck;
+import com.escapecrystalnotify.threshold.ui.ThresholdInput;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+
+/**
+ * Wires a bare {@code new EscapeCrystalNotifyPlugin()} with real monitors, the way Guice would, and reads or
+ * writes their fields by name. Tests can then drive the plugin's event handlers and check any monitor's state.
+ */
+public final class PluginTestSupport
+{
+	/** Classes Guice would build with field injection. The crystal monitor is installed by its own test support. */
+	private static final List<Class<?>> COMPONENTS = List.of(
+		DebugMode.class,
+		AccountMonitor.class,
+		SessionMonitor.class,
+		RegionTargets.class,
+		LocationMonitor.class,
+		EntranceMonitor.class,
+		SafeguardMonitor.class,
+		NotificationMonitor.class,
+		ThresholdCheck.class,
+		ThresholdInput.class,
+		MenuController.class,
+		CrystalDisplay.class,
+		InfoBoxController.class,
+		TeleportNpcTrigger.class,
+		ItemImages.class);
+
+	private static final Map<EscapeCrystalNotifyPlugin, Map<Class<?>, Object>> GRAPHS = new WeakHashMap<>();
+
+	private PluginTestSupport() {}
+
+	public static synchronized Map<Class<?>, Object> wire(EscapeCrystalNotifyPlugin plugin) throws ReflectiveOperationException
+	{
+		Map<Class<?>, Object> graph = GRAPHS.get(plugin);
+		if (graph != null) return graph;
+
+		graph = new LinkedHashMap<>();
+		graph.put(EscapeCrystalNotifyPlugin.class, plugin);
+		GRAPHS.put(plugin, graph);
+		for (Class<?> type : COMPONENTS)
+		{
+			Constructor<?> constructor = type.getDeclaredConstructor();
+			constructor.setAccessible(true);
+			graph.put(type, constructor.newInstance());
+		}
+		for (Object owner : graph.values())
+		{
+			for (Field field : fields(owner.getClass()))
+			{
+				Object component = graph.get(field.getType());
+				if (component != null && component != owner) field.set(owner, component);
+			}
+		}
+		if (get(plugin, "crystal") == null) CrystalTestSupport.installDefault(plugin);
+		return graph;
+	}
+
+	public static <T> T component(EscapeCrystalNotifyPlugin plugin, Class<T> type)
+	{
+		try
+		{
+			return type.cast(wire(plugin).get(type));
+		}
+		catch (ReflectiveOperationException e)
+		{
+			throw new AssertionError(e);
+		}
+	}
+
+	/** Sets every field with this name in the plugin and its monitors, such as the shared config or client. */
+	public static void set(EscapeCrystalNotifyPlugin plugin, String name, Object value) throws ReflectiveOperationException
+	{
+		boolean found = false;
+		for (Object owner : wire(plugin).values())
+		{
+			for (Field field : fields(owner.getClass()))
+			{
+				if (!field.getName().equals(name) || !accepts(field, value)) continue;
+				field.set(owner, value);
+				found = true;
+			}
+		}
+		if (!found) throw new NoSuchFieldException(name);
+	}
+
+	/** Reads the field with this name, from the plugin first and then its monitors. */
+	public static Object get(EscapeCrystalNotifyPlugin plugin, String name) throws ReflectiveOperationException
+	{
+		for (Object owner : wire(plugin).values())
+		{
+			for (Field field : fields(owner.getClass()))
+			{
+				if (field.getName().equals(name)) return field.get(owner);
+			}
+		}
+		throw new NoSuchFieldException(name);
+	}
+
+	/** Calls a no-argument method by name, on the plugin first and then its monitors. */
+	public static Object invoke(EscapeCrystalNotifyPlugin plugin, String name) throws ReflectiveOperationException
+	{
+		for (Object owner : wire(plugin).values())
+		{
+			for (Class<?> type = owner.getClass(); type != null && type.getName().startsWith("com.escapecrystalnotify"); type = type.getSuperclass())
+			{
+				try
+				{
+					Method method = type.getDeclaredMethod(name);
+					method.setAccessible(true);
+					return method.invoke(owner);
+				}
+				catch (NoSuchMethodException ignored)
+				{
+					// Try the next class.
+				}
+			}
+		}
+		throw new NoSuchMethodException(name);
+	}
+
+	public static AccountMonitor account(EscapeCrystalNotifyPlugin plugin)
+	{
+		return component(plugin, AccountMonitor.class);
+	}
+
+	public static LocationMonitor location(EscapeCrystalNotifyPlugin plugin)
+	{
+		return component(plugin, LocationMonitor.class);
+	}
+
+	public static EntranceMonitor entrance(EscapeCrystalNotifyPlugin plugin)
+	{
+		return component(plugin, EntranceMonitor.class);
+	}
+
+	public static SafeguardMonitor safeguard(EscapeCrystalNotifyPlugin plugin)
+	{
+		return component(plugin, SafeguardMonitor.class);
+	}
+
+	public static MenuController menus(EscapeCrystalNotifyPlugin plugin)
+	{
+		return component(plugin, MenuController.class);
+	}
+
+	public static ThresholdCheck thresholdCheck(EscapeCrystalNotifyPlugin plugin)
+	{
+		return component(plugin, ThresholdCheck.class);
+	}
+
+	public static ThresholdInput thresholdInput(EscapeCrystalNotifyPlugin plugin)
+	{
+		return component(plugin, ThresholdInput.class);
+	}
+
+	public static CrystalDisplay display(EscapeCrystalNotifyPlugin plugin)
+	{
+		return component(plugin, CrystalDisplay.class);
+	}
+
+	public static ItemImages images(EscapeCrystalNotifyPlugin plugin)
+	{
+		return component(plugin, ItemImages.class);
+	}
+
+	public static CrystalMonitor crystal(EscapeCrystalNotifyPlugin plugin)
+	{
+		try
+		{
+			return (CrystalMonitor) get(plugin, "crystal");
+		}
+		catch (ReflectiveOperationException e)
+		{
+			throw new AssertionError(e);
+		}
+	}
+
+	public static CrystalState crystalState(EscapeCrystalNotifyPlugin plugin)
+	{
+		return crystal(plugin).getState();
+	}
+
+	public static RegionEntranceOverlay entranceOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config)
+		throws PluginInstantiationException
+	{
+		return new RegionEntranceOverlay(plugin, config, images(plugin), crystal(plugin), account(plugin),
+			location(plugin), entrance(plugin), thresholdCheck(plugin));
+	}
+
+	public static SafeguardPanel safeguardPanel(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config)
+		throws PluginInstantiationException
+	{
+		return new SafeguardPanel(plugin, config, safeguard(plugin));
+	}
+
+	public static PlayerOutlineOverlay playerOutlineOverlay(Client client, EscapeCrystalNotifyPlugin plugin,
+		EscapeCrystalNotifyConfig config)
+	{
+		return new PlayerOutlineOverlay(client, config, null, crystal(plugin), account(plugin), location(plugin));
+	}
+
+	private static boolean accepts(Field field, Object value)
+	{
+		if (value == null) return !field.getType().isPrimitive();
+		Class<?> type = field.getType();
+		if (type.isPrimitive())
+		{
+			return (type == boolean.class && value instanceof Boolean) || (type == int.class && value instanceof Integer)
+				|| (type == long.class && value instanceof Long) || (type == double.class && value instanceof Double)
+				|| (type == float.class && value instanceof Float);
+		}
+		return type.isInstance(value);
+	}
+
+	private static List<Field> fields(Class<?> type)
+	{
+		List<Field> fields = new ArrayList<>();
+		for (Class<?> c = type; c != null && c.getName().startsWith("com.escapecrystalnotify"); c = c.getSuperclass())
+		{
+			for (Field field : c.getDeclaredFields())
+			{
+				if (Modifier.isStatic(field.getModifiers())) continue;
+				field.setAccessible(true);
+				fields.add(field);
+			}
+		}
+		return fields;
+	}
+}

@@ -1,0 +1,53 @@
+# Plugin architecture
+
+The plugin is split by feature. Each feature package holds its own state ("monitors") and the overlays that draw it. `EscapeCrystalNotifyPlugin` starts and stops everything and routes RuneLite events to the monitors in a fixed order.
+
+## Packages
+
+All under `com.escapecrystalnotify`.
+
+| Package | What it holds |
+|---|---|
+| (root) | `EscapeCrystalNotifyPlugin`, `EscapeCrystalNotifyConfig`, and `ItemImages`, the item images shared by overlays |
+| `account` | `HardcoreType`, plus monitors for the account type, Western elite diary and Zulrah death (`AccountMonitor`) and login duration (`SessionMonitor`) |
+| `crystal.monitors` | The Escape Crystal's state: inventory, inactivity and the published `CrystalState` |
+| `crystal.overlays` | The on-screen widgets, inventory highlight, info box and player outline, plus the status text they share (`CrystalDisplay`) |
+| `crystal.overlays.model` | The 3D crystal drawn above the player |
+| `crystal.teleport` | The NPC shown when the crystal teleports the player, and the trigger that decides when to show it |
+| `location` | `RegionTargets`: the regions and entrance IDs selected in the settings for this account type |
+| `location.regions` | The region table (`NotifyRegion`) and its region type, death rules and chunk and plane rules |
+| `location.monitors` | `LocationMonitor`: where the player is and which region rules apply |
+| `location.overlays` | The "teleport does not work here" panel |
+| `entrance` | Entrance definitions and located entrances |
+| `entrance.monitors` | `EntranceMonitor`: tracks entrance objects and NPCs as they spawn, and picks the valid ones each tick |
+| `entrance.overlays` | Entrance highlights, including the six-hour logout warning |
+| `safeguard` | Leviathan and Doom logout safeguards, six-hour warnings and their panel |
+| `threshold` | Per-encounter maximum crystal settings, the side panel and the chatbox prompt |
+| `notification` | When to send the missing, inactive, time-remaining and left-click notifications |
+| `menu` | All menu changes: entrance warnings, blocked logout, "Set crystal maximum" and the fix confirmation |
+| `debug` | The developer-mode overlay and debug switch |
+| `util` | Tick and second conversion, ID parsing and scene bounds |
+
+Dependencies point one way. `account` sits at the bottom. `location` reads `account`, and `entrance` reads `location`. `safeguard`, `threshold`, `notification` and `menu` read the monitors below them. Overlays read monitors and never the plugin, except for passing it to RuneLite's `Overlay(Plugin)` constructor.
+
+## Order within a game tick
+
+The plugin's `onGameTick` updates monitors in this order. Later steps read state that earlier steps set in the same tick:
+
+1. `SessionMonitor`: count the tick.
+2. `AccountMonitor`: account type. If it changed, `RegionTargets` is rebuilt.
+3. `LocationMonitor`: position and region rules.
+4. `EntranceMonitor`: re-checks entrance NPCs after a region load, then picks the valid entrances.
+5. `CrystalMonitor`: publishes the new `CrystalState`.
+6. The 3D crystal's state.
+7. `NotificationMonitor`: decides what to notify.
+8. The info box.
+9. Notifications are sent.
+
+Spawn, despawn, menu and game state events go through the plugin too, so their order is visible in one place. For example, a spawned NPC goes to `EntranceMonitor` first and then to `SafeguardMonitor`.
+
+Every monitor and every class that more than one part injects is a `@Singleton`. `WiringTest` builds the plugin through Guice and fails if any part gets its own copy.
+
+## Tests
+
+`PluginTestSupport` wires a plain `new EscapeCrystalNotifyPlugin()` with real monitors. Tests can then call the plugin's event handlers and read or set any monitor field by name.
