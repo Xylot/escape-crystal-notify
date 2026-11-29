@@ -5,10 +5,10 @@ import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.ImageCache;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
+import com.escapecrystalnotify.entrance.overlays.EntranceHighlight;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardBoss;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
-import net.runelite.api.Point;
 import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.overlay.*;
 
@@ -52,46 +52,13 @@ public class SixHourEntranceOverlay extends Overlay {
                 continue;
             }
 
-            boolean isLogoutBugWarning = entrance.getDefinition().isLogoutBugPossible();
-            if (!isLogoutBugWarning) {
-                continue;
-            }
-
-            Shape entranceClickbox = entrance.getTarget().getConvexHull();
-            if (entranceClickbox == null) {
+            if (!entrance.getDefinition().isLogoutBugPossible()) {
                 continue;
             }
 
             Color fillColor = boss.highlightColor(config);
-
-            graphics.setColor(fillColor);
-            graphics.fill(entranceClickbox);
-
-            graphics.setColor(fillColor.darker());
-            graphics.draw(entranceClickbox);
-
-            Point baseImageLocation = entrance.getTarget().getCanvasTextLocation(graphics, "", 125);
-
-            if (baseImageLocation == null) {
-                continue;
-            }
-
-            BufferedImage generatedSixHourOverlayImage = generateSixHourOverlayImage();
-            if (generatedSixHourOverlayImage != null) {
-                int xOffset = generatedSixHourOverlayImage.getWidth() / 2;
-                int yOffset = generatedSixHourOverlayImage.getHeight() / 2;
-                Point imageLocation = new Point(baseImageLocation.getX() - xOffset, baseImageLocation.getY() - yOffset);
-                OverlayUtil.renderImageLocation(graphics, imageLocation, generatedSixHourOverlayImage);
-            }
-
-            String logoutBugMessage = boss.logoutBugMessage(config);
-            FontMetrics fontMetrics = graphics.getFontMetrics();
-            int textWidth = fontMetrics.stringWidth(logoutBugMessage);
-            int centeredX = baseImageLocation.getX() - (textWidth / 2);
-            int textY = baseImageLocation.getY() + 30;
-            
-            Point textLocation = new Point(centeredX, textY);
-            OverlayUtil.renderTextLocation(graphics, textLocation, logoutBugMessage, fillColor.brighter());
+            EntranceHighlight.draw(graphics, entrance.getTarget(), fillColor, this::generateSixHourOverlayImage,
+                fillColor.brighter(), boss.logoutBugMessage(config));
         }
 
         return null;

@@ -9,7 +9,6 @@ import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.entrance.thresholds.WarningThresholdCheck;
-import net.runelite.api.Point;
 import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.overlay.*;
 
@@ -26,8 +25,7 @@ public class EntranceOverlay extends Overlay {
     private final LocationMonitor location;
     private final EntranceMonitor entrance;
     private final WarningThresholdCheck thresholdCheck;
-    private static final String ESCAPE_CRYSTAL_DISABLED_TEXT = "ESCAPE CRYSTAL\nDOES NOT WORK HERE";
-    private static final String[] disabledTextLines = ESCAPE_CRYSTAL_DISABLED_TEXT.split("\n");
+    private static final String[] DISABLED_TEXT_LINES = {"ESCAPE CRYSTAL", "DOES NOT WORK HERE"};
 
     @Inject
     public EntranceOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config, ImageCache images,
@@ -71,52 +69,15 @@ public class EntranceOverlay extends Overlay {
                 continue;
             }
 
-            Shape entranceClickbox = entrance.getTarget().getConvexHull();
-
-            if (entranceClickbox == null) {
-                continue;
-            }
-
             Color fillColor = settingTooHigh ? config.highSettingOverlayFillColor() : entrance.isPrioritized()
-                ? config.prioritizedEntranceOverlayFillColor() 
+                ? config.prioritizedEntranceOverlayFillColor()
                 : config.entranceOverlayFillColor();
-
-            graphics.setColor(fillColor);
-            graphics.fill(entranceClickbox);
-
-            graphics.setColor(fillColor.darker());
-            graphics.draw(entranceClickbox);
-
-            Point baseImageLocation = entrance.getTarget().getCanvasTextLocation(graphics, "", 125);
-
-            if (baseImageLocation == null) {
-                continue;
-            }
-
-            BufferedImage generatedEntranceOverlayImage = generateEntranceOverlayImage();
-            if (generatedEntranceOverlayImage != null) {
-                int xOffset = generatedEntranceOverlayImage.getWidth() / 2;
-                int yOffset = generatedEntranceOverlayImage.getHeight() / 2;
-                Point imageLocation = new Point(baseImageLocation.getX() - xOffset, baseImageLocation.getY() - yOffset);
-                OverlayUtil.renderImageLocation(graphics, imageLocation, generatedEntranceOverlayImage);
-            }
-
-            if (entrance.getDefinition().isEscapeCrystalDisabled() || settingTooHigh) {
-                String[] textLines = settingTooHigh ? new String[]{"ESCAPE CRYSTAL SETTING TOO HIGH",
-                    "Current: " + crystal.getState().getInactivitySeconds() + "s · Maximum: " + maximum + "s"}
-                    : disabledTextLines;
-                Color textColor = settingTooHigh ? config.highSettingOverlayTextColor() : config.escapeCrystalDisabledTextColor();
-                FontMetrics fontMetrics = graphics.getFontMetrics();
-
-                for (int i = 0; i < textLines.length; i++) {
-                    int textWidth = fontMetrics.stringWidth(textLines[i]);
-                    int centeredX = baseImageLocation.getX() - (textWidth / 2);
-                    int textY = baseImageLocation.getY() + 30 + (i * 15);
-                    
-                    Point textLocation = new Point(centeredX, textY);
-                    OverlayUtil.renderTextLocation(graphics, textLocation, textLines[i], textColor);
-                }
-            }
+            String[] textLines = settingTooHigh ? new String[]{"ESCAPE CRYSTAL SETTING TOO HIGH",
+                "Current: " + crystal.getState().getInactivitySeconds() + "s · Maximum: " + maximum + "s"}
+                : entrance.getDefinition().isEscapeCrystalDisabled() ? DISABLED_TEXT_LINES : new String[0];
+            Color textColor = settingTooHigh ? config.highSettingOverlayTextColor() : config.escapeCrystalDisabledTextColor();
+            EntranceHighlight.draw(graphics, entrance.getTarget(), fillColor, this::generateEntranceOverlayImage,
+                textColor, textLines);
         }
 
         return null;
