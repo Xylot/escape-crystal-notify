@@ -10,6 +10,7 @@ import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.Encounters;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.util.RealMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -176,7 +177,7 @@ public class EntranceMonitor
 
 		if (targets.getNpcEntranceIds().contains(despawnedNpc.getId()) || isDebugEntranceNpcId(despawnedNpc.getId()))
 		{
-			WorldPoint locatedWorldPoint = resolvePossiblyInstancedWorldPoint(despawnedNpc.getWorldLocation(), despawnedNpc.getLocalLocation());
+			WorldPoint locatedWorldPoint = RealMap.location(despawnedNpc.getWorldView(), despawnedNpc.getWorldLocation(), despawnedNpc.getLocalLocation());
 			removeEntrance(locatedWorldPoint.getRegionID(), despawnedNpc.getId());
 		}
 	}
@@ -200,7 +201,7 @@ public class EntranceMonitor
 		boolean listed = (npc ? targets.getNpcEntranceIds() : targets.getGameObjectEntranceIds()).contains(id);
 		boolean debug = !listed && (npc ? isDebugEntranceNpcId(id) : isDebugEntranceObjectId(id));
 		if (!listed && !debug) return null;
-		WorldPoint point = resolvePossiblyInstancedWorldPoint(worldPoint, localPoint);
+		WorldPoint point = RealMap.location(target.getWorldView(), worldPoint, localPoint);
 		EntranceDefinition definition = debug ? EntranceDefinition.debug(id)
 			: RegionDefinition.findEntrance(id, point, npc ? EntranceTargetType.NPC : EntranceTargetType.GAME_OBJECT);
 		return new Spawn(target, id, point, debug, definition);
@@ -387,15 +388,6 @@ public class EntranceMonitor
 		return VarbitConstraints.currentValues(client, varbits);
 	}
 
-	public WorldPoint resolvePossiblyInstancedWorldPoint(WorldPoint worldPoint, LocalPoint localPoint)
-	{
-		if (client.isInInstancedRegion())
-		{
-			return WorldPoint.fromLocalInstance(client, localPoint);
-		}
-		return worldPoint;
-	}
-
 	public void clearPossibleEntranceId(int entranceId)
 	{
 		removeEntrancesIf(entrance -> entrance.getTarget().getId() == entranceId);
@@ -416,7 +408,7 @@ public class EntranceMonitor
 
 	private void removeDespawnedEntrance(TileObject despawnedObject)
 	{
-		WorldPoint locatedWorldPoint = resolvePossiblyInstancedWorldPoint(despawnedObject.getWorldLocation(), despawnedObject.getLocalLocation());
+		WorldPoint locatedWorldPoint = RealMap.location(despawnedObject.getWorldView(), despawnedObject.getWorldLocation(), despawnedObject.getLocalLocation());
 		removeEntrance(locatedWorldPoint.getRegionID(), despawnedObject.getId());
 	}
 

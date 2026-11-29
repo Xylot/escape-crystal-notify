@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.entrance;
 
+import com.escapecrystalnotify.util.RealMap;
 import java.awt.Graphics2D;
 import java.awt.Shape;
 import net.runelite.api.DecorativeObject;
@@ -50,17 +51,11 @@ public class EntranceTarget
 		return object != null ? object.getLocalLocation() : npc.getLocalLocation();
 	}
 
-	/** The world location, converted from the instance copy to the real map inside instances. */
+	/** Where the target is on the real map; see {@link RealMap#location}. */
 	public WorldPoint getWorldLocation()
 	{
-		WorldPoint worldPoint = object != null ? object.getWorldLocation() : npc.getWorldLocation();
-		if (worldPoint == null) return null;
-		WorldView worldView = getWorldView();
-		if (worldView != null && worldView.isInstance())
-		{
-			return WorldPoint.fromLocalInstance(worldView.getScene(), getLocalLocation(), worldView.getPlane());
-		}
-		return worldPoint;
+		return RealMap.location(getWorldView(), object != null ? object.getWorldLocation() : npc.getWorldLocation(),
+			getLocalLocation());
 	}
 
 	/** The object's ground height, or -1 for NPCs, which are matched by plane instead. */
