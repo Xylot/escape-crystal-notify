@@ -49,7 +49,7 @@ The plugin's `onGameTick` updates monitors in this order. Later steps read state
 8. The info box.
 9. Notifications are sent.
 
-Spawn, despawn, menu and game state events go through the plugin too, so their order is visible in one place. For example, a spawned NPC goes to `EntranceMonitor` first and then to `SafeguardMonitor`.
+Spawn, despawn, item container, menu, settings, profile and game state events go through the plugin too, so their order is visible in one place. No monitor subscribes to RuneLite's event bus itself. For example, a spawned NPC goes to `EntranceMonitor` first and then to `SafeguardMonitor`, and every settings change reaches `CrystalMonitor` before the plugin ignores other plugins' groups, because the crystal watches Menu Entry Swapper's left-click setting.
 
 Every monitor and every class that more than one part injects is a `@Singleton`. `WiringTest` builds the plugin through Guice and fails if any part gets its own copy.
 

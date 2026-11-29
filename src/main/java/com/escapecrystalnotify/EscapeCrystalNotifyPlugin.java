@@ -43,6 +43,7 @@ import net.runelite.api.events.GameObjectDespawned;
 import net.runelite.api.events.GameObjectSpawned;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
+import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.events.MenuOpened;
 import net.runelite.api.events.NpcChanged;
 import net.runelite.api.events.NpcDespawned;
@@ -263,6 +264,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	public void onGameStateChanged(GameStateChanged event)
 	{
 		GameState state = event.getGameState();
+		crystal.onGameStateChanged(state);
 		if (state != GameState.LOGGED_IN)
 		{
 			if (teleportNpc != null) teleportNpc.reset();
@@ -276,6 +278,12 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		}
 
 		entrance.onGameStateChanged(state);
+	}
+
+	@Subscribe
+	public void onItemContainerChanged(ItemContainerChanged event)
+	{
+		crystal.onItemContainerChanged(event);
 	}
 
 	@Subscribe
@@ -355,6 +363,8 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
+		// The crystal watches another plugin's setting, so it hears about every group.
+		if (event != null) crystal.onConfigChanged(event.getGroup(), event.getKey());
 		if (event != null && !EscapeCrystalNotifyConfig.GROUP.equals(event.getGroup())) return;
 		String key = event == null ? null : event.getKey();
 		if (key == null)
@@ -405,6 +415,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Subscribe
 	public void onProfileChanged(ProfileChanged event)
 	{
+		crystal.onProfileChanged();
 		refreshOnScreenWidgetSettings();
 		SwingUtilities.invokeLater(this::updateThresholdNavigation);
 		refreshThresholdPanel(null);

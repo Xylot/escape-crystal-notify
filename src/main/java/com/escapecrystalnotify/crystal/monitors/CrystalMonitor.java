@@ -6,21 +6,16 @@ import javax.inject.Singleton;
 import lombok.Getter;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
-import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
-import net.runelite.client.eventbus.EventBus;
-import net.runelite.client.eventbus.Subscribe;
-import net.runelite.client.events.ConfigChanged;
-import net.runelite.client.events.ProfileChanged;
 import net.runelite.client.input.KeyManager;
 
 /**
  * Owns the Escape Crystal's status. {@link #update()} runs once per game tick on the client thread and
- * publishes a new {@link CrystalState}.
+ * publishes a new {@link CrystalState}. The plugin passes it the game events it needs, like every monitor.
  */
 @Singleton
 public final class CrystalMonitor
@@ -30,7 +25,6 @@ public final class CrystalMonitor
 
 	private final Client client;
 	private final ClientThread clientThread;
-	private final EventBus eventBus;
 	private final KeyManager keyManager;
 	private final BiFunction<String, String, String> configLookup;
 	private final InventoryMonitor inventoryMonitor;
@@ -41,18 +35,16 @@ public final class CrystalMonitor
 	private volatile CrystalState state = CrystalState.INITIAL;
 
 	@Inject
-	public CrystalMonitor(Client client, ClientThread clientThread, EventBus eventBus,
-		KeyManager keyManager, ConfigManager configManager)
+	public CrystalMonitor(Client client, ClientThread clientThread, KeyManager keyManager, ConfigManager configManager)
 	{
-		this(client, clientThread, eventBus, keyManager, (group, key) -> configManager.getConfiguration(group, key));
+		this(client, clientThread, keyManager, (group, key) -> configManager.getConfiguration(group, key));
 	}
 
-	public CrystalMonitor(Client client, ClientThread clientThread, EventBus eventBus,
-		KeyManager keyManager, BiFunction<String, String, String> configLookup)
+	public CrystalMonitor(Client client, ClientThread clientThread, KeyManager keyManager,
+		BiFunction<String, String, String> configLookup)
 	{
 		this.client = client;
 		this.clientThread = clientThread;
-		this.eventBus = eventBus;
 		this.keyManager = keyManager;
 		this.configLookup = configLookup;
 		inventoryMonitor = new InventoryMonitor(client);
@@ -62,14 +54,12 @@ public final class CrystalMonitor
 	public void startUp()
 	{
 		refreshLeftClickTeleport();
-		eventBus.register(this);
 		keyManager.registerKeyListener(activityMonitor);
 	}
 
 	public void shutDown()
 	{
 		keyManager.unregisterKeyListener(activityMonitor);
-		eventBus.unregister(this);
 		clientThread.invoke(this::reset);
 	}
 
@@ -96,16 +86,13 @@ public final class CrystalMonitor
 		return inventoryMonitor.pollCrystalCountDecrease();
 	}
 
-	@Subscribe
 	public void onItemContainerChanged(ItemContainerChanged event)
 	{
 		inventoryMonitor.onItemContainerChanged(event);
 	}
 
-	@Subscribe
-	public void onGameStateChanged(GameStateChanged event)
+	public void onGameStateChanged(GameState gameState)
 	{
-		GameState gameState = event.getGameState();
 		// Region loading keeps the player in the game, so the server's count carries on.
 		if (gameState != GameState.LOGGED_IN && gameState != GameState.LOADING)
 		{
@@ -118,17 +105,16 @@ public final class CrystalMonitor
 		}
 	}
 
-	@Subscribe
-	public void onConfigChanged(ConfigChanged event)
+	/** Called for every settings change, including other plugins', since the left-click swap is Menu Entry Swapper's. */
+	public void onConfigChanged(String group, String key)
 	{
-		if (MENU_SWAPPER_GROUP.equals(event.getGroup()) && LEFT_CLICK_SWAP_KEY.equals(event.getKey()))
+		if (MENU_SWAPPER_GROUP.equals(group) && LEFT_CLICK_SWAP_KEY.equals(key))
 		{
 			refreshLeftClickTeleport();
 		}
 	}
 
-	@Subscribe
-	public void onProfileChanged(ProfileChanged event)
+	public void onProfileChanged()
 	{
 		refreshLeftClickTeleport();
 		clientThread.invoke(inventoryMonitor::resetConsumption);

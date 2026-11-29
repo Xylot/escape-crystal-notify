@@ -78,11 +78,11 @@ public class TeleportTriggerTest
 		f.inventoryCount = 0;
 		f.inventoryChanged();
 		f.equipmentCount = 1;
-		f.eventBus.post(new ItemContainerChanged(InventoryID.EQUIPMENT.getId(), f.equipment));
+		f.plugin.onItemContainerChanged(new ItemContainerChanged(InventoryID.EQUIPMENT.getId(), f.equipment));
 		f.plugin.onClientTick(null);
 		assertFalse(f.npc.visible);
 		f.equipmentCount = 0;
-		f.eventBus.post(new ItemContainerChanged(InventoryID.EQUIPMENT.getId(), f.equipment));
+		f.plugin.onItemContainerChanged(new ItemContainerChanged(InventoryID.EQUIPMENT.getId(), f.equipment));
 		f.plugin.onClientTick(null);
 		assertTrue(f.npc.visible);
 	}
@@ -214,7 +214,7 @@ public class TeleportTriggerTest
 			try
 			{
 				set(plugin, "client", client);
-				CrystalMonitor crystal = new CrystalMonitor(client, null, eventBus,
+				CrystalMonitor crystal = new CrystalMonitor(client, null,
 					CrystalTestSupport.createKeyManager(client, eventBus),
 					(group, key) -> null);
 				CrystalTestSupport.install(plugin, crystal);
@@ -234,7 +234,7 @@ public class TeleportTriggerTest
 		}
 		void inventoryChanged()
 		{
-			eventBus.post(new ItemContainerChanged(InventoryID.INVENTORY.getId(), inventory));
+			plugin.onItemContainerChanged(new ItemContainerChanged(InventoryID.INVENTORY.getId(), inventory));
 		}
 	}
 

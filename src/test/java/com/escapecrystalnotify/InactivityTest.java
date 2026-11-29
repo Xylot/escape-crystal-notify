@@ -116,7 +116,7 @@ public class InactivityTest
 		assertFalse(PluginTestSupport.crystalState(fixture.plugin).isLeftClickTeleportEnabled());
 
 		fixture.menuSwap = null;
-		fixture.eventBus.post(new ProfileChanged());
+		fixture.crystal.onProfileChanged();
 		fixture.tick(0, 0);
 		assertTrue(PluginTestSupport.crystalState(fixture.plugin).isLeftClickTeleportEnabled());
 	}
@@ -338,9 +338,8 @@ public class InactivityTest
 
 		fixture.crystal.shutDown();
 		assertSame(CrystalState.INITIAL, PluginTestSupport.crystalState(fixture.plugin));
-		int reads = fixture.configReads;
-		fixture.configChanged("menuentryswapper", "item_" + ItemID.TOB_TELEPORT);
-		assertEquals(reads, fixture.configReads);
+		// Game events stop when RuneLite stops the plugin; keys stop because the listener is removed.
+		fixture.press(KeyEvent.VK_A, KeyEvent.KEY_LOCATION_STANDARD);
 
 		fixture.tick(5000, 5000);
 		assertEquals(0, fixture.ticksUntilTeleport());
@@ -398,7 +397,7 @@ public class InactivityTest
 				}
 			};
 			keyManager = CrystalTestSupport.createKeyManager(client, eventBus);
-			crystal = new CrystalMonitor(client, clientThread, eventBus, keyManager, (group, key) -> {
+			crystal = new CrystalMonitor(client, clientThread, keyManager, (group, key) -> {
 				configReads++;
 				return "menuentryswapper".equals(group) && ("item_" + ItemID.TOB_TELEPORT).equals(key) ? menuSwap : null;
 			});
@@ -460,17 +459,12 @@ public class InactivityTest
 
 		void gameState(GameState state)
 		{
-			GameStateChanged event = new GameStateChanged();
-			event.setGameState(state);
-			eventBus.post(event);
+			crystal.onGameStateChanged(state);
 		}
 
 		void configChanged(String group, String key)
 		{
-			ConfigChanged event = new ConfigChanged();
-			event.setGroup(group);
-			event.setKey(key);
-			eventBus.post(event);
+			crystal.onConfigChanged(group, key);
 		}
 	}
 }
