@@ -127,7 +127,7 @@ public class HardcoreTypeTest {
                     assertEquals("options=" + mask + ", diary=" + diary + ", " + cache,
                         get(group.plugin, cache), get(main.plugin, cache));
                 }
-                for (int region : RegionDefinition.getAllRegionIds()) {
+                for (int region : java.util.Arrays.stream(RegionDefinition.values()).flatMapToInt(r -> java.util.Arrays.stream(r.getRegionIds())).toArray()) {
                     assertEquals("options=" + mask + ", region=" + region,
                         PluginTestSupport.location(group.plugin).isRegionSafe(region), PluginTestSupport.location(main.plugin).isRegionSafe(region));
                 }

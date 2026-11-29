@@ -41,7 +41,7 @@ public class DebugSpawnTest {
         int id = region.getRegionEntrance().getEntranceIds()[0];
         WorldPoint location = new WorldPoint(3176, 2477, 0);
         assertEquals(12582, location.getRegionID());
-        assertTrue(RegionDefinition.getRegionIdsFromRegions(java.util.List.of(region)).contains(location.getRegionID()));
+        assertTrue(region.getRegionIdSet().contains(location.getRegionID()));
         set(plugin, "gameObjectEntranceIds", java.util.Set.of(id));
         plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
         assertEquals(1, PluginTestSupport.entrance(plugin).getPossibleEntrances().get(12582).size());
