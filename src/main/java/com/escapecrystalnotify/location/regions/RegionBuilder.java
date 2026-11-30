@@ -22,6 +22,8 @@ final class RegionBuilder
 	int plane = -1;
 	/** The regions the floor rule covers, or null for all of them. */
 	int[] planeRegionIds;
+	/** The side panel icon, or -1 for none. */
+	int icon = -1;
 
 	private RegionBuilder(String name, RegionType type)
 	{
@@ -67,6 +69,13 @@ final class RegionBuilder
 	RegionBuilder unlessQuestCompleted(Quest quest)
 	{
 		this.questNotCompleted = quest;
+		return this;
+	}
+
+	/** The item shown for this boss or raid in the side panel. */
+	RegionBuilder icon(int itemId)
+	{
+		this.icon = itemId;
 		return this;
 	}
 

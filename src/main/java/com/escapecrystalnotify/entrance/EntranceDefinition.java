@@ -29,6 +29,8 @@ public class EntranceDefinition
 	private List<Integer> warnChunkIds;
 	/** Being in the entrance's regions is safe: only the entrance itself is warned about there. */
 	private boolean safe;
+	/** The default maximum crystal setting in seconds to warn above, or -1 when unset, as for a debug entrance. */
+	private int defaultWarnThreshold = -1;
 	/** The side of the entrance that counts as already inside, or null when there is none. */
 	private EntranceDirection entranceDirection;
 	private EntrancePlane planeLevel = EntrancePlane.ANY;
@@ -116,6 +118,13 @@ public class EntranceDefinition
 	public EntranceDefinition warnChunks(Integer... chunkIds)
 	{
 		this.warnChunkIds = List.of(chunkIds);
+		return this;
+	}
+
+	/** The maximum crystal setting in seconds to warn above, until the player chooses their own. Every table entrance sets one. */
+	public EntranceDefinition defaultWarnThreshold(int seconds)
+	{
+		this.defaultWarnThreshold = seconds;
 		return this;
 	}
 

@@ -12,6 +12,15 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class WarningThresholdDefaultsTest {
+    @Test public void everyTableEntranceSetsItsDefaultWarnThreshold() {
+        for (RegionDefinition region : RegionDefinition.values()) {
+            if (region.getRegionEntrance() == null) continue;
+            int seconds = region.getRegionEntrance().getDefaultWarnThreshold();
+            assertTrue(region.name() + " has no default warn threshold", seconds >= WarningThresholds.MIN_SECONDS);
+            assertEquals(region.name(), seconds, Encounters.defaultSeconds(region));
+        }
+    }
+
     @Test public void everyBossAndRaidUsesItsDefaultUnlessOverridden() {
         Map<String, String> saved = new HashMap<>();
         WarningThresholds thresholds = new WarningThresholds(
