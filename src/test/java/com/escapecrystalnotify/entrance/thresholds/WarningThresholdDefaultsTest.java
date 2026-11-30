@@ -21,6 +21,14 @@ public class WarningThresholdDefaultsTest {
         }
     }
 
+    /** Bosses with no entrance keep the defaults they had before the table held thresholds. */
+    @Test public void bossesWithoutAnEntranceKeepTheirOwnDefault() {
+        assertEquals(5, Encounters.defaultSeconds(RegionDefinition.BOSS_BARROWS));
+        assertEquals(2, Encounters.defaultSeconds(RegionDefinition.BOSS_CRAZY_ARCHAEOLOGIST));
+        assertEquals(2, Encounters.defaultSeconds(RegionDefinition.BOSS_SKOTIZO));
+        assertEquals(Encounters.DEFAULT_SECONDS, Encounters.defaultSeconds(RegionDefinition.BOSS_GIANT_MOLE));
+    }
+
     @Test public void everyBossAndRaidUsesItsDefaultUnlessOverridden() {
         Map<String, String> saved = new HashMap<>();
         WarningThresholds thresholds = new WarningThresholds(

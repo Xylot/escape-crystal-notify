@@ -24,6 +24,8 @@ final class RegionBuilder
 	int[] planeRegionIds;
 	/** The side panel icon, or -1 for none. */
 	int icon = -1;
+	/** The default warn threshold for a boss with no entrance, or -1 for the usual default. */
+	int warnThreshold = -1;
 
 	private RegionBuilder(String name, RegionType type)
 	{
@@ -76,6 +78,16 @@ final class RegionBuilder
 	RegionBuilder icon(int itemId)
 	{
 		this.icon = itemId;
+		return this;
+	}
+
+	/**
+	 * The default maximum crystal setting for a boss or raid with no entrance. One with an entrance sets it on
+	 * the entrance instead.
+	 */
+	RegionBuilder warnThreshold(int seconds)
+	{
+		this.warnThreshold = seconds;
 		return this;
 	}
 

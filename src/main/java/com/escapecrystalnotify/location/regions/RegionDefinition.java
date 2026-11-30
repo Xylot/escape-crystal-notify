@@ -48,7 +48,7 @@ public enum RegionDefinition {
         .entrance(object(ObjectID.ARAXXOR_BOSS_TUNNEL_MULTI).defaultWarnThreshold(2).chunks(935114, 935115, 937162, 937163))),
     BOSS_ARTIO(boss("Artio").icon(ItemID.CALLISTO_PET).regions(7092, 12345)
         .entrance(object(ObjectID.WILD_CALLISTO_SINGLES_ENTRANCE01).defaultWarnThreshold(2).prioritized().chunks(797131))),
-    BOSS_BARROWS(boss("Barrows").icon(ItemID.BARROWS_DHAROK_HEAD).regions(14131, 14231)),
+    BOSS_BARROWS(boss("Barrows").icon(ItemID.BARROWS_DHAROK_HEAD).warnThreshold(5).regions(14131, 14231)),
     BOSS_BRYOPHYTA(boss("Bryophyta").icon(ItemID.GB_MOSS_ESSENCE).regions(12955)
         .entrance(object(ObjectID.GB_MOSS_DOOR_IN).defaultWarnThreshold(Encounters.DEFAULT_SECONDS).regions(12698).warnChunks(812245).chunks(812245))),
     BOSS_CALVARION(boss("Calvar'ion").icon(ItemID.VETION_PET).regions(7604, 12601)
@@ -59,7 +59,7 @@ public enum RegionDefinition {
         .entrance(object(ObjectID.GODWARS_DUNGEON_DOOR_SARADOMIN).defaultWarnThreshold(2).chunks(744082).insideWhen(EntranceDirection.WESTWARD_INCLUSIVE))),
     BOSS_CORP(boss("Corporeal Beast").icon(ItemID.COREPET).regions(11842, 11844)
         .entrance(object(ObjectID.CORP_BEAST_ENTRANCE).defaultWarnThreshold(2).chunks(760339, 760340).insideWhen(EntranceDirection.EASTWARD))),
-    BOSS_CRAZY_ARCHAEOLOGIST(boss("Crazy Archaeologist").icon(ItemID.FEDORA).regions(11833)),
+    BOSS_CRAZY_ARCHAEOLOGIST(boss("Crazy Archaeologist").icon(ItemID.FEDORA).warnThreshold(2).regions(11833)),
     BOSS_DERANGED_ARCHAEOLOGIST(boss("Deranged Archaeologist").icon(ItemID.FEDORA).regions(14650, 14649)
         .entrance(object(ObjectID.FOSSIL_FLORA_SWAMP_FALLEN_TRUNK).defaultWarnThreshold(2).chunks(942544).insideWhen(EntranceDirection.SOUTHWARD))),
     BOSS_DKS(boss("Dagannoth Kings").icon(ItemID.REXPET).regions(7492, 11588, 11589)
@@ -121,7 +121,7 @@ public enum RegionDefinition {
         .entrance(object(ObjectID.HOSDUN_SARACHNIS_ENTRANCE).defaultWarnThreshold(3).chunks(472279).insideWhen(EntranceDirection.SOUTHWARD))),
     BOSS_SCURRIUS(boss("Scurrius").icon(ItemID.SCURRIUSPET).regions(13210)
         .entrance(object(ObjectID.RAT_BOSS_ENTRANCE).defaultWarnThreshold(Encounters.DEFAULT_SECONDS).chunks(840913).insideWhen(EntranceDirection.EASTWARD))),
-    BOSS_SKOTIZO(boss("Skotizo").icon(ItemID.SKOTIZOPET).regions(9048)),
+    BOSS_SKOTIZO(boss("Skotizo").icon(ItemID.SKOTIZOPET).warnThreshold(2).regions(9048)),
     BOSS_SPINDEL(boss("Spindel").icon(ItemID.VENENATIS_PET).regions(6580, 12602)
         .entrance(object(ObjectID.WILD_VENENATIS_SINGLES_ENTRANCE01).defaultWarnThreshold(2).prioritized().chunks(815572))),
     BOSS_SMOKE_DEVIL(boss("Thermonuclear smoke devil").icon(ItemID.SMOKEPET).regions(9363, 9619)
@@ -266,6 +266,9 @@ public enum RegionDefinition {
     /** The side panel icon, or -1 for none. */
     @Getter
     private final int icon;
+    /** The default warn threshold of a boss with no entrance, or -1 for the usual default. */
+    @Getter
+    private final int warnThreshold;
     /** The floor the player must be on, or -1 for any. */
     private final int plane;
     private final int[] planeRegionIds;
@@ -287,6 +290,10 @@ public enum RegionDefinition {
         this.regionDeathType = region.deathType;
         this.questNotCompleted = region.questNotCompleted;
         this.icon = region.icon;
+        this.warnThreshold = region.warnThreshold;
+        if (region.warnThreshold != -1 && region.entrance != null) {
+            throw new IllegalStateException(region.name + " sets a warn threshold on both the region and its entrance");
+        }
         this.regionEntrance = region.entrance;
         this.encounterRegionIds = region.regionIds;
         this.plane = region.plane;
