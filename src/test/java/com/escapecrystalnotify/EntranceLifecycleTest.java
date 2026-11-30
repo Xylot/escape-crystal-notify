@@ -112,6 +112,21 @@ public class EntranceLifecycleTest
 		assertEquals(1, count(possible()));
 	}
 
+	/** The reload recheck hands back NPCs that already sent a spawn event; each is still recorded once. */
+	@Test
+	public void anNpcSeenAgainAfterALoadIsRecordedOnce()
+	{
+		for (int chunkId : RegionDefinition.BOSS_YAMA.getRegionEntrance().getChunkIds())
+		{
+			NPC throne = target(NPC.class, NpcID.YAMA_THRONE_OCCUPIED, inChunk(chunkId));
+			plugin.onNpcSpawned(new NpcSpawned(throne));
+			plugin.onNpcSpawned(new NpcSpawned(throne));
+			assertEquals("chunk " + chunkId, 1, count(possible()));
+			plugin.onNpcDespawned(new NpcDespawned(throne));
+			PluginTestSupport.entrance(plugin).reset();
+		}
+	}
+
 	@Test
 	public void theLeviathanBoatIsRemovedWhenItDespawnsUnderItsOtherId()
 	{

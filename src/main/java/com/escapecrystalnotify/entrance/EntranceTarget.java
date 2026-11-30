@@ -37,6 +37,12 @@ public class EntranceTarget
 		return spawned != null && (spawned == object || spawned == npc);
 	}
 
+	/** True when both targets are the same spawned object or NPC. */
+	public boolean sameAs(EntranceTarget other)
+	{
+		return other != null && (refersTo(other.object) || refersTo(other.npc));
+	}
+
 	public NPC getNpc()
 	{
 		return npc;

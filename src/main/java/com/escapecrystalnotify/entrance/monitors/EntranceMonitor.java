@@ -184,6 +184,8 @@ public class EntranceMonitor
 	/**
 	 * Records a spawned entrance in the region it spawned in, or, for one matched from any region, in each of
 	 * its own regions so it is warned about from all of them. One that respawns in place replaces its old copy.
+	 * An object or NPC already recorded in a region is not recorded again, such as an NPC that spawned during
+	 * a region load and is then rechecked after it.
 	 */
 	private void add(Spawn spawn)
 	{
@@ -194,8 +196,9 @@ public class EntranceMonitor
 		int[] regionIds = owner != null ? owner.getRegionIds() : new int[]{spawn.point.getRegionID()};
 		for (int regionId : regionIds)
 		{
-			possibleEntrances.computeIfAbsent(regionId, k -> new ArrayList<>())
-				.add(new LocatedEntrance(spawn.target, spawn.definition, spawn.point, spawn.id));
+			List<LocatedEntrance> entrances = possibleEntrances.computeIfAbsent(regionId, k -> new ArrayList<>());
+			if (entrances.stream().anyMatch(entrance -> entrance.getTarget().sameAs(spawn.target))) continue;
+			entrances.add(new LocatedEntrance(spawn.target, spawn.definition, spawn.point, spawn.id));
 		}
 	}
 
