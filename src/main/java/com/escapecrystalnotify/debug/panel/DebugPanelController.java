@@ -92,7 +92,7 @@ public class DebugPanelController
 			panel = new DebugPanel(changeLog::getChanges, changeLog::clear);
 			navigation = NavigationButton.builder().tooltip("Escape Crystal Notify Debug")
 				.icon(ImageUtil.resizeCanvas(ImageUtil.resizeImage(ImageCache.INACTIVE_CRYSTAL, 16, 16, true), 16, 16))
-				.priority(6).panel(panel).build();
+				.priority(5).panel(panel).build(); // Same as the main panel, so the two buttons sit together (sorted by tooltip).
 		}
 		clientToolbar.addNavigation(navigation);
 	}
