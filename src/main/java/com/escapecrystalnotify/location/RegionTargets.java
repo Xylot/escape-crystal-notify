@@ -27,8 +27,8 @@ import lombok.Getter;
 @Getter
 public class RegionTargets
 {
+	/** Zulrah's regions and its entrance's. */
 	private static final Set<Integer> ZULRAH_REGION_IDS = RegionDefinition.BOSS_ZULRAH.getRegionIdSet();
-	private static final Set<Integer> ZULRAH_ENTRANCE_REGION_IDS = RegionDefinition.BOSS_ZULRAH_ENTRANCE.getRegionIdSet();
 
 	@Getter(lombok.AccessLevel.NONE)
 	@Inject
@@ -104,7 +104,7 @@ public class RegionTargets
 	public boolean isTargetRegion(int regionId, boolean completedWesternEliteDiary, BooleanSupplier diedAtZulrah)
 	{
 		if (!targetRegionIds.contains(regionId)) return false;
-		if (!ZULRAH_REGION_IDS.contains(regionId) && !ZULRAH_ENTRANCE_REGION_IDS.contains(regionId)) return true;
+		if (!ZULRAH_REGION_IDS.contains(regionId)) return true;
 		return !config.excludeZulrahWithEliteDiary() || !completedWesternEliteDiary || diedAtZulrah.getAsBoolean();
 	}
 

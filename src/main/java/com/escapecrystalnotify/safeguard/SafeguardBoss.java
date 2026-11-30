@@ -62,7 +62,7 @@ public enum SafeguardBoss
 		this.fullName = fullName;
 		this.protectedNote = protectedNote;
 		this.fixInfoKey = fixInfoKey;
-		this.regionIds = encounter.getRegionIdSet();
+		this.regionIds = encounter.getEncounterRegionIdSet();
 		this.lobbyChunkIds = lobbyChunkIds;
 		this.logoutMode = logoutMode;
 		this.sixHourMode = sixHourMode;

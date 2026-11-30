@@ -57,6 +57,6 @@ public final class WarningThresholds {
     }
 
     public static String key(RegionDefinition encounter) {
-        return PREFIX + Encounters.canonical(encounter).name();
+        return PREFIX + encounter.name();
     }
 }

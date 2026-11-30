@@ -21,7 +21,7 @@ public class DebugSpawnTest {
     public void ignoresKnownIdsSpawnedOutsideTheirEntranceArea() throws Exception {
         EscapeCrystalNotifyPlugin plugin = plugin(false);
         int objectId = RegionDefinition.BOSS_ARAXXOR.getRegionEntrance().getEntranceIds()[0];
-        int npcId = RegionDefinition.BOSS_NIGHTMARE_ENTRANCE.getRegionEntrance().getEntranceIds()[0];
+        int npcId = RegionDefinition.BOSS_NIGHTMARE.getRegionEntrance().getEntranceIds()[0];
         set(plugin, "gameObjectEntranceIds", java.util.Set.of(objectId));
         set(plugin, "npcEntranceIds", java.util.Set.of(npcId));
         plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, objectId)));
@@ -37,7 +37,7 @@ public class DebugSpawnTest {
     @Test
     public void resolvesShellbaneEntranceOutsideTheUndergroundArena() throws Exception {
         EscapeCrystalNotifyPlugin plugin = plugin(false);
-        RegionDefinition region = RegionDefinition.BOSS_SHELLBANE_GRYPHON_ENTRANCE;
+        RegionDefinition region = RegionDefinition.BOSS_SHELLBANE_GRYPHON;
         int id = region.getRegionEntrance().getEntranceIds()[0];
         WorldPoint location = new WorldPoint(3176, 2477, 0);
         assertEquals(12582, location.getRegionID());
@@ -148,7 +148,7 @@ public class DebugSpawnTest {
     @Test
     public void nearbyEncountersGroupEntrancesAndClearOnLeavingOrLoading() throws Exception {
         EscapeCrystalNotifyPlugin plugin = plugin(false);
-        RegionDefinition region = RegionDefinition.RAIDS_TOMBS_OF_AMASCUT_ENTRANCE;
+        RegionDefinition region = RegionDefinition.RAIDS_TOMBS_OF_AMASCUT;
         EntranceDefinition definition = region.getRegionEntrance();
         int chunk = definition.getChunkIds().get(0);
         WorldPoint location = new WorldPoint((chunk >> 11) * 8, (chunk & 2047) * 8, 0);
@@ -182,7 +182,7 @@ public class DebugSpawnTest {
                     locations.add(new WorldPoint((chunk >> 11) * 8, (chunk & 2047) * 8, 0));
                 }
             } else {
-                for (int regionId : region.getRegionIds()) {
+                for (int regionId : region.getEntranceSearchRegionIds()) {
                     locations.add(new WorldPoint((regionId >> 8) * 64, (regionId & 255) * 64, 0));
                 }
             }

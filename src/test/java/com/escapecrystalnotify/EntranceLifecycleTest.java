@@ -91,7 +91,7 @@ public class EntranceLifecycleTest
 	public void aRespawnReplacesTheOldCopyAndANpcChangeEndsTheWhisperer()
 	{
 		int fightCaves = ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE;
-		WorldPoint entrance = inChunk(RegionDefinition.BOSS_TZHAAR_FIGHT_CAVES_ENTRANCE.getRegionEntrance().getChunkIds().get(0));
+		WorldPoint entrance = inChunk(RegionDefinition.BOSS_TZHAAR_FIGHT_CAVES.getRegionEntrance().getChunkIds().get(0));
 		PluginTestSupport.component(plugin, RegionTargets.class).refreshEntranceIds(HardcoreType.GROUP_HARDCORE);
 		for (int i = 0; i < 2; i++)
 		{
@@ -115,7 +115,7 @@ public class EntranceLifecycleTest
 	@Test
 	public void theLeviathanBoatIsRemovedWhenItDespawnsUnderItsOtherId()
 	{
-		WorldPoint boat = inChunk(RegionDefinition.BOSS_THE_LEVIATHAN_ENTRANCE.getRegionEntrance().getChunkIds().get(0));
+		WorldPoint boat = inChunk(RegionDefinition.BOSS_THE_LEVIATHAN.getRegionEntrance().getChunkIds().get(0));
 		GameObjectSpawned spawned = new GameObjectSpawned();
 		spawned.setGameObject(target(GameObject.class, ObjectID.DT2_SCAR_BOAT_CAMP, boat));
 		plugin.onGameObjectSpawned(spawned);

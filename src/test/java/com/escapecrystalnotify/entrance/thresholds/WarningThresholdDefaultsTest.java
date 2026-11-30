@@ -12,7 +12,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class WarningThresholdDefaultsTest {
-    @Test public void everyBossRaidAndAliasUsesItsDefaultUnlessOverridden() {
+    @Test public void everyBossAndRaidUsesItsDefaultUnlessOverridden() {
         Map<String, String> saved = new HashMap<>();
         WarningThresholds thresholds = new WarningThresholds(
             saved::get, (key, value) -> saved.put(key, value.toString()), () -> saved);
@@ -20,8 +20,6 @@ public class WarningThresholdDefaultsTest {
             if (!Encounters.supported(region)) continue;
             int expected = Encounters.defaultSeconds(region);
             assertTrue(region.name(), expected >= WarningThresholds.MIN_SECONDS);
-            assertEquals(expected, Encounters.defaultSeconds(
-                Encounters.canonical(region)));
             saved.clear();
             assertEquals(expected, thresholds.get(region));
             for (String invalid : new String[]{"", " ", "1", "-2", "2.5", "invalid", "999999999999"}) {
@@ -32,7 +30,7 @@ public class WarningThresholdDefaultsTest {
             thresholds.set(region, override, saved);
             assertEquals(override, thresholds.get(region));
             for (RegionDefinition other : Encounters.all()) {
-                if (other == Encounters.canonical(region)) continue;
+                if (other == region) continue;
                 assertEquals(Encounters.defaultSeconds(other), thresholds.get(other));
             }
         }

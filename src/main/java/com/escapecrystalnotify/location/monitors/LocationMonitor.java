@@ -68,8 +68,11 @@ public class LocationMonitor
 
 	private static Set<Integer> tzhaarEntranceRegionIds()
 	{
-		Set<Integer> ids = new HashSet<>(RegionDefinition.BOSS_TZHAAR_FIGHT_CAVES_ENTRANCE.getRegionIdSet());
-		ids.addAll(RegionDefinition.BOSS_INFERNO_ENTRANCE.getRegionIdSet());
+		Set<Integer> ids = new HashSet<>();
+		for (RegionDefinition boss : new RegionDefinition[]{RegionDefinition.BOSS_TZHAAR_FIGHT_CAVES, RegionDefinition.BOSS_INFERNO})
+		{
+			for (int regionId : boss.getRegionEntrance().getRegionIds()) ids.add(regionId);
+		}
 		return ids;
 	}
 

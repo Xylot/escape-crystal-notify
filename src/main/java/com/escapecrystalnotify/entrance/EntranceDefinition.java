@@ -23,6 +23,12 @@ public class EntranceDefinition
 	private EntranceWarningMode overlayType = EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT;
 	/** The chunks the entrance must be in, or null to accept anywhere in its regions. */
 	private List<Integer> chunkIds;
+	/** The regions outside the encounter that count as being at its entrance, such as a lobby, or none. */
+	private int[] regionIds = new int[0];
+	/** Only these chunks of the entrance's regions warn, or null for all of them. */
+	private List<Integer> warnChunkIds;
+	/** Being in the entrance's regions is safe: only the entrance itself is warned about there. */
+	private boolean safe;
 	/** The side of the entrance that counts as already inside, or null when there is none. */
 	private EntranceDirection entranceDirection;
 	private EntrancePlane planeLevel = EntrancePlane.ANY;
@@ -96,8 +102,32 @@ public class EntranceDefinition
 		return this;
 	}
 
-	/** Only counts in these chunks, rather than anywhere in its regions. */
-	public EntranceDefinition inChunks(Integer... chunkIds)
+	/** The regions around the entrance, outside the encounter's own, that the player is warned in. */
+	public EntranceDefinition regions(int... regionIds)
+	{
+		this.regionIds = regionIds;
+		return this;
+	}
+
+	/**
+	 * Only these chunks of the entrance's regions warn. Not to be confused with {@link #chunks},
+	 * which says where the entrance itself must be.
+	 */
+	public EntranceDefinition warnChunks(Integer... chunkIds)
+	{
+		this.warnChunkIds = List.of(chunkIds);
+		return this;
+	}
+
+	/** Being in the entrance's regions is safe: only the entrance itself is warned about there. */
+	public EntranceDefinition safe()
+	{
+		this.safe = true;
+		return this;
+	}
+
+	/** The entrance itself only counts in these chunks, rather than anywhere in its regions. */
+	public EntranceDefinition chunks(Integer... chunkIds)
 	{
 		this.chunkIds = List.of(chunkIds);
 		return this;

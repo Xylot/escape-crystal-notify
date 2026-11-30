@@ -6,8 +6,8 @@ import net.runelite.api.Quest;
 
 /**
  * Builds one {@link RegionDefinition} table entry. Start from the factory for the region's type, then add
- * only what differs from the defaults: dangerous for every hardcore account, a warning region on its own,
- * no entrance, and no chunk, floor or quest rules.
+ * only what differs from the defaults: dangerous for every hardcore account, no entrance, and no chunk,
+ * floor or quest rules. An entrance brings its own regions and chunk rule for the area around it.
  */
 final class RegionBuilder
 {
@@ -18,7 +18,6 @@ final class RegionBuilder
 	List<Integer> chunkIds;
 	Quest questNotCompleted;
 	EntranceDefinition entrance;
-	boolean notifyRegion = true;
 	/** The floor the player must be on to count, or -1 for any floor. */
 	int plane = -1;
 	/** The regions the floor rule covers, or null for all of them. */
@@ -68,13 +67,6 @@ final class RegionBuilder
 	RegionBuilder unlessQuestCompleted(Quest quest)
 	{
 		this.questNotCompleted = quest;
-		return this;
-	}
-
-	/** Warn about the entrance here, but not about simply being in these regions. */
-	RegionBuilder warnOnlyAtEntrance()
-	{
-		this.notifyRegion = false;
 		return this;
 	}
 

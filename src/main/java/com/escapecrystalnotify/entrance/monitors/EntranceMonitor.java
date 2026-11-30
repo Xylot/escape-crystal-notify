@@ -421,7 +421,7 @@ public class EntranceMonitor
 		{
 			if (region.getRegionEntrance() != null && rule.test(region.getRegionEntrance()))
 			{
-				for (int regionId : region.getRegionIds()) regionIds.add(regionId);
+				for (int regionId : region.getEntranceSearchRegionIds()) regionIds.add(regionId);
 			}
 		}
 		return Set.copyOf(regionIds);

@@ -14,6 +14,7 @@ import net.runelite.api.gameval.VarbitID;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static com.escapecrystalnotify.entrance.EntranceDefinition.npc;
@@ -31,132 +32,121 @@ public enum RegionDefinition {
 
     BOSS_BRUTUS(boss("Brutus").regions(12850, 12851, 13106, 13107).chunks(829849, 829850, 829851, 829852, 831894, 831895, 831896, 831897, 831898, 831899, 831900, 833942, 833943, 833944, 833945, 833946, 833947, 833948, 835990, 835991, 835992, 835993, 835994, 835995, 835996)
 
-        .entrance(object(ObjectID.FENCEGATE_R_COWBOSS_START, ObjectID.FENCEGATE_L_COWBOSS_START).inChunks(833947).instancedBoss())),
-    BOSS_SHELLBANE_GRYPHON(boss("Shellbane Gryphon").regions(12682)),
-    BOSS_SHELLBANE_GRYPHON_ENTRANCE(boss("Shellbane Gryphon Entrance").warnOnlyAtEntrance().regions(12582)
-        .entrance(object(58439))),
-    BOSS_MAGGOT_KING(boss("Maggot King").regions(11645)),
-    BOSS_MAGGOT_KING_ENTRANCE(boss("Maggot King Entrance").regions(10618).chunks(685013)
-        .entrance(object(ObjectID.DARKWOOD_TREE_DOORWAY01_4X3).inChunks(685013))),
+        .entrance(object(ObjectID.FENCEGATE_R_COWBOSS_START, ObjectID.FENCEGATE_L_COWBOSS_START).chunks(833947).instancedBoss())),
+    BOSS_SHELLBANE_GRYPHON(boss("Shellbane Gryphon").regions(12682)
+        .entrance(object(58439).regions(12582).safe())),
+    BOSS_MAGGOT_KING(boss("Maggot King").regions(11645)
+        .entrance(object(ObjectID.DARKWOOD_TREE_DOORWAY01_4X3).regions(10618).warnChunks(685013).chunks(685013))),
     BOSS_MAD_ANGEL(boss("Mad Angel").regions(10018)
-        .entrance(object(62250).inChunks(649492, 649493).insideWhen(EntranceDirection.WESTWARD))),
+        .entrance(object(62250).chunks(649492, 649493).insideWhen(EntranceDirection.WESTWARD))),
     BOSS_ABYSSAL_SIRE(boss("Abyssal Sire").regions(11851, 11850, 12106, 12363, 12362)
-        .entrance(object(ObjectID.NEXUS_EYE_YELLOW_MIDDLE, ObjectID.NEXUS_EYE_YELLOW_LEFT, ObjectID.NEXUS_EYE_YELLOW_RIGHT, ObjectID.NEXUS_EYE_GREEN_MIDDLE, ObjectID.NEXUS_EYE_GREEN_LEFT, ObjectID.NEXUS_EYE_GREEN_RIGHT).prioritized().inChunks(774740, 774742, 780884, 780886))),
+        .entrance(object(ObjectID.NEXUS_EYE_YELLOW_MIDDLE, ObjectID.NEXUS_EYE_YELLOW_LEFT, ObjectID.NEXUS_EYE_YELLOW_RIGHT, ObjectID.NEXUS_EYE_GREEN_MIDDLE, ObjectID.NEXUS_EYE_GREEN_LEFT, ObjectID.NEXUS_EYE_GREEN_RIGHT).prioritized().chunks(774740, 774742, 780884, 780886))),
     BOSS_AMOXLIATL(boss("Amoxliatl").regions(5446, 6294, 6550)
-        .entrance(object(ObjectID.VMQ3_RUINS_DOOR_MULTI).inChunks(410803, 410804))),
+        .entrance(object(ObjectID.VMQ3_RUINS_DOOR_MULTI).chunks(410803, 410804))),
     BOSS_ARAXXOR(boss("Araxxor").regions(14489, 14745)
-        .entrance(object(ObjectID.ARAXXOR_BOSS_TUNNEL_MULTI).inChunks(935114, 935115, 937162, 937163))),
+        .entrance(object(ObjectID.ARAXXOR_BOSS_TUNNEL_MULTI).chunks(935114, 935115, 937162, 937163))),
     BOSS_ARTIO(boss("Artio").regions(7092, 12345)
-        .entrance(object(ObjectID.WILD_CALLISTO_SINGLES_ENTRANCE01).prioritized().inChunks(797131))),
+        .entrance(object(ObjectID.WILD_CALLISTO_SINGLES_ENTRANCE01).prioritized().chunks(797131))),
     BOSS_BARROWS(boss("Barrows").regions(14131, 14231)),
-    BOSS_BRYOPHYTA(boss("Bryophyta").regions(12955)),
-    BOSS_BRYOPHYTA_ENTRANCE(boss("Bryophyta Entrance").regions(12698).chunks(812245)
-        .entrance(object(ObjectID.GB_MOSS_DOOR_IN).inChunks(812245))),
+    BOSS_BRYOPHYTA(boss("Bryophyta").regions(12955)
+        .entrance(object(ObjectID.GB_MOSS_DOOR_IN).regions(12698).warnChunks(812245).chunks(812245))),
     BOSS_CALVARION(boss("Calvar'ion").regions(7604, 12601)
-        .entrance(object(ObjectID.WILD_VETION_SINGLES_ENTRANCE01).prioritized().inChunks(813516))),
+        .entrance(object(ObjectID.WILD_VETION_SINGLES_ENTRANCE01).prioritized().chunks(813516))),
     BOSS_CERBERUS(boss("Cerberus").regions(4883, 5139, 5140, 5395)
-        .entrance(object(ObjectID.HELLHOUND_WINCH).inChunks(329884, 333982, 340124))),
+        .entrance(object(ObjectID.HELLHOUND_WINCH).chunks(329884, 333982, 340124))),
     BOSS_COMMANDER_ZILYANA(boss("Commander Zilyana").regions(11601, 11602, 11858)
-        .entrance(object(ObjectID.GODWARS_DUNGEON_DOOR_SARADOMIN).inChunks(744082).insideWhen(EntranceDirection.WESTWARD_INCLUSIVE))),
+        .entrance(object(ObjectID.GODWARS_DUNGEON_DOOR_SARADOMIN).chunks(744082).insideWhen(EntranceDirection.WESTWARD_INCLUSIVE))),
     BOSS_CORP(boss("Corporeal Beast").regions(11842, 11844)
-        .entrance(object(ObjectID.CORP_BEAST_ENTRANCE).inChunks(760339, 760340).insideWhen(EntranceDirection.EASTWARD))),
+        .entrance(object(ObjectID.CORP_BEAST_ENTRANCE).chunks(760339, 760340).insideWhen(EntranceDirection.EASTWARD))),
     BOSS_CRAZY_ARCHAEOLOGIST(boss("Crazy Archaeologist").regions(11833)),
     BOSS_DERANGED_ARCHAEOLOGIST(boss("Deranged Archaeologist").regions(14650, 14649)
-        .entrance(object(ObjectID.FOSSIL_FLORA_SWAMP_FALLEN_TRUNK).inChunks(942544).insideWhen(EntranceDirection.SOUTHWARD))),
+        .entrance(object(ObjectID.FOSSIL_FLORA_SWAMP_FALLEN_TRUNK).chunks(942544).insideWhen(EntranceDirection.SOUTHWARD))),
     BOSS_DKS(boss("Dagannoth Kings").regions(7492, 11588, 11589)
-        .entrance(object(ObjectID.DAGEXP_BOSSROOMLADDER_DOWN).inChunks(487969))),
+        .entrance(object(ObjectID.DAGEXP_BOSSROOMLADDER_DOWN).chunks(487969))),
     BOSS_DOOM_OF_MOKHAIOTL(boss("Doom of Mokhaiotl").regions(5268, 5269, 13668, 14180)
-        .entrance(object(ObjectID.DOM_ENTRANCE).inChunks(335018, 337066).logoutBug())),
+        .entrance(object(ObjectID.DOM_ENTRANCE).chunks(335018, 337066).logoutBug())),
     BOSS_DUKE_SUCELLUS(boss("Duke Sucellus").regions(12132)
-        .entrance(object(ObjectID.DT2_GHORROCK_GATE_BOSS).inChunks(776996).insideWhen(EntranceDirection.NORTHWARD))),
-    BOSS_GAUNTLET_LOBBY(boss("The Gauntlet Lobby").regions(12127)
-        .entrance(object(ObjectID.GAUNTLET_ENTRANCE_HM_ENABLED, ObjectID.GAUNTLET_ENTRANCE).inChunks(776958))),
-    BOSS_GAUNTLET(boss("The Gauntlet").regions(7512)),
-    BOSS_CORRUPTED_GAUNTLET(boss("Corrupted Gauntlet").regions(7768)),
+        .entrance(object(ObjectID.DT2_GHORROCK_GATE_BOSS).chunks(776996).insideWhen(EntranceDirection.NORTHWARD))),
+    BOSS_GAUNTLET(boss("The Gauntlet").regions(7512, 7768)
+        .entrance(object(ObjectID.GAUNTLET_ENTRANCE_HM_ENABLED, ObjectID.GAUNTLET_ENTRANCE).regions(12127).chunks(776958))),
     BOSS_FORTIS_COLOSSEUM(boss("Fortis Colosseum").regions(7216, 7316)
-        .entrance(object(ObjectID.COLOSSEUM_ENTRANCE).inChunks(464036))),
+        .entrance(object(ObjectID.COLOSSEUM_ENTRANCE).chunks(464036))),
     BOSS_GENERAL_GRAARDOR(boss("General Graardor").regions(11347)
-        .entrance(object(ObjectID.GODWARS_DUNGEON_DOOR_BANDOS).inChunks(731805).insideWhen(EntranceDirection.EASTWARD_INCLUSIVE))),
+        .entrance(object(ObjectID.GODWARS_DUNGEON_DOOR_BANDOS).chunks(731805).insideWhen(EntranceDirection.EASTWARD_INCLUSIVE))),
     BOSS_GIANT_MOLE(boss("Giant Mole").regions(6993, 6992)),
     BOSS_GROTESQUE_GUARDIANS(boss("Grotesque Guardians").regions(6727, 13623)
-        .entrance(object(ObjectID.SLAYER_ROOF_ENTRANCE_UNLOCKED, ObjectID.SLAYER_ROOF_ENTRANCE).inChunks(876986, 876987).onPlane(EntrancePlane.SECOND_FLOOR))),
+        .entrance(object(ObjectID.SLAYER_ROOF_ENTRANCE_UNLOCKED, ObjectID.SLAYER_ROOF_ENTRANCE).chunks(876986, 876987).onPlane(EntrancePlane.SECOND_FLOOR))),
     BOSS_HESPORI(boss("Hespori").regions(5021)
-        .entrance(object(ObjectID.HESPORI_PLANT_FULLYGROWN, ObjectID.HESPORI_PATCH).inChunks(318700, 318701, 320748, 320749))),
+        .entrance(object(ObjectID.HESPORI_PLANT_FULLYGROWN, ObjectID.HESPORI_PATCH).chunks(318700, 318701, 320748, 320749))),
     BOSS_HUEYCOATL(boss("The Hueycoatl").regions(5939).chunks(383384, 383385, 383386, 383387, 383388, 385432, 385433, 385434, 385435, 385436, 387480, 387481, 387482, 387483, 387484, 389528, 389529, 389530, 389531, 389532, 391576, 391577, 391578, 391579, 391580)
-        .entrance(object(ObjectID.HUEY_FIGHT_ENTRANCE_OUTAREA, ObjectID.HUEY_FIGHT_ENTRANCE).inChunks(389530, 391578).insideWhen(EntranceDirection.SOUTHWARD))),
+        .entrance(object(ObjectID.HUEY_FIGHT_ENTRANCE_OUTAREA, ObjectID.HUEY_FIGHT_ENTRANCE).chunks(389530, 391578).insideWhen(EntranceDirection.SOUTHWARD))),
     BOSS_HYDRA(boss("Alchemical Hydra").regions(5536)
         .entrance(object(ObjectID.KARUULM_HYDRA_ROOM_DOOR, ObjectID.KARUULM_HYDRA_ROOM_DOOR_M).insideWhen(EntranceDirection.EASTWARD).fromAnyRegion())),
-    BOSS_INFERNO(boss("The Inferno").groupHardcoreOnly().regions(9043)),
-    BOSS_INFERNO_ENTRANCE(boss("The Inferno Entrance").groupHardcoreOnly().regions(9807, 9808, 10063, 10064)
-        .entrance(object(ObjectID.INFERNO_ENTRANCE_OP, ObjectID.INFERNO_ENTRANCE).inChunks(637567, 637568, 637569, 639615, 639616, 639617)
+    BOSS_INFERNO(boss("The Inferno").groupHardcoreOnly().regions(9043)
+        .entrance(object(ObjectID.INFERNO_ENTRANCE_OP, ObjectID.INFERNO_ENTRANCE).regions(9807, 9808, 10063, 10064).chunks(637567, 637568, 637569, 639615, 639616, 639617)
             .respawnsInPlace(ObjectID.INFERNO_ENTRANCE))),
-    BOSS_KING_BLACK_DRAGON(boss("King Black Dragon").regions(9033, 12448)),
-    BOSS_KING_BLACK_DRAGON_ENTRANCE(boss("King Black Dragon Entrance").regions(12192).chunks(785665, 785666)
-        .entrance(object(ObjectID.DRAGONKINGINLEVER).prioritized().inChunks(785665))),
+    BOSS_KING_BLACK_DRAGON(boss("King Black Dragon").regions(9033, 12448)
+        .entrance(object(ObjectID.DRAGONKINGINLEVER).regions(12192).warnChunks(785665, 785666).prioritized().chunks(785665))),
     BOSS_KQ(boss("Kalphite Queen").regions(13972)
-        .entrance(object(ObjectID.KALPHITE_CHAMBER_ENTRANCE_UPDATE, ObjectID.KALPHITE_CHAMBER_ENTRANCE_WITHROPE_NORMAL).inChunks(898211))),
+        .entrance(object(ObjectID.KALPHITE_CHAMBER_ENTRANCE_UPDATE, ObjectID.KALPHITE_CHAMBER_ENTRANCE_WITHROPE_NORMAL).chunks(898211))),
     BOSS_KRAKEN(boss("Kraken").regions(9116)
-        .entrance(object(ObjectID.SLAYER_CAVE_KRAKEN_BOSS_ENTRANCE).inChunks(584932).insideWhen(EntranceDirection.NORTHWARD))),
+        .entrance(object(ObjectID.SLAYER_CAVE_KRAKEN_BOSS_ENTRANCE).chunks(584932).insideWhen(EntranceDirection.NORTHWARD))),
     BOSS_KREEARRA(boss("Kree'arra").regions(11346)
-        .entrance(object(ObjectID.GODWARS_DUNGEON_DOOR_ARMADYL).inChunks(725653).insideWhen(EntranceDirection.NORTHWARD_INCLUSIVE))),
+        .entrance(object(ObjectID.GODWARS_DUNGEON_DOOR_ARMADYL).chunks(725653).insideWhen(EntranceDirection.NORTHWARD_INCLUSIVE))),
     BOSS_KRIL_TSUTSAROTH(boss("K'ril Tsutsaroth").regions(11603)
-        .entrance(object(ObjectID.GODWARS_DUNGEON_DOOR_ZAMORAK).inChunks(748186).insideWhen(EntranceDirection.SOUTHWARD_INCLUSIVE))),
-    BOSS_MIMIC(boss("The Mimic").regions(10819)),
-    BOSS_MIMIC_ENTRANCE(boss("The Mimic Entrance").warnOnlyAtEntrance().regions(6455).chunks(420286)
-        .entrance(object(ObjectID.TRAIL_MIMIC_ENABLER).inChunks(420286).onPlane(EntrancePlane.FIRST_FLOOR))),
+        .entrance(object(ObjectID.GODWARS_DUNGEON_DOOR_ZAMORAK).chunks(748186).insideWhen(EntranceDirection.SOUTHWARD_INCLUSIVE))),
+    BOSS_MIMIC(boss("The Mimic").regions(10819)
+        .entrance(object(ObjectID.TRAIL_MIMIC_ENABLER).regions(6455).warnChunks(420286).safe().chunks(420286).onPlane(EntrancePlane.FIRST_FLOOR))),
     BOSS_MYSTERIOUS_FIGURE(boss("Mysterious Figure").regions(12432)
         .entrance(object(ObjectID.DT2_HIDEOUT_ALTAR_OP).crystalDisabled().goneWhenNpcSpawns(NpcID.DT2_PURSUER_HIDEOUT_COMBAT))),
     BOSS_NEX(boss("Nex").regions(11344, 11345, 11600, 11601)
-        .entrance(object(ObjectID.NEX_FIGHT_BARRIER, ObjectID.NEX_FIGHT_BARRIER_BUSY).inChunks(744074).insideWhen(EntranceDirection.EASTWARD))),
-    BOSS_NIGHTMARE(boss("Nightmare of Ashihama").regions(15515)),
-    BOSS_NIGHTMARE_ENTRANCE(boss("Nightmare of Ashihama Entrance").regions(15256)
-        .entrance(objectOrNpc(Ids.NIGHTMARE_ENTRY_PORTAL_AND_NPCS).inChunks(974019, 974020, 974022, 976067, 976068, 976070)
+        .entrance(object(ObjectID.NEX_FIGHT_BARRIER, ObjectID.NEX_FIGHT_BARRIER_BUSY).chunks(744074).insideWhen(EntranceDirection.EASTWARD))),
+    BOSS_NIGHTMARE(boss("Nightmare of Ashihama").regions(15515)
+        .entrance(objectOrNpc(Ids.NIGHTMARE_ENTRY_PORTAL_AND_NPCS).regions(15256).chunks(974019, 974020, 974022, 976067, 976068, 976070)
             .clearedOnDespawn(Ids.NIGHTMARE_ENTRY_NPCS).recheckAfterLoad(Ids.NIGHTMARE_ENTRY_NPCS))),
     BOSS_OBOR(boss("Obor").regions(12441)
-        .entrance(object(ObjectID.HILLGIANT_BOSS_ENTRANCE_R, ObjectID.HILLGIANT_BOSS_ENTRANCE_L).inChunks(791757))),
+        .entrance(object(ObjectID.HILLGIANT_BOSS_ENTRANCE_R, ObjectID.HILLGIANT_BOSS_ENTRANCE_L).chunks(791757))),
     BOSS_PERILOUS_MOONS(boss("Perilous Moons").regions(5525, 5526, 5527, 5528, 5782, 5783, 6037, 6038, 6039)
         .onPlane(0, 5525, 5526, 5527, 5528, 5783, 6037, 6038, 6039)
-        .entrance(object(ObjectID.PMOON_ENTRY_STATUE_BLOOD, ObjectID.PMOON_ENTRY_STATUE_BLUE, ObjectID.PMOON_ENTRY_STATUE_ECLIPSE).inChunks(361652, 369847, 375988).onPlane(EntrancePlane.GROUND))),
+        .entrance(object(ObjectID.PMOON_ENTRY_STATUE_BLOOD, ObjectID.PMOON_ENTRY_STATUE_BLUE, ObjectID.PMOON_ENTRY_STATUE_ECLIPSE).chunks(361652, 369847, 375988).onPlane(EntrancePlane.GROUND))),
     BOSS_PHANTOM_MUSPAH(boss("Phantom Muspah").regions(11330, 11681)
-        .entrance(object(ObjectID.GHORROCK_DUNGEON_CAVE_ENTRY).inChunks(744713))),
-    BOSS_PRIFDDINAS_RABBIT(boss("Prifddinas Rabbit").regions(13252)),
-    BOSS_PRIFDDINAS_RABBIT_ENTRANCE(boss("Prifddinas Rabbit Entrance").warnOnlyAtEntrance().regions(9013).chunks(577962, 577963, 580011)
-        .entrance(object(ObjectID.PRIF_RABBIT_CAVE_ENTRANCE).inChunks(580011))),
+        .entrance(object(ObjectID.GHORROCK_DUNGEON_CAVE_ENTRY).chunks(744713))),
+    BOSS_PRIFDDINAS_RABBIT(boss("Prifddinas Rabbit").regions(13252)
+        .entrance(object(ObjectID.PRIF_RABBIT_CAVE_ENTRANCE).regions(9013).warnChunks(577962, 577963, 580011).safe()
+            .chunks(580011))),
     BOSS_ROYAL_TITANS(boss("Royal Titans").regions(11669, 11925)
-        .entrance(object(ObjectID.ROYAL_TITANS_ENTRANCE).inChunks(754860))),
+        .entrance(object(ObjectID.ROYAL_TITANS_ENTRANCE).chunks(754860))),
     BOSS_SARACHNIS(boss("Sarachnis").regions(7322)
-        .entrance(object(ObjectID.HOSDUN_SARACHNIS_ENTRANCE).inChunks(472279).insideWhen(EntranceDirection.SOUTHWARD))),
+        .entrance(object(ObjectID.HOSDUN_SARACHNIS_ENTRANCE).chunks(472279).insideWhen(EntranceDirection.SOUTHWARD))),
     BOSS_SCURRIUS(boss("Scurrius").regions(13210)
-        .entrance(object(ObjectID.RAT_BOSS_ENTRANCE).inChunks(840913).insideWhen(EntranceDirection.EASTWARD))),
+        .entrance(object(ObjectID.RAT_BOSS_ENTRANCE).chunks(840913).insideWhen(EntranceDirection.EASTWARD))),
     BOSS_SKOTIZO(boss("Skotizo").regions(9048)),
     BOSS_SPINDEL(boss("Spindel").regions(6580, 12602)
-        .entrance(object(ObjectID.WILD_VENENATIS_SINGLES_ENTRANCE01).prioritized().inChunks(815572))),
+        .entrance(object(ObjectID.WILD_VENENATIS_SINGLES_ENTRANCE01).prioritized().chunks(815572))),
     BOSS_SMOKE_DEVIL(boss("Thermonuclear smoke devil").regions(9363, 9619)
-        .entrance(object(ObjectID.SLAYER_CAVE_SMOKEDEVIL_BOSS_ENTRANCE).prioritized().inChunks(609437).insideWhen(EntranceDirection.WESTWARD))),
-    BOSS_THE_LEVIATHAN(boss("The Leviathan").regions(8291)),
-    BOSS_THE_LEVIATHAN_ENTRANCE(boss("The Leviathan Entrance").regions(8292)
-        .entrance(object(ObjectID.DT2_SCAR_BOAT_CAMP).inChunks(529188).logoutBug().despawnsAs(ObjectID.DT2_SCAR_BOAT_ISLAND))),
+        .entrance(object(ObjectID.SLAYER_CAVE_SMOKEDEVIL_BOSS_ENTRANCE).prioritized().chunks(609437).insideWhen(EntranceDirection.WESTWARD))),
+    BOSS_THE_LEVIATHAN(boss("The Leviathan").regions(8291)
+        .entrance(object(ObjectID.DT2_SCAR_BOAT_CAMP).regions(8292).chunks(529188).logoutBug().despawnsAs(ObjectID.DT2_SCAR_BOAT_ISLAND))),
     BOSS_THE_WHISPERER(boss("The Whisperer").regions(10595)
         .entrance(npc(NpcID.WHISPERER_SPAWN).fromAnyRegion().goneWhenChanged())),
-    BOSS_TZHAAR_FIGHT_CAVES(boss("Tzhaar Fight Caves").groupHardcoreOnly().regions(9551)),
-    BOSS_TZHAAR_FIGHT_CAVES_ENTRANCE(boss("Tzhaar Fight Caves Entrance").groupHardcoreOnly().regions(9808)
-        .entrance(object(ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE).inChunks(623237).crystalDisabled().respawnsInPlace())),
+    BOSS_TZHAAR_FIGHT_CAVES(boss("Tzhaar Fight Caves").groupHardcoreOnly().regions(9551)
+        .entrance(object(ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE).regions(9808).chunks(623237).crystalDisabled().respawnsInPlace())),
     BOSS_VARDORVIS(boss("Vardorvis").regions(4405, 4661)
-        .entrance(object(ObjectID.DT2_STRANGLEWOOD_BOSS_ENTRY_OP, ObjectID.DT2_STRANGLEWOOD_BOSS_ENTRY).inChunks(285100))),
+        .entrance(object(ObjectID.DT2_STRANGLEWOOD_BOSS_ENTRY_OP, ObjectID.DT2_STRANGLEWOOD_BOSS_ENTRY).chunks(285100))),
     BOSS_VORKATH(boss("Vorkath").regions(9023)
-        .entrance(object(ObjectID.UNGAEL_CRATER_ENTRANCE).inChunks(582138).insideWhen(EntranceDirection.NORTHWARD))),
-    BOSS_WINTERTODT(boss("Wintertodt").regions(6462)),
-    BOSS_WINTERTODT_ENTRANCE(boss("Wintertodt Entrance").regions(6461).chunks(416238, 416239, 418287, 418287)
-        .entrance(object(ObjectID.WINT_DOOR).prioritized().inChunks(416239, 418287))),
+        .entrance(object(ObjectID.UNGAEL_CRATER_ENTRANCE).chunks(582138).insideWhen(EntranceDirection.NORTHWARD))),
+    BOSS_WINTERTODT(boss("Wintertodt").regions(6462)
+        .entrance(object(ObjectID.WINT_DOOR).regions(6461).warnChunks(416238, 416239, 418287, 418287).prioritized()
+            .chunks(416239, 418287))),
     BOSS_YAMA(boss("Yama").regions(5789, 6045)
-        .entrance(npc(NpcID.YAMA_THRONE_OCCUPIED, NpcID.VOICE_OF_YAMA_3OP).inChunks(367851, 367852, 369899, 369900, 384237)
+        .entrance(npc(NpcID.YAMA_THRONE_OCCUPIED, NpcID.VOICE_OF_YAMA_3OP).chunks(367851, 367852, 369899, 369900, 384237)
             .clearedOnDespawn(NpcID.VOICE_OF_YAMA_3OP).recheckAfterLoad(NpcID.YAMA_THRONE_OCCUPIED)
             .goneWhenChanged(NpcID.YAMA_THRONE_OCCUPIED))),
     BOSS_ZALCANO(boss("Zalcano").regions(12126)
-        .entrance(object(ObjectID.ZALCANO_BARRIER).inChunks(776949).insideWhen(EntranceDirection.SOUTHWARD))),
-    BOSS_ZULRAH(boss("Zulrah").regions(9007, 9008)),
-    BOSS_ZULRAH_ENTRANCE(boss("Zulrah Entrance").regions(8751).chunks(561533, 561534, 563581, 563582, 565630, 567678)
-        .entrance(object(ObjectID.SNAKEBOSS_BOAT, ObjectID.SNAKEBOSS_BOAT_2OPS).inChunks(565630, 567678))),
+        .entrance(object(ObjectID.ZALCANO_BARRIER).chunks(776949).insideWhen(EntranceDirection.SOUTHWARD))),
+    BOSS_ZULRAH(boss("Zulrah").regions(9007, 9008)
+        .entrance(object(ObjectID.SNAKEBOSS_BOAT, ObjectID.SNAKEBOSS_BOAT_2OPS)
+            .regions(8751).warnChunks(561533, 561534, 563581, 563582, 565630, 567678).chunks(565630, 567678))),
     DUNGEON_ANCIENT_CAVERN(dungeon("Ancient Cavern").regions(6483, 6995)),
     DUNGEON_ANCIENT_GUTHIXIAN_TEMPLE(dungeon("Ancient Guthixian Temple").regions(15943, 16199, 16455, 16196, 16197, 16452, 16453)),
     DUNGEON_APE_ATOLL(dungeon("Ape Atoll Dungeon").regions(11150, 10894)),
@@ -236,13 +226,12 @@ public enum RegionDefinition {
     DUNGEON_ZEMOUREGALS_BASE(dungeon("Zemouregal's Base").regions(14151, 14407)),
     RAIDS_CHAMBERS_OF_XERIC(raid("Chambers of Xeric").groupHardcoreOnly().regions(12889, 13136, 13137, 13138, 13139, 13140, 13141, 13145, 13393, 13394, 13395, 13396, 13397, 13401)
         .entrance(object(ObjectID.RAIDS_DOORWAY).closest().whenVarbit(VarbitID.RAIDS_CLIENT_PROGRESS, 0).whenVarbit(VarbitID.RAIDS_TIMER, 0))),
-    RAIDS_THEATRE_OF_BLOOD(raid("Theatre of Blood").regions(12611, 12612, 12613, 12867, 12869, 13122, 13123, 13125, 13379)),
-    RAIDS_THEATRE_OF_BLOOD_ENTRANCE(raid("Theatre of Blood Entrance").regions(14642).chunks(938385, 938386, 938387, 940433, 940434, 940435)
-        .entrance(object(ObjectID.TOB_SURFACE_RAID_ENTRANCE).inChunks(940434))),
-    RAIDS_TOMBS_OF_AMASCUT(raid("Tombs of Amascut").regions(14160, 14162, 14164, 14674, 14676, 15184, 15186, 15188, 15696, 15698, 15700)),
-    RAIDS_TOMBS_OF_AMASCUT_ENTRANCE(raid("Tombs of Amascut Entrance").regions(13454)
-        .entrance(object(ObjectID.TOA_LOBBY_RAID_ENTRY).inChunks(859251, 861299))),
-    RAIDS_OSMUMTENS_BURIAL_CHAMBER(raid("Osmumten's Burial Chamber").regions(14672)),
+    RAIDS_THEATRE_OF_BLOOD(raid("Theatre of Blood").regions(12611, 12612, 12613, 12867, 12869, 13122, 13123, 13125, 13379)
+        .entrance(object(ObjectID.TOB_SURFACE_RAID_ENTRANCE)
+            .regions(14642).warnChunks(938385, 938386, 938387, 940433, 940434, 940435).chunks(940434))),
+    // 14672 is Osmumten's Burial Chamber.
+    RAIDS_TOMBS_OF_AMASCUT(raid("Tombs of Amascut").regions(14160, 14162, 14164, 14672, 14674, 14676, 15184, 15186, 15188, 15696, 15698, 15700)
+        .entrance(object(ObjectID.TOA_LOBBY_RAID_ENTRY).regions(13454).chunks(859251, 861299))),
     MG_BARBARIAN_ASSAULT(minigame("Barbarian Assault").groupHardcoreOnly().regions(7508, 7509, 10322)),
     MG_NIGHTMARE_ZONE(minigame("Nightmare Zone").groupHardcoreOnly().regions(9033)),
     MG_PEST_CONTROL(minigame("Pest Control").groupHardcoreOnly().regions(10536)),
@@ -258,18 +247,21 @@ public enum RegionDefinition {
     private final String regionName;
     @Getter
     private final RegionType regionType;
+    /** The encounter's regions, then its entrance's. */
     @Getter
     private final int[] regionIds;
-    @Getter
-    private final List<Integer> chunkIds;
+    /** The regions of the encounter itself, without its entrance's. */
+    private final int[] encounterRegionIds;
+    /** The chunks each region is limited to, for regions with a chunk rule. */
+    private final Map<Integer, List<Integer>> chunkRules;
+    /** The regions where simply being there warns, rather than only at the entrance. */
+    private final Set<Integer> warningRegionIds;
     @Getter
     private final RegionDeathType regionDeathType;
     @Getter
     private final EntranceDefinition regionEntrance;
     @Getter
     private final Quest questNotCompleted;
-    @Getter
-    private final boolean notifyRegion;
     /** The floor the player must be on, or -1 for any. */
     private final int plane;
     private final int[] planeRegionIds;
@@ -278,8 +270,8 @@ public enum RegionDefinition {
     private static final class Ids {
         static final int[] NIGHTMARE_ENTRY_NPCS = {NpcID.NIGHTMARE_ENTRY_READY, NpcID.NIGHTMARE_ENTRY_OPEN,
             NpcID.NIGHTMARE_ENTRY_CLOSED_01, NpcID.NIGHTMARE_ENTRY_CLOSED_02, NpcID.NIGHTMARE_ENTRY_CLOSED_03};
-        static final int[] NIGHTMARE_ENTRY_PORTAL_AND_NPCS = java.util.stream.IntStream.concat(
-            Arrays.stream(NIGHTMARE_ENTRY_NPCS), java.util.stream.IntStream.of(ObjectID.NIGHTMARE_CHALLENGE_PORTAL)).toArray();
+        static final int[] NIGHTMARE_ENTRY_PORTAL_AND_NPCS = IntStream.concat(
+            Arrays.stream(NIGHTMARE_ENTRY_NPCS), IntStream.of(ObjectID.NIGHTMARE_CHALLENGE_PORTAL)).toArray();
     }
 
     private static final Map<Integer, RegionDefinition[]> ENTRANCES_BY_ID = buildEntranceIndex();
@@ -291,11 +283,35 @@ public enum RegionDefinition {
         this.regionDeathType = region.deathType;
         this.questNotCompleted = region.questNotCompleted;
         this.regionEntrance = region.entrance;
-        this.notifyRegion = region.notifyRegion;
-        this.chunkIds = region.chunkIds;
-        this.regionIds = region.regionIds;
+        this.encounterRegionIds = region.regionIds;
         this.plane = region.plane;
         this.planeRegionIds = region.planeRegionIds != null ? region.planeRegionIds : region.regionIds;
+
+        int[] entranceRegionIds = region.entrance != null ? region.entrance.getRegionIds() : new int[0];
+        for (int regionId : entranceRegionIds) {
+            if (Arrays.stream(region.regionIds).anyMatch(id -> id == regionId)) {
+                throw new IllegalStateException(region.name + " lists region " + regionId + " for both the encounter and its entrance");
+            }
+        }
+        Map<Integer, List<Integer>> chunkRules = new HashMap<>();
+        Set<Integer> warningRegionIds = new HashSet<>();
+        addArea(region.regionIds, region.chunkIds, true, chunkRules, warningRegionIds);
+        if (region.entrance != null) {
+            addArea(entranceRegionIds, region.entrance.getWarnChunkIds(), !region.entrance.isSafe(),
+                chunkRules, warningRegionIds);
+        }
+        this.regionIds = IntStream.concat(Arrays.stream(region.regionIds), Arrays.stream(entranceRegionIds)).toArray();
+        this.chunkRules = Map.copyOf(chunkRules);
+        this.warningRegionIds = Set.copyOf(warningRegionIds);
+    }
+
+    /** Records one area's chunk rule, if it has one, and whether being in it warns. */
+    private static void addArea(int[] regionIds, List<Integer> chunkIds, boolean warns,
+        Map<Integer, List<Integer>> chunkRules, Set<Integer> warningRegionIds) {
+        for (int regionId : regionIds) {
+            if (chunkIds != null) chunkRules.put(regionId, chunkIds);
+            if (warns) warningRegionIds.add(regionId);
+        }
     }
 
     /** The floor each region requires, for regions with a floor rule. */
@@ -322,6 +338,11 @@ public enum RegionDefinition {
         return Arrays.stream(region.regionIds).boxed();
     }
 
+    /** True when simply being in this region of the entry warns, rather than only at its entrance. */
+    private boolean warnsIn(int regionId) {
+        return warningRegionIds.contains(regionId);
+    }
+
     public static List<Integer> getEntranceIdsFromTypes(List<EntranceTargetType> selectedEntranceTypes, List<RegionDeathType> selectedRegionDeathTypes) {
         return withDeathTypes(selectedRegionDeathTypes)
                 .map(RegionDefinition::getRegionEntrance)
@@ -333,26 +354,25 @@ public enum RegionDefinition {
 
     public static List<Integer> getRegionIdsFromTypes(List<RegionType> selectedRegionTypes, List<RegionDeathType> selectedRegionDeathTypes) {
         return selected(selectedRegionTypes, selectedRegionDeathTypes)
-                .filter(RegionDefinition::isNotifyRegion)
-                .flatMap(RegionDefinition::regionIdsOf)
+                .flatMap(region -> region.warningRegionIds.stream())
                 .collect(Collectors.toList());
     }
 
     public static Set<Integer> getEntranceOnlyRegionIdsFromTypes(List<RegionType> selectedRegionTypes, List<RegionDeathType> selectedRegionDeathTypes) {
         return selected(selectedRegionTypes, selectedRegionDeathTypes)
-                .filter(region -> region.regionEntrance != null
-                    && (!region.notifyRegion || region.regionEntrance.isBossInstanced()))
-                .flatMap(RegionDefinition::regionIdsOf)
+                .filter(region -> region.regionEntrance != null)
+                .flatMap(region -> regionIdsOf(region)
+                    .filter(regionId -> !region.warnsIn(regionId) || region.regionEntrance.isBossInstanced()))
                 .collect(Collectors.toSet());
     }
 
     public static Set<Integer> getInstancedOnlyRegionIdsFromTypes(List<RegionType> types, List<RegionDeathType> deaths) {
         Set<Integer> instanced = new HashSet<>();
         Set<Integer> unrestricted = new HashSet<>();
-        selected(types, deaths).filter(RegionDefinition::isNotifyRegion).forEach(region -> {
+        selected(types, deaths).forEach(region -> {
             Set<Integer> destination = region.regionEntrance != null && region.regionEntrance.isBossInstanced()
                 ? instanced : unrestricted;
-            Arrays.stream(region.regionIds).forEach(destination::add);
+            destination.addAll(region.warningRegionIds);
         });
         // Another enabled encounter may still make the ordinary region dangerous.
         instanced.removeAll(unrestricted);
@@ -360,8 +380,9 @@ public enum RegionDefinition {
     }
 
     /**
-     * The chunks each selected region is limited to. A chunk rule is dropped where another selected entry
-     * warns across the whole region, as Edgeville Dungeon does around the Bryophyta entrance's chunk.
+     * The chunks each selected region is limited to. An encounter's chunk rule covers only its own regions,
+     * and its entrance's only the entrance's. A chunk rule is dropped where another selected entry warns
+     * across the whole region, as Edgeville Dungeon does around the Bryophyta entrance's chunk.
      * No region may have two chunk rules.
      */
     public static Map<Integer, List<Integer>> getChunkRequirementsFromTypes(List<RegionType> types, List<RegionDeathType> deaths) {
@@ -369,9 +390,10 @@ public enum RegionDefinition {
         Set<Integer> unrestricted = new HashSet<>();
         selected(types, deaths).forEach(region -> {
             for (int regionId : region.regionIds) {
-                if (region.chunkIds == null) {
-                    if (region.notifyRegion) unrestricted.add(regionId);
-                } else if (requirements.put(regionId, region.chunkIds) != null) {
+                List<Integer> chunks = region.chunkRules.get(regionId);
+                if (chunks == null) {
+                    if (region.warnsIn(regionId)) unrestricted.add(regionId);
+                } else if (requirements.put(regionId, chunks) != null) {
                     throw new IllegalStateException("Region " + regionId + " has two chunk rules");
                 }
             }
@@ -380,8 +402,19 @@ public enum RegionDefinition {
         return requirements;
     }
 
+    /** The encounter's regions and its entrance's. */
     public Set<Integer> getRegionIdSet() {
         return regionIdsOf(this).collect(Collectors.toUnmodifiableSet());
+    }
+
+    /** Where the entrance is looked for: its own regions when it has them, otherwise the whole entry's. */
+    public int[] getEntranceSearchRegionIds() {
+        return regionEntrance != null && regionEntrance.getRegionIds().length > 0 ? regionEntrance.getRegionIds() : regionIds;
+    }
+
+    /** The regions of the encounter itself, without its entrance's. */
+    public Set<Integer> getEncounterRegionIdSet() {
+        return Arrays.stream(encounterRegionIds).boxed().collect(Collectors.toUnmodifiableSet());
     }
 
     public static EntranceDefinition findEntrance(int id, WorldPoint location, EntranceTargetType type) {
@@ -398,7 +431,7 @@ public enum RegionDefinition {
             if (entrance.getChunkIds() != null) {
                 if (entrance.getChunkIds().contains(chunkId)) return entrance;
             } else {
-                for (int allowedRegionId : region.regionIds) {
+                for (int allowedRegionId : region.getEntranceSearchRegionIds()) {
                     if (allowedRegionId == regionId) return entrance;
                 }
             }

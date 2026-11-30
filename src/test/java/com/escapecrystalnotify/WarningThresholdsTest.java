@@ -64,7 +64,7 @@ public class WarningThresholdsTest {
 
     @Test public void rightClickMatchesNpcDefinitionIdInsteadOfMenuIndex() throws Exception {
         EscapeCrystalNotifyPlugin plugin = plugin();
-        LocatedEntrance entrance = entrance(BOSS_NIGHTMARE_ENTRANCE);
+        LocatedEntrance entrance = entrance(BOSS_NIGHTMARE);
         int id = entrance.getTarget().getId();
         NPC npc = (NPC) Proxy.newProxyInstance(NPC.class.getClassLoader(), new Class[]{NPC.class},
             (p,m,a) -> m.getName().equals("getId") ? id : null);
@@ -119,21 +119,17 @@ public class WarningThresholdsTest {
         assertEquals(3, thresholds.get(BOSS_ARAXXOR));
         profile = first;
         assertEquals(8, thresholds.get(BOSS_ARAXXOR));
-        thresholds.set(BOSS_CORRUPTED_GAUNTLET, 6, profile);
-        assertEquals(6, thresholds.get(BOSS_GAUNTLET_LOBBY));
     }
 
     @Test public void catalogGroupsEntrancesAndCoversEveryBossAndRaid() {
         for (RegionDefinition region : RegionDefinition.values()) {
             if (!Encounters.supported(region)) continue;
-            assertTrue(Encounters.all().contains(Encounters.canonical(region)));
+            assertTrue(Encounters.all().contains(region));
             assertNotEquals(net.runelite.api.gameval.ItemID.TOB_TELEPORT, Encounters.icon(region));
             if (region.getRegionEntrance() != null) {
-                assertSame(Encounters.canonical(region), Encounters.forEntrance(region.getRegionEntrance()));
+                assertSame(region, Encounters.forEntrance(region.getRegionEntrance()));
             }
         }
-        assertSame(BOSS_GAUNTLET, Encounters.forEntrance(BOSS_GAUNTLET_LOBBY.getRegionEntrance()));
-        assertSame(RAIDS_TOMBS_OF_AMASCUT, Encounters.canonical(RAIDS_OSMUMTENS_BURIAL_CHAMBER));
         assertFalse(Encounters.hasEntrance(BOSS_BARROWS));
         assertFalse(Encounters.hasEntrance(BOSS_MYSTERIOUS_FIGURE));
         assertNull(Encounters.forEntrance(EntranceDefinition.debug(123)));
@@ -472,8 +468,8 @@ public class WarningThresholdsTest {
             @Override public int leviathanSixHourWarningTicks() { return 32000; }
             @Override public int doomSixHourWarningTicks() { return 33000; }
         });
-        for (RegionDefinition region : Arrays.asList(BOSS_THE_LEVIATHAN_ENTRANCE, BOSS_DOOM_OF_MOKHAIOTL)) {
-            boolean leviathan = region == BOSS_THE_LEVIATHAN_ENTRANCE;
+        for (RegionDefinition region : Arrays.asList(BOSS_THE_LEVIATHAN, BOSS_DOOM_OF_MOKHAIOTL)) {
+            boolean leviathan = region == BOSS_THE_LEVIATHAN;
             set(plugin, "currentChunkId", lobbyChunk(leviathan ? SafeguardBoss.LEVIATHAN : SafeguardBoss.DOOM));
             LocatedEntrance entrance = entrance(region);
             int threshold = leviathan ? 32000 : 33000;
@@ -489,8 +485,8 @@ public class WarningThresholdsTest {
             @Override public SafeguardAccountType leviathanSixHourMode() { return SafeguardAccountType.DISABLED; }
             @Override public SafeguardAccountType doomSixHourMode() { return SafeguardAccountType.DISABLED; }
         });
-        for (RegionDefinition region : Arrays.asList(BOSS_THE_LEVIATHAN_ENTRANCE, BOSS_DOOM_OF_MOKHAIOTL)) {
-            set(plugin, "currentChunkId", lobbyChunk(region == BOSS_THE_LEVIATHAN_ENTRANCE ? SafeguardBoss.LEVIATHAN : SafeguardBoss.DOOM));
+        for (RegionDefinition region : Arrays.asList(BOSS_THE_LEVIATHAN, BOSS_DOOM_OF_MOKHAIOTL)) {
+            set(plugin, "currentChunkId", lobbyChunk(region == BOSS_THE_LEVIATHAN ? SafeguardBoss.LEVIATHAN : SafeguardBoss.DOOM));
             assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(entrance(region)));
         }
     }
@@ -562,7 +558,7 @@ public class WarningThresholdsTest {
         set(plugin, "regionLocationRequirementsMet", true);
         set(plugin, "currentWorldPoint", new WorldPoint(3176, 2477, 0));
         set(plugin, "entranceIcon", new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB));
-        PluginTestSupport.entrance(plugin).getValidEntrances().add(entrance(BOSS_SHELLBANE_GRYPHON_ENTRANCE));
+        PluginTestSupport.entrance(plugin).getValidEntrances().add(entrance(BOSS_SHELLBANE_GRYPHON));
         EntranceOverlay overlay = PluginTestSupport.entranceOverlay(plugin, new EscapeCrystalNotifyConfig() {});
         BufferedImage image = new BufferedImage(400, 250, BufferedImage.TYPE_INT_ARGB);
         java.awt.Graphics2D graphics = image.createGraphics();
