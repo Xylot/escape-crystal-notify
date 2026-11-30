@@ -14,6 +14,7 @@ import net.runelite.api.Client;
 import net.runelite.client.plugins.PluginInstantiationException;
 import com.escapecrystalnotify.crystal.teleport.TeleportNpcTrigger;
 import com.escapecrystalnotify.debug.DebugMode;
+import com.escapecrystalnotify.debug.panel.DebugPanelController;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
@@ -57,6 +58,7 @@ public final class PluginTestSupport
 		CrystalVisibility.class,
 		InfoBoxController.class,
 		TeleportNpcTrigger.class,
+		DebugPanelController.class,
 		ImageCache.class);
 
 	private static final Map<EscapeCrystalNotifyPlugin, Map<Class<?>, Object>> GRAPHS = new WeakHashMap<>();

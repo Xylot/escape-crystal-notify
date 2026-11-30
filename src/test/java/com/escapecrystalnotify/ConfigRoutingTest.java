@@ -29,7 +29,7 @@ public class ConfigRoutingTest
 			assertEquals(item.keyName(), notificationKeys.contains(item.keyName()), f.settings.notificationReads > 0);
 			checked++;
 		}
-		assertEquals("Update the audit when config options are added or removed", 131, checked);
+		assertEquals("Update the audit when config options are added or removed", 132, checked);
 	}
 
 	@Test

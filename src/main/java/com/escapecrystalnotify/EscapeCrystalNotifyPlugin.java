@@ -13,6 +13,7 @@ import com.escapecrystalnotify.crystal.teleport.TeleportNpc;
 import com.escapecrystalnotify.crystal.teleport.TeleportNpcOverlay;
 import com.escapecrystalnotify.crystal.teleport.TeleportNpcTrigger;
 import com.escapecrystalnotify.debug.DebugOverlay;
+import com.escapecrystalnotify.debug.panel.DebugPanelController;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.entrance.overlays.EntranceOverlay;
 import com.escapecrystalnotify.safeguard.overlays.SixHourEntranceOverlay;
@@ -128,6 +129,8 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	private SixHourEntranceOverlay sixHourEntranceOverlay;
 	@Inject
 	private DebugOverlay debugOverlay;
+	@Inject
+	private DebugPanelController debugPanel;
 
 	@Provides
 	EscapeCrystalNotifyConfig provideConfig(ConfigManager configManager)
@@ -147,6 +150,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		refreshOnScreenWidgetSettings();
 		overlays().forEach(overlayManager::add);
 		if (developerMode) overlayManager.add(debugOverlay);
+		debugPanel.startUp();
 		crystal.startUp();
 	}
 
@@ -160,6 +164,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 			teleportNpc.shutDown();
 		});
 		sidePanel.shutDown();
+		debugPanel.shutDown();
 		entrance.reset();
 		overlays().forEach(overlayManager::remove);
 		overlayManager.remove(debugOverlay);
@@ -188,6 +193,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		updateCrystal3dState();
 		notifications.computeNotificationMetrics();
 		infoBoxes.update();
+		debugPanel.onGameTick();
 		notifications.sendRequestedNotifications();
 	}
 
@@ -339,6 +345,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		if (key == null)
 		{
 			sidePanel.refreshNavigation();
+			debugPanel.refreshNavigation();
 			refreshRegionSettings();
 			notifications.refreshNotificationSettings();
 			return;
@@ -359,7 +366,13 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 			case "showSidePanel":
 				sidePanel.refreshNavigation();
 				break;
+			case "showDebugPanel":
+				debugPanel.refreshNavigation();
+				break;
 			case "enableDebugMode":
+				debugPanel.refreshNavigation();
+				refreshRegionSettings();
+				break;
 			case "displayBosses":
 			case "displayRaids":
 			case "displayDungeons":
@@ -388,6 +401,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		refreshOnScreenWidgetSettings();
 		sidePanel.refreshNavigation();
 		sidePanel.refreshThresholds(null);
+		debugPanel.refreshNavigation();
 	}
 
 	private void refreshRegionSettings()

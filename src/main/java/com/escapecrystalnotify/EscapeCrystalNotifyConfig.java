@@ -1345,18 +1345,27 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "enableDebugMode",
 		name = "Enable Testing Mode",
-		description = "Shows a comprehensive overlay with all plugin state information for debugging",
+		description = "Shows an overlay and a side panel with all plugin state information for debugging. Developer mode only.",
 		section = "debugSettings",
 		position = 1
 	)
 	default boolean enableDebugMode() { return false; }
 
 	@ConfigItem(
+		keyName = "showDebugPanel",
+		name = "Show Debug Panel",
+		description = "While Enable Testing Mode is on, adds a side panel with every overlay section and more: region rules, warning thresholds, safeguards, region targets, client state and a log of recent changes",
+		section = "debugSettings",
+		position = 2
+	)
+	default boolean showDebugPanel() { return true; }
+
+	@ConfigItem(
 		keyName = "showPlayerLocationSection",
 		name = "Show Player Location Section",
 		description = "Display player location information in the testing overlay",
 		section = "debugSettings",
-		position = 2
+		position = 3
 	)
 	default boolean showPlayerLocationSection() { return true; }
 
@@ -1365,7 +1374,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Show Escape Crystal Section",
 		description = "Display escape crystal status information in the testing overlay",
 		section = "debugSettings",
-		position = 3
+		position = 4
 	)
 	default boolean showEscapeCrystalSection() { return true; }
 
@@ -1374,7 +1383,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Show Account Info Section",
 		description = "Display account information in the testing overlay",
 		section = "debugSettings",
-		position = 4
+		position = 5
 	)
 	default boolean showAccountInfoSection() { return true; }
 
@@ -1383,7 +1392,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Show Possible Entrances Section",
 		description = "Display possible entrances information in the testing overlay",
 		section = "debugSettings",
-		position = 5
+		position = 6
 	)
 	default boolean showPossibleEntrancesSection() { return true; }
 
@@ -1392,7 +1401,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Show Valid Entrances Section",
 		description = "Display valid entrances information in the testing overlay",
 		section = "debugSettings",
-		position = 6
+		position = 7
 	)
 	default boolean showValidEntrancesSection() { return true; }
 
@@ -1401,7 +1410,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Show Special Region Section",
 		description = "Display special region status information in the testing overlay",
 		section = "debugSettings",
-		position = 7
+		position = 8
 	)
 	default boolean showSpecialRegionSection() { return true; }
 
@@ -1410,7 +1419,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Show Notification Section",
 		description = "Display notification status information in the testing overlay",
 		section = "debugSettings",
-		position = 8
+		position = 9
 	)
 	default boolean showNotificationSection() { return true; }
 
@@ -1419,7 +1428,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Testing Account Type Override",
 		description = "Override the detected account type for testing purposes. Set to 'Default' to use the actual account type.",
 		section = "debugSettings",
-		position = 9
+		position = 10
 	)
 	default TestingAccountType testingAccountTypeOverride() { return TestingAccountType.DEFAULT; }
 
@@ -1428,7 +1437,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Ticks Since Login Override",
 		description = "Override the ticks since login for testing logout bug warnings. Set to -1 to use actual value.",
 		section = "debugSettings",
-		position = 10
+		position = 11
 	)
 	default int ticksSinceLoginOverride() { return -1; }
 
@@ -1437,7 +1446,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Objects",
 		description = "Comma or whitespace-separated entrance object IDs to test while Enable Testing Mode is on. Uses the normal entrance overlay and crystal reminder settings. Leave blank to disable.",
 		section = "debugSettings",
-		position = 11
+		position = 12
 	)
 	default String debugEntranceObjects() { return ""; }
 
@@ -1446,7 +1455,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "NPCs",
 		description = "Comma or whitespace-separated entrance NPC IDs to test while Enable Testing Mode is on. Uses the normal entrance overlay and crystal reminder settings. Leave blank to disable.",
 		section = "debugSettings",
-		position = 12
+		position = 13
 	)
 	default String debugEntranceNpcs() { return ""; }
 
@@ -1455,7 +1464,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Teleport NPC on Any Teleport",
 		description = "While Enable Testing Mode and Enable Teleport NPC are on, show the NPC during any standard teleport animation (714), without consuming an escape crystal.",
 		section = "debugSettings",
-		position = 13
+		position = 14
 	)
 	default boolean debugTeleportNpcOnAnyTeleport() { return false; }
 

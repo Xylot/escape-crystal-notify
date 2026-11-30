@@ -30,7 +30,8 @@ All under `com.escapecrystalnotify`.
 | `safeguard` | Leviathan and Doom logout safeguards and six-hour warnings. `SafeguardBoss` holds each boss's settings, lobby checks and notice wording; the monitor, panel, entrance highlight and menu code are shared |
 | `notification` | When to send the missing, inactive, time-remaining and left-click notifications |
 | `menu` | All menu changes: entrance warnings, blocked logout, "Set crystal maximum" and the fix confirmation |
-| `debug` | The developer-mode overlay (`DebugOverlay`) and debug switch |
+| `debug` | The developer-mode debug switch and `DebugReport`, which reads every monitor into sections that both the overlay (`DebugOverlay`) and the debug panel draw, plus `DebugChangeLog`, which records what changed between ticks |
+| `debug.panel` | The developer-mode side panel and its toolbar button (`DebugPanelController`): every overlay section and the panel-only ones, searchable and collapsible, with a change log and a copy-to-clipboard report |
 | `util` | Tick and second conversion, ID parsing, scene bounds, centred panel text (`PanelText`), and `RealMap`, which converts entrance locations inside instances back to the real map |
 
 Dependencies point one way. `account` sits at the bottom. `location` reads `account`, and `entrance` reads `location`. `entrance.thresholds` reads `entrance` and the crystal. `safeguard`, `notification` and `menu` read the monitors below them. Overlays read monitors and never the plugin, except for passing it to RuneLite's `Overlay(Plugin)` constructor.
@@ -47,7 +48,8 @@ The plugin's `onGameTick` updates monitors in this order. Later steps read state
 6. The 3D crystal's state.
 7. `NotificationMonitor`: decides what to notify.
 8. The info box.
-9. Notifications are sent.
+9. The debug panel takes its snapshot, so notifications about to be sent still show as pending.
+10. Notifications are sent.
 
 Spawn, despawn, item container, menu, settings, profile and game state events go through the plugin too, so their order is visible in one place. No monitor subscribes to RuneLite's event bus itself. For example, a spawned NPC goes to `EntranceMonitor` first and then to `SafeguardMonitor`, and every settings change reaches `CrystalMonitor` before the plugin ignores other plugins' groups, because the crystal watches Menu Entry Swapper's left-click setting.
 

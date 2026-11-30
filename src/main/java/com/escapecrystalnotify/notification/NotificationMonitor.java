@@ -21,7 +21,7 @@ import net.runelite.client.Notifier;
 public class NotificationMonitor
 {
 	/** Treated as "no combat yet": longer than any grace period. */
-	private static final int NO_COMBAT_SECONDS = 100000;
+	public static final int NO_COMBAT_SECONDS = 100000;
 
 	@Inject
 	private Client client;
@@ -36,9 +36,13 @@ public class NotificationMonitor
 	@Inject
 	private CrystalMonitor crystal;
 
+	@Getter
 	private boolean notifyMissing = false;
+	@Getter
 	private boolean notifyInactive = false;
+	@Getter
 	private boolean notifyTimeRemainingThreshold = false;
+	@Getter
 	private boolean notifyNonLeftClickTeleport = false;
 	private String notifyTimeRemainingThresholdMessage;
 	@Getter
@@ -125,7 +129,7 @@ public class NotificationMonitor
 
 	public void sendRequestedNotifications()
 	{
-		if (config.requireCombatForNotifications() && getTimeSinceLastCombat() > config.combatGracePeriodSeconds())
+		if (config.requireCombatForNotifications() && getSecondsSinceLastCombat() > config.combatGracePeriodSeconds())
 		{
 			return;
 		}
@@ -153,7 +157,8 @@ public class NotificationMonitor
 		}
 	}
 
-	private int getTimeSinceLastCombat()
+	/** Seconds since the player was last in combat, or {@link #NO_COMBAT_SECONDS} when not yet this session. */
+	public int getSecondsSinceLastCombat()
 	{
 		if (this.lastCombatTime == null)
 		{
