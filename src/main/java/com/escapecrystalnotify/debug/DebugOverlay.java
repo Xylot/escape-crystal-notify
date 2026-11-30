@@ -43,7 +43,7 @@ public class DebugOverlay extends OverlayPanel
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{
-		if (!debugMode.isEnabled()) return null;
+		if (!debugMode.isEnabled() || !config.showDebugOverlay()) return null;
 
 		panelComponent.getChildren().clear();
 		// Only the width matters; the panel works out its own height.
