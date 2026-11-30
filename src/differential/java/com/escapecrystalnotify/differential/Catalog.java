@@ -1,0 +1,284 @@
+package com.escapecrystalnotify.differential;
+
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+
+/**
+ * The regions, chunks and entrances a version's region table lists, read by reflection so the same code reads
+ * both the old enum and the new one. The sweeps sample the union of both versions' catalogs, so an entry that
+ * only one version has is still visited by both.
+ */
+public final class Catalog
+{
+	/** One entrance: its IDs, what kind of thing it is, and where it can be. */
+	public static final class Entrance implements Comparable<Entrance>
+	{
+		final String owner;
+		final List<Integer> ids;
+		/** GAME_OBJECT, NPC or ANY. */
+		final String type;
+		final Set<Integer> chunks = new TreeSet<>();
+		final Set<Integer> regions = new TreeSet<>();
+		/** The floor the entrance is on, or -1 for any. */
+		int plane = -1;
+
+		Entrance(String owner, List<Integer> ids, String type)
+		{
+			this.owner = owner;
+			this.ids = ids;
+			this.type = type;
+		}
+
+		String key()
+		{
+			return type + " " + ids;
+		}
+
+		@Override
+		public int compareTo(Entrance other)
+		{
+			return key().compareTo(other.key());
+		}
+	}
+
+	final Set<Integer> regions = new TreeSet<>();
+	final Set<Integer> chunks = new TreeSet<>();
+	final Map<Integer, Set<Integer>> planes = new TreeMap<>();
+	final Map<String, Entrance> entrances = new TreeMap<>();
+
+	public static Catalog of(PluginVersion version)
+	{
+		Catalog catalog = new Catalog();
+		Class<?> table = version.loadAny("com.escapecrystalnotify.location.regions.RegionDefinition",
+			"com.escapecrystalnotify.EscapeCrystalNotifyRegion");
+		if (table == null) throw new IllegalStateException(version + " has no region table");
+		for (Object region : table.getEnumConstants())
+		{
+			catalog.regions.addAll(intsNamed(region, "regionid"));
+			catalog.chunks.addAll(intsNamed(region, "chunk"));
+			Object entrance = Snapshots.call(region, "getRegionEntrance");
+			if (entrance == null) continue;
+			List<Integer> ids = new ArrayList<>(intsNamed(entrance, "entranceids"));
+			if (ids.isEmpty()) continue;
+			Object type = Snapshots.call(entrance, "getObjectType");
+			String typeName = type == null ? "GAME_OBJECT" : ((Enum<?>) type).name();
+			if (typeName.contains("NPC")) typeName = "NPC";
+			else if (!typeName.equals("ANY")) typeName = "GAME_OBJECT";
+			Entrance spec = catalog.entrances.computeIfAbsent(typeName + " " + ids,
+				k -> new Entrance(String.valueOf(Snapshots.call(region, "getRegionName")), ids, k.substring(0, k.indexOf(' '))));
+			spec.chunks.addAll(intsNamed(entrance, "chunk"));
+			spec.regions.addAll(intsNamed(entrance, "regionid"));
+			spec.regions.addAll(intsNamed(region, "regionid"));
+			catalog.chunks.addAll(spec.chunks);
+			catalog.regions.addAll(spec.regions);
+			Object plane = Snapshots.call(entrance, "getPlaneLevel");
+			if (plane instanceof Enum) spec.plane = floor(((Enum<?>) plane).name());
+		}
+		Class<?> planeSource = version.loadAny("com.escapecrystalnotify.location.regions.RegionDefinition",
+			"com.escapecrystalnotify.EscapeCrystalNotifyRegionPlaneRequirements");
+		Object planeMap = staticCall(planeSource, "getRegionPlaneMap");
+		if (planeMap instanceof Map)
+		{
+			for (Map.Entry<?, ?> entry : ((Map<?, ?>) planeMap).entrySet())
+			{
+				catalog.planes.computeIfAbsent((Integer) entry.getKey(), k -> new TreeSet<>()).add((Integer) entry.getValue());
+			}
+		}
+		return catalog;
+	}
+
+	public static Catalog union(Catalog... catalogs)
+	{
+		Catalog union = new Catalog();
+		for (Catalog catalog : catalogs)
+		{
+			if (catalog == null) continue;
+			union.regions.addAll(catalog.regions);
+			union.chunks.addAll(catalog.chunks);
+			catalog.planes.forEach((region, planes) -> union.planes.computeIfAbsent(region, k -> new TreeSet<>()).addAll(planes));
+			for (Entrance entrance : catalog.entrances.values())
+			{
+				Entrance merged = union.entrances.computeIfAbsent(entrance.key(), k -> new Entrance(entrance.owner, entrance.ids, entrance.type));
+				merged.chunks.addAll(entrance.chunks);
+				merged.regions.addAll(entrance.regions);
+				if (merged.plane < 0) merged.plane = entrance.plane;
+			}
+		}
+		return union;
+	}
+
+	/** EntrancePlane names to floors: ANY is -1, then ground, second, third and fourth floor. */
+	private static int floor(String name)
+	{
+		if (name.contains("GROUND") || name.contains("FIRST")) return 0;
+		if (name.contains("SECOND")) return 1;
+		if (name.contains("THIRD")) return 2;
+		if (name.contains("FOURTH")) return 3;
+		return -1;
+	}
+
+	/** Every int in fields whose lowercased name contains the word: int arrays, int lists, and maps of them. */
+	private static Set<Integer> intsNamed(Object owner, String word)
+	{
+		Set<Integer> found = new TreeSet<>();
+		for (Class<?> c = owner.getClass(); c != null && c != Object.class && c != Enum.class; c = c.getSuperclass())
+		{
+			for (Field field : c.getDeclaredFields())
+			{
+				if (Modifier.isStatic(field.getModifiers())) continue;
+				String name = field.getName().toLowerCase();
+				if (!name.contains(word)) continue;
+				// Plane rules list regions too, but they are not where an encounter is.
+				if (name.contains("plane")) continue;
+				field.setAccessible(true);
+				try
+				{
+					collect(field.get(owner), found);
+				}
+				catch (IllegalAccessException e)
+				{
+					throw new IllegalStateException(e);
+				}
+			}
+		}
+		return found;
+	}
+
+	private static void collect(Object value, Set<Integer> into)
+	{
+		if (value instanceof int[]) for (int i : (int[]) value) into.add(i);
+		else if (value instanceof Integer) into.add((Integer) value);
+		else if (value instanceof Collection) for (Object item : (Collection<?>) value) collect(item, into);
+		else if (value instanceof Map)
+		{
+			for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet())
+			{
+				collect(entry.getValue(), into);
+			}
+		}
+	}
+
+	private static Object staticCall(Class<?> type, String name)
+	{
+		if (type == null) return null;
+		try
+		{
+			Method method = type.getDeclaredMethod(name);
+			method.setAccessible(true);
+			return method.invoke(null);
+		}
+		catch (ReflectiveOperationException e)
+		{
+			return null;
+		}
+	}
+
+	// ---- Saving the sample space with golden traces ----
+
+	void write(Path file) throws IOException
+	{
+		List<String> lines = new ArrayList<>();
+		lines.add("regions " + join(regions));
+		lines.add("chunks " + join(chunks));
+		planes.forEach((region, floors) -> lines.add("plane " + region + " " + join(floors)));
+		for (Entrance entrance : entrances.values())
+		{
+			lines.add("entrance " + entrance.type + " | " + join(entrance.ids) + " | " + join(entrance.chunks) + " | "
+				+ join(entrance.regions) + " | " + entrance.plane + " | " + entrance.owner);
+		}
+		Files.createDirectories(file.getParent());
+		Files.write(file, lines, StandardCharsets.UTF_8);
+	}
+
+	static Catalog read(Path file) throws IOException
+	{
+		Catalog catalog = new Catalog();
+		for (String line : Files.readAllLines(file, StandardCharsets.UTF_8))
+		{
+			if (line.startsWith("regions ")) catalog.regions.addAll(ints(line.substring(8)));
+			else if (line.startsWith("chunks ")) catalog.chunks.addAll(ints(line.substring(7)));
+			else if (line.startsWith("plane "))
+			{
+				String[] parts = line.split(" ", 3);
+				catalog.planes.put(Integer.parseInt(parts[1]), new TreeSet<>(ints(parts[2])));
+			}
+			else if (line.startsWith("entrance "))
+			{
+				String[] parts = line.substring(9).split(" \\| ", -1);
+				Entrance entrance = new Entrance(parts[5], ints(parts[1]), parts[0]);
+				entrance.chunks.addAll(ints(parts[2]));
+				entrance.regions.addAll(ints(parts[3]));
+				entrance.plane = Integer.parseInt(parts[4]);
+				catalog.entrances.put(entrance.key(), entrance);
+			}
+		}
+		return catalog;
+	}
+
+	private static String join(Collection<Integer> values)
+	{
+		return values.stream().map(String::valueOf).collect(Collectors.joining(","));
+	}
+
+	private static List<Integer> ints(String text)
+	{
+		if (text.trim().isEmpty()) return new ArrayList<>();
+		return Arrays.stream(text.trim().split(",")).map(String::trim).map(Integer::valueOf).collect(Collectors.toList());
+	}
+
+	// ---- Coordinates ----
+
+	static int[] regionCentre(int regionId)
+	{
+		return new int[]{(regionId >> 8) * 64 + 32, (regionId & 0xFF) * 64 + 32};
+	}
+
+	static int[] chunkCentre(int chunkId)
+	{
+		return new int[]{(chunkId >> 11) * 8 + 4, (chunkId & 0x7FF) * 8 + 4};
+	}
+
+	static int regionOf(int x, int y)
+	{
+		return ((x >> 6) << 8) | (y >> 6);
+	}
+
+	/** Regions nothing in the catalog lists, for checking that nothing fires there. */
+	List<Integer> unlistedRegions(int count, long seed)
+	{
+		java.util.Random random = new java.util.Random(seed);
+		List<Integer> unlisted = new ArrayList<>();
+		while (unlisted.size() < count)
+		{
+			int regionX = 20 + random.nextInt(40);
+			int regionY = 40 + random.nextInt(120);
+			int region = (regionX << 8) | regionY;
+			if (!regions.contains(region) && !unlisted.contains(region)) unlisted.add(region);
+		}
+		return unlisted;
+	}
+
+	Map<String, Integer> summary()
+	{
+		Map<String, Integer> summary = new LinkedHashMap<>();
+		summary.put("regions", regions.size());
+		summary.put("chunks", chunks.size());
+		summary.put("entrances", entrances.size());
+		return summary;
+	}
+}

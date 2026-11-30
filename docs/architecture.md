@@ -58,3 +58,5 @@ Every monitor and every class that more than one part injects is a `@Singleton`.
 ## Tests
 
 `PluginTestSupport` wires a plain `new EscapeCrystalNotifyPlugin()` with real monitors. Tests can then call the plugin's event handlers and read or set any monitor field by name.
+
+The differential suite in `src/differential` plays the same scenarios through `master` (or saved golden traces) and this working tree and compares everything each version knows and does. See [differential-tests.md](differential-tests.md).

@@ -1,0 +1,413 @@
+package com.escapecrystalnotify.differential;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.runelite.api.DecorativeObject;
+import net.runelite.api.GameObject;
+import net.runelite.api.GameState;
+import net.runelite.api.GroundObject;
+import net.runelite.api.MenuEntry;
+import net.runelite.api.NPC;
+import net.runelite.api.WallObject;
+import net.runelite.api.coords.WorldPoint;
+import net.runelite.api.events.AnimationChanged;
+import net.runelite.api.events.BeforeRender;
+import net.runelite.api.events.ClientTick;
+import net.runelite.api.events.DecorativeObjectDespawned;
+import net.runelite.api.events.DecorativeObjectSpawned;
+import net.runelite.api.events.GameObjectDespawned;
+import net.runelite.api.events.GameObjectSpawned;
+import net.runelite.api.events.GameStateChanged;
+import net.runelite.api.events.GameTick;
+import net.runelite.api.events.GroundObjectDespawned;
+import net.runelite.api.events.GroundObjectSpawned;
+import net.runelite.api.events.ItemContainerChanged;
+import net.runelite.api.events.MenuOpened;
+import net.runelite.api.events.NpcChanged;
+import net.runelite.api.events.NpcDespawned;
+import net.runelite.api.events.NpcSpawned;
+import net.runelite.api.events.PostMenuSort;
+import net.runelite.api.events.VarbitChanged;
+import net.runelite.api.events.WallObjectDespawned;
+import net.runelite.api.events.WallObjectSpawned;
+import net.runelite.api.gameval.InventoryID;
+import net.runelite.client.events.ConfigChanged;
+import net.runelite.client.events.ProfileChanged;
+
+/**
+ * What a scenario step can do. Each method changes the fake game and sends the events the real client would
+ * send for that change, in the order it sends them.
+ */
+public final class Driver
+{
+	final Session session;
+	final FakeGame game;
+	/** Whether the player gave input since the last tick; idle time grows only when they did not. */
+	private boolean inputThisTick;
+
+	Driver(Session session)
+	{
+		this.session = session;
+		this.game = session.game;
+	}
+
+	// ---- Time ----
+
+	/** One game tick: 30 client cycles pass, idle time grows unless the player gave input, then GameTick. */
+	public void tick()
+	{
+		game.advanceTick();
+		if (inputThisTick) game.setIdleTicks(0, 0);
+		else game.addIdleTicks(30);
+		inputThisTick = false;
+		session.post(new GameTick());
+		session.flush();
+	}
+
+	public void clientTick()
+	{
+		game.advanceClientTick();
+		session.post(new ClientTick());
+		session.post(new BeforeRender());
+		session.flush();
+	}
+
+	/** The player moves the mouse or presses a key before the next tick. */
+	public void input()
+	{
+		inputThisTick = true;
+		game.setIdleTicks(0, 0);
+	}
+
+	public void pressKey(int keyCode)
+	{
+		session.pressKey(keyCode);
+	}
+
+	public void releaseKey(int keyCode)
+	{
+		session.releaseKey(keyCode);
+	}
+
+	// ---- Where the player is ----
+
+	/** Teleports or walks into a new area: the scene loads, so every spawned object is gone. */
+	public void arrive(WorldPoint point)
+	{
+		gameState(GameState.LOADING);
+		for (FakeGame.Entity entity : game.entities()) game.remove(entity);
+		session.named.clear();
+		game.movePlayer(point);
+		game.recentre();
+		gameState(GameState.LOGGED_IN);
+	}
+
+	/** Moves within the loaded scene; nothing reloads. */
+	public void walk(WorldPoint point)
+	{
+		game.walkPlayer(point);
+	}
+
+	/** Enters or leaves an instance; this reloads the scene. */
+	public void instance(boolean instanced, int rotation, WorldPoint point)
+	{
+		gameState(GameState.LOADING);
+		for (FakeGame.Entity entity : game.entities()) game.remove(entity);
+		session.named.clear();
+		game.movePlayer(point);
+		game.setInstance(instanced, rotation);
+		gameState(GameState.LOGGED_IN);
+	}
+
+	public void playerPresent(boolean present)
+	{
+		game.setPlayerPresent(present);
+	}
+
+	// ---- Game state ----
+
+	public void gameState(GameState state)
+	{
+		game.setGameState(state);
+		GameStateChanged event = new GameStateChanged();
+		event.setGameState(state);
+		session.post(event);
+		session.flush();
+	}
+
+	public void login()
+	{
+		gameState(GameState.LOGGING_IN);
+		gameState(GameState.LOADING);
+		gameState(GameState.LOGGED_IN);
+	}
+
+	public void logout()
+	{
+		gameState(GameState.LOGIN_SCREEN);
+	}
+
+	public void hop()
+	{
+		gameState(GameState.HOPPING);
+		gameState(GameState.LOADING);
+		gameState(GameState.LOGGED_IN);
+	}
+
+	public void varbit(int id, int value)
+	{
+		game.setVarbit(id, value);
+		VarbitChanged event = new VarbitChanged();
+		event.setVarbitId(id);
+		event.setValue(value);
+		session.post(event);
+	}
+
+	public void account(Scenario.Account account)
+	{
+		Scenario.applyAccount(game, account);
+		varbit(net.runelite.api.Varbits.ACCOUNT_TYPE, account.varbit);
+	}
+
+	public void worldTypes(java.util.Set<net.runelite.api.WorldType> types)
+	{
+		game.setWorldTypes(types);
+	}
+
+	public void questState(int questId, int state)
+	{
+		game.setQuestState(questId, state);
+	}
+
+	// ---- Items ----
+
+	public void inventory(int... itemIds)
+	{
+		game.setContainer(InventoryID.INV, itemIds);
+		session.post(new ItemContainerChanged(InventoryID.INV, game.container(InventoryID.INV)));
+	}
+
+	public void equipment(int... itemIds)
+	{
+		game.setContainer(InventoryID.WORN, itemIds);
+		session.post(new ItemContainerChanged(InventoryID.WORN, game.container(InventoryID.WORN)));
+	}
+
+	/** Sets the crystal's three varbits: whether its inactivity teleport is on, its delay and the ring of life. */
+	public void crystalSettings(boolean active, int delayTicks, boolean ringOfLife)
+	{
+		varbit(net.runelite.api.gameval.VarbitID.TELEPORT_CRYSTAL_AFK_MODE, active ? 1 : 0);
+		varbit(net.runelite.api.gameval.VarbitID.TELEPORT_CRYSTAL_AFK_DELAY, delayTicks);
+		varbit(net.runelite.api.gameval.VarbitID.TELEPORT_CRYSTAL_ROL, ringOfLife ? 1 : 0);
+	}
+
+	// ---- Settings ----
+
+	public void setting(String group, String key, String value)
+	{
+		String old = session.settings.get(group, key);
+		session.settings.put(group, key, value);
+		ConfigChanged event = new ConfigChanged();
+		event.setGroup(group);
+		event.setKey(key);
+		event.setOldValue(old);
+		event.setNewValue(value);
+		session.post(event);
+		session.flush();
+	}
+
+	public void profileChanged()
+	{
+		session.post(new ProfileChanged());
+		session.flush();
+	}
+
+	// ---- Objects and NPCs ----
+
+	public FakeGame.Entity spawn(String name, FakeGame.Kind kind, int id, WorldPoint point, int view)
+	{
+		FakeGame.Entity entity = game.spawn(kind, id, point, view);
+		session.named.put(name, entity);
+		session.post(spawnedEvent(entity));
+		session.flush();
+		return entity;
+	}
+
+	public void despawn(String name)
+	{
+		FakeGame.Entity entity = session.named.remove(name);
+		if (entity == null) throw new IllegalArgumentException("Nothing called " + name + " is spawned");
+		game.remove(entity);
+		session.post(despawnedEvent(entity));
+		session.flush();
+	}
+
+	/** The NPC transforms: same NPC, new ID. */
+	public void changeNpc(String name, int newId)
+	{
+		FakeGame.Entity entity = session.named.get(name);
+		entity.id = newId;
+		session.post(new NpcChanged((NPC) entity.proxy, null));
+		session.flush();
+	}
+
+	/** Changes an object's ID without an event, as when the game despawns it under a different ID. */
+	public void setEntityId(String name, int id)
+	{
+		session.named.get(name).id = id;
+	}
+
+	/** The object or NPC moves without despawning. */
+	public void moveEntity(String name, WorldPoint point)
+	{
+		session.named.get(name).real = point;
+	}
+
+	private static Object spawnedEvent(FakeGame.Entity entity)
+	{
+		switch (entity.kind)
+		{
+			case GAME_OBJECT:
+			{
+				GameObjectSpawned event = new GameObjectSpawned();
+				event.setGameObject((GameObject) entity.proxy);
+				return event;
+			}
+			case WALL_OBJECT:
+			{
+				WallObjectSpawned event = new WallObjectSpawned();
+				event.setWallObject((WallObject) entity.proxy);
+				return event;
+			}
+			case DECORATIVE_OBJECT:
+			{
+				DecorativeObjectSpawned event = new DecorativeObjectSpawned();
+				event.setDecorativeObject((DecorativeObject) entity.proxy);
+				return event;
+			}
+			case GROUND_OBJECT:
+			{
+				GroundObjectSpawned event = new GroundObjectSpawned();
+				event.setGroundObject((GroundObject) entity.proxy);
+				return event;
+			}
+			default:
+				return new NpcSpawned((NPC) entity.proxy);
+		}
+	}
+
+	private static Object despawnedEvent(FakeGame.Entity entity)
+	{
+		switch (entity.kind)
+		{
+			case GAME_OBJECT:
+			{
+				GameObjectDespawned event = new GameObjectDespawned();
+				event.setGameObject((GameObject) entity.proxy);
+				return event;
+			}
+			case WALL_OBJECT:
+			{
+				WallObjectDespawned event = new WallObjectDespawned();
+				event.setWallObject((WallObject) entity.proxy);
+				return event;
+			}
+			case DECORATIVE_OBJECT:
+			{
+				DecorativeObjectDespawned event = new DecorativeObjectDespawned();
+				event.setDecorativeObject((DecorativeObject) entity.proxy);
+				return event;
+			}
+			case GROUND_OBJECT:
+			{
+				GroundObjectDespawned event = new GroundObjectDespawned();
+				event.setGroundObject((GroundObject) entity.proxy);
+				return event;
+			}
+			default:
+				return new NpcDespawned((NPC) entity.proxy);
+		}
+	}
+
+	// ---- Menus and the player ----
+
+	/** RuneLite sorts the menu every frame while it is closed; the last entry is the left-click one. */
+	public void hover(Scenario.MenuSpec... entries)
+	{
+		game.setMenu(build(entries));
+		session.post(new PostMenuSort());
+		session.flush();
+	}
+
+	public void rightClick(Scenario.MenuSpec... entries)
+	{
+		List<MenuEntry> menu = build(entries);
+		game.setMenu(menu);
+		MenuOpened event = new MenuOpened();
+		event.setMenuEntries(menu.toArray(new MenuEntry[0]));
+		session.post(event);
+		session.flush();
+	}
+
+	/** Clicks the menu entry with this option, running the click handler the plugin gave it, if any. */
+	public void click(String option)
+	{
+		for (MenuEntry entry : game.menu())
+		{
+			if (!option.equals(entry.getOption())) continue;
+			Object handler = game.onClick(entry);
+			if (handler instanceof java.util.function.Consumer)
+			{
+				@SuppressWarnings("unchecked")
+				java.util.function.Consumer<MenuEntry> consumer = (java.util.function.Consumer<MenuEntry>) handler;
+				session.run("menuClick", () -> consumer.accept(entry));
+				session.flush();
+			}
+			return;
+		}
+	}
+
+	/** Switches RuneLite to another settings profile, as the profile panel does. */
+	public void switchProfile(String name)
+	{
+		session.switchProfile(name);
+		profileChanged();
+	}
+
+	/** Types into the chatbox input the plugin opened most recently and presses enter. */
+	public void submitChatbox(String text)
+	{
+		session.submitChatbox(text);
+	}
+
+	public void animation(int animationId)
+	{
+		game.setAnimation(animationId);
+		AnimationChanged event = new AnimationChanged();
+		event.setActor(game.player());
+		session.post(event);
+		session.flush();
+	}
+
+	public void healthBar(boolean showing)
+	{
+		game.setHealthScale(showing ? 30 : -1);
+	}
+
+	public void shutDown()
+	{
+		session.shutDown();
+	}
+
+	public void startUp()
+	{
+		session.startUp();
+	}
+
+	private List<MenuEntry> build(Scenario.MenuSpec... entries)
+	{
+		List<MenuEntry> menu = new ArrayList<>();
+		for (Scenario.MenuSpec spec : entries) menu.add(spec.build(this));
+		return menu;
+	}
+}

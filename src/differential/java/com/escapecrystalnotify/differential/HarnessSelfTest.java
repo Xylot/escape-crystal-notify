@@ -1,0 +1,146 @@
+package com.escapecrystalnotify.differential;
+
+import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.runelite.api.gameval.InventoryID;
+import net.runelite.api.gameval.ItemID;
+import org.junit.Assume;
+import org.junit.Test;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+/** Checks the harness itself, so a quiet differential run means the versions agree, not that nothing was seen. */
+public class HarnessSelfTest
+{
+	private static Scenario sample()
+	{
+		return Scenarios.enterBossRegion(Scenario.Account.HARDCORE, Scenarios.Crystal.MISSING);
+	}
+
+	/** Every probe must find its value in each version, or a rename has hidden a key from the comparison. */
+	@Test
+	public void everyProbeResolvesInEveryVersion() throws Exception
+	{
+		List<String> problems = new ArrayList<>();
+		for (PluginVersion version : versions())
+		{
+			Trace trace = Runner.run(version, sample());
+			for (Map.Entry<String, String> value : trace.records.get(0).values.entrySet())
+			{
+				if (Snapshots.UNRESOLVED.equals(value.getValue())) problems.add(version + ": " + value.getKey());
+			}
+		}
+		assertTrue("Probes that resolve to nothing; add the new name to Snapshots.PROBES: " + problems, problems.isEmpty());
+	}
+
+	@Test
+	public void aVersionMatchesItself() throws Exception
+	{
+		for (PluginVersion version : versions())
+		{
+			List<Differ.Difference> differences = Differ.compare(Runner.run(version, sample()), Runner.run(version, sample()));
+			assertTrue(version + " differs from itself: " + describe(differences), differences.isEmpty());
+		}
+	}
+
+	/** A deliberate change to the candidate must show up as differences in what the plugin knows and does. */
+	@Test
+	public void aDeliberateChangeIsCaught() throws Exception
+	{
+		Scenario normal = sample();
+		Scenario broken = sample();
+		broken.mutation = session ->
+		{
+			for (Object owner : new Snapshots(session).graph()) setIfPresent(owner, "targetRegionIds", Set.of());
+		};
+		List<Differ.Difference> differences = Differ.compare(Runner.run(Suite.CANDIDATE, normal), Runner.run(Suite.CANDIDATE, broken));
+		assertTrue("Clearing the target regions changed nothing", differences.stream().anyMatch(d -> d.key.equals("location.atNotifyRegion")));
+		assertTrue("Clearing the target regions sent no different notifications", differences.stream().anyMatch(d -> d.key.equals("out")));
+	}
+
+	@Test
+	public void scenarioAnchorsAreWhereTheTablesSay()
+	{
+		assertFalse("The neutral spot must be in no region table", Suite.CATALOG.regions.contains(
+			Catalog.regionOf(Sweeps.NEUTRAL.getX(), Sweeps.NEUTRAL.getY())));
+		assertTrue("The boss region used by the scenarios must be listed", Suite.CATALOG.regions.contains(
+			Catalog.regionOf(Scenarios.BOSS[0], Scenarios.BOSS[1])));
+	}
+
+	@Test
+	public void goldenTracesRoundTrip() throws Exception
+	{
+		Trace trace = Runner.run(Suite.CANDIDATE, sample());
+		Path dir = Files.createTempDirectory("golden");
+		for (String name : new String[]{"plain.trace", "zipped.trace.gz"})
+		{
+			trace.write(dir.resolve(name));
+			Trace read = Trace.read(dir.resolve(name));
+			assertEquals(name, List.of(), describe(Differ.compare(trace, read)));
+			assertEquals(trace.records.size(), read.records.size());
+		}
+	}
+
+	/** Instances: a point inside one must come back to the same real tile for every rotation. */
+	@Test
+	public void instanceCoordinatesRoundTrip()
+	{
+		for (int rotation = 0; rotation < 4; rotation++)
+		{
+			FakeGame game = new FakeGame();
+			game.movePlayer(new net.runelite.api.coords.WorldPoint(3205, 3210, 1));
+			game.setInstance(true, rotation);
+			game.setContainer(InventoryID.INV, ItemID.TOB_TELEPORT);
+			for (int dx = -10; dx <= 10; dx += 3)
+			{
+				net.runelite.api.coords.WorldPoint real = new net.runelite.api.coords.WorldPoint(3205 + dx, 3210 - dx, 1);
+				net.runelite.api.coords.WorldPoint back = net.runelite.api.coords.WorldPoint.fromLocalInstance(game.client(), game.local(real, FakeGame.TOP_VIEW));
+				assertEquals("rotation " + rotation, real, back);
+			}
+		}
+	}
+
+	private static List<PluginVersion> versions()
+	{
+		List<PluginVersion> versions = new ArrayList<>();
+		if (Suite.live()) versions.add(Suite.BASELINE);
+		versions.add(Suite.CANDIDATE);
+		Assume.assumeFalse(versions.isEmpty());
+		return versions;
+	}
+
+	private static List<String> describe(List<Differ.Difference> differences)
+	{
+		List<String> lines = new ArrayList<>();
+		for (Differ.Difference d : differences) lines.add(d.describe());
+		return lines;
+	}
+
+	private static void setIfPresent(Object owner, String name, Object value)
+	{
+		for (Class<?> c = owner.getClass(); c != null && c != Object.class; c = c.getSuperclass())
+		{
+			try
+			{
+				Field field = c.getDeclaredField(name);
+				field.setAccessible(true);
+				field.set(owner, value);
+				return;
+			}
+			catch (NoSuchFieldException ignored)
+			{
+				// Look in the superclass.
+			}
+			catch (IllegalAccessException e)
+			{
+				throw new IllegalStateException(e);
+			}
+		}
+	}
+}

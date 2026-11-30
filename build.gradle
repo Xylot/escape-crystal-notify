@@ -1,5 +1,6 @@
 plugins {
 	id 'java'
+	id 'jacoco'
 }
 
 repositories {
@@ -29,4 +30,129 @@ version = '1.16'
 tasks.withType(JavaCompile) {
 	options.encoding = 'UTF-8'
 	options.release.set(11)
+}
+
+// Differential tests: play the same scenarios through a baseline and this working tree, and fail on any
+// difference not listed in src/differential/resources/expected-differences.txt. The harness never compiles
+// against the plugin; each version loads in its own class loader. None of these tasks are part of `check`.
+// See docs/differential-tests.md.
+//   ./gradlew differentialTest [-PbaselineRef=<ref>]   compare with a git ref built from source (master by default)
+//   ./gradlew recordDifferentialGolden [-PbaselineRef=]  save that ref's traces to src/differential/golden
+//   ./gradlew differentialGoldenTest                    compare with the saved traces; needs no baseline build
+// Add -Ponly=<text> to run only scenarios whose name contains it, -PskipSweeps to leave out the sweeps,
+// and -PstrictPixels to fail on drawing differences too. Coverage: build/reports/jacoco/differential.
+sourceSets {
+	// Sources in src/differential/java and src/differential/resources, by convention.
+	differential
+}
+
+dependencies {
+	differentialImplementation 'junit:junit:4.12'
+	differentialImplementation 'org.mockito:mockito-core:5.11.0'
+	// Same version as the Guice RuneLite ships, for BoundFieldModule.
+	differentialImplementation 'com.google.inject.extensions:guice-testlib:4.1.0'
+	differentialImplementation group: 'net.runelite', name:'client', version: runeLiteVersion
+}
+
+jacoco {
+	toolVersion = '0.8.12'
+}
+
+def baselineRef = (findProperty('baselineRef') ?: 'master').toString()
+def baselineDir = layout.buildDirectory.dir('differential/baseline')
+def goldenDir = file('src/differential/golden')
+
+tasks.register('exportBaseline', Exec) {
+	description = "Exports src/main from ${baselineRef} for the differential tests."
+	def archive = layout.buildDirectory.file('differential/baseline.zip')
+	outputs.file archive
+	outputs.upToDateWhen { false }
+	doFirst { archive.get().asFile.parentFile.mkdirs() }
+	commandLine 'git', 'archive', '--format=zip', '-o', archive.get().asFile.absolutePath, baselineRef, 'src/main'
+}
+
+tasks.register('extractBaseline', Sync) {
+	dependsOn 'exportBaseline'
+	from { zipTree(layout.buildDirectory.file('differential/baseline.zip')) }
+	into baselineDir.map { it.dir('source') }
+}
+
+tasks.register('compileBaseline', JavaCompile) {
+	description = "Compiles the plugin as it is at ${baselineRef}."
+	dependsOn 'extractBaseline'
+	source = baselineDir.map { it.dir('source/src/main/java') }
+	classpath = configurations.compileClasspath
+	options.annotationProcessorPath = configurations.annotationProcessor
+	destinationDirectory = baselineDir.map { it.dir('classes') }
+}
+
+def configureDifferential = { Test task, boolean withBaseline ->
+	task.group = 'verification'
+	task.dependsOn 'classes'
+	if (withBaseline) task.dependsOn 'compileBaseline'
+	task.testClassesDirs = sourceSets.differential.output.classesDirs
+	task.classpath = sourceSets.differential.runtimeClasspath
+	if (withBaseline) {
+		task.systemProperty 'differential.baseline.name', baselineRef
+		task.systemProperty 'differential.baseline.path',
+			[baselineDir.get().dir('classes').asFile, baselineDir.get().dir('source/src/main/resources').asFile].join(File.pathSeparator)
+	}
+	task.systemProperty 'differential.candidate.path',
+		(sourceSets.main.output.classesDirs.files + [sourceSets.main.output.resourcesDir]).join(File.pathSeparator)
+	task.systemProperty 'differential.golden', goldenDir.absolutePath
+	task.systemProperty 'differential.report', layout.buildDirectory.file("reports/differential/${task.name}.md").get().asFile.absolutePath
+	task.systemProperty 'differential.only', (project.findProperty('only') ?: '').toString()
+	task.systemProperty 'differential.skipSweeps', project.hasProperty('skipSweeps').toString()
+	task.systemProperty 'differential.strictPixels', project.hasProperty('strictPixels').toString()
+	task.systemProperty 'java.awt.headless', 'true'
+	task.jvmArgs '-XX:+EnableDynamicAgentLoading'
+	task.maxHeapSize = '2g'
+	task.testLogging {
+		events 'failed'
+		exceptionFormat 'full'
+	}
+	task.outputs.upToDateWhen { false }
+	// Coverage of the working tree only: the baseline loads through its own class loader, which is skipped.
+	task.jacoco {
+		includes = ['com.escapecrystalnotify.*']
+		excludes = ['com.escapecrystalnotify.differential.*']
+		excludeClassLoaders = ['*BaselineLoader']
+	}
+	task.finalizedBy 'differentialCoverage'
+}
+
+tasks.register('differentialTest', Test) {
+	description = "Compares the plugin at ${baselineRef} with this working tree."
+	configureDifferential(it, true)
+}
+
+tasks.register('recordDifferentialGolden', Test) {
+	description = "Compares with ${baselineRef} and saves its traces to src/differential/golden."
+	configureDifferential(it, true)
+	systemProperty 'differential.record', goldenDir.absolutePath
+	// A full recording replaces every trace; one limited with -Ponly or -PskipSweeps only overwrites its own.
+	doFirst {
+		if (!project.hasProperty('only') && !project.hasProperty('skipSweeps')) {
+			delete fileTree(goldenDir) { include '*.trace', '*.trace.gz', 'catalog.txt' }
+		}
+	}
+}
+
+tasks.register('differentialGoldenTest', Test) {
+	description = 'Compares this working tree with the traces saved in src/differential/golden.'
+	configureDifferential(it, false)
+}
+
+tasks.register('differentialCoverage', JacocoReport) {
+	description = 'Reports which of the working tree\'s code the differential scenarios ran.'
+	executionData.from fileTree(layout.buildDirectory.dir('jacoco')) { include 'differentialTest.exec', 'recordDifferentialGolden.exec', 'differentialGoldenTest.exec' }
+	sourceDirectories.from sourceSets.main.allJava.srcDirs
+	classDirectories.from sourceSets.main.output
+	reports {
+		html.required = true
+		xml.required = true
+		html.outputLocation = layout.buildDirectory.dir('reports/jacoco/differential')
+		xml.outputLocation = layout.buildDirectory.file('reports/jacoco/differential.xml')
+	}
+	onlyIf { !executionData.filter { it.exists() }.isEmpty() }
 }
