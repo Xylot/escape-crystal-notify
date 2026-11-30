@@ -88,6 +88,7 @@ public final class Session implements AutoCloseable
 		this.settings = settings;
 		this.developerMode = developerMode;
 		this.configType = version.load(PluginVersion.CONFIG);
+		game.setRecorder(outputs::add);
 		Class<?> pluginType = version.load(PluginVersion.PLUGIN);
 
 		Object config = settings.configProxy(configType);
@@ -195,15 +196,28 @@ public final class Session implements AutoCloseable
 					if (!done[0] && round < 9) clientThreadQueue.addLast(task);
 				}
 			}
-			try
-			{
-				SwingUtilities.invokeAndWait(() -> { });
-			}
-			catch (Exception e)
-			{
-				throw new IllegalStateException(e);
-			}
+			waitForSwing();
 			if (!ran) return;
+		}
+	}
+
+	/**
+	 * Waits until the Swing thread has run everything queued before now. A latch with a time limit is used
+	 * rather than invokeAndWait, which was seen to miss its wake-up with many scenarios running at once; a
+	 * timeout is recorded as an error, so it shows up as a difference instead of hanging the run.
+	 */
+	private void waitForSwing()
+	{
+		java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+		SwingUtilities.invokeLater(done::countDown);
+		try
+		{
+			if (!done.await(30, java.util.concurrent.TimeUnit.SECONDS)) errors.merge("swing", "timed out", (a, b) -> a);
+		}
+		catch (InterruptedException e)
+		{
+			Thread.currentThread().interrupt();
+			throw new IllegalStateException(e);
 		}
 	}
 
@@ -268,7 +282,8 @@ public final class Session implements AutoCloseable
 		{
 			if (frame.getClassName().startsWith("com.escapecrystalnotify.") && !frame.getClassName().contains(".differential."))
 			{
-				where = " at " + frame.getClassName().substring(frame.getClassName().lastIndexOf('.') + 1) + "." + frame.getMethodName();
+				where = " at " + Roles.plainName(frame.getClassName().substring(frame.getClassName().lastIndexOf('.') + 1))
+					+ "." + frame.getMethodName();
 				break;
 			}
 		}
@@ -537,6 +552,8 @@ public final class Session implements AutoCloseable
 		AsyncBufferedImage image = new AsyncBufferedImage(clientThread, 36, 32, BufferedImage.TYPE_INT_ARGB);
 		int colour = 0xFF000000 | ((itemId * 0x9E3779B1) & 0xFFFFFF);
 		for (int x = 4; x < 32; x++) for (int y = 4; y < 28; y++) image.setRGB(x, y, colour);
+		// As if already cached: code waiting for the image to load runs straight away.
+		image.loaded();
 		return image;
 	}
 

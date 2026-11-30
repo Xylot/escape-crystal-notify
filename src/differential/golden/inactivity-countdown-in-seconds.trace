@@ -46,22 +46,24 @@ notify.inTimeRemainingThreshold=false
 notify.thresholdTicks=8
 notify.thresholdMessage=Your escape crystal will teleport you in 5 seconds!
 safeguard.doomFloorCleared=false
-out=overlay+ ActiveCrystalOverlay | overlay+ InactiveCrystalOverlay | overlay+ InventoryOverlay | overlay+ PlayerOutlineOverlay | overlay+ TeleportNpcOverlay | overlay+ SafeguardPanel | overlay+ TeleportDisabledPanel | overlay+ EntranceOverlay | overlay+ SixHourEntranceOverlay | infobox+
+out=overlay+ ActiveCrystalOverlay | overlay+ InactiveCrystalOverlay | overlay+ InventoryOverlay | overlay+ PlayerOutlineOverlay | overlay+ TeleportNpcOverlay | overlay+ SafeguardPanel | overlay+ TeleportDisabledPanel | overlay+ EntranceOverlay | overlay+ SixHourEntranceOverlay | nav+ Escape Crystal Notify | infobox+
+scene.objects=
 menu=
 infobox.text=11s
 infobox.tooltip=Status: ACTIVE (set to 12 seconds / 20 ticks)
 infobox.colour=#FFFFFFFF
 infobox.image=36x32/672/81074201
-navigation=
+navigation=Escape Crystal Notify
 overlays=ActiveCrystalOverlay, EntranceOverlay, InactiveCrystalOverlay, InventoryOverlay, PlayerOutlineOverlay, SafeguardPanel, SixHourEntranceOverlay, TeleportDisabledPanel, TeleportNpcOverlay
+panel.Escape Crystal Notify=<html><div style='width:150px'><b>Maximum crystal settings</b><br>All values are in seconds.</div></html> | Search bosses and raids | Nearby | No supported entrances nearby | Bosses | <html><div style='width:112px'>Abyssal Sire</div></html> | [2] | (Reset) | <html><div style='width:112px'>Alchemical Hydra</div></html> | [2] | (Reset) | <html><div style='width:112px'>Amoxliatl</div></html> | [4] | (Reset) | <html><div style='width:112px'>Araxxor</div></html> | [2] | (Reset) | <html><div style='width:112px'>Artio</div></html> | [2] | (Reset) | <html><div style='width:112px'>Barrows</div></html> | <html><div style='width:112px'>Entrance warning unavailable</div></html> | <html><div style='width:112px'>Brutus</div></html> | [5] | (Reset) | <html><div style='width:112px'>Bryophyta</div></html> | [4] | (Reset) | <html><div style='width:112px'>Calvar'ion</div></html> | [2] | (Reset) | <html><div style='width:112px'>Cerberus</div></html> | [2] | (Reset) | <html><div style='width:112px'>Commander Zilyana</div></html> | [2] | (Reset) | <html><div style='width:112px'>Corporeal Beast</div></html> | [2] | (Reset) | <html><div style='width:112px'>Crazy Archaeologist</div></html> | <html><div style='width:112px'>Entrance warning unavailable</div></html> | <html><div style='width:112px'>Dagannoth Kings</div></html> | [2] | (Reset) | <html><div style='width:112px'>Deranged Archaeologist</div></html> | [2] | (Reset) | <html><div style='width:112px'>Doom of Mokhaiotl</div></html> | [2] | (Reset) | <html><div style='width:112px'>Duke Sucellus</div></html> | [2] | (Reset) | <html><div style='width:112px'>Fortis Colosseum</div></html> | [2] | (Reset) | <html><div style='width:112px'>General Graardor</div></html> | [2] | (Reset) | <html><div style='width:112px'>Giant Mole</div></html> | <html><div style='width:112px'>Entrance warning unavailable</div></html> | <html><div style='width:112px'>Grotesque Guardians</div></html> | [2] | (Reset) | <html><div style='width:112px'>Hespori</div></html> | [4] | (Reset) | <html><div style='width:112px'>K'ril Tsutsaroth</div></html> | [2] | (Reset) | <html><div style='width:112px'>Kalphite Queen</div></html> | [2] | (Reset) | <html><div style='width:112px'>King Black Dragon</div></html> | [2] | (Reset) | <html><div style='width:112px'>Kraken</div></html> | [4] | (Reset) | <html><div style='width:112px'>Kree'arra</div></html> | [2] | (Reset) | <html><div style='width:112px'>Mad Angel</div></html> | [2] | (Reset) | <html><div style='width:112px'>Maggot King</div></html> | [2] | (Reset) | <html><div style='width:112px'>Mysterious Figure</div></html> | <html><div style='width:112px'>Entrance warning unavailable</div></html> | <html><div style='width:112px'>Nex</div></html> | [2] | (Reset) | <html><div style='width:112px'>Nightmare of Ashihama</div></html> | [2] | (Reset) | <html><div style='width:112px'>Obor</div></html> | [4] | (Reset) | <html><div style='width:112px'>Perilous Moons</div></html> | [3] | (Reset) | <html><div style='width:112px'>Phantom Muspah</div></html> | [2] | (Reset) | <html><div style='width:112px'>Prifddinas Rabbit</div></html> | [2] | (Reset) | <html><div style='width:112px'>Royal Titans</div></html> | [3] | (Reset) | <html><div style='width:112px'>Sarachnis</div></html> | [3] | (Reset) | <html><div style='width:112px'>Scurrius</div></html> | [4] | (Reset) | <html><div style='width:112px'>Shellbane Gryphon</div></html> | [3] | (Reset) | <html><div style='width:112px'>Skotizo</div></html> | <html><div style='width:112px'>Entrance warning unavailable</div></html> | <html><div style='width:112px'>Spindel</div></html> | [2] | (Reset) | <html><div style='width:112px'>The Gauntlet</div></html> | [2] | (Reset) | <html><div style='width:112px'>The Hueycoatl</div></html> | [4] | (Reset) | <html><div style='width:112px'>The Inferno</div></html> | [2] | (Reset) | <html><div style='width:112px'>The Leviathan</div></html> | [2] | (Reset) | <html><div style='width:112px'>The Mimic</div></html> | [2] | (Reset) | <html><div style='width:112px'>The Whisperer</div></html> | [2] | (Reset) | <html><div style='width:112px'>Thermonuclear smoke devil</div></html> | [4] | (Reset) | <html><div style='width:112px'>Tzhaar Fight Caves</div></html> | <html><div style='width:112px'>Entrance warning unavailable</div></html> | <html><div style='width:112px'>Vardorvis</div></html> | [2] | (Reset) | <html><div style='width:112px'>Vorkath</div></html> | [2] | (Reset) | <html><div style='width:112px'>Wintertodt</div></html> | [8] | (Reset) | <html><div style='width:112px'>Yama</div></html> | [2] | (Reset) | <html><div style='width:112px'>Zalcano</div></html> | [2] | (Reset) | <html><div style='width:112px'>Zulrah</div></html> | [2] | (Reset) | Raids | <html><div style='width:112px'>Chambers of Xeric</div></html> | [2] | (Reset) | <html><div style='width:112px'>Theatre of Blood</div></html> | [2] | (Reset) | <html><div style='width:112px'>Tombs of Amascut</div></html> | [2] | (Reset)
 render.ActiveCrystalOverlay=nothing
 pixels.ActiveCrystalOverlay=480x360/0/cfe5a001
 render.EntranceOverlay=nothing
 pixels.EntranceOverlay=480x360/0/cfe5a001
 render.InactiveCrystalOverlay=nothing
 pixels.InactiveCrystalOverlay=480x360/0/cfe5a001
-render.InventoryOverlay=threw NullPointerException
-pixels.InventoryOverlay=480x360/0/cfe5a001
+render.InventoryOverlay=1 items
+pixels.InventoryOverlay=480x360/771/dd86f8d6
 render.PlayerOutlineOverlay=nothing
 pixels.PlayerOutlineOverlay=480x360/0/cfe5a001
 render.SafeguardPanel=nothing
@@ -97,6 +99,7 @@ crystal.expectedServerInactivityTicks=3
 crystal.expectedTicksUntilTeleport=17
 infobox.text=10s
 pixels.ActiveCrystalOverlay=480x360/2757/fb713674
+pixels.InventoryOverlay=480x360/771/65b5d9d9
 @ tick 2/24
 session.ticksSinceLogin=4
 crystal.clientInactivityTicks=120
@@ -109,6 +112,7 @@ crystal.expectedServerInactivityTicks=5
 crystal.expectedTicksUntilTeleport=15
 infobox.text=9s
 pixels.ActiveCrystalOverlay=480x360/2754/4796af95
+pixels.InventoryOverlay=480x360/771/2a86d855
 @ tick 4/24
 session.ticksSinceLogin=6
 crystal.clientInactivityTicks=180
@@ -116,6 +120,7 @@ crystal.expectedServerInactivityTicks=6
 crystal.expectedTicksUntilTeleport=14
 infobox.text=8s
 pixels.ActiveCrystalOverlay=480x360/2754/5d5d3293
+pixels.InventoryOverlay=480x360/771/8ada69db
 @ tick 5/24
 session.ticksSinceLogin=7
 crystal.clientInactivityTicks=210
@@ -128,6 +133,7 @@ crystal.expectedServerInactivityTicks=8
 crystal.expectedTicksUntilTeleport=12
 infobox.text=7s
 pixels.ActiveCrystalOverlay=480x360/2754/c2fc10be
+pixels.InventoryOverlay=480x360/771/a1646b40
 @ tick 7/24
 session.ticksSinceLogin=9
 crystal.clientInactivityTicks=270
@@ -140,6 +146,7 @@ crystal.expectedServerInactivityTicks=10
 crystal.expectedTicksUntilTeleport=10
 infobox.text=6s
 pixels.ActiveCrystalOverlay=480x360/2754/52c5e290
+pixels.InventoryOverlay=480x360/771/32890fda
 @ tick 9/24
 session.ticksSinceLogin=11
 crystal.clientInactivityTicks=330
@@ -147,6 +154,7 @@ crystal.expectedServerInactivityTicks=11
 crystal.expectedTicksUntilTeleport=9
 infobox.text=5s
 pixels.ActiveCrystalOverlay=480x360/2754/fb907b37
+pixels.InventoryOverlay=480x360/771/3abfd6da
 @ tick 10/24
 session.ticksSinceLogin=12
 crystal.clientInactivityTicks=360
@@ -162,6 +170,7 @@ crystal.expectedTicksUntilTeleport=7
 out=
 infobox.text=4s
 pixels.ActiveCrystalOverlay=480x360/2754/a7a47123
+pixels.InventoryOverlay=480x360/771/398b8ec4
 @ tick 12/24
 session.ticksSinceLogin=14
 crystal.clientInactivityTicks=420
@@ -174,6 +183,7 @@ crystal.expectedServerInactivityTicks=15
 crystal.expectedTicksUntilTeleport=5
 infobox.text=3s
 pixels.ActiveCrystalOverlay=480x360/2754/4a4db410
+pixels.InventoryOverlay=480x360/771/263750fe
 @ tick 14/24
 session.ticksSinceLogin=16
 crystal.clientInactivityTicks=480
@@ -181,6 +191,7 @@ crystal.expectedServerInactivityTicks=16
 crystal.expectedTicksUntilTeleport=4
 infobox.text=2s
 pixels.ActiveCrystalOverlay=480x360/2754/2546c8df
+pixels.InventoryOverlay=480x360/771/7b16a5f7
 @ tick 15/24
 session.ticksSinceLogin=17
 crystal.clientInactivityTicks=510
@@ -193,6 +204,7 @@ crystal.expectedServerInactivityTicks=18
 crystal.expectedTicksUntilTeleport=2
 infobox.text=1s
 pixels.ActiveCrystalOverlay=480x360/2754/fd1cdc97
+pixels.InventoryOverlay=480x360/771/547ccf3b
 @ tick 17/24
 session.ticksSinceLogin=19
 crystal.clientInactivityTicks=570
@@ -206,6 +218,7 @@ crystal.expectedTicksUntilTeleport=0
 infobox.text=Tele
 infobox.colour=#FFFF0000
 pixels.ActiveCrystalOverlay=480x360/2765/46911cb7
+pixels.InventoryOverlay=480x360/771/cc6d7aa7
 @ tick 19/24
 session.ticksSinceLogin=21
 crystal.clientInactivityTicks=630
@@ -239,6 +252,7 @@ notify.inTimeRemainingThreshold=false
 infobox.text=12s
 infobox.colour=#FFFFFFFF
 pixels.ActiveCrystalOverlay=480x360/2757/6709b882
+pixels.InventoryOverlay=480x360/771/832363d2
 @ tick 1/18
 session.ticksSinceLogin=28
 crystal.clientInactivityTicks=30
@@ -246,6 +260,7 @@ crystal.expectedServerInactivityTicks=1
 crystal.expectedTicksUntilTeleport=19
 infobox.text=11s
 pixels.ActiveCrystalOverlay=480x360/2757/7635c9bf
+pixels.InventoryOverlay=480x360/771/dd86f8d6
 @ tick 2/18
 session.ticksSinceLogin=29
 crystal.clientInactivityTicks=60
@@ -258,6 +273,7 @@ crystal.expectedServerInactivityTicks=3
 crystal.expectedTicksUntilTeleport=17
 infobox.text=10s
 pixels.ActiveCrystalOverlay=480x360/2757/fb713674
+pixels.InventoryOverlay=480x360/771/65b5d9d9
 @ tick 4/18
 session.ticksSinceLogin=31
 crystal.clientInactivityTicks=120
@@ -270,6 +286,7 @@ crystal.expectedServerInactivityTicks=5
 crystal.expectedTicksUntilTeleport=15
 infobox.text=9s
 pixels.ActiveCrystalOverlay=480x360/2754/4796af95
+pixels.InventoryOverlay=480x360/771/2a86d855
 @ tick 6/18
 session.ticksSinceLogin=33
 crystal.clientInactivityTicks=180
@@ -277,6 +294,7 @@ crystal.expectedServerInactivityTicks=6
 crystal.expectedTicksUntilTeleport=14
 infobox.text=8s
 pixels.ActiveCrystalOverlay=480x360/2754/5d5d3293
+pixels.InventoryOverlay=480x360/771/8ada69db
 @ tick 7/18
 session.ticksSinceLogin=34
 crystal.clientInactivityTicks=210
@@ -289,6 +307,7 @@ crystal.expectedServerInactivityTicks=8
 crystal.expectedTicksUntilTeleport=12
 infobox.text=7s
 pixels.ActiveCrystalOverlay=480x360/2754/c2fc10be
+pixels.InventoryOverlay=480x360/771/a1646b40
 @ tick 9/18
 session.ticksSinceLogin=36
 crystal.clientInactivityTicks=270
@@ -301,6 +320,7 @@ crystal.expectedServerInactivityTicks=10
 crystal.expectedTicksUntilTeleport=10
 infobox.text=6s
 pixels.ActiveCrystalOverlay=480x360/2754/52c5e290
+pixels.InventoryOverlay=480x360/771/32890fda
 @ tick 11/18
 session.ticksSinceLogin=38
 crystal.clientInactivityTicks=330
@@ -308,6 +328,7 @@ crystal.expectedServerInactivityTicks=11
 crystal.expectedTicksUntilTeleport=9
 infobox.text=5s
 pixels.ActiveCrystalOverlay=480x360/2754/fb907b37
+pixels.InventoryOverlay=480x360/771/3abfd6da
 @ tick 12/18
 session.ticksSinceLogin=39
 crystal.clientInactivityTicks=360
@@ -323,6 +344,7 @@ crystal.expectedTicksUntilTeleport=7
 out=
 infobox.text=4s
 pixels.ActiveCrystalOverlay=480x360/2754/a7a47123
+pixels.InventoryOverlay=480x360/771/398b8ec4
 @ tick 14/18
 session.ticksSinceLogin=41
 crystal.clientInactivityTicks=420
@@ -335,6 +357,7 @@ crystal.expectedServerInactivityTicks=15
 crystal.expectedTicksUntilTeleport=5
 infobox.text=3s
 pixels.ActiveCrystalOverlay=480x360/2754/4a4db410
+pixels.InventoryOverlay=480x360/771/263750fe
 @ tick 16/18
 session.ticksSinceLogin=43
 crystal.clientInactivityTicks=480
@@ -342,6 +365,7 @@ crystal.expectedServerInactivityTicks=16
 crystal.expectedTicksUntilTeleport=4
 infobox.text=2s
 pixels.ActiveCrystalOverlay=480x360/2754/2546c8df
+pixels.InventoryOverlay=480x360/771/7b16a5f7
 @ tick 17/18
 session.ticksSinceLogin=44
 crystal.clientInactivityTicks=510
@@ -354,6 +378,7 @@ crystal.expectedServerInactivityTicks=18
 crystal.expectedTicksUntilTeleport=2
 infobox.text=1s
 pixels.ActiveCrystalOverlay=480x360/2754/fd1cdc97
+pixels.InventoryOverlay=480x360/771/547ccf3b
 @ setting notifyTimeUntilTeleportThreshold=3
 notify.thresholdTicks=5
 notify.thresholdMessage=Your escape crystal will teleport you in 3 seconds!
@@ -370,6 +395,7 @@ crystal.expectedTicksUntilTeleport=0
 infobox.text=Tele
 infobox.colour=#FFFF0000
 pixels.ActiveCrystalOverlay=480x360/2765/46911cb7
+pixels.InventoryOverlay=480x360/771/cc6d7aa7
 @ tick 3/4
 session.ticksSinceLogin=48
 crystal.clientInactivityTicks=630

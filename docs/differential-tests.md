@@ -5,7 +5,7 @@ The differential suite plays the same input through two builds of the plugin and
 - **Baseline:** a git ref, `master` by default, built from source. It can also be a set of golden traces recorded from one earlier.
 - **Candidate:** this working tree.
 
-None of these tasks are part of `check` or CI.
+None of these tasks are part of `check`. CI runs `differentialGoldenTest` after the build, so every pull request is compared with the recorded traces, and the report is uploaded when it fails.
 
 ## Running it
 
@@ -16,12 +16,18 @@ None of these tasks are part of `check` or CI.
 | `./gradlew recordDifferentialGolden` | Compares as above, and saves the baseline's traces to `src/differential/golden` |
 | `./gradlew differentialGoldenTest` | Compares with the saved traces. It needs no baseline build or git history, so it keeps working after the restructure is merged |
 
+A full run takes under a minute: scenarios are played on parallel threads (up to 8), a few ahead of the one being compared.
+
 Options for any of them:
 
 - `-Ponly=<text>` runs only the scenarios whose name contains `<text>`, for example `-Ponly=leviathan`.
-- `-PskipSweeps` leaves out the generated sweeps, which take most of the time.
+- `-PskipSweeps` leaves out the generated sweeps and fuzz runs.
 - `-PstrictPixels` fails on drawing differences as well (see "Pixels" below).
+- `-Pthreads=<n>` limits how many scenarios play at once; `-Pthreads=1` plays them one at a time.
 - Setting the environment variable `DIFFERENTIAL_DEBUG=1` prints the stack trace of every exception the plugin throws.
+- Setting `DIFFERENTIAL_IMAGES=<folder>` saves every overlay drawing as a PNG, named by version, step and overlay, for comparing by eye.
+
+With `-Ponly`, `recordDifferentialGolden` only overwrites the traces of the scenarios it runs; a full recording replaces them all.
 
 Results:
 
@@ -34,11 +40,11 @@ Results:
 | Part | Role |
 |---|---|
 | `PluginVersion` | Loads one build in its own class loader, so both builds can run in one JVM despite sharing class names. The harness never compiles against the plugin and reaches it by name only |
-| `FakeGame` | The game the plugin sees: the player, the scene, instances (with rotated template chunks), varbits, quests, world types, inventory and equipment, idle time, spawned objects and NPCs (optionally in another world view, like a boat), and the open menu. Positions are always given on the real map; inside an instance they are mapped to instance coordinates, so the plugin has to translate them back as it does in game |
-| `Session` | Builds the plugin through Guice as RuneLite does. Every RuneLite service is a recording stand-in: notifications, overlays, info boxes, toolbar buttons, chatbox prompts, settings writes, key listeners, event-bus subscribers, the client thread and the outline renderer. Events reach the `@Subscribe` methods in priority order. Exceptions are recorded, not thrown |
-| `Driver` | The steps a scenario can take. Each sends the events the real client would, in its order. For example, arriving somewhere sends `LOADING`, clears the scene and then sends `LOGGED_IN` |
+| `FakeGame` | The game the plugin sees: the player, the scene, instances (with rotated template chunks), varbits, quests, world types, inventory and equipment, idle time, spawned objects and NPCs (optionally in another world view, like a boat), and the open menu. Positions are always given on the real map; inside an instance they are mapped to instance coordinates, so the plugin has to translate them back as it does in game. A fixed camera behind the player lets RuneLite's `Perspective` project tiles onto the canvas, so objects and NPCs have on-screen outlines and label points. Objects the plugin places itself, such as the 3D crystal and the teleport NPC, are recorded |
+| `Session` | Builds the plugin through Guice with `BoundFieldModule`, as RuneLite's own plugin tests do. Every RuneLite service is a recording stand-in: notifications, overlays, info boxes, toolbar buttons, chatbox prompts, settings writes, key listeners, event-bus subscribers, the client thread and the outline renderer. Events reach the `@Subscribe` methods in priority order. Exceptions are recorded, not thrown |
+| `Driver` | The steps a scenario can take. Each sends the events the real client would, in its order. For example, arriving somewhere sends `LOADING`, clears the scene and then sends `LOGGED_IN`, and a load can spawn objects and NPCs while it is still `LOADING` |
 | `Snapshots` | Reads each version after each step: the internal state below, plus everything it did |
-| `Differ`, `ExpectedDifferences`, `Report` | Compare the traces, mark intended differences, and write the report |
+| `Differ`, `ExpectedDifferences`, `KnownChanges`, `Report` | Compare the traces, mark intended differences, and write the report |
 
 ### What is compared
 
@@ -62,7 +68,12 @@ Results:
 - Toolbar buttons
 - Chatbox prompts and their values
 - The menu after each hover or right-click
-- What every overlay draws: its size, its panel text, the outlines it requests, and a hash of its pixels
+- What every overlay draws: its size, its panel text, its own menu entries, the outlines it requests, and a hash of its pixels. This covers:
+  - entrance highlights and the six-hour icon
+  - the player outline and ground circle
+  - the inventory overlay, which is drawn item by item
+- The objects the plugin places in the scene: whether each is shown, its model and animation, and its tile
+- What the threshold side panel shows: its labels, buttons, fields, spinner values and nearby-boss list
 
 **Fixed tables.** Every setting's key, type, default, name, description and position. Every side-panel boss's icon, default warning threshold and saved threshold key.
 
@@ -78,33 +89,52 @@ Results:
   - the Godwars door from each side, including its own tile
   - "Set crystal maximum": invalid input, a value below the minimum, and a value typed after switching profile
   - with deprioritising turned off, with the crystal inactive, and in PvP worlds
-- **Special cases:** Hydra, the Inferno and Fight Caves, the Whisperer, Nightmare, Yama, and the Mysterious Figure
+- **Special cases:** Hydra, the Inferno and Fight Caves, the Whisperer, Nightmare, Yama (including the throne after a reload in each Yama region), and the Mysterious Figure
 - **Leviathan and Doom safeguards** in every mode, with six-hour warnings and the Doom floor
+- **Confirming a safeguard fix** both ways: from the plugin's right-click entry over the panel, and from the panel's own overlay menu
 - **Brutus:** outside its instance and in each instance rotation
 - **Grotesque Guardians** on every floor
 - **Raid doorways:** closest-only, varbit constraints and another world view
+- **The player outline, ground circle and 3D crystal** as the crystal turns on and off
 - **Lifecycle:** logging in, hopping, logging out, turning the plugin off and on, notifications staying sent once, a tick with no local player, the teleport NPC, and an entrance that moves
 - **Settings changed mid-session,** debug mode, and the account type changing mid-session
 
-`Sweeps` generates the rest from the union of both versions' region tables (`Catalog`). An entry only one version has is still visited by both. All sweeps run with an active crystal and the player in combat, for each account type.
+`Sweeps` generates more from the union of both versions' region tables (`Catalog`). An entry only one version has is still visited by both. All sweeps run with the player in combat, for each account type.
 
-- **Region sweeps:** stand in every listed region and chunk. Floors cover 0, plus each required floor and the one after it. A set of unlisted regions checks that nothing fires where it shouldn't.
+- **Region sweeps:** stand in every listed region and chunk, with no crystal. Floors cover 0, plus each required floor and the one after it. A set of unlisted regions checks that nothing fires where it shouldn't. Two variants change the settings: one flips the region exclusions, and one turns every region type off, which should warn nowhere.
 - **Entrance sweeps:**
   - spawn every entrance where the tables say it is, as an object, a wall object or an NPC as its type allows
   - stand the player on it and one tile to each side, hovering its menu each time
-  - run once normally and once in a rotated instance
+  - run three ways: spawned after the region loads, spawned while it is still loading (as the client sends scene objects), and inside a rotated instance
   - set the crystal higher than any warning threshold, so threshold warnings show
+
+`Fuzzer` plays 40 seeded random sequences of 80 steps around entrances from the tables. Each sequence mixes:
+
+- walking, arriving, entering and leaving instances, and loading with spawns
+- spawning, despawning and changing NPCs
+- region reloads that re-send objects but not NPCs, as the client does
+- hops and logins
+- crystal and account changes, setting toggles and idle time
+- menu hovers and right-clicks, and frames
+
+All choices are made from the seed when the scenario is built, so both versions replay the same steps. Rerun a failing seed with `-Ponly="fuzz seed N "`, keeping the trailing space so seed 1 doesn't also run 10 to 19.
 
 ### Deciding what counts
 
-- Each hand-written scenario runs twice per version first. Keys that differ between those runs are left out and listed under "Unstable keys", because the harness can't hold them still.
+- Each hand-written scenario runs twice per version first. Keys that differ between those runs are left out and listed under "Unstable keys", because the harness can't hold them still. Since scenarios play in parallel, this also catches state leaking between them.
 - Differences listed in `src/differential/resources/expected-differences.txt` are reported but don't fail the run. Each line is:
 
   ```
   scenario glob [@ step glob] | key glob | reason [| candidate value glob]
   ```
 
-  Give the commit that made the change in the reason. Rules that matched nothing are listed at the end of the report.
+  Give the commit that made the change in the reason. Pin the expected new value where it's known, so a later regression in the same place still fails. Rules that matched nothing are listed at the end of the report.
+- Some intended changes carry through every later step of a random sequence, and a glob can't say "the same list without its duplicates". `KnownChanges` checks those in code, in one direction only:
+  - master's duplicate entrances are recorded once
+  - changed NPCs are dropped straight away
+  - the Yama throne is rechecked in region 5789
+
+  A difference in the nearby bosses, menu, side panel or entrance drawing on the same step is expected only when every entrance difference on that step was one of these.
 - "Pixels" differences only fail with `-PstrictPixels`, because small drawing changes are common. They are still counted in the report.
 - The "Activity" column shows how many steps were in a warning region, had a valid entrance, had a menu warning the plugin added, and sent notifications. A scenario whose counts are all zero isn't testing what its name says.
 
@@ -116,17 +146,27 @@ Results:
 - the anchor positions are where the tables say they are
 - golden files round-trip
 - instance coordinates map back to the same real tile for every rotation
+- the fake camera puts the player and nearby entities on the canvas
 
 ## Adding to it
 
 - **New behaviour:** add a scenario in `Scenarios`. A `step` is recorded, while `quietly` only sets up the next step.
 - **A field renamed in the candidate:** add the new name to that key's list in `Snapshots.PROBES`. `HarnessSelfTest` fails until you do.
 - **An intended change:** add a line to `expected-differences.txt` that names its commit, kept as narrow as you can (scenario, step, key and value).
-- **Once the restructure is merged:** run `recordDifferentialGolden -PbaselineRef=<last release>` and commit `src/differential/golden`, so later changes can be checked with `differentialGoldenTest`.
+- **Once the restructure is merged:**
+  1. Record the golden traces from the merged branch with `recordDifferentialGolden -PbaselineRef=master`, and commit them.
+  2. Empty `expected-differences.txt` and the `KnownChanges` list, since those changes become the baseline.
+
+  CI then checks later changes against the new behaviour.
 
 ## Known limits
 
-- **Wall-clock time:** the plugin reads `Instant.now()` for login and combat time, which the harness can't control. Keys derived from it either come out stable within a fast run or are caught by the twice-run check.
-- **The inventory overlay** draws through RuneLite's widget-item internals, which the fake doesn't build, so its render records the same exception in both versions. Its state is still compared through the crystal keys.
-- **Drawing code:** as of the first recording, the scenarios ran 75% of the working tree's lines and 49% of its branches. Most of what they miss is drawing code: the 3D crystal, ground circle, player mask, crystal fill and clearance, and the inventory overlay. That code needs real models and screen projection, which the fake doesn't provide. Their own unit tests in `src/test` cover them. The debug panel is also barely reached, which is fine because it changed on purpose.
+- **Wall-clock time:** the plugin reads `Instant.now()` for login and combat time, which the harness can't control. Keys derived from it either come out stable within a fast run or are caught by the twice-run check. The 3D crystal spins and bobs on the clock, so its rotation and height aren't compared.
+- **Item images** count as already loaded, as cached ones are in the client, so the "still loading" path isn't exercised. On the first frame an entrance appears, the branch draws its icon one frame later than master. That shows up only as a pixel difference.
+- **Coverage:** the scenarios run 88% of the working tree's lines and 61% of its branches. Most of what they miss:
+  - the debug panel, which changed on purpose and isn't compared
+  - the parts of the player mask, crystal fill and clearance, and teleport NPC that need real models
+
+  Their own unit tests in `src/test` cover those.
+- **Java 11:** CI builds with Java 11, and the suite has been run locally on Java 16.
 - **Accuracy of the fake:** a call the fake doesn't model returns zero, false, empty or a stub. That is the same in both versions, but it can hide behaviour that depends on a real value. Add the method to `FakeGame` when a scenario needs it.

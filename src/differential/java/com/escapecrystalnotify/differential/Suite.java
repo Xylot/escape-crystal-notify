@@ -66,7 +66,11 @@ final class Suite
 		List<Scenario> all = new ArrayList<>();
 		all.addAll(Tables.all());
 		all.addAll(Scenarios.all());
-		if (!Boolean.getBoolean("differential.skipSweeps")) all.addAll(Sweeps.all(CATALOG));
+		if (!Boolean.getBoolean("differential.skipSweeps"))
+		{
+			all.addAll(Sweeps.all(CATALOG));
+			all.addAll(Fuzzer.all(CATALOG));
+		}
 		String only = System.getProperty("differential.only", "");
 		if (!only.isEmpty()) all.removeIf(s -> !s.name.contains(only));
 		scenarios = all;

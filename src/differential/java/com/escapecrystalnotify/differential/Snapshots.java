@@ -26,6 +26,8 @@ import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayPanel;
+import net.runelite.client.ui.overlay.WidgetItemOverlay;
+import java.awt.Rectangle;
 import net.runelite.client.ui.overlay.infobox.InfoBox;
 
 /**
@@ -111,7 +113,7 @@ final class Snapshots
 	private final Class<?> regionTable;
 	private List<Object> graph;
 	private final Map<String, String> resolvedBy = new TreeMap<>();
-	private final BufferedImage canvas = new BufferedImage(480, 360, BufferedImage.TYPE_INT_ARGB);
+	private final BufferedImage canvas = new BufferedImage(FakeGame.VIEWPORT_WIDTH, FakeGame.VIEWPORT_HEIGHT, BufferedImage.TYPE_INT_ARGB);
 
 	Snapshots(Session session)
 	{
@@ -130,6 +132,7 @@ final class Snapshots
 
 	Map<String, String> take(Detail detail)
 	{
+		step++;
 		Map<String, String> values = new LinkedHashMap<>();
 		for (Map.Entry<String, List<String>> probe : PROBES.entrySet())
 		{
@@ -138,6 +141,7 @@ final class Snapshots
 		}
 		values.put("out", String.join(" | ", session.outputs));
 		for (Map.Entry<String, String> error : session.errors.entrySet()) values.put("error." + error.getKey(), error.getValue());
+		values.put("scene.objects", session.game.sceneObjects());
 		values.put("menu", session.game.menu().stream().map(Snapshots::describeMenuEntry).collect(Collectors.joining(" / ")));
 		// Each part of the info box gets its own key, so an intended tooltip change cannot hide a text change.
 		values.put("infobox.text", session.infoBoxes.stream().map(b -> describe(b.getText())).collect(Collectors.joining(" / ")));
@@ -148,6 +152,12 @@ final class Snapshots
 		{
 			values.put("navigation", session.navigation.stream().map(b -> String.valueOf(b.getTooltip())).sorted().collect(Collectors.joining(", ")));
 			values.put("overlays", session.overlays.stream().map(Roles::overlay).sorted().collect(Collectors.joining(", ")));
+			for (net.runelite.client.ui.NavigationButton button : session.navigation)
+			{
+				// The debug panel is new, so only the panels both versions have are read.
+				if (button.getPanel() == null || String.valueOf(button.getTooltip()).contains("Debug")) continue;
+				values.put("panel." + button.getTooltip(), panelContents(button.getPanel()));
+			}
 			render(values);
 		}
 		return values;
@@ -354,7 +364,7 @@ final class Snapshots
 		text.append(call(target, "getId")).append(" at ").append(describe(call(located, "getInitialWorldPoint")));
 		text.append(" owner=").append(owner(definition));
 		for (String flag : List.of("canHighlight", "canDeprioritize", "isPrioritized", "shouldDeprioritizeForLogoutBug",
-			"hasMoved", "isEntranceInValidChunk"))
+			"hasMoved", "hasChangedTargetId", "isEntranceInValidChunk"))
 		{
 			if (Boolean.TRUE.equals(call(located, flag))) text.append(' ').append(flag);
 		}
@@ -462,8 +472,14 @@ final class Snapshots
 			String result;
 			try
 			{
-				Dimension size = overlay.render(graphics);
-				result = size == null ? "nothing" : size.width + "x" + size.height;
+				if (overlay instanceof WidgetItemOverlay) result = renderItems((WidgetItemOverlay) overlay, graphics);
+				else
+				{
+					Dimension size = overlay.render(graphics);
+					result = size == null ? "nothing" : size.width + "x" + size.height;
+					// RuneLite's overlay renderer places the overlay; here every panel sits at the top left.
+					overlay.getBounds().setBounds(0, 0, size == null ? 0 : size.width, size == null ? 0 : size.height);
+				}
 			}
 			catch (Throwable thrown)
 			{
@@ -475,8 +491,76 @@ final class Snapshots
 			}
 			values.put("render." + role, result);
 			if (overlay instanceof OverlayPanel) values.put("render." + role + ".text", panelText((OverlayPanel) overlay));
+			if (!overlay.getMenuEntries().isEmpty())
+			{
+				values.put("render." + role + ".menu", overlay.getMenuEntries().stream()
+					.map(e -> e.getOption() + "|" + e.getTarget() + "|" + describe(e.getMenuAction())).collect(Collectors.joining(" / ")));
+			}
 			if (!session.outlines.isEmpty()) values.put("render." + role + ".outlines", String.join(" / ", session.outlines));
 			values.put("pixels." + role, imageHash(canvas));
+			dumpImage(role);
+		}
+	}
+
+	/**
+	 * Item overlays draw through RuneLite's widget item internals, which the fake does not build, so each held
+	 * item is drawn directly in an inventory slot or an equipment slot instead.
+	 */
+	private String renderItems(WidgetItemOverlay overlay, Graphics2D graphics)
+	{
+		int drawn = 0;
+		int slot = 0;
+		for (int containerId : new int[]{net.runelite.api.gameval.InventoryID.INV, net.runelite.api.gameval.InventoryID.WORN})
+		{
+			net.runelite.api.ItemContainer container = session.game.container(containerId);
+			if (container == null) continue;
+			for (net.runelite.api.Item item : container.getItems())
+			{
+				Rectangle bounds = new Rectangle(20 + (slot % 4) * 42, 20 + (slot / 4) * 36, 36, 32);
+				slot++;
+				net.runelite.api.widgets.Widget widget = Stubs.deep(net.runelite.api.widgets.Widget.class, "slot" + slot);
+				overlay.renderItemOverlay(graphics, item.getId(), new net.runelite.api.widgets.WidgetItem(item.getId(), 1, bounds, widget, bounds));
+				drawn++;
+			}
+		}
+		return drawn == 0 ? "no items" : drawn + " items";
+	}
+
+	/** What a side panel shows: its labels, buttons, fields and spinner values, in layout order. */
+	private static String panelContents(java.awt.Container panel)
+	{
+		List<String> parts = new ArrayList<>();
+		collect(panel, parts);
+		return String.join(" | ", parts);
+	}
+
+	private static void collect(java.awt.Component component, List<String> parts)
+	{
+		if (!component.isVisible()) return;
+		if (component instanceof javax.swing.JSpinner) parts.add("[" + ((javax.swing.JSpinner) component).getValue() + "]");
+		else if (component instanceof javax.swing.text.JTextComponent)
+		{
+			String text = ((javax.swing.text.JTextComponent) component).getText();
+			if (!text.isEmpty()) parts.add("'" + text + "'");
+		}
+		else if (component instanceof javax.swing.JLabel)
+		{
+			String text = ((javax.swing.JLabel) component).getText();
+			if (text != null && !text.isEmpty()) parts.add(text);
+		}
+		else if (component instanceof javax.swing.AbstractButton)
+		{
+			String text = ((javax.swing.AbstractButton) component).getText();
+			if (text != null && !text.isEmpty()) parts.add("(" + text + ")");
+		}
+		else if (component instanceof javax.swing.JComboBox)
+		{
+			parts.add("<" + ((javax.swing.JComboBox<?>) component).getSelectedItem() + ">");
+		}
+		if (component instanceof javax.swing.JSpinner || component instanceof javax.swing.JComboBox) return;
+		if (component instanceof java.awt.Container)
+		{
+			for (java.awt.Component child : ((java.awt.Container) component).getComponents()) collect(child, parts);
 		}
 	}
 
@@ -499,6 +583,27 @@ final class Snapshots
 			lines.add(child.getClass().getSimpleName() + "(" + String.join(", ", parts) + ")");
 		}
 		return String.join(" / ", lines);
+	}
+
+	private int step;
+
+	/** With DIFFERENTIAL_IMAGES set to a folder, saves every overlay drawing that drew something, for comparing by eye. */
+	private void dumpImage(String role)
+	{
+		String folder = System.getenv("DIFFERENTIAL_IMAGES");
+		if (folder == null) return;
+		int[] pixels = ((DataBufferInt) canvas.getRaster().getDataBuffer()).getData();
+		if (Arrays.stream(pixels).allMatch(p -> p == 0)) return;
+		try
+		{
+			java.io.File file = new java.io.File(folder, session.version.name().replaceAll("[^A-Za-z0-9]+", "_") + "-" + step + "-" + role + ".png");
+			file.getParentFile().mkdirs();
+			javax.imageio.ImageIO.write(canvas, "png", file);
+		}
+		catch (java.io.IOException e)
+		{
+			throw new IllegalStateException(e);
+		}
 	}
 
 	static String imageHash(java.awt.Image image)

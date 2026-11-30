@@ -78,6 +78,7 @@ final class Scenarios
 		all.add(noLocalPlayer());
 		all.add(teleportNpc());
 		all.add(entranceMovesAndChanges());
+		all.add(playerDisplays());
 		return all;
 	}
 
@@ -468,6 +469,14 @@ final class Scenarios
 					.change("ticksSinceLoginOverride", -1)
 					.tick()
 					.hover("logout early in session", cancel(), widget("Logout"))
+					.arrive(lobby[0], lobby[1], 0)
+					.step("mouse over the safeguard panel and right-click", d ->
+					{
+						d.mouseOver("SafeguardPanel");
+						d.rightClick(cancel(), walkHere());
+					})
+					.step("confirm the fix from the panel's own menu", d -> d.clickOverlayMenu("SafeguardPanel", "Confirm fix"))
+					.tick()
 					.change("displayLeviathanFixInfo", false)
 					.tick());
 			}
@@ -489,6 +498,13 @@ final class Scenarios
 				.setting("ticksSinceLoginOverride", SIX_HOURS_TICKS - 100)
 				.arrive(lobby[0], lobby[1], 0)
 				.hover("logout in lobby", cancel(), widget("Logout"))
+				.step("right-click over the safeguard panel", d ->
+				{
+					d.mouseOver("SafeguardPanel");
+					d.rightClick(cancel(), walkHere());
+				})
+				.step("click the added confirm entry", d -> d.click("Confirm fix"))
+				.tick()
 				.arrive(fight[0], fight[1], 0)
 				.spawn("doom", NPC, NpcID.DOM_BOSS, fight[0] + 3, fight[1], 0)
 				.tick()
@@ -710,6 +726,28 @@ final class Scenarios
 			})
 			.step("animation ends", d -> d.animation(-1))
 			.tick();
+	}
+
+	/** The outline, ground circle and 3D crystal around the player, as the crystal turns on and off. */
+	static Scenario playerDisplays()
+	{
+		return base("player outline circle and 3d crystal", Scenario.Account.HARDCORE, Crystal.ACTIVE)
+			.setting("enablePlayerOutline", true)
+			.setting("enablePlayerCircle", true)
+			.setting("enableCrystal3d", true)
+			.arrive(BOSS[0], BOSS[1], 0)
+			.step("frames", d ->
+			{
+				d.clientTick();
+				d.clientTick();
+			})
+			.step("crystal turned off", d -> d.varbit(VarbitID.TELEPORT_CRYSTAL_AFK_MODE, 0))
+			.tick()
+			.step("frames after turning off", d -> d.clientTick())
+			.change("crystal3dDisplayStyle", "RIGHT_OF_HEAD")
+			.step("frames beside the player", d -> d.clientTick())
+			.arrive(NEUTRAL.getX(), NEUTRAL.getY(), 0)
+			.step("frames outside the region", d -> d.clientTick());
 	}
 
 	/** An entrance that moves, and one whose NPC changes ID, stops counting. */

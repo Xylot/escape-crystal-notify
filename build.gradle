@@ -40,7 +40,7 @@ tasks.withType(JavaCompile) {
 //   ./gradlew recordDifferentialGolden [-PbaselineRef=]  save that ref's traces to src/differential/golden
 //   ./gradlew differentialGoldenTest                    compare with the saved traces; needs no baseline build
 // Add -Ponly=<text> to run only scenarios whose name contains it, -PskipSweeps to leave out the sweeps,
-// and -PstrictPixels to fail on drawing differences too. Coverage: build/reports/jacoco/differential.
+// -PstrictPixels to fail on drawing differences too, and -Pthreads=<n> to limit parallel scenarios. Coverage: build/reports/jacoco/differential.
 sourceSets {
 	// Sources in src/differential/java and src/differential/resources, by convention.
 	differential
@@ -104,9 +104,11 @@ def configureDifferential = { Test task, boolean withBaseline ->
 	task.systemProperty 'differential.only', (project.findProperty('only') ?: '').toString()
 	task.systemProperty 'differential.skipSweeps', project.hasProperty('skipSweeps').toString()
 	task.systemProperty 'differential.strictPixels', project.hasProperty('strictPixels').toString()
+	if (project.hasProperty('threads')) task.systemProperty 'differential.threads', project.property('threads').toString()
 	task.systemProperty 'java.awt.headless', 'true'
-	task.jvmArgs '-XX:+EnableDynamicAgentLoading'
-	task.maxHeapSize = '2g'
+	// Mockito attaches its agent at run time; Java 21 warns unless allowed, and Java 11 does not know the flag.
+	task.jvmArgs '-XX:+IgnoreUnrecognizedVMOptions', '-XX:+EnableDynamicAgentLoading'
+	task.maxHeapSize = '3g'
 	task.testLogging {
 		events 'failed'
 		exceptionFormat 'full'

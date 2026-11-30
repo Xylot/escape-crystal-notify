@@ -24,6 +24,7 @@ public final class ExpectedDifferences
 		final Pattern key;
 		final Pattern candidateValue;
 		final String reason;
+		final String text;
 		int matches;
 
 		Rule(String scenario, String key, String reason, String candidateValue)
@@ -33,6 +34,7 @@ public final class ExpectedDifferences
 			this.step = glob(at < 0 ? "*" : scenario.substring(at + 3));
 			this.key = glob(key);
 			this.reason = reason;
+			this.text = scenario + " | " + key + " | " + reason + (candidateValue == null ? "" : " | " + candidateValue);
 			this.candidateValue = candidateValue == null ? null : glob(candidateValue);
 		}
 	}
@@ -78,13 +80,14 @@ public final class ExpectedDifferences
 				break;
 			}
 		}
+		KnownChanges.apply(differences);
 	}
 
 	/** Rules that matched nothing in this run, which may be stale. */
 	public List<String> unused()
 	{
 		List<String> unused = new ArrayList<>();
-		for (Rule rule : rules) if (rule.matches == 0) unused.add(rule.scenario.pattern() + " | " + rule.key.pattern() + " | " + rule.reason);
+		for (Rule rule : rules) if (rule.matches == 0) unused.add(rule.text);
 		return unused;
 	}
 

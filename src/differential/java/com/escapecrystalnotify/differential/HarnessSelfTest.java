@@ -106,6 +106,26 @@ public class HarnessSelfTest
 		}
 	}
 
+	/** The fake camera must put the player and nearby entities on the canvas, or scene overlays draw nothing. */
+	@Test
+	public void theCameraShowsThePlayerAndNearbyEntities()
+	{
+		FakeGame game = new FakeGame();
+		net.runelite.api.coords.WorldPoint at = new net.runelite.api.coords.WorldPoint(3205, 3210, 0);
+		game.movePlayer(at);
+		net.runelite.api.Point player = net.runelite.api.Perspective.localToCanvas(game.client(), game.local(at, FakeGame.TOP_VIEW), 0);
+		assertTrue("player off screen: " + player, player != null && player.getX() > 0 && player.getX() < FakeGame.VIEWPORT_WIDTH
+			&& player.getY() > 0 && player.getY() < FakeGame.VIEWPORT_HEIGHT);
+		for (int[] offset : new int[][]{{0, 0}, {-3, 0}, {3, 0}, {0, -3}, {0, 3}})
+		{
+			FakeGame.Entity door = game.spawn(FakeGame.Kind.GAME_OBJECT, 1, new net.runelite.api.coords.WorldPoint(
+				at.getX() + offset[0], at.getY() + offset[1], 0), FakeGame.TOP_VIEW);
+			java.awt.Shape hull = ((net.runelite.api.GameObject) door.proxy).getConvexHull();
+			assertTrue("no hull at " + java.util.Arrays.toString(offset), hull != null
+				&& new java.awt.Rectangle(0, 0, FakeGame.VIEWPORT_WIDTH, FakeGame.VIEWPORT_HEIGHT).intersects(hull.getBounds()));
+		}
+	}
+
 	private static List<PluginVersion> versions()
 	{
 		List<PluginVersion> versions = new ArrayList<>();

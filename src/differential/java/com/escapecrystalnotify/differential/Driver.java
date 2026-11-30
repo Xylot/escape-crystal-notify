@@ -102,6 +102,53 @@ public final class Driver
 		gameState(GameState.LOGGED_IN);
 	}
 
+	/** Something to spawn as part of a region load. */
+	public static final class Spawn
+	{
+		final String name;
+		final FakeGame.Kind kind;
+		final int id;
+		final WorldPoint point;
+
+		public Spawn(String name, FakeGame.Kind kind, int id, WorldPoint point)
+		{
+			this.name = name;
+			this.kind = kind;
+			this.id = id;
+			this.point = point;
+		}
+	}
+
+	/**
+	 * Arrives the way the client loads a region: the scene's objects and NPCs spawn while the game state is still
+	 * LOADING, before LOGGED_IN, which is when the plugin's reload handling runs.
+	 */
+	public void arriveLoading(WorldPoint point, List<Spawn> spawns)
+	{
+		gameState(GameState.LOADING);
+		for (FakeGame.Entity entity : game.entities()) game.remove(entity);
+		session.named.clear();
+		game.movePlayer(point);
+		game.recentre();
+		for (Spawn spawn : spawns) spawn(spawn.name, spawn.kind, spawn.id, spawn.point, FakeGame.TOP_VIEW);
+		gameState(GameState.LOGGED_IN);
+	}
+
+	/**
+	 * Reloads the region the player is in, as crossing a map boundary does: the client sends the scene's objects
+	 * again while LOADING, but NPCs that were already there send nothing, which the reload recheck covers.
+	 */
+	public void reloadKeepingScene()
+	{
+		gameState(GameState.LOADING);
+		for (FakeGame.Entity entity : game.entities())
+		{
+			if (entity.kind != FakeGame.Kind.NPC) session.post(spawnedEvent(entity));
+		}
+		session.flush();
+		gameState(GameState.LOGGED_IN);
+	}
+
 	/** Moves within the loaded scene; nothing reloads. */
 	public void walk(WorldPoint point)
 	{
@@ -378,6 +425,38 @@ public final class Driver
 	public void submitChatbox(String text)
 	{
 		session.submitChatbox(text);
+	}
+
+	/**
+	 * Picks an entry from an overlay's own menu, as shift-right-clicking the overlay does: RuneLite sends
+	 * OverlayMenuClicked. The overlay's entries are those it set when it last drew.
+	 */
+	public void clickOverlayMenu(String role, String option)
+	{
+		for (net.runelite.client.ui.overlay.Overlay overlay : session.overlays)
+		{
+			if (!Roles.overlay(overlay).equals(role)) continue;
+			for (net.runelite.client.ui.overlay.OverlayMenuEntry entry : overlay.getMenuEntries())
+			{
+				if (!option.equals(entry.getOption())) continue;
+				session.post(new net.runelite.client.events.OverlayMenuClicked(entry, overlay));
+				session.flush();
+				return;
+			}
+		}
+		session.outputs.add("no " + option + " on " + role);
+	}
+
+	/** Puts the mouse over the middle of an overlay, as placed when it last drew. */
+	public void mouseOver(String role)
+	{
+		for (net.runelite.client.ui.overlay.Overlay overlay : session.overlays)
+		{
+			if (!Roles.overlay(overlay).equals(role)) continue;
+			java.awt.Rectangle bounds = overlay.getBounds();
+			game.setMouse((int) bounds.getCenterX(), (int) bounds.getCenterY());
+			return;
+		}
 	}
 
 	public void animation(int animationId)

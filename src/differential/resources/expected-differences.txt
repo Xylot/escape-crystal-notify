@@ -1,45 +1,55 @@
 # Differences between the baseline and the working tree that were made on purpose.
 #
-# Each line: scenario glob | key glob | reason [| candidate value glob]
+# Each line: scenario glob [@ step glob] | key glob | reason [| candidate value glob]
 # Globs use * for any text. The first matching line wins. A difference listed here is reported but does
 # not fail the run; rules that match nothing are listed at the end of the report as possibly stale.
+# Keep each rule as narrow as it can be: name the scenario, the step and the expected new value where
+# they are known, so a later regression in the same place still fails.
+#
+# Entrance changes that carry through random sequences (duplicates, changed NPCs, the Yama recheck) are
+# checked in code, in KnownChanges, because a glob cannot say "the same list without its duplicates".
 
 # ---- Settings ----
 table settings | setting.showDebugOverlay.* | New "Show Debug Overlay" setting (0d01a21)
 table settings | setting.showDebugPanel.* | New "Show Debug Panel" setting (e26bb9c)
-table settings | setting.*.position | Debug settings moved down to make room for the two new ones (e26bb9c, 0d01a21)
-table settings | setting.enableDebugMode.description | Describes the new debug side panel (e26bb9c)
-table settings | setting.inactiveCrystalWidgetScale.default | Inactive widget defaults to size 5, larger than the active one (72da1b9)
+table settings | setting.show*Section.position | Debug sections moved down for the two new settings (e26bb9c, 0d01a21)
+table settings | setting.testingAccountTypeOverride.position | Debug settings moved down for the two new ones (e26bb9c, 0d01a21)
+table settings | setting.ticksSinceLoginOverride.position | Debug settings moved down for the two new ones (e26bb9c, 0d01a21)
+table settings | setting.debugEntrance*.position | Debug settings moved down for the two new ones (e26bb9c, 0d01a21)
+table settings | setting.debugTeleportNpcOnAnyTeleport.position | Debug settings moved down for the two new ones (e26bb9c, 0d01a21)
+table settings | setting.enableDebugMode.description | Describes the new debug side panel (e26bb9c) | *side panel*
+table settings | setting.inactiveCrystalWidgetScale.default | Inactive widget defaults to size 5, larger than the active one (72da1b9) | 5
 
 # ---- Crystal display ----
-* | render.InactiveCrystalOverlay | Inactive widget defaults to size 5 (72da1b9)
-* | infobox.tooltip | Info box tooltip is built on hover, so it follows the crystal's current state (72da1b9)
+* | render.InactiveCrystalOverlay | Inactive widget defaults to size 5 (72da1b9) | 53x150
+* | pixels.InactiveCrystalOverlay | Inactive widget defaults to size 5 (72da1b9)
+* | infobox.tooltip | Info box tooltip is built on hover, so it follows the crystal's current state (72da1b9) | Status: *
 
 # ---- Inactivity estimate (e3569f6) ----
-held key and camera during countdown | crystal.* | Held keys, camera zoom and cutscenes count as activity (e3569f6)
+held key and camera during countdown | crystal.expected* | Held keys, camera zoom and cutscenes count as activity (e3569f6)
 held key and camera during countdown | infobox.text | Countdown follows the new activity estimate (e3569f6)
-held key and camera during countdown | render.ActiveCrystalOverlay* | Countdown follows the new activity estimate (e3569f6)
 plugin turned off and on @ turn off | crystal.* | The crystal monitor resets its state when the plugin stops (e3569f6)
 
 # ---- Crystal kept in storage (e3569f6) ----
-*crystal STORED | crystal.withPlayer | The stored-items varbit decides possession while items are stored (e3569f6)
-*crystal STORED | notify.* | The stored-items varbit decides possession while items are stored (e3569f6)
+*crystal STORED | crystal.withPlayer | The stored-items varbit decides possession while items are stored (e3569f6) | false
+*crystal STORED | notify.inactive | A stored crystal now notifies "missing" first, so "inactive" stays pending (e3569f6)
 *crystal STORED | infobox.* | The stored-items varbit decides possession while items are stored (e3569f6)
-*crystal STORED | render.* | The stored-items varbit decides possession while items are stored (e3569f6)
-*crystal STORED | out | The stored-items varbit decides possession while items are stored (e3569f6)
+*crystal STORED | out | A stored crystal notifies "missing" (e3569f6) | *You are missing an escape crystal!*
+*crystal STORED | out | A stored crystal also notifies "inactive" on the next tick, as a missing one does (e3569f6) | *Your escape crystal is inactive!*
 
 # ---- Regions ----
 zulrah diary true exclude true* | targets.regions | Zulrah's diary exclusion is decided live instead of by editing the region set (72da1b9)
 sweep regions * @ region 12698 * | location.* | Edgeville Dungeon warns across region 12698, not only in Bryophyta's chunk (e3f66f0)
 sweep regions * @ region 12698 * | notify.* | Edgeville Dungeon warns across region 12698, not only in Bryophyta's chunk (e3f66f0)
 sweep regions * @ region 12698 * | out | Edgeville Dungeon warns across region 12698, not only in Bryophyta's chunk (e3f66f0)
+sweep regions HARDCORE every type off | location.requirementsMet | Chunk rules come only from selected entries, so none apply with every type off (e3f66f0) | true
 
 # ---- Entrances ----
-yama @ throne changes | entrances.possible | The throne stops counting as soon as it changes, not on the next tick (9a323db)
-mysterious figure | entrances.* | The altar is cleared when the fight starts; master never cleared it (9a9a567)
-sweep entrances * @ Nightmare of Ashihama * | entrances.* | An NPC rechecked after a region load is recorded once; master recorded the Nightmare entry twice
+mysterious figure @ *figure* | entrances.* | The altar is cleared when the fight starts; master never cleared it (9a9a567)
+mysterious figure @ tick | entrances.* | The altar is cleared when the fight starts; master never cleared it (9a9a567)
+mysterious figure @ tick | panel.Escape Crystal Notify | The side panel stops listing the Mysterious Figure once its altar is cleared (9a9a567)
 
 # ---- Debug and lifecycle ----
-debug mode and debug entrances | navigation | New debug side panel button (e26bb9c)
+debug mode and debug entrances | navigation | New debug side panel button (e26bb9c) | *Escape Crystal Notify Debug*
 debug mode and debug entrances | out | New debug side panel button (e26bb9c) | *nav* Escape Crystal Notify Debug*
-tick without a local player | error.onGameTick | A tick with no local player is skipped instead of throwing (1e3140a)
+tick without a local player @ tick | error.onGameTick | A tick with no local player is skipped instead of throwing (1e3140a)

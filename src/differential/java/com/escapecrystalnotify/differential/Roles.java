@@ -24,6 +24,23 @@ final class Roles
 	{
 	}
 
+	/**
+	 * A class's name without the old "EscapeCrystalNotify" prefix, so the same place in both versions reads the
+	 * same: EscapeCrystalNotifyCrystal3d and Crystal3d are both Crystal3d. Overlays use their role names.
+	 */
+	static String plainName(String simpleName)
+	{
+		String outer = simpleName.contains("$") ? simpleName.substring(0, simpleName.indexOf('$')) : simpleName;
+		String inner = simpleName.substring(outer.length());
+		if (OVERLAYS.containsKey(outer)) return OVERLAYS.get(outer) + inner;
+		if (outer.startsWith("EscapeCrystalNotify") && !outer.equals("EscapeCrystalNotifyPlugin")
+			&& !outer.equals("EscapeCrystalNotifyConfig"))
+		{
+			return outer.substring("EscapeCrystalNotify".length()) + inner;
+		}
+		return simpleName;
+	}
+
 	static String overlay(Object overlay)
 	{
 		String name = overlay.getClass().getSimpleName();

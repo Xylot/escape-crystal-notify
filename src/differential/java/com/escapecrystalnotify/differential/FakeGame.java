@@ -36,7 +36,8 @@ import net.runelite.api.coords.WorldPoint;
  */
 public final class FakeGame
 {
-	static final int TOP_VIEW = -1;
+	/** The top-level world view, as RuneLite numbers it. */
+	static final int TOP_VIEW = net.runelite.api.WorldView.TOPLEVEL;
 	/** A second world view, such as a boat, for entities the player is not standing in. */
 	static final int OTHER_VIEW = 7;
 	private static final int SCENE_SIZE = 104;
@@ -98,6 +99,11 @@ public final class FakeGame
 	private final List<Entity> entities = new ArrayList<>();
 	private int nextIndex = 1;
 	private int lastScriptArgument;
+	/** Receives what the plugin does that only the client sees, such as creating a scene object. */
+	private java.util.function.Consumer<String> recorder = line -> { };
+	private int nextRuneLiteObject = 1;
+	/** What each object the plugin placed in the scene was last set to, by object. */
+	private final Map<String, Map<String, Object>> sceneObjects = new java.util.TreeMap<>();
 
 	private final Client client;
 	private final WorldView topView;
@@ -122,6 +128,15 @@ public final class FakeGame
 	{
 		return client;
 	}
+
+	void setRecorder(java.util.function.Consumer<String> recorder)
+	{
+		this.recorder = recorder;
+	}
+
+	/** The canvas the fake camera projects onto; overlays are drawn on an image of this size. */
+	static final int VIEWPORT_WIDTH = 480;
+	static final int VIEWPORT_HEIGHT = 360;
 
 	// ---- State the scenarios change ----
 
@@ -225,9 +240,12 @@ public final class FakeGame
 		gameCycle += 30;
 	}
 
+	/** One client frame: the game cycle and both idle counters move on together, as in the client. */
 	public void advanceClientTick()
 	{
 		gameCycle++;
+		keyboardIdleTicks++;
+		mouseIdleTicks++;
 	}
 
 	public Entity spawn(Kind kind, int id, WorldPoint real, int view)
@@ -463,16 +481,29 @@ public final class FakeGame
 				return 99;
 			case "getNpcs": return npcs();
 			case "getPlayers": return new ArrayList<>(List.of(localPlayer));
+			// A fixed camera behind and above the player, so Perspective puts the scene around them on the canvas.
+			case "isGpu": return false;
+			case "getCameraX": return local(player, TOP_VIEW).getX();
+			case "getCameraY": return local(player, TOP_VIEW).getY() - 1200;
+			case "getCameraZ": return -1100;
+			// Perspective reads camera angles in 14-bit units: 2048 is 45 degrees.
+			case "getCameraPitch": return 2048;
+			case "getCameraYaw": return 0;
+			case "getScale": return 512;
+			case "getViewportXOffset":
+			case "getViewportYOffset":
+				return 0;
 			case "getCanvasWidth":
 			case "getViewportWidth":
-				return 765;
+				return VIEWPORT_WIDTH;
 			case "getCanvasHeight":
 			case "getViewportHeight":
-				return 503;
+				return VIEWPORT_HEIGHT;
+			case "createRuneLiteObject": return runeLiteObject();
 			case "isClientThread": return true;
 			case "getRealDimensions":
 			case "getStretchedDimensions":
-				return new java.awt.Dimension(765, 503);
+				return new java.awt.Dimension(VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
 			default: return Stubs.UNHANDLED;
 		}
 	}
@@ -488,6 +519,9 @@ public final class FakeGame
 	{
 		byte[][][] tileSettings = new byte[4][SCENE_SIZE][SCENE_SIZE];
 		int[][][] tileHeights = new int[4][SCENE_SIZE + 1][SCENE_SIZE + 1];
+		int extended = net.runelite.api.Constants.EXTENDED_SCENE_SIZE;
+		byte[][][] extendedTileSettings = new byte[4][extended][extended];
+		int[][][] extendedTileHeights = new int[4][extended + 1][extended + 1];
 		Stubs.Handler sceneLike = (proxy, method, args) ->
 		{
 			switch (method.getName())
@@ -503,6 +537,8 @@ public final class FakeGame
 					return SCENE_SIZE;
 				case "getTileSettings": return tileSettings;
 				case "getTileHeights": return tileHeights;
+				case "getExtendedTileSettings": return extendedTileSettings;
+				case "getExtendedTileHeights": return extendedTileHeights;
 				case "isTopLevel": return id == TOP_VIEW;
 				case "contains":
 					if (args.length == 1 && args[0] instanceof WorldPoint)
@@ -603,11 +639,17 @@ public final class FakeGame
 				case "getHealthRatio":
 				case "getAnimation":
 					return -1;
+				// The entity's tile as the fake camera sees it, so entrance highlights have somewhere to draw.
 				case "getConvexHull":
-				case "getConvexHull2":
 				case "getClickbox":
 				case "getCanvasTilePoly":
+					return net.runelite.api.Perspective.getCanvasTilePoly(client, local(entity.real, entity.view));
+				case "getCanvasTextLocation":
+					return net.runelite.api.Perspective.getCanvasTextLocation(client, (java.awt.Graphics2D) args[0],
+						local(entity.real, entity.view), (String) args[1], (Integer) args[2]);
 				case "getCanvasLocation":
+					return net.runelite.api.Perspective.localToCanvas(client, local(entity.real, entity.view), entity.real.getPlane());
+				case "getConvexHull2":
 				case "getModel":
 				case "getRenderable":
 				case "getRenderable1":
@@ -616,6 +658,66 @@ public final class FakeGame
 				default: return Stubs.UNHANDLED;
 			}
 		});
+	}
+
+	/**
+	 * An object the plugin places in the scene itself, such as the 3D crystal or the teleport NPC. Every setter
+	 * the plugin calls on it is recorded, so what it shows, where and when is compared.
+	 */
+	private Object runeLiteObject()
+	{
+		String name = "object" + nextRuneLiteObject++;
+		recorder.accept("created " + name);
+		Map<String, Object> properties = new java.util.TreeMap<>();
+		sceneObjects.put(name, properties);
+		// RuneLiteObject is a class, so it is a Mockito mock rather than an interface proxy.
+		return org.mockito.Mockito.mock(net.runelite.api.RuneLiteObject.class, call ->
+		{
+			String method = call.getMethod().getName();
+			Object[] args = call.getArguments();
+			if (method.startsWith("set") && args.length > 0)
+			{
+				properties.put(method.substring(3), args.length == 1 ? args[0] : List.of(args));
+				return null;
+			}
+			if (method.startsWith("get") && properties.containsKey(method.substring(3))) return properties.get(method.substring(3));
+			if (method.startsWith("is") && properties.containsKey(method.substring(2))) return properties.get(method.substring(2));
+			if (method.equals("toString")) return name;
+			Object zero = Stubs.zero(call.getMethod().getReturnType());
+			return zero == Stubs.UNHANDLED ? null : zero;
+		});
+	}
+
+	/**
+	 * Each scene object the plugin placed: whether it is shown, its model and animation, and the tile it is on.
+	 * Its rotation and height follow the clock (the crystal spins and bobs), so they are left out.
+	 */
+	String sceneObjects()
+	{
+		List<String> objects = new ArrayList<>();
+		sceneObjects.forEach((name, properties) ->
+		{
+			StringBuilder text = new StringBuilder(name);
+			for (Map.Entry<String, Object> property : properties.entrySet())
+			{
+				String key = property.getKey();
+				if (key.equals("Orientation") || key.equals("Radius") || key.equals("Z")) continue;
+				Object value = property.getValue();
+				if (value instanceof List && !((List<?>) value).isEmpty() && ((List<?>) value).get(0) instanceof LocalPoint)
+				{
+					value = ((List<?>) value).get(0);
+				}
+				if (value instanceof LocalPoint)
+				{
+					LocalPoint point = (LocalPoint) value;
+					text.append(" tile=").append(point.getSceneX()).append(',').append(point.getSceneY());
+					continue;
+				}
+				text.append(' ').append(key).append('=').append(Snapshots.describe(value));
+			}
+			objects.add(text.toString());
+		});
+		return String.join(" / ", objects);
 	}
 
 	private ItemContainer createContainer(int containerId)

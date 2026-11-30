@@ -35,10 +35,10 @@ final class Sweeps
 			scenarios.add(regions(catalog, account, false));
 		}
 		scenarios.add(regions(catalog, Scenario.Account.HARDCORE, true));
+		scenarios.add(regionsWithEveryTypeOff(catalog));
 		for (Scenario.Account account : ACCOUNTS)
 		{
-			scenarios.add(entrances(catalog, account, false));
-			scenarios.add(entrances(catalog, account, true));
+			for (Arrival arrival : Arrival.values()) scenarios.add(entrances(catalog, account, arrival));
 		}
 		return scenarios;
 	}
@@ -96,13 +96,47 @@ final class Sweeps
 		return scenario;
 	}
 
+	/** How the player reaches each entrance in an entrance sweep. */
+	enum Arrival
+	{
+		/** The region loads, then the entrance spawns. */
+		LOADED(""),
+		/** The entrance spawns while the region is still loading, as the client sends it. */
+		DURING_LOADING(" spawned while loading"),
+		/** The entrance is inside a rotated instance. */
+		INSTANCE(" in instance");
+
+		final String suffix;
+
+		Arrival(String suffix)
+		{
+			this.suffix = suffix;
+		}
+	}
+
+	/** Every region type turned off: nothing should warn anywhere unless a region is added by ID. */
+	static Scenario regionsWithEveryTypeOff(Catalog catalog)
+	{
+		Scenario visits = regions(catalog, Scenario.Account.HARDCORE, false);
+		Scenario scenario = Scenario.sweep("sweep regions HARDCORE every type off").account(Scenario.Account.HARDCORE)
+			.startAt(NEUTRAL.getX(), NEUTRAL.getY(), NEUTRAL.getPlane())
+			.before(g -> g.setHealthScale(30));
+		for (String key : List.of("displayBosses", "displayRaids", "displayDungeons", "displayMinigames", "displayTeleportDisabled"))
+		{
+			scenario.setting(key, false);
+		}
+		scenario.steps.addAll(visits.steps);
+		return scenario;
+	}
+
 	/**
 	 * Spawns every entrance where the tables say it is and walks the player around it, with an active crystal set
 	 * higher than any warning threshold, hovering the entrance's menu at each spot.
 	 */
-	static Scenario entrances(Catalog catalog, Scenario.Account account, boolean instanced)
+	static Scenario entrances(Catalog catalog, Scenario.Account account, Arrival arrival)
 	{
-		Scenario scenario = Scenario.sweep("sweep entrances " + account + (instanced ? " in instance" : ""))
+		boolean instanced = arrival == Arrival.INSTANCE;
+		Scenario scenario = Scenario.sweep("sweep entrances " + account + arrival.suffix)
 			.account(account)
 			.startAt(NEUTRAL.getX(), NEUTRAL.getY(), NEUTRAL.getPlane())
 			.before(g ->
@@ -133,6 +167,11 @@ final class Sweeps
 						String what = entrance.owner + " " + kind + " " + id + " at " + at.getX() + "," + at.getY() + "," + floor;
 						scenario.quietly("load " + what, d ->
 						{
+							if (arrival == Arrival.DURING_LOADING)
+							{
+								d.arriveLoading(at, List.of(new Driver.Spawn("entrance", kind, id, at)));
+								return;
+							}
 							if (instanced) d.instance(true, 1, at);
 							else d.arrive(at);
 							d.spawn("entrance", kind, id, at, FakeGame.TOP_VIEW);

@@ -140,6 +140,8 @@ final class Stubs
 			if (name.startsWith("is") && args.length == 0 && name.length() > 2) key = property(name.substring(2));
 			if (key != null && properties.containsKey(key)) return properties.get(key);
 			if (key != null && method.getReturnType() == String.class) return "";
+			// An unset reference, such as a menu entry's NPC, is null as in the client, never a stub.
+			if (key != null && !method.getReturnType().isPrimitive() && !method.getReturnType().isArray()) return null;
 			return UNHANDLED;
 		});
 	}
