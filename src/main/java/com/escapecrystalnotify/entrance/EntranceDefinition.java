@@ -42,13 +42,13 @@ public class EntranceDefinition
 	/** Only the nearest copy of each entrance ID is warned about. */
 	private boolean closest;
 	private Map<Integer, IntPredicate> varbitConstraints;
-	/** IDs that respawn in place: a new copy replaces the old one, and a despawn removes every copy. */
+	/** IDs that respawn in place: a new copy replaces the old one, and a despawn removes every copy in its region. */
 	private Set<Integer> respawnIds = Set.of();
 	/** NPC IDs whose despawn removes every copy, wherever it was recorded. */
 	private Set<Integer> despawnClearIds = Set.of();
 	/** IDs that stop being an entrance once their NPC changes into something else. */
 	private Set<Integer> goneWhenChangedIds = Set.of();
-	/** Matched wherever it is seen, and recorded under its own table entry's regions. */
+	/** Matched wherever it is seen, such as from a neighbouring region, rather than only in its own regions. */
 	private boolean fromAnyRegion;
 	/** The object ID it despawns as, when that differs from the ID it spawned with, or -1. */
 	private int despawnId = -1;
@@ -200,7 +200,7 @@ public class EntranceDefinition
 		return this;
 	}
 
-	/** Seen from a neighbouring region, it still belongs to and is warned about from its own regions. */
+	/** Matched wherever it is seen, such as a door seen from the neighbouring region. */
 	public EntranceDefinition fromAnyRegion()
 	{
 		this.fromAnyRegion = true;

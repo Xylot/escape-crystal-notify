@@ -26,13 +26,10 @@ import javax.inject.Singleton;
 import lombok.Getter;
 import lombok.Setter;
 import net.runelite.api.Client;
-import net.runelite.api.DecorativeObject;
-import net.runelite.api.GameObject;
 import net.runelite.api.GameState;
 import net.runelite.api.NPC;
 import net.runelite.api.Player;
 import net.runelite.api.TileObject;
-import net.runelite.api.WallObject;
 import net.runelite.api.WorldView;
 import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
@@ -61,8 +58,9 @@ public class EntranceMonitor
 	@Inject
 	private RegionTargets targets;
 
+	/** Every entrance object or NPC spawned in the scene, each recorded once. */
 	@Getter
-	private Map<Integer, List<LocatedEntrance>> possibleEntrances = new HashMap<>();
+	private final List<LocatedEntrance> possibleEntrances = new ArrayList<>();
 	@Getter
 	private List<LocatedEntrance> validEntrances = new ArrayList<>();
 	@Getter
@@ -72,36 +70,27 @@ public class EntranceMonitor
 	@Setter
 	private Consumer<Set<RegionDefinition>> nearbyBossesListener;
 
-	public void onGameObjectSpawned(GameObject spawnedObject)
+	/** A game, wall or decorative object spawned. */
+	public void onObjectSpawned(TileObject spawnedObject)
 	{
 		add(spawn(new EntranceTarget(spawnedObject), spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation()));
 	}
 
-	public void onGameObjectDespawned(GameObject despawnedObject)
+	/**
+	 * A game, wall or decorative object despawned. One that despawns under another ID than it spawned with,
+	 * such as the Leviathan boat, ends its whole entrance.
+	 */
+	public void onObjectDespawned(TileObject despawnedObject)
 	{
-		EntranceDefinition alias = DESPAWN_ALIASES.get(despawnedObject.getId());
-		if (isEntranceObjectId(despawnedObject.getId())) removeDespawnedEntrance(despawnedObject);
-		else if (alias != null) removeEntrancesIf(entrance -> entrance.getDefinition() == alias);
-	}
-
-	public void onDecorativeObjectSpawned(DecorativeObject spawnedObject)
-	{
-		add(spawn(new EntranceTarget(spawnedObject), spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation()));
-	}
-
-	public void onDecorativeObjectDespawned(DecorativeObject despawnedObject)
-	{
-		if (isEntranceObjectId(despawnedObject.getId())) removeDespawnedEntrance(despawnedObject);
-	}
-
-	public void onWallObjectSpawned(WallObject spawnedObject)
-	{
-		add(spawn(new EntranceTarget(spawnedObject), spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation()));
-	}
-
-	public void onWallObjectDespawned(WallObject despawnedObject)
-	{
-		if (isEntranceObjectId(despawnedObject.getId())) removeDespawnedEntrance(despawnedObject);
+		int id = despawnedObject.getId();
+		EntranceDefinition alias = DESPAWN_ALIASES.get(id);
+		if (alias != null && !isEntranceObjectId(id))
+		{
+			removeEntrancesIf(entrance -> entrance.getDefinition() == alias);
+			return;
+		}
+		removeDespawned(despawnedObject, id,
+			RealMap.location(despawnedObject.getWorldView(), despawnedObject.getWorldLocation(), despawnedObject.getLocalLocation()));
 	}
 
 	public void onNpcSpawned(NPC spawnedNpc)
@@ -118,18 +107,30 @@ public class EntranceMonitor
 
 	public void onNpcDespawned(NPC despawnedNpc)
 	{
-		if (DESPAWN_CLEAR_IDS.contains(despawnedNpc.getId()))
+		removeDespawned(despawnedNpc, despawnedNpc.getId(),
+			RealMap.location(despawnedNpc.getWorldView(), despawnedNpc.getWorldLocation(), despawnedNpc.getLocalLocation()));
+	}
+
+	/**
+	 * Removes the entrance of the object or NPC that despawned, and only that one: other objects that share its
+	 * ID stay. The table widens this for some IDs. A despawn of an ID cleared on despawn, such as Nightmare's entry
+	 * NPCs, removes every copy of it. One of an ID that respawns in place removes every copy of it in its region,
+	 * since the game may send the despawn after the respawn.
+	 */
+	private void removeDespawned(Object despawned, int id, WorldPoint located)
+	{
+		if (DESPAWN_CLEAR_IDS.contains(id))
 		{
-			clearPossibleEntranceId(despawnedNpc.getId());
+			clearPossibleEntranceId(id);
 			return;
 		}
-
-		if (targets.getNpcEntranceIds().contains(despawnedNpc.getId()) || isDebugEntranceNpcId(despawnedNpc.getId()))
+		if (RESPAWN_IDS.contains(id) && located != null)
 		{
-			WorldPoint locatedWorldPoint = RealMap.location(despawnedNpc.getWorldView(), despawnedNpc.getWorldLocation(), despawnedNpc.getLocalLocation());
-			removeEntrance(locatedWorldPoint.getRegionID(), despawnedNpc.getId());
-			removeCopiesOf(despawnedNpc);
+			int regionId = located.getRegionID();
+			removeEntrancesIf(entrance -> entrance.getTarget().getId() == id
+				&& entrance.getInitialWorldPoint().getRegionID() == regionId);
 		}
+		removeEntrancesIf(entrance -> entrance.getTarget().refersTo(despawned));
 	}
 
 	public void onNpcChanged(NPC changedNpc)
@@ -179,24 +180,17 @@ public class EntranceMonitor
 	}
 
 	/**
-	 * Records a spawned entrance in the region it spawned in, or, for one matched from any region, in each of
-	 * its own regions so it is warned about from all of them. One that respawns in place replaces its old copy.
-	 * An object or NPC already recorded in a region is not recorded again, such as an NPC that spawned during
-	 * a region load and is then rechecked after it.
+	 * Records a spawned entrance. One that respawns in place replaces its old copy. An object or NPC already
+	 * recorded is not recorded again, such as an NPC that spawned during a region load and is then rechecked
+	 * after it.
 	 */
 	private void add(Spawn spawn)
 	{
 		if (spawn == null) return;
 		if (RESPAWN_IDS.contains(spawn.id)) clearPossibleEntranceId(spawn.id);
 		if (spawn.definition == null) return;
-		RegionDefinition owner = spawn.definition.isFromAnyRegion() ? RegionDefinition.owning(spawn.definition) : null;
-		int[] regionIds = owner != null ? owner.getRegionIds() : new int[]{spawn.point.getRegionID()};
-		for (int regionId : regionIds)
-		{
-			List<LocatedEntrance> entrances = possibleEntrances.computeIfAbsent(regionId, k -> new ArrayList<>());
-			if (entrances.stream().anyMatch(entrance -> entrance.getTarget().sameAs(spawn.target))) continue;
-			entrances.add(new LocatedEntrance(spawn.target, spawn.definition, spawn.point, spawn.id));
-		}
+		if (possibleEntrances.stream().anyMatch(entrance -> entrance.getTarget().sameAs(spawn.target))) return;
+		possibleEntrances.add(new LocatedEntrance(spawn.target, spawn.definition, spawn.point, spawn.id));
 	}
 
 	/**
@@ -258,14 +252,11 @@ public class EntranceMonitor
 
 		this.validEntrances.clear();
 		ClosestChoice closest = new ClosestChoice(currentWorldPoint, currentPlayer != null ? currentPlayer.getWorldView() : null);
-		for (List<LocatedEntrance> entrances : this.possibleEntrances.values())
+		for (LocatedEntrance entrance : this.possibleEntrances)
 		{
-			for (LocatedEntrance entrance : entrances)
-			{
-				if (!isValid(entrance, currentWorldPoint)) continue;
-				if (entrance.getDefinition().isClosest()) closest.offer(entrance);
-				else this.validEntrances.add(entrance);
-			}
+			if (!isValid(entrance, currentWorldPoint)) continue;
+			if (entrance.getDefinition().isClosest()) closest.offer(entrance);
+			else this.validEntrances.add(entrance);
 		}
 
 		Set<RegionDefinition> nearby = EnumSet.noneOf(RegionDefinition.class);
@@ -340,10 +331,7 @@ public class EntranceMonitor
 			entrance.getDefinition().isDebug() && !(entrance.getTarget().getNpc() == null
 				? isDebugEntranceObjectId(entrance.getInitialTargetId())
 				: isDebugEntranceNpcId(entrance.getInitialTargetId()));
-		for (List<LocatedEntrance> entrances : this.possibleEntrances.values())
-		{
-			entrances.removeIf(inactiveDebugEntrance);
-		}
+		this.possibleEntrances.removeIf(inactiveDebugEntrance);
 		this.validEntrances.removeIf(inactiveDebugEntrance.or(entrance -> entrance.getDefinition().isDebug() && !debugMode.isEnabled()));
 	}
 
@@ -371,36 +359,7 @@ public class EntranceMonitor
 
 	private void removeEntrancesIf(Predicate<LocatedEntrance> filter)
 	{
-		for (int regionId : List.copyOf(this.possibleEntrances.keySet()))
-		{
-			removeFromRegion(regionId, filter);
-		}
-	}
-
-	private void removeDespawnedEntrance(TileObject despawnedObject)
-	{
-		WorldPoint locatedWorldPoint = RealMap.location(despawnedObject.getWorldView(), despawnedObject.getWorldLocation(), despawnedObject.getLocalLocation());
-		removeEntrance(locatedWorldPoint.getRegionID(), despawnedObject.getId());
-		removeCopiesOf(despawnedObject);
-	}
-
-	/** Removes the copies {@link #add} recorded in other regions for the same object or NPC. */
-	private void removeCopiesOf(Object despawned)
-	{
-		removeEntrancesIf(entrance -> entrance.getTarget().refersTo(despawned));
-	}
-
-	private void removeEntrance(int regionId, int id)
-	{
-		removeFromRegion(regionId, entrance -> entrance.getTarget().getId() == id);
-	}
-
-	private void removeFromRegion(int regionId, Predicate<LocatedEntrance> filter)
-	{
-		List<LocatedEntrance> entrances = possibleEntrances.get(regionId);
-		if (entrances == null) return;
-		entrances.removeIf(filter);
-		if (entrances.isEmpty()) possibleEntrances.remove(regionId);
+		this.possibleEntrances.removeIf(filter);
 	}
 
 	private boolean isEntranceObjectId(int id)

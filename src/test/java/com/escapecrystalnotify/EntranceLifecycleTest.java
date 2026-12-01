@@ -53,15 +53,16 @@ public class EntranceLifecycleTest
 		assertEquals(0, count(possible()));
 	}
 
+	/** Entrances matched from any region are recorded once, wherever they are seen from, and removed on despawn. */
 	@Test
-	public void aDespawnRemovesTheCopiesKeptInOtherRegions()
+	public void anEntranceSeenFromANeighbouringRegionIsRecordedOnce()
 	{
-		// The Hydra door is recorded in the Hydra region even when seen from a neighbouring one.
 		WallObject door = target(WallObject.class, ObjectID.KARUULM_HYDRA_ROOM_DOOR, inRegion(5535));
 		WallObjectSpawned spawned = new WallObjectSpawned();
 		spawned.setWallObject(door);
 		plugin.onWallObjectSpawned(spawned);
-		assertEquals(List.of(5536), List.copyOf(possible().keySet()));
+		assertEquals(1, count(possible()));
+		assertSame(RegionDefinition.BOSS_HYDRA.getRegionEntrance(), possible().get(0).getDefinition());
 
 		WallObjectDespawned despawned = new WallObjectDespawned();
 		despawned.setWallObject(door);
@@ -70,7 +71,7 @@ public class EntranceLifecycleTest
 
 		NPC whisperer = target(NPC.class, NpcID.WHISPERER_SPAWN, inRegion(10594));
 		plugin.onNpcSpawned(new NpcSpawned(whisperer));
-		assertEquals(String.valueOf(possible()), List.of(10595), List.copyOf(possible().keySet()));
+		assertEquals(String.valueOf(possible()), 1, count(possible()));
 		plugin.onNpcDespawned(new NpcDespawned(whisperer));
 		assertTrue(String.valueOf(possible()), possible().isEmpty());
 	}
@@ -124,7 +125,7 @@ public class EntranceLifecycleTest
 		spawned.setGameObject(caves);
 		plugin.onGameObjectSpawned(spawned);
 		assertEquals(1, count(possible()));
-		LocatedEntrance entrance = possible().values().iterator().next().get(0);
+		LocatedEntrance entrance = possible().get(0);
 		assertFalse(targets.countsForAccount(entrance.getDefinition()));
 
 		targets.refreshEntranceIds(HardcoreType.GROUP_HARDCORE);
@@ -193,14 +194,14 @@ public class EntranceLifecycleTest
 		return new WorldPoint((regionId >> 8) * 64 + 8, (regionId & 255) * 64 + 8, 0);
 	}
 
-	Map<Integer, List<LocatedEntrance>> possible()
+	List<LocatedEntrance> possible()
 	{
 		return PluginTestSupport.entrance(plugin).getPossibleEntrances();
 	}
 
-	static int count(Map<Integer, List<LocatedEntrance>> entrances)
+	static int count(List<LocatedEntrance> entrances)
 	{
-		return entrances.values().stream().mapToInt(List::size).sum();
+		return entrances.size();
 	}
 
 	static <T> T target(Class<T> type, int id, WorldPoint location)

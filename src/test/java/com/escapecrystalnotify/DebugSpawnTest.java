@@ -44,7 +44,7 @@ public class DebugSpawnTest {
         assertTrue(region.getRegionIdSet().contains(location.getRegionID()));
         set(plugin, "gameObjectEntranceIds", java.util.Set.of(id));
         plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
-        assertEquals(1, PluginTestSupport.entrance(plugin).getPossibleEntrances().get(12582).size());
+        assertEquals(1, PluginTestSupport.entrance(plugin).getPossibleEntrances().size());
         computeEntrances(plugin, location, false);
         assertFalse(PluginTestSupport.location(plugin).isAtNotifyRegionId());
         assertTrue(PluginTestSupport.entrance(plugin).isAtEntranceLocation());
@@ -250,7 +250,7 @@ public class DebugSpawnTest {
 
         set(plugin, "config", debugConfig(false));
         plugin.onConfigChanged(null);
-        assertEquals(2, PluginTestSupport.entrance(plugin).getPossibleEntrances().values().iterator().next().size());
+        assertEquals(2, PluginTestSupport.entrance(plugin).getPossibleEntrances().size());
         assertTrue(PluginTestSupport.entrance(plugin).getValidEntrances().isEmpty());
         PluginTestSupport.invoke(plugin, "computeEntranceObjectMetrics");
         assertTrue(PluginTestSupport.entrance(plugin).getValidEntrances().isEmpty());
@@ -290,7 +290,7 @@ public class DebugSpawnTest {
             @Override public boolean enableDebugMode() { return true; }
         });
         plugin.onConfigChanged(null);
-        assertTrue(PluginTestSupport.entrance(plugin).getPossibleEntrances().values().stream().allMatch(java.util.List::isEmpty));
+        assertTrue(PluginTestSupport.entrance(plugin).getPossibleEntrances().isEmpty());
     }
 
     private <T> T event(Class<T> type, Object target) throws Exception {
@@ -307,8 +307,7 @@ public class DebugSpawnTest {
 
     private void assertDebugEntrance(EscapeCrystalNotifyPlugin plugin, int id) {
         assertEquals(1, PluginTestSupport.entrance(plugin).getPossibleEntrances().size());
-        assertEquals(1, PluginTestSupport.entrance(plugin).getPossibleEntrances().values().iterator().next().size());
-        LocatedEntrance entrance = PluginTestSupport.entrance(plugin).getPossibleEntrances().values().iterator().next().get(0);
+        LocatedEntrance entrance = PluginTestSupport.entrance(plugin).getPossibleEntrances().get(0);
         assertEquals(id, entrance.getInitialTargetId());
         assertTrue(entrance.getDefinition().isDebug());
         assertTrue(entrance.canHighlight());

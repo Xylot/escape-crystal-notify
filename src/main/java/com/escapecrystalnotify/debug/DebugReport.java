@@ -161,9 +161,15 @@ public class DebugReport
 
 	private String possibleEntrances(Lines lines)
 	{
-		Map<Integer, List<LocatedEntrance>> possible = entranceMonitor.getPossibleEntrances();
+		List<LocatedEntrance> possible = entranceMonitor.getPossibleEntrances();
 		if (possible.isEmpty()) lines.note("None", Color.WHITE);
-		for (Map.Entry<Integer, List<LocatedEntrance>> region : possible.entrySet())
+		// Grouped by the region each was first seen in, in the order they were recorded.
+		Map<Integer, List<LocatedEntrance>> byRegion = new java.util.LinkedHashMap<>();
+		for (LocatedEntrance entrance : possible)
+		{
+			byRegion.computeIfAbsent(entrance.getInitialWorldPoint().getRegionID(), k -> new ArrayList<>()).add(entrance);
+		}
+		for (Map.Entry<Integer, List<LocatedEntrance>> region : byRegion.entrySet())
 		{
 			lines.note("Region " + region.getKey() + " (" + region.getValue().size() + " entrances):", JagexColors.DARK_ORANGE_INTERFACE_TEXT);
 			for (LocatedEntrance entrance : region.getValue())
@@ -172,7 +178,7 @@ public class DebugReport
 				lines.addAll(entranceLines(group, entrance, true));
 			}
 		}
-		return "Possible Entrances (" + possible.values().stream().mapToInt(List::size).sum() + ")";
+		return "Possible Entrances (" + possible.size() + ")";
 	}
 
 	private String validEntrances(Lines lines)

@@ -44,10 +44,9 @@ public class KnownBugTest
 		assertWarned(trace, "hover whisperer");
 	}
 
-	// ---- Bug 2: one copy's despawn removes every copy with its ID ----
+	// ---- Bug 2: one copy's despawn removes every copy with its ID (fixed) ----
 
 	@Test
-	@KnownBug("A despawn removes every recorded copy with the same ID in that region, not just the one that despawned")
 	public void theOtherDoorwayStaysWhenOneDespawns() throws Exception
 	{
 		Trace trace = play(EdgeCases.oneDoorwayDespawns());

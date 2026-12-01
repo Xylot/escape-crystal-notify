@@ -133,7 +133,8 @@ public class ClosestEntranceTest {
                 set(plugin, "currentWorldPoint", player.getWorldLocation());
                 set(plugin, "currentPlaneId", player.getWorldLocation().getPlane());
             }
-            set(plugin, "possibleEntrances", Map.of(1, Arrays.asList(entries)));
+            PluginTestSupport.entrance(plugin).getPossibleEntrances().clear();
+            PluginTestSupport.entrance(plugin).getPossibleEntrances().addAll(Arrays.asList(entries));
             PluginTestSupport.invoke(plugin, "computeEntranceObjectMetrics");
             return PluginTestSupport.entrance(plugin).getValidEntrances();
         } catch (ReflectiveOperationException e) {

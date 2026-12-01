@@ -80,6 +80,41 @@ public class EntranceRemovalTest
 		assertEquals(List.of(ObjectID.INFERNO_ENTRANCE), ids());
 	}
 
+	/** Two raid doorways share an ID and a region; only the one that despawned is removed. */
+	@Test
+	public void aDespawnRemovesOnlyThatObjectNotOthersWithItsId()
+	{
+		WorldPoint lobby = inRegion(12889);
+		GameObject near = object(ObjectID.RAIDS_DOORWAY, lobby);
+		GameObject far = object(ObjectID.RAIDS_DOORWAY, lobby.dx(9));
+		spawn(near);
+		spawn(far);
+		assertEquals(2, count(possible()));
+		despawn(far);
+		assertEquals(1, count(possible()));
+		assertTrue(possible().get(0).getTarget().refersTo(near));
+	}
+
+	/**
+	 * The Inferno entrance respawns in place, and the game may send the old copy's despawn after the new spawn: a
+	 * despawn of its ID removes every copy in its region, but not one in another region.
+	 */
+	@Test
+	public void aRespawningIdIsRemovedFromItsWholeRegion()
+	{
+		WorldPoint inferno = inChunk(first(RegionDefinition.BOSS_INFERNO));
+		GameObject old = object(ObjectID.INFERNO_ENTRANCE, inferno);
+		spawn(old);
+		spawn(object(ObjectID.INFERNO_ENTRANCE, inferno));
+		assertEquals("The new copy replaced the old one", 1, count(possible()));
+		despawn(old);
+		assertEquals(0, count(possible()));
+
+		spawn(object(ObjectID.INFERNO_ENTRANCE, inferno));
+		despawn(object(ObjectID.INFERNO_ENTRANCE, inRegion(1234)));
+		assertEquals("A despawn in another region", 1, count(possible()));
+	}
+
 	/** The Leviathan boat despawns under another ID; that removes the boat and nothing else. */
 	@Test
 	public void aDespawnUnderAnotherIdRemovesOnlyItsOwnEntrance()
@@ -149,7 +184,7 @@ public class EntranceRemovalTest
 		List<Set<RegionDefinition>> told = new ArrayList<>();
 		monitor().setNearbyBossesListener(told::add);
 		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(RegionDefinition.BOSS_INFERNO))));
-		monitor().getValidEntrances().add(possible().values().iterator().next().get(0));
+		monitor().getValidEntrances().add(possible().get(0));
 		try
 		{
 			java.lang.reflect.Field field = EntranceMonitor.class.getDeclaredField("nearbyBosses");
@@ -251,7 +286,7 @@ public class EntranceRemovalTest
 		return PluginTestSupport.entrance(plugin);
 	}
 
-	private Map<Integer, List<LocatedEntrance>> possible()
+	private List<LocatedEntrance> possible()
 	{
 		return monitor().getPossibleEntrances();
 	}
@@ -259,7 +294,7 @@ public class EntranceRemovalTest
 	private List<Integer> ids()
 	{
 		List<Integer> ids = new ArrayList<>();
-		possible().values().forEach(list -> list.forEach(e -> ids.add(e.getTarget().getId())));
+		possible().forEach(e -> ids.add(e.getTarget().getId()));
 		return ids;
 	}
 

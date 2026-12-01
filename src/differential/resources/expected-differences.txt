@@ -88,6 +88,26 @@ fuzz seed 28 REGULAR | location.atNotifyRegion | Theatre of Blood's lobby, regio
 fuzz seed 40 REGULAR | location.atNotifyRegion | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there | false
 
 # ---- Entrances ----
+# Fix 1b: master dropped every object with the despawned ID in its region. These scenarios spawn several
+# objects with one ID, so the difference carries through every later step; KnownBugTest checks the behaviour.
+edge one doorway of two despawns | entrances.* | A despawn removes only that object, so other objects with its ID stay (fix 1b)
+edge one doorway of two despawns | menu | A despawn removes only that object, so other objects with its ID stay (fix 1b): the remaining one is still warned about
+fuzz seed 5 HARDCORE | entrances.* | A despawn removes only that object, so other objects with its ID stay (fix 1b)
+fuzz seed 5 HARDCORE | menu | A despawn removes only that object, so other objects with its ID stay (fix 1b): the remaining one is still warned about
+fuzz seed 9 HARDCORE_MAIN | entrances.* | A despawn removes only that object, so other objects with its ID stay (fix 1b)
+fuzz seed 9 HARDCORE_MAIN | menu | A despawn removes only that object, so other objects with its ID stay (fix 1b): the remaining one is still warned about
+fuzz seed 10 REGULAR | entrances.* | A despawn removes only that object, so other objects with its ID stay (fix 1b)
+fuzz seed 10 REGULAR | menu | A despawn removes only that object, so other objects with its ID stay (fix 1b): the remaining one is still warned about
+fuzz seed 18 HARDCORE_MAIN | entrances.* | A despawn removes only that object, so other objects with its ID stay (fix 1b)
+fuzz seed 18 HARDCORE_MAIN | menu | A despawn removes only that object, so other objects with its ID stay (fix 1b): the remaining one is still warned about
+fuzz seed 22 HARDCORE_MAIN | entrances.* | A despawn removes only that object, so other objects with its ID stay (fix 1b)
+fuzz seed 22 HARDCORE_MAIN | menu | A despawn removes only that object, so other objects with its ID stay (fix 1b): the remaining one is still warned about
+fuzz seed 29 HARDCORE | entrances.* | A despawn removes only that object, so other objects with its ID stay (fix 1b)
+fuzz seed 29 HARDCORE | menu | A despawn removes only that object, so other objects with its ID stay (fix 1b): the remaining one is still warned about
+fuzz seed 30 GROUP_HARDCORE | entrances.* | A despawn removes only that object, so other objects with its ID stay (fix 1b)
+fuzz seed 30 GROUP_HARDCORE | menu | A despawn removes only that object, so other objects with its ID stay (fix 1b): the remaining one is still warned about
+fuzz seed 39 HARDCORE_MAIN | entrances.* | A despawn removes only that object, so other objects with its ID stay (fix 1b)
+fuzz seed 39 HARDCORE_MAIN | menu | A despawn removes only that object, so other objects with its ID stay (fix 1b): the remaining one is still warned about
 mysterious figure @ *figure* | entrances.* | The altar is cleared when the fight starts; master never cleared it (9a9a567)
 mysterious figure @ tick | entrances.* | The altar is cleared when the fight starts; master never cleared it (9a9a567)
 mysterious figure @ tick | panel.Escape Crystal Notify | The side panel stops listing the Mysterious Figure once its altar is cleared (9a9a567)

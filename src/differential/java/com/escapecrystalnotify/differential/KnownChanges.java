@@ -63,32 +63,35 @@ final class KnownChanges
 			|| key.startsWith("render.SixHourEntranceOverlay") || key.startsWith("pixels.");
 	}
 
-	/** True when the candidate's entrances are the baseline's after the intended changes. */
+	/**
+	 * True when the candidate's entrances are the baseline's after the intended changes. Which region an entrance
+	 * was filed under is left out: the baseline keeps possible entrances by region and the candidate in one list
+	 * (fix 1b), and the entrances themselves name where they are.
+	 */
 	static boolean explains(String baseline, String candidate)
 	{
 		Map<String, List<String>> before = parse(baseline);
 		Map<String, List<String>> after = parse(candidate);
 		if (before == null || after == null) return false;
-		Map<String, List<String>> expected = new LinkedHashMap<>();
-		before.forEach((region, entries) ->
+		List<String> expected = new ArrayList<>();
+		for (String entry : flatten(before)) if (!entry.contains(" hasChangedTargetId")) expected.add(entry);
+		List<String> actual = new ArrayList<>();
+		for (String entry : flatten(after))
 		{
-			List<String> kept = new ArrayList<>();
-			for (String entry : new LinkedHashSet<>(entries)) if (!entry.contains(" hasChangedTargetId")) kept.add(entry);
-			if (!kept.isEmpty()) expected.put(region, kept);
-		});
-		Map<String, List<String>> actual = new LinkedHashMap<>();
-		after.forEach((region, entries) ->
-		{
-			List<String> kept = new ArrayList<>();
-			List<String> baselineEntries = before.getOrDefault(region, List.of());
-			for (String entry : entries)
-			{
-				if (isNpcEntrance(entry) && !baselineEntries.contains(entry)) continue;
-				kept.add(entry);
-			}
-			if (!kept.isEmpty()) actual.put(region, kept);
-		});
+			if (isNpcEntrance(entry) && !expected.contains(entry)) continue;
+			actual.add(entry);
+		}
+		java.util.Collections.sort(expected);
+		java.util.Collections.sort(actual);
 		return expected.equals(actual);
+	}
+
+	/** Every entry once, whichever region it was filed under. */
+	private static List<String> flatten(Map<String, List<String>> byRegion)
+	{
+		Set<String> entries = new LinkedHashSet<>();
+		byRegion.values().forEach(entries::addAll);
+		return new ArrayList<>(entries);
 	}
 
 	/** True for an entry whose ID is an NPC entrance's, which only a spawn or the load recheck can add. */

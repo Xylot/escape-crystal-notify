@@ -264,14 +264,14 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Subscribe
 	public void onGameObjectSpawned(GameObjectSpawned event)
 	{
-		entrance.onGameObjectSpawned(event.getGameObject());
+		entrance.onObjectSpawned(event.getGameObject());
 		safeguard.onGameObjectSpawned(event.getGameObject());
 	}
 
 	@Subscribe
 	public void onGameObjectDespawned(GameObjectDespawned event)
 	{
-		entrance.onGameObjectDespawned(event.getGameObject());
+		entrance.onObjectDespawned(event.getGameObject());
 	}
 
 	@Subscribe
@@ -296,25 +296,25 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Subscribe
 	public void onDecorativeObjectSpawned(DecorativeObjectSpawned event)
 	{
-		entrance.onDecorativeObjectSpawned(event.getDecorativeObject());
+		entrance.onObjectSpawned(event.getDecorativeObject());
 	}
 
 	@Subscribe
 	public void onDecorativeObjectDespawned(DecorativeObjectDespawned event)
 	{
-		entrance.onDecorativeObjectDespawned(event.getDecorativeObject());
+		entrance.onObjectDespawned(event.getDecorativeObject());
 	}
 
 	@Subscribe
 	public void onWallObjectSpawned(WallObjectSpawned event)
 	{
-		entrance.onWallObjectSpawned(event.getWallObject());
+		entrance.onObjectSpawned(event.getWallObject());
 	}
 
 	@Subscribe
 	public void onWallObjectDespawned(WallObjectDespawned event)
 	{
-		entrance.onWallObjectDespawned(event.getWallObject());
+		entrance.onObjectDespawned(event.getWallObject());
 	}
 
 	@Subscribe

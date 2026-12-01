@@ -40,7 +40,7 @@ public class WarningThresholdsTest {
         });
         set(plugin, "config", new EscapeCrystalNotifyConfig() {});
         LocatedEntrance entrance = entrance(BOSS_ARAXXOR);
-        PluginTestSupport.entrance(plugin).getPossibleEntrances().put(12850, Arrays.asList(entrance, entrance));
+        PluginTestSupport.entrance(plugin).getPossibleEntrances().addAll(Arrays.asList(entrance, entrance));
         MenuEntry enter = menuEntry(entrance.getTarget().getId()).setType(MenuAction.GAME_OBJECT_FIRST_OPTION)
             .setParam0(10).setParam1(20).setWorldViewId(WorldView.TOPLEVEL);
         MenuEntry examine = menuEntry(entrance.getTarget().getId()).setType(MenuAction.EXAMINE_OBJECT)
