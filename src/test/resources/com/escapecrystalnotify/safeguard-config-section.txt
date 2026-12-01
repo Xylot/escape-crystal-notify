@@ -1,0 +1,81 @@
+	@ConfigSection(
+		name = "{Name} Safeguards",
+		description = "Configure optional safeguards for the fixed {Name} logout bug",
+		closedByDefault = true,
+		position = {position}
+	)
+	String {name}SafeguardSettings = "{name}SafeguardSettings";
+
+	@ConfigItem(
+		keyName = "{name}LogoutSafeguardMode",
+		name = "Mode",
+		description = "Controls {Name} left-click logout prevention. The logout bug has been fixed, so safeguards are disabled by default.",
+		section = {name}SafeguardSettings,
+		position = 1
+	)
+	default SafeguardAccountType {name}LogoutSafeguardMode() { return SafeguardDefaults.LOGOUT_MODE; }
+
+	@ConfigItem(
+		keyName = "display{Name}BugInfo",
+		name = "Display Bug Info",
+		description = "Display information about {Name}'s logout bug",
+		section = {name}SafeguardSettings,
+		position = 2
+	)
+	default boolean display{Name}BugInfo() { return true; }
+
+	@ConfigItem(
+		keyName = "display{Name}FixInfo",
+		name = "Display Fix Info",
+		description = "Display that the {Name} logout bug has been fixed. Right-click the notice and confirm to uncheck this setting.",
+		section = {name}SafeguardSettings,
+		position = 3
+	)
+	default boolean display{Name}FixInfo() { return true; }
+
+	@ConfigItem(
+		keyName = "display{Name}LogoutSetting",
+		name = "Display Logout Setting",
+		description = "Display information about the current configured logout setting",
+		section = {name}SafeguardSettings,
+		position = 4
+	)
+	default boolean display{Name}LogoutSetting() { return true; }
+
+	@ConfigItem(
+		keyName = "{name}SixHourMode",
+		name = "6-Hour Mode",
+		description = "Controls {Name}'s 6-hour logout warnings and entrance safeguards independently of Mode. Enabled for hardcore accounts by default.",
+		section = {name}SafeguardSettings,
+		position = 5
+	)
+	default SafeguardAccountType {name}SixHourMode() { return SafeguardDefaults.SIX_HOUR_MODE; }
+
+	@Alpha
+	@ConfigItem(
+		keyName = "{name}LogoutBugHighlightColor",
+		name = "6-Hour Entrance Highlight Color",
+		description = "Color used to highlight entrances when the 6-hour warning threshold is reached. Controlled by 6-Hour Mode.",
+		section = {name}SafeguardSettings,
+		position = 6
+	)
+	default Color {name}LogoutBugHighlightColor() { return SafeguardDefaults.HIGHLIGHT_COLOR; }
+
+	@ConfigItem(
+		keyName = "{name}LogoutBugMessage",
+		name = "6-Hour Warning Message",
+		description = "Message displayed at entrances when the 6-hour warning threshold is reached. Controlled by 6-Hour Mode.",
+		section = {name}SafeguardSettings,
+		position = 7
+	)
+	default String {name}LogoutBugMessage() { return SafeguardDefaults.MESSAGE; }
+
+	@Range(min = 0, max = SafeguardDefaults.MAX_WARNING_TICKS)
+	@ConfigItem(
+		keyName = "{name}SixHourWarningTicks",
+		name = "6-Hour Warning Ticks",
+		description = "Ticks elapsed since login before {Name}'s 6-hour warnings and entrance safeguards activate. One tick is about 0.6 seconds; 31500 ticks is 5 hours 15 minutes. Controlled by 6-Hour Mode.",
+		section = {name}SafeguardSettings,
+		position = 8
+	)
+	default int {name}SixHourWarningTicks() { return SafeguardDefaults.WARNING_TICKS; }

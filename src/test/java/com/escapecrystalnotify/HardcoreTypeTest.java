@@ -15,6 +15,8 @@ import static org.junit.Assert.*;
 
 public class HardcoreTypeTest
 {
+	private static final SafeguardBoss LEVIATHAN = SafeguardBoss.of(RegionDefinition.BOSS_THE_LEVIATHAN);
+	private static final SafeguardBoss DOOM = SafeguardBoss.of(RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL);
 	@Test
 	public void hardcoreMainUsesGroupHardcorePolicyWithoutReadingAccountVarbit() throws Exception
 	{
@@ -207,10 +209,10 @@ public class HardcoreTypeTest
 					@Override public SafeguardAccountType doomSixHourMode() { return mode; }
 				});
 				boolean expected = mode != EscapeCrystalNotifyConfig.SafeguardAccountType.DISABLED;
-				assertEquals(expected, PluginTestSupport.safeguard(f.plugin).isSafeguardEnabled(SafeguardBoss.LEVIATHAN));
-				assertEquals(expected, PluginTestSupport.safeguard(f.plugin).isSafeguardEnabled(SafeguardBoss.DOOM));
-				assertEquals(expected, PluginTestSupport.safeguard(f.plugin).isSixHourWarningEnabled(SafeguardBoss.LEVIATHAN));
-				assertEquals(expected, PluginTestSupport.safeguard(f.plugin).isSixHourWarningEnabled(SafeguardBoss.DOOM));
+				assertEquals(expected, PluginTestSupport.safeguard(f.plugin).isSafeguardEnabled(LEVIATHAN));
+				assertEquals(expected, PluginTestSupport.safeguard(f.plugin).isSafeguardEnabled(DOOM));
+				assertEquals(expected, PluginTestSupport.safeguard(f.plugin).isSixHourWarningEnabled(LEVIATHAN));
+				assertEquals(expected, PluginTestSupport.safeguard(f.plugin).isSixHourWarningEnabled(DOOM));
 			}
 		}
 	}

@@ -251,11 +251,12 @@ public class DebugReport
 
 	private String specialRegions(Lines lines)
 	{
-		lines.flag("At Leviathan Region:", SafeguardBoss.LEVIATHAN.isAtRegion(location));
-		lines.flag("At Leviathan Lobby:", SafeguardBoss.LEVIATHAN.isAtLobby(location));
-		lines.flag("At Doom Region:", SafeguardBoss.DOOM.isAtRegion(location));
-		lines.flag("At Doom Lobby:", SafeguardBoss.DOOM.isAtLobby(location));
-		lines.flag("Doom Floor Cleared:", safeguard.isDoomFloorCleared());
+		for (SafeguardBoss boss : SafeguardBoss.all())
+		{
+			lines.flag("At " + boss.getShortName() + " Region:", boss.isAtRegion(location));
+			lines.flag("At " + boss.getShortName() + " Lobby:", boss.isAtLobby(location));
+		}
+		lines.flag("Floor Cleared:", safeguard.isFloorCleared());
 		lines.flag("In Safe Region:", location.isInSafeRegion());
 		lines.flag("Western Elite Diary Done:", account.isCompletedWesternEliteDiary());
 		lines.flag("Zulrah Revive Active:", !account.hasDiedAtZulrah());
@@ -328,15 +329,15 @@ public class DebugReport
 		lines.row("Logout Blocked:", safeguard.isLogoutBlocked(), safeguard.isLogoutBlocked() ? Color.RED : Color.WHITE);
 		lines.row("Lobby Panel:", name(safeguard.getPanelBoss()));
 		lines.row("Lobby Six-Hour Warning:", name(safeguard.getLobbySixHourWarning()));
-		for (SafeguardBoss boss : SafeguardBoss.values())
+		for (SafeguardBoss boss : SafeguardBoss.all())
 		{
-			String group = boss.name();
+			String group = boss.getShortName().toUpperCase();
 			lines.group(group).note(boss.getFixTarget(), JagexColors.DARK_ORANGE_INTERFACE_TEXT);
-			lines.group(group).row("Logout Mode:", boss.logoutMode(config));
+			lines.group(group).row("Logout Mode:", safeguard.getSettings().logoutMode(boss));
 			lines.group(group).flag("Safeguard Enabled:", safeguard.isSafeguardEnabled(boss));
-			lines.group(group).row("Six-Hour Mode:", boss.sixHourMode(config));
+			lines.group(group).row("Six-Hour Mode:", safeguard.getSettings().sixHourMode(boss));
 			lines.group(group).flag("Six-Hour Enabled:", safeguard.isSixHourWarningEnabled(boss));
-			lines.group(group).row("Six-Hour Warning Ticks:", boss.sixHourWarningTicks(config));
+			lines.group(group).row("Six-Hour Warning Ticks:", safeguard.getSettings().sixHourWarningTicks(boss));
 			lines.group(group).row("Close To Six Hours:", safeguard.isCloseToSixHourLogout(boss),
 				safeguard.isCloseToSixHourLogout(boss) ? WARNING : Color.WHITE);
 		}

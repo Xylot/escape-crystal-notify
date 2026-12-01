@@ -1,8 +1,8 @@
 package com.escapecrystalnotify.safeguard.overlays;
 
-import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
 import com.escapecrystalnotify.safeguard.SafeguardBoss;
+import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import com.escapecrystalnotify.util.PanelText;
 import java.awt.Color;
@@ -37,19 +37,16 @@ public class SafeguardPanel extends OverlayPanel
 	private static final int OVERLAY_PANEL_WIDTH = 235;
 	private static final int OVERLAY_PANEL_HEIGHT = 100;
 
-	private final EscapeCrystalNotifyConfig config;
 	private final SafeguardMonitor safeguard;
 
 	@Inject
-	public SafeguardPanel(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config,
-		SafeguardMonitor safeguard) throws PluginInstantiationException
+	public SafeguardPanel(EscapeCrystalNotifyPlugin plugin, SafeguardMonitor safeguard) throws PluginInstantiationException
 	{
 		super(plugin);
 
 		setPosition(OverlayPosition.TOP_RIGHT);
 		setPriority(OverlayPriority.HIGH);
 
-		this.config = config;
 		this.safeguard = safeguard;
 	}
 
@@ -60,21 +57,22 @@ public class SafeguardPanel extends OverlayPanel
 		panelComponent.getChildren().clear();
 		SafeguardBoss boss = safeguard.getPanelBoss();
 		if (boss == null) return null;
+		SafeguardSettings settings = safeguard.getSettings();
 
 		String bugInfoHeaderText = null;
 		String bugInfoText = null;
 		String instructionText = null;
 		String fixInfoText = null;
-		boolean modeSelected = boss.isLogoutModeSelected(config);
+		boolean modeSelected = settings.isLogoutModeSelected(boss);
 
-		if (modeSelected && boss.displayBugInfo(config))
+		if (modeSelected && settings.displayBugInfo(boss))
 		{
 			bugInfoHeaderText = boss.getBugHeader();
 			bugInfoText = BUG_INFO_TEXT;
 			instructionText = boss.getInstructionText();
 		}
 
-		if (boss.displayFixInfo(config))
+		if (settings.displayFixInfo(boss))
 		{
 			fixInfoText = boss.getFixInfoText();
 			if (bugInfoHeaderText == null) bugInfoHeaderText = boss.getFixedHeader();
@@ -101,7 +99,7 @@ public class SafeguardPanel extends OverlayPanel
 			addLine(fixInfoText, JagexColors.YELLOW_INTERFACE_TEXT);
 		}
 
-		if (modeSelected && boss.displayLogoutSetting(config))
+		if (modeSelected && settings.displayLogoutSetting(boss))
 		{
 			boolean protectedLogout = safeguard.isSafeguardEnabled(boss);
 			String statusText = protectedLogout ? PROTECTED_TEXT : UNPROTECTED_TEXT;

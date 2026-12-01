@@ -18,6 +18,7 @@ import static com.escapecrystalnotify.location.regions.EntranceDefinition.npc;
 import static com.escapecrystalnotify.location.regions.EntranceDefinition.object;
 import static com.escapecrystalnotify.location.regions.EntranceDefinition.objectOrNpc;
 import static com.escapecrystalnotify.location.regions.RegionBuilder.*;
+import static com.escapecrystalnotify.location.regions.SafeguardDefinition.safeguard;
 
 /**
  * The region table: every boss, raid, dungeon, minigame and teleport-disabled area the plugin knows, with its
@@ -66,7 +67,9 @@ public enum RegionDefinition
 	BOSS_DKS(boss("Dagannoth Kings").icon(ItemID.REXPET).warnThreshold(2).regions(7492, 11588, 11589)
 		.entrance(object(ObjectID.DAGEXP_BOSSROOMLADDER_DOWN).foundInChunks(487969))),
 	BOSS_DOOM_OF_MOKHAIOTL(boss("Doom of Mokhaiotl").icon(ItemID.DOMPET).warnThreshold(2).regions(5268, 5269, 13668, 14180)
-		.entrance(object(ObjectID.DOM_ENTRANCE).foundInChunks(335018, 337066).logoutBug())),
+		.safeguard(safeguard("Doom").lobby(335016, 335017, 335018, 337064, 337065, 337066)
+			.unblockedBetweenFloors(Ids.DOOM_BOSS_NPCS, ObjectID.DOM_DESCEND_HOLE, ObjectID.DOM_DESCEND_HOLE_UNIQUE))
+		.entrance(object(ObjectID.DOM_ENTRANCE).foundInChunks(335018, 337066))),
 	BOSS_DUKE_SUCELLUS(boss("Duke Sucellus").icon(ItemID.DUKESUCELLUSPET).warnThreshold(2).regions(12132)
 		.entrance(object(ObjectID.DT2_GHORROCK_GATE_BOSS).foundInChunks(776996).insideWhen(EntranceDirection.NORTHWARD))),
 	BOSS_GAUNTLET(boss("The Gauntlet").icon(ItemID.GAUNTLETPET).warnThreshold(2).regions(7512, 7768)
@@ -128,7 +131,8 @@ public enum RegionDefinition
 	BOSS_SMOKE_DEVIL(boss("Thermonuclear smoke devil").icon(ItemID.SMOKEPET).regions(9363, 9619)
 		.entrance(object(ObjectID.SLAYER_CAVE_SMOKEDEVIL_BOSS_ENTRANCE).prioritized().foundInChunks(609437).insideWhen(EntranceDirection.WESTWARD))),
 	BOSS_THE_LEVIATHAN(boss("The Leviathan").icon(ItemID.LEVIATHANPET).warnThreshold(2).regions(8291)
-		.entrance(object(ObjectID.DT2_SCAR_BOAT_CAMP).regions(8292).foundInChunks(529188).logoutBug().despawnsAs(ObjectID.DT2_SCAR_BOAT_ISLAND))),
+		.safeguard(safeguard("Leviathan").lobby(525092, 525093, 527139, 527140, 527141, 529188))
+		.entrance(object(ObjectID.DT2_SCAR_BOAT_CAMP).regions(8292).foundInChunks(529188).despawnsAs(ObjectID.DT2_SCAR_BOAT_ISLAND))),
 	BOSS_THE_WHISPERER(boss("The Whisperer").icon(ItemID.WHISPERERPET).warnThreshold(2).regions(10595)
 		.entrance(npc(NpcID.WHISPERER_SPAWN).fromAnyRegion().goneWhenChanged())),
 	BOSS_TZHAAR_FIGHT_CAVES(boss("Tzhaar Fight Caves").icon(ItemID.JAD_PET).warnThreshold(2).groupHardcoreOnly().regions(9551)
@@ -264,6 +268,9 @@ public enum RegionDefinition
 	private final EntranceDefinition regionEntrance;
 	@Getter
 	private final Quest questNotCompleted;
+	/** The boss's logout safeguard, or null. */
+	@Getter
+	private final SafeguardDefinition safeguard;
 	/** The side panel icon, or -1 for none. */
 	private final int icon;
 	/** The default maximum crystal setting of a boss or raid, or -1 for the usual default. */
@@ -279,6 +286,7 @@ public enum RegionDefinition
 			NpcID.NIGHTMARE_ENTRY_CLOSED_01, NpcID.NIGHTMARE_ENTRY_CLOSED_02, NpcID.NIGHTMARE_ENTRY_CLOSED_03};
 		static final int[] NIGHTMARE_ENTRY_PORTAL_AND_NPCS = IntStream.concat(
 			Arrays.stream(NIGHTMARE_ENTRY_NPCS), IntStream.of(ObjectID.NIGHTMARE_CHALLENGE_PORTAL)).toArray();
+		static final int[] DOOM_BOSS_NPCS = {NpcID.DOM_BOSS, NpcID.DOM_BOSS_SHIELDED, NpcID.DOM_BOSS_BURROWED};
 	}
 
 	RegionDefinition(RegionBuilder region)
@@ -290,6 +298,13 @@ public enum RegionDefinition
 		this.icon = region.icon;
 		this.warnThreshold = region.warnThreshold;
 		this.regionEntrance = region.entrance;
+		this.safeguard = region.safeguard;
+		if (region.safeguard != null)
+		{
+			// The six-hour warning is shown at the entrance, so a safeguarded boss needs one.
+			if (region.entrance == null) throw new IllegalStateException(region.name + " has a safeguard but no entrance");
+			region.entrance.logoutBug();
+		}
 		this.encounterRegionIds = region.regionIds;
 		this.plane = region.plane;
 		this.planeRegionIds = region.planeRegionIds != null ? region.planeRegionIds : region.regionIds;

@@ -49,9 +49,9 @@ public class SixHourEntranceOverlay extends Overlay
 		{
 			SafeguardBoss boss = safeguard.getLogoutBugWarning(located);
 			if (boss == null) continue;
-			Color fillColor = boss.highlightColor(config);
+			Color fillColor = safeguard.getSettings().highlightColor(boss);
 			highlights.add(graphics, located, fillColor, this::generateSixHourOverlayImage,
-				fillColor.brighter(), boss.logoutBugMessage(config));
+				fillColor.brighter(), safeguard.getSettings().logoutBugMessage(boss));
 		}
 		highlights.drawText(graphics);
 

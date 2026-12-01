@@ -133,7 +133,7 @@ public class HarnessSelfTest
 	@Test
 	public void panelTextIsReadForEveryLine() throws Exception
 	{
-		Scenario scenario = Scenarios.leviathan().stream().filter(s -> s.name.contains("ALWAYS HARDCORE")).findFirst().orElseThrow();
+		Scenario scenario = Scenarios.safeguards().stream().filter(s -> s.name.equals("leviathan safeguard ALWAYS HARDCORE")).findFirst().orElseThrow();
 		for (PluginVersion version : versions())
 		{
 			boolean sawText = false;

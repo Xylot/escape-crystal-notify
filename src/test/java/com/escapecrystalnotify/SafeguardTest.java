@@ -1,7 +1,9 @@
 package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
+import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardBoss;
+import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
@@ -35,10 +37,13 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import static com.escapecrystalnotify.EscapeCrystalNotifyConfig.GROUP;
 import static com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType.*;
+import com.escapecrystalnotify.safeguard.SafeguardSettings.Setting;
 import static org.junit.Assert.*;
 
 public class SafeguardTest
 {
+	private static final SafeguardBoss LEVIATHAN = SafeguardBoss.of(RegionDefinition.BOSS_THE_LEVIATHAN);
+	private static final SafeguardBoss DOOM = SafeguardBoss.of(RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL);
 	@Rule public TemporaryFolder temporaryFolder = new TemporaryFolder();
 	private ConfigManager manager;
 	private EscapeCrystalNotifyConfig config;
@@ -63,7 +68,7 @@ public class SafeguardTest
 		set("accountType", HardcoreType.STANDARD_HARDCORE);
 		// A login that has only just started, so no six-hour warning applies until a test says otherwise.
 		PluginTestSupport.loggedInForTicks(plugin, 0);
-		overlay = PluginTestSupport.safeguardPanel(plugin, config);
+		overlay = PluginTestSupport.safeguardPanel(plugin);
 		set("safeguardPanel", overlay);
 	}
 
@@ -75,15 +80,15 @@ public class SafeguardTest
 		assertEquals(DISABLED, config.doomLogoutSafeguardMode());
 		assertTrue(config.displayLeviathanFixInfo());
 		assertTrue(config.displayDoomFixInfo());
-		assertFalse(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(SafeguardBoss.LEVIATHAN));
-		assertFalse(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(SafeguardBoss.DOOM));
+		assertFalse(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(LEVIATHAN));
+		assertFalse(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(DOOM));
 		manager.setConfiguration(GROUP, "leviathanLogoutSafeguardMode", ALWAYS);
 		manager.setConfiguration(GROUP, "doomLogoutSafeguardMode", HC_ONLY);
-		assertTrue(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(SafeguardBoss.LEVIATHAN));
-		assertTrue(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(SafeguardBoss.DOOM));
+		assertTrue(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(LEVIATHAN));
+		assertTrue(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(DOOM));
 		set("accountType", HardcoreType.NON_HARDCORE);
-		assertTrue(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(SafeguardBoss.LEVIATHAN));
-		assertFalse(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(SafeguardBoss.DOOM));
+		assertTrue(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(LEVIATHAN));
+		assertFalse(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(DOOM));
 	}
 
 	@Test public void logoutIsBlockedInTheFightButNotItsLobbyOrBetweenDoomFloors() throws Exception
@@ -94,20 +99,55 @@ public class SafeguardTest
 		set("currentChunkId", lobbyChunk(null));
 		assertTrue("In the Leviathan fight", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
 		set("currentRegionId", 8292);
-		set("currentChunkId", lobbyChunk(SafeguardBoss.LEVIATHAN));
+		set("currentChunkId", lobbyChunk(LEVIATHAN));
 		assertFalse("In the Leviathan lobby", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
 
 		set("currentRegionId", 5269);
 		set("currentChunkId", lobbyChunk(null));
 		assertTrue("On a Doom floor", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
-		set("currentChunkId", lobbyChunk(SafeguardBoss.DOOM));
+		set("currentChunkId", lobbyChunk(DOOM));
 		assertFalse("In the Doom lobby, which is inside a Doom region", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
 		set("currentChunkId", lobbyChunk(null));
-		set("doomFloorCleared", true);
+		set("floorCleared", true);
 		assertFalse("Between Doom floors", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
-		set("doomFloorCleared", false);
+		set("floorCleared", false);
 		manager.setConfiguration(GROUP, "doomLogoutSafeguardMode", DISABLED);
 		assertFalse("With the safeguard off", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
+	}
+
+	/**
+	 * For every safeguarded boss: logout is blocked in the fight and not in its lobby, only while its own safeguard
+	 * is on, and, for a boss with floors, not between floors.
+	 */
+	@Test public void everyBossBlocksLogoutInItsFightButNotItsLobby() throws Exception
+	{
+		for (SafeguardBoss boss : SafeguardBoss.all())
+		{
+			int fight = SafeguardRulesTest.fightChunk(boss);
+			int lobby = lobbyChunk(boss);
+			for (SafeguardBoss other : SafeguardBoss.all()) manager.setConfiguration(GROUP, Setting.LOGOUT_MODE.key(other), DISABLED);
+			set("currentRegionId", SafeguardRulesTest.regionOf(fight));
+			set("currentChunkId", fight);
+			set("floorCleared", false);
+			assertFalse(boss + " with its safeguard off", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
+			for (SafeguardBoss other : SafeguardBoss.all())
+			{
+				if (other != boss) manager.setConfiguration(GROUP, Setting.LOGOUT_MODE.key(other), ALWAYS);
+			}
+			assertFalse(boss + " with only the other bosses' safeguards on", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
+			manager.setConfiguration(GROUP, Setting.LOGOUT_MODE.key(boss), ALWAYS);
+			assertTrue("In the " + boss + " fight", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
+			if (boss.hasFloors())
+			{
+				set("floorCleared", true);
+				assertFalse("Between " + boss + " floors", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
+				set("floorCleared", false);
+			}
+			set("currentRegionId", SafeguardRulesTest.regionOf(lobby));
+			set("currentChunkId", lobby);
+			assertFalse("In the " + boss + " lobby", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
+			assertSame(boss, SafeguardBoss.atLobby(PluginTestSupport.location(plugin)));
+		}
 	}
 
 	@Test public void sixHourThresholdsAreIndependentAndHonorLoginOverrideAndBounds() throws Exception
@@ -115,51 +155,54 @@ public class SafeguardTest
 		assertEquals(31500, config.leviathanSixHourWarningTicks());
 		assertEquals(31500, config.doomSixHourWarningTicks());
 		PluginTestSupport.loggedInForTicks(plugin, 31499);
-		assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
-		assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.DOOM));
+		assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(LEVIATHAN));
+		assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(DOOM));
 		PluginTestSupport.loggedInForTicks(plugin, 31500);
-		assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
-		assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.DOOM));
+		assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(LEVIATHAN));
+		assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(DOOM));
 
 		manager.setConfiguration(GROUP, "leviathanSixHourWarningTicks", 32000);
 		manager.setConfiguration(GROUP, "doomSixHourWarningTicks", 33000);
 		PluginTestSupport.loggedInForTicks(plugin, 32000);
-		assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
-		assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.DOOM));
+		assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(LEVIATHAN));
+		assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(DOOM));
 		manager.setConfiguration(GROUP, "ticksSinceLoginOverride", 33000);
-		assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.DOOM)); // Saved debug settings cannot affect normal sessions.
+		assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(DOOM)); // Saved debug settings cannot affect normal sessions.
 		set("developerMode", true);
-		assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.DOOM));
+		assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(DOOM));
 		manager.setConfiguration(GROUP, "ticksSinceLoginOverride", 31999);
-		assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
-		assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.DOOM));
+		assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(LEVIATHAN));
+		assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(DOOM));
 		manager.setConfiguration(GROUP, "ticksSinceLoginOverride", -1);
-		assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
+		assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(LEVIATHAN));
 
 		// The minimum and maximum supported config values activate at their exact thresholds.
 		manager.setConfiguration(GROUP, "leviathanSixHourWarningTicks", 0);
 		manager.setConfiguration(GROUP, "doomSixHourWarningTicks", 36000);
 		PluginTestSupport.loggedInForTicks(plugin, 0);
-		assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
-		assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.DOOM));
+		assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(LEVIATHAN));
+		assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(DOOM));
 		PluginTestSupport.loggedInForTicks(plugin, 35999);
-		assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.DOOM));
+		assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(DOOM));
 		PluginTestSupport.loggedInForTicks(plugin, 36000);
-		assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.DOOM));
+		assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(DOOM));
 	}
 
 	@Test public void eachLobbyWarningIsIndependentOfLogoutModeAndInfoCheckboxes() throws Exception
 	{
-		manager.setConfiguration(GROUP, "leviathanSixHourWarningTicks", 32000);
-		manager.setConfiguration(GROUP, "doomSixHourWarningTicks", 33000);
-		for (String boss : Arrays.asList("Leviathan", "Doom"))
+		// A different threshold for each boss, so one boss's setting cannot stand in for another's.
+		for (int i = 0; i < SafeguardBoss.all().size(); i++)
+		{
+			manager.setConfiguration(GROUP, Setting.SIX_HOUR_WARNING_TICKS.key(SafeguardBoss.all().get(i)), 32000 + 1000 * i);
+		}
+		for (SafeguardBoss boss : SafeguardBoss.all())
 		{
 			lobby(boss);
-			assertEquals(DISABLED, boss.equals("Leviathan") ? config.leviathanLogoutSafeguardMode() : config.doomLogoutSafeguardMode());
-			manager.setConfiguration(GROUP, "display" + boss + "BugInfo", false);
-			manager.setConfiguration(GROUP, "display" + boss + "FixInfo", false);
-			manager.setConfiguration(GROUP, "display" + boss + "LogoutSetting", false);
-			int threshold = boss.equals("Leviathan") ? 32000 : 33000;
+			assertEquals(DISABLED, settings().logoutMode(boss));
+			manager.setConfiguration(GROUP, Setting.DISPLAY_BUG_INFO.key(boss), false);
+			manager.setConfiguration(GROUP, Setting.DISPLAY_FIX_INFO.key(boss), false);
+			manager.setConfiguration(GROUP, Setting.DISPLAY_LOGOUT_SETTING.key(boss), false);
+			int threshold = 32000 + 1000 * SafeguardBoss.all().indexOf(boss);
 			PluginTestSupport.loggedInForTicks(plugin, threshold - 1);
 			assertNull(render());
 			PluginTestSupport.loggedInForTicks(plugin, threshold);
@@ -167,8 +210,8 @@ public class SafeguardTest
 			assertTrue(text().contains("approaching the 6-hour"));
 			assertFalse(text().contains("Current Logout Setting"));
 			assertTrue(overlay.getMenuEntries().isEmpty());
-			manager.setConfiguration(GROUP, boss.toLowerCase() + "SixHourMode", DISABLED);
-			manager.setConfiguration(GROUP, boss.toLowerCase() + "LogoutSafeguardMode", ALWAYS);
+			manager.setConfiguration(GROUP, Setting.SIX_HOUR_MODE.key(boss), DISABLED);
+			manager.setConfiguration(GROUP, Setting.LOGOUT_MODE.key(boss), ALWAYS);
 			assertNull(render());
 		}
 	}
@@ -187,11 +230,11 @@ public class SafeguardTest
 				{
 					manager.setConfiguration(GROUP, "doomSixHourMode", doomMode);
 					assertEquals(leviathanMode == ALWAYS || leviathanMode == HC_ONLY && hardcore,
-						PluginTestSupport.safeguard(plugin).isSixHourWarningEnabled(SafeguardBoss.LEVIATHAN));
+						PluginTestSupport.safeguard(plugin).isSixHourWarningEnabled(LEVIATHAN));
 					assertEquals(doomMode == ALWAYS || doomMode == HC_ONLY && hardcore,
-						PluginTestSupport.safeguard(plugin).isSixHourWarningEnabled(SafeguardBoss.DOOM));
-					assertFalse(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(SafeguardBoss.LEVIATHAN));
-					assertFalse(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(SafeguardBoss.DOOM));
+						PluginTestSupport.safeguard(plugin).isSixHourWarningEnabled(DOOM));
+					assertFalse(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(LEVIATHAN));
+					assertFalse(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(DOOM));
 				}
 			}
 		}
@@ -199,15 +242,15 @@ public class SafeguardTest
 		manager.setConfiguration(GROUP, "doomSixHourMode", DISABLED);
 		manager.setConfiguration(GROUP, "leviathanLogoutSafeguardMode", ALWAYS);
 		manager.setConfiguration(GROUP, "doomLogoutSafeguardMode", ALWAYS);
-		assertTrue(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(SafeguardBoss.LEVIATHAN));
-		assertTrue(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(SafeguardBoss.DOOM));
-		assertFalse(PluginTestSupport.safeguard(plugin).isSixHourWarningEnabled(SafeguardBoss.LEVIATHAN));
-		assertFalse(PluginTestSupport.safeguard(plugin).isSixHourWarningEnabled(SafeguardBoss.DOOM));
+		assertTrue(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(LEVIATHAN));
+		assertTrue(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(DOOM));
+		assertFalse(PluginTestSupport.safeguard(plugin).isSixHourWarningEnabled(LEVIATHAN));
+		assertFalse(PluginTestSupport.safeguard(plugin).isSixHourWarningEnabled(DOOM));
 	}
 
 	@Test public void disabledModesShowOnlyFixAndConfirmationHidesOnlyThatBoss() throws Exception
 	{
-		for (String boss : Arrays.asList("Leviathan", "Doom"))
+		for (SafeguardBoss boss : SafeguardBoss.all())
 		{
 			lobby(boss);
 			assertNotNull(render());
@@ -221,11 +264,14 @@ public class SafeguardTest
 			OverlayMenuEntry entry = overlay.getMenuEntries().get(0);
 			assertEquals("Confirm fix", entry.getOption());
 			plugin.onOverlayMenuClicked(new OverlayMenuClicked(entry, overlay));
-			assertEquals("false", manager.getConfiguration(GROUP, "display" + boss + "FixInfo"));
+			assertEquals("false", manager.getConfiguration(GROUP, Setting.DISPLAY_FIX_INFO.key(boss)));
 			assertNull(render());
 			assertTrue(overlay.getMenuEntries().isEmpty());
-			if (boss.equals("Leviathan")) assertTrue(config.displayDoomFixInfo());
-			manager.setConfiguration(GROUP, "display" + boss + "FixInfo", true);
+			for (SafeguardBoss other : SafeguardBoss.all())
+			{
+				if (other != boss) assertTrue("Only " + boss + "'s notice is hidden", settings().displayFixInfo(other));
+			}
+			manager.setConfiguration(GROUP, Setting.DISPLAY_FIX_INFO.key(boss), true);
 			assertNotNull(render());
 			assertEquals(1, overlay.getMenuEntries().size());
 		}
@@ -233,15 +279,15 @@ public class SafeguardTest
 
 	@Test public void enabledModesAppendFixAndKeepBugAfterConfirmation() throws Exception
 	{
-		for (String boss : Arrays.asList("Leviathan", "Doom"))
+		for (SafeguardBoss boss : SafeguardBoss.all())
 		{
 			lobby(boss);
 			// HC_ONLY is still a non-disabled mode on a non-hardcore account.
 			for (EscapeCrystalNotifyConfig.SafeguardAccountType mode : Arrays.asList(ALWAYS, HC_ONLY))
 			{
 				set("accountType", HardcoreType.NON_HARDCORE);
-				manager.setConfiguration(GROUP, boss.toLowerCase() + "LogoutSafeguardMode", mode);
-				manager.setConfiguration(GROUP, "display" + boss + "FixInfo", true);
+				manager.setConfiguration(GROUP, Setting.LOGOUT_MODE.key(boss), mode);
+				manager.setConfiguration(GROUP, Setting.DISPLAY_FIX_INFO.key(boss), true);
 				assertNotNull(render());
 				String text = text();
 				assertTrue(text.contains("UNAVOIDABLE DEATH"));
@@ -253,26 +299,26 @@ public class SafeguardTest
 				assertTrue(text().contains("UNAVOIDABLE DEATH"));
 				assertFalse(text().contains("logout bug has been fixed"));
 				assertTrue(overlay.getMenuEntries().isEmpty());
-				assertEquals(mode, boss.equals("Doom") ? config.doomLogoutSafeguardMode() : config.leviathanLogoutSafeguardMode());
+				assertEquals(mode, settings().logoutMode(boss));
 			}
 		}
 	}
 
 	@Test public void fixCanDisplayIndependentlyOfBugAndLogoutCheckboxes() throws Exception
 	{
-		for (String boss : Arrays.asList("Leviathan", "Doom"))
+		for (SafeguardBoss boss : SafeguardBoss.all())
 		{
 			lobby(boss);
-			manager.setConfiguration(GROUP, "display" + boss + "BugInfo", false);
-			manager.setConfiguration(GROUP, "display" + boss + "LogoutSetting", false);
+			manager.setConfiguration(GROUP, Setting.DISPLAY_BUG_INFO.key(boss), false);
+			manager.setConfiguration(GROUP, Setting.DISPLAY_LOGOUT_SETTING.key(boss), false);
 			for (EscapeCrystalNotifyConfig.SafeguardAccountType mode : values())
 			{
-				manager.setConfiguration(GROUP, boss.toLowerCase() + "LogoutSafeguardMode", mode);
-				manager.setConfiguration(GROUP, "display" + boss + "FixInfo", true);
+				manager.setConfiguration(GROUP, Setting.LOGOUT_MODE.key(boss), mode);
+				manager.setConfiguration(GROUP, Setting.DISPLAY_FIX_INFO.key(boss), true);
 				assertNotNull(render());
 				assertTrue(text().contains("logout bug has been fixed"));
 				assertFalse(text().contains("UNAVOIDABLE DEATH"));
-				manager.setConfiguration(GROUP, "display" + boss + "FixInfo", false);
+				manager.setConfiguration(GROUP, Setting.DISPLAY_FIX_INFO.key(boss), false);
 				assertNull(render());
 			}
 		}
@@ -280,15 +326,15 @@ public class SafeguardTest
 
 	@Test public void confirmationsCannotAffectOtherPanelsOrBossesOutsideLobby() throws Exception
 	{
-		lobby("Leviathan");
+		lobby(LEVIATHAN);
 		render();
 		OverlayMenuEntry entry = overlay.getMenuEntries().get(0);
-		plugin.onOverlayMenuClicked(new OverlayMenuClicked(entry, PluginTestSupport.safeguardPanel(plugin, config)));
+		plugin.onOverlayMenuClicked(new OverlayMenuClicked(entry, PluginTestSupport.safeguardPanel(plugin)));
 		assertTrue(config.displayLeviathanFixInfo());
 		plugin.onOverlayMenuClicked(new OverlayMenuClicked(new OverlayMenuEntry(MenuAction.RUNELITE_OVERLAY,
 			"Unrelated action", entry.getTarget()), overlay));
 		assertTrue(config.displayLeviathanFixInfo());
-		lobby("Doom");
+		lobby(DOOM);
 		plugin.onOverlayMenuClicked(new OverlayMenuClicked(entry, overlay));
 		assertTrue(config.displayLeviathanFixInfo());
 		assertTrue(config.displayDoomFixInfo());
@@ -299,7 +345,7 @@ public class SafeguardTest
 
 	@Test public void ordinaryRightClickConfirmsWithoutShiftAndDoesNotDuplicateNativeMenu() throws Exception
 	{
-		lobby("Leviathan");
+		lobby(LEVIATHAN);
 		render();
 		overlay.setBounds(new Rectangle(100, 100, 235, 200));
 		net.runelite.api.Point[] mouse = {new net.runelite.api.Point(120, 120)};
@@ -342,12 +388,12 @@ public class SafeguardTest
 	{
 		File directory = new File("build/reports/safeguard-previews");
 		assertTrue(directory.isDirectory() || directory.mkdirs());
-		for (String boss : Arrays.asList("Leviathan", "Doom"))
+		for (SafeguardBoss boss : SafeguardBoss.all())
 		{
 			lobby(boss);
 			for (EscapeCrystalNotifyConfig.SafeguardAccountType mode : Arrays.asList(DISABLED, ALWAYS))
 			{
-				manager.setConfiguration(GROUP, boss.toLowerCase() + "LogoutSafeguardMode", mode);
+				manager.setConfiguration(GROUP, Setting.LOGOUT_MODE.key(boss), mode);
 				render(); // PanelComponent uses the previous frame's dimensions for its background.
 				BufferedImage image = new BufferedImage(260, 650, BufferedImage.TYPE_INT_ARGB);
 				Graphics2D graphics = image.createGraphics();
@@ -356,14 +402,19 @@ public class SafeguardTest
 				assertNotNull(size);
 				assertTrue(size.height < image.getHeight());
 				ImageIO.write(image.getSubimage(0, 0, size.width, size.height), "png",
-					new File(directory, boss + "-" + mode.name() + ".png"));
+					new File(directory, boss.getShortName() + "-" + mode.name() + ".png"));
 			}
 		}
 	}
 
-	private void lobby(String boss) throws Exception
+	private void lobby(SafeguardBoss boss) throws Exception
 	{
-		set("currentChunkId", lobbyChunk(boss.equals("Leviathan") ? SafeguardBoss.LEVIATHAN : SafeguardBoss.DOOM));
+		set("currentChunkId", lobbyChunk(boss));
+	}
+
+	private SafeguardSettings settings()
+	{
+		return PluginTestSupport.safeguard(plugin).getSettings();
 	}
 
 	/** Puts the player in a safeguarded boss's lobby, or in neither lobby when null. */

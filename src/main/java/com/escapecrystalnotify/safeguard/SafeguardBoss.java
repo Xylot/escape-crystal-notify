@@ -1,118 +1,119 @@
 package com.escapecrystalnotify.safeguard;
 
-import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
-import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
-import java.awt.Color;
+import com.escapecrystalnotify.location.regions.SafeguardDefinition;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
-import java.util.function.Function;
-import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
- * A boss with a logout safeguard and six-hour warning: its settings, where its lobby and
- * encounter are, and the names used in its notices. Everything else about the two bosses is shared.
- * The lobby is where its notice panel and six-hour warning show; logout is blocked in its regions outside it.
+ * A boss with a logout safeguard and six-hour warning: one for each region table entry written with
+ * {@code .safeguard(...)}, which gives its name, lobby and floors. This adds the wording of its notices, which is
+ * the same for every boss apart from the name. Its settings are read by {@link SafeguardSettings} under keys
+ * from its name.
  */
-public enum SafeguardBoss
+public final class SafeguardBoss
 {
-	LEVIATHAN("Leviathan", "Leviathan", null, "displayLeviathanFixInfo",
-		RegionDefinition.BOSS_THE_LEVIATHAN, Set.of(525092, 525093, 527139, 527140, 527141, 529188),
-		EscapeCrystalNotifyConfig::leviathanLogoutSafeguardMode, EscapeCrystalNotifyConfig::leviathanSixHourMode,
-		EscapeCrystalNotifyConfig::leviathanSixHourWarningTicks, EscapeCrystalNotifyConfig::displayLeviathanBugInfo,
-		EscapeCrystalNotifyConfig::displayLeviathanFixInfo, EscapeCrystalNotifyConfig::displayLeviathanLogoutSetting,
-		EscapeCrystalNotifyConfig::leviathanLogoutBugHighlightColor, EscapeCrystalNotifyConfig::leviathanLogoutBugMessage),
-	DOOM("Doom", "Doom of Mokhaiotl", "Left-Click enabled between floors", "displayDoomFixInfo",
-		RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL, Set.of(335016, 335017, 335018, 337064, 337065, 337066),
-		EscapeCrystalNotifyConfig::doomLogoutSafeguardMode, EscapeCrystalNotifyConfig::doomSixHourMode,
-		EscapeCrystalNotifyConfig::doomSixHourWarningTicks, EscapeCrystalNotifyConfig::displayDoomBugInfo,
-		EscapeCrystalNotifyConfig::displayDoomFixInfo, EscapeCrystalNotifyConfig::displayDoomLogoutSetting,
-		EscapeCrystalNotifyConfig::doomLogoutBugHighlightColor, EscapeCrystalNotifyConfig::doomLogoutBugMessage);
+	// ---- The notices, filled in with the boss's name by fill() ----
+	private static final String BUG_HEADER = "WARNING: {NAME} BUG";
+	private static final String FIXED_HEADER = "{NAME} BUG FIXED";
+	private static final String FIX_INFO = "{The Full Name} logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting.";
+	private static final String INSTRUCTION = "Navigate to the '{Name} Safeguards' section in the 'Escape Crystal Notify' settings to enable left-click logout prevention and/or hide this panel";
+	private static final String FIX_TARGET = "{Name} logout bug";
+	private static final String BETWEEN_FLOORS_NOTE = "Left-Click enabled between floors";
+	private static final List<SafeguardBoss> ALL = Arrays.stream(RegionDefinition.values())
+		.filter(region -> region.getSafeguard() != null)
+		.map(SafeguardBoss::new)
+		.collect(Collectors.toUnmodifiableList());
 
-	/** The short name used in menus, headers and the settings section, such as "Doom". */
-	private final String shortName;
-	/** The full name used in the "has been fixed" notice. */
-	private final String fullName;
-	/** Extra protected-status line for bosses whose logout is unblocked between floors, or null. */
-	private final String protectedNote;
-	private final String fixInfoKey;
+	private final RegionDefinition region;
+	private final SafeguardDefinition safeguard;
 	/** The regions of the encounter itself. */
 	private final Set<Integer> regionIds;
-	private final Set<Integer> lobbyChunkIds;
-	private final Function<EscapeCrystalNotifyConfig, SafeguardAccountType> logoutMode;
-	private final Function<EscapeCrystalNotifyConfig, SafeguardAccountType> sixHourMode;
-	private final Function<EscapeCrystalNotifyConfig, Integer> sixHourWarningTicks;
-	private final Predicate<EscapeCrystalNotifyConfig> displayBugInfo;
-	private final Predicate<EscapeCrystalNotifyConfig> displayFixInfo;
-	private final Predicate<EscapeCrystalNotifyConfig> displayLogoutSetting;
-	private final Function<EscapeCrystalNotifyConfig, Color> highlightColor;
-	private final Function<EscapeCrystalNotifyConfig, String> logoutBugMessage;
 
-	SafeguardBoss(String shortName, String fullName, String protectedNote, String fixInfoKey,
-		RegionDefinition encounter, Set<Integer> lobbyChunkIds,
-		Function<EscapeCrystalNotifyConfig, SafeguardAccountType> logoutMode,
-		Function<EscapeCrystalNotifyConfig, SafeguardAccountType> sixHourMode,
-		Function<EscapeCrystalNotifyConfig, Integer> sixHourWarningTicks,
-		Predicate<EscapeCrystalNotifyConfig> displayBugInfo, Predicate<EscapeCrystalNotifyConfig> displayFixInfo,
-		Predicate<EscapeCrystalNotifyConfig> displayLogoutSetting,
-		Function<EscapeCrystalNotifyConfig, Color> highlightColor,
-		Function<EscapeCrystalNotifyConfig, String> logoutBugMessage)
+	private SafeguardBoss(RegionDefinition region)
 	{
-		this.shortName = shortName;
-		this.fullName = fullName;
-		this.protectedNote = protectedNote;
-		this.fixInfoKey = fixInfoKey;
-		this.regionIds = encounter.getEncounterRegionIdSet();
-		this.lobbyChunkIds = lobbyChunkIds;
-		this.logoutMode = logoutMode;
-		this.sixHourMode = sixHourMode;
-		this.sixHourWarningTicks = sixHourWarningTicks;
-		this.displayBugInfo = displayBugInfo;
-		this.displayFixInfo = displayFixInfo;
-		this.displayLogoutSetting = displayLogoutSetting;
-		this.highlightColor = highlightColor;
-		this.logoutBugMessage = logoutBugMessage;
+		this.region = region;
+		this.safeguard = region.getSafeguard();
+		this.regionIds = region.getEncounterRegionIdSet();
+	}
+
+	/** Every safeguarded boss, in region table order. */
+	public static List<SafeguardBoss> all()
+	{
+		return ALL;
+	}
+
+	/** The safeguarded boss of this region table entry. */
+	public static SafeguardBoss of(RegionDefinition region)
+	{
+		for (SafeguardBoss boss : ALL)
+		{
+			if (boss.region == region) return boss;
+		}
+		throw new IllegalArgumentException(region + " has no .safeguard(...) in the region table");
 	}
 
 	/** The boss whose lobby the player is in, or null. The lobbies never overlap. */
 	public static SafeguardBoss atLobby(LocationMonitor location)
 	{
-		for (SafeguardBoss boss : values())
+		for (SafeguardBoss boss : ALL)
 		{
 			if (boss.isAtLobby(location)) return boss;
 		}
 		return null;
 	}
 
-	public boolean isAtLobby(LocationMonitor location) { return lobbyChunkIds.contains(location.getCurrentChunkId()); }
+	/** The boss whose encounter the player is in, lobby included, or null. */
+	public static SafeguardBoss atRegion(LocationMonitor location)
+	{
+		for (SafeguardBoss boss : ALL)
+		{
+			if (boss.isAtRegion(location)) return boss;
+		}
+		return null;
+	}
+
+	public RegionDefinition getRegion() { return region; }
+	public boolean isAtLobby(LocationMonitor location) { return safeguard.getLobbyChunkIds().contains(location.getCurrentChunkId()); }
 	public boolean isAtRegion(LocationMonitor location) { return isRegion(location.getCurrentRegionId()); }
 	public boolean isRegion(int regionId) { return regionIds.contains(regionId); }
-	public Set<Integer> getLobbyChunkIds() { return lobbyChunkIds; }
+	public Set<Integer> getLobbyChunkIds() { return safeguard.getLobbyChunkIds(); }
+	/** True for a boss whose logout is safe again once a floor has no boss left. */
+	public boolean hasFloors() { return safeguard.hasFloors(); }
+	public boolean isFloorBoss(int npcId) { return safeguard.isFloorBoss(npcId); }
+	public boolean clearsFloor(int objectId) { return safeguard.clearsFloor(objectId); }
 
-	public SafeguardAccountType logoutMode(EscapeCrystalNotifyConfig config) { return logoutMode.apply(config); }
-	/** True when the logout safeguard is set to anything but disabled, whatever the account type. */
-	public boolean isLogoutModeSelected(EscapeCrystalNotifyConfig config) { return logoutMode(config) != SafeguardAccountType.DISABLED; }
-	public SafeguardAccountType sixHourMode(EscapeCrystalNotifyConfig config) { return sixHourMode.apply(config); }
-	public int sixHourWarningTicks(EscapeCrystalNotifyConfig config) { return sixHourWarningTicks.apply(config); }
-	public boolean displayBugInfo(EscapeCrystalNotifyConfig config) { return displayBugInfo.test(config); }
-	public boolean displayFixInfo(EscapeCrystalNotifyConfig config) { return displayFixInfo.test(config); }
-	public boolean displayLogoutSetting(EscapeCrystalNotifyConfig config) { return displayLogoutSetting.test(config); }
-	public Color highlightColor(EscapeCrystalNotifyConfig config) { return highlightColor.apply(config); }
-	public String logoutBugMessage(EscapeCrystalNotifyConfig config) { return logoutBugMessage.apply(config); }
+	/** The name used in menus, notices and the settings section, such as "Doom". */
+	public String getShortName() { return safeguard.getShortName(); }
 
-	/** The config key that hides the "has been fixed" notice. */
-	public String getFixInfoKey() { return fixInfoKey; }
 	/** The target of this boss's "Confirm fix" menu entry. */
-	public String getFixTarget() { return shortName + " logout bug"; }
-	public String getBugHeader() { return "WARNING: " + shortName.toUpperCase() + " BUG"; }
-	public String getFixedHeader() { return shortName.toUpperCase() + " BUG FIXED"; }
-	public String getFixInfoText()
+	public String getFixTarget() { return fill(FIX_TARGET); }
+	public String getBugHeader() { return fill(BUG_HEADER); }
+	public String getFixedHeader() { return fill(FIXED_HEADER); }
+	public String getFixInfoText() { return fill(FIX_INFO); }
+	public String getInstructionText() { return fill(INSTRUCTION); }
+	/** Extra protected-status line for bosses whose logout is unblocked between floors, or null. */
+	public String getProtectedNote() { return hasFloors() ? BETWEEN_FLOORS_NOTE : null; }
+
+	/**
+	 * Fills in a template with this boss's name. For Doom: {@code {Name}} is "Doom", {@code {name}} is "doom",
+	 * {@code {NAME}} is "DOOM", and {@code {The Full Name}} is "The Doom of Mokhaiotl" (Leviathan's region name
+	 * already starts with "The").
+	 */
+	public String fill(String template)
 	{
-		return "The " + fullName + " logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting.";
+		String name = getShortName();
+		String fullName = region.getRegionName();
+		return template
+			.replace("{Name}", name)
+			.replace("{name}", Character.toLowerCase(name.charAt(0)) + name.substring(1))
+			.replace("{NAME}", name.toUpperCase())
+			.replace("{The Full Name}", fullName.startsWith("The ") ? fullName : "The " + fullName);
 	}
-	public String getInstructionText()
-	{
-		return "Navigate to the '" + shortName + " Safeguards' section in the 'Escape Crystal Notify' settings to enable left-click logout prevention and/or hide this panel";
-	}
-	public String getProtectedNote() { return protectedNote; }
+
+	@Override
+	public String toString() { return getShortName(); }
 }

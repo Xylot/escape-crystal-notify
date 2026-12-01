@@ -1,35 +1,32 @@
 package com.escapecrystalnotify.safeguard.monitors;
 
-import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardBoss;
+import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.util.Ticks;
 import java.time.Duration;
-import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
 import net.runelite.api.GameObject;
 import net.runelite.api.NPC;
-import net.runelite.api.gameval.NpcID;
-import net.runelite.api.gameval.ObjectID;
 
 /**
- * Leviathan and Doom of Mokhaiotl safeguards: blocking logout during the encounter, and warning
- * before the six-hour logout. Both bosses once had a bug that killed players who logged out mid-fight.
+ * Logout safeguards for the bosses marked with {@code .safeguard(...)} in the region table: blocking logout
+ * during the encounter, and warning before the six-hour logout. Each once had a bug that killed players who
+ * logged out mid-fight.
  */
 @Singleton
 public class SafeguardMonitor
 {
-	private static final Set<Integer> DOOM_BURROW_HOLE_IDS = Set.of(ObjectID.DOM_DESCEND_HOLE, ObjectID.DOM_DESCEND_HOLE_UNIQUE);
-	private static final Set<Integer> DOOM_NPC_IDS = Set.of(NpcID.DOM_BOSS, NpcID.DOM_BOSS_SHIELDED, NpcID.DOM_BOSS_BURROWED);
-
+	/** Each boss's settings, read by the keys its name gives. */
 	@Inject
-	private EscapeCrystalNotifyConfig config;
+	@Getter
+	private SafeguardSettings settings;
 	@Inject
 	private DebugMode debugMode;
 	@Inject
@@ -39,34 +36,39 @@ public class SafeguardMonitor
 	@Inject
 	private LocationMonitor location;
 
-	/** True once the current Doom floor has no boss left, so logging out is safe again. */
+	/**
+	 * True once the current floor of a boss with floors has no boss left, so logging out is safe again.
+	 * Only one boss's encounter can hold the player at a time, so one flag covers them all.
+	 */
 	@Getter
-	private boolean doomFloorCleared = false;
+	private boolean floorCleared = false;
 
 	public void onGameObjectSpawned(GameObject spawnedObject)
 	{
-		if (!SafeguardBoss.DOOM.isAtRegion(location)) return;
+		SafeguardBoss boss = SafeguardBoss.atRegion(location);
+		if (boss == null || !boss.hasFloors()) return;
 
-		if (DOOM_BURROW_HOLE_IDS.contains(spawnedObject.getId())) this.doomFloorCleared = true;
+		if (boss.clearsFloor(spawnedObject.getId())) this.floorCleared = true;
 	}
 
 	public void onNpcSpawned(NPC spawnedNpc)
 	{
-		if (!SafeguardBoss.DOOM.isAtRegion(location))
+		SafeguardBoss boss = SafeguardBoss.atRegion(location);
+		if (boss == null || !boss.hasFloors())
 		{
-			this.doomFloorCleared = true;
+			this.floorCleared = true;
 			return;
 		}
-		if (DOOM_NPC_IDS.contains(spawnedNpc.getId())) this.doomFloorCleared = false;
+		if (boss.isFloorBoss(spawnedNpc.getId())) this.floorCleared = false;
 	}
 
 	/** True while a logout or world hop could hit the logout bug. */
 	public boolean isLogoutBlocked()
 	{
-		for (SafeguardBoss boss : SafeguardBoss.values())
+		for (SafeguardBoss boss : SafeguardBoss.all())
 		{
-			// Doom unblocks logout between floors, once the current floor has no boss left.
-			boolean between = boss == SafeguardBoss.DOOM && this.doomFloorCleared;
+			// A boss with floors unblocks logout between them, once the current floor has no boss left.
+			boolean between = boss.hasFloors() && this.floorCleared;
 			if (isSafeguardEnabled(boss) && boss.isAtRegion(location) && !boss.isAtLobby(location) && !between) return true;
 		}
 		return false;
@@ -77,8 +79,8 @@ public class SafeguardMonitor
 	{
 		SafeguardBoss boss = SafeguardBoss.atLobby(location);
 		if (boss == null) return null;
-		boolean shown = boss.displayFixInfo(config) || isSixHourWarningShown(boss)
-			|| (boss.isLogoutModeSelected(config) && (boss.displayBugInfo(config) || boss.displayLogoutSetting(config)));
+		boolean shown = settings.displayFixInfo(boss) || isSixHourWarningShown(boss)
+			|| (settings.isLogoutModeSelected(boss) && (settings.displayBugInfo(boss) || settings.displayLogoutSetting(boss)));
 		return shown ? boss : null;
 	}
 
@@ -112,16 +114,16 @@ public class SafeguardMonitor
 	{
 		Duration override = debugMode.timeSinceLoginOverride();
 		Duration loggedIn = override != null ? override : session.getTimeSinceLogin();
-		return loggedIn != null && loggedIn.compareTo(Ticks.toDuration(boss.sixHourWarningTicks(config))) >= 0;
+		return loggedIn != null && loggedIn.compareTo(Ticks.toDuration(settings.sixHourWarningTicks(boss))) >= 0;
 	}
 
 	public boolean isSafeguardEnabled(SafeguardBoss boss)
 	{
-		return account.isModeEnabled(boss.logoutMode(config));
+		return account.isModeEnabled(settings.logoutMode(boss));
 	}
 
 	public boolean isSixHourWarningEnabled(SafeguardBoss boss)
 	{
-		return account.isModeEnabled(boss.sixHourMode(config));
+		return account.isModeEnabled(settings.sixHourMode(boss));
 	}
 }

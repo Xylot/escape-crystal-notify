@@ -101,7 +101,7 @@ final class Snapshots
 		probe("notify.inTimeRemainingThreshold", "inTimeRemainingThreshold");
 		probe("notify.thresholdTicks", "timeRemainingThresholdTicks");
 		probe("notify.thresholdMessage", "notifyTimeRemainingThresholdMessage");
-		probe("safeguard.doomFloorCleared", "doomFloorCleared");
+		probe("safeguard.doomFloorCleared", "doomFloorCleared", "floorCleared");
 	}
 
 	private static void probe(String key, String... names)

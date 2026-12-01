@@ -26,7 +26,6 @@ import net.runelite.api.events.MenuOpened;
 import net.runelite.api.widgets.InterfaceID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.api.widgets.WidgetUtil;
-import net.runelite.client.config.ConfigManager;
 import net.runelite.client.events.OverlayMenuClicked;
 import net.runelite.client.ui.overlay.OverlayMenuEntry;
 import net.runelite.client.util.ColorUtil;
@@ -43,8 +42,6 @@ public class MenuController
 	private Client client;
 	@Inject
 	private EscapeCrystalNotifyConfig config;
-	@Inject
-	private ConfigManager configManager;
 	@Inject
 	private AccountMonitor account;
 	@Inject
@@ -114,9 +111,9 @@ public class MenuController
 
 		// Only the boss whose lobby the player is in can be confirmed, and only while its notice shows.
 		SafeguardBoss boss = SafeguardBoss.atLobby(location);
-		if (boss != null && boss.getFixTarget().equals(event.getEntry().getTarget()) && boss.displayFixInfo(config))
+		if (boss != null && boss.getFixTarget().equals(event.getEntry().getTarget()) && safeguard.getSettings().displayFixInfo(boss))
 		{
-			configManager.setConfiguration(EscapeCrystalNotifyConfig.GROUP, boss.getFixInfoKey(), false);
+			safeguard.getSettings().hideFixInfo(boss);
 		}
 	}
 
@@ -201,7 +198,7 @@ public class MenuController
 		SafeguardBoss boss = safeguard.getLogoutBugWarning(located);
 		if (boss != null)
 		{
-			return ColorUtil.wrapWithColorTag(boss.logoutBugMessage(config), boss.highlightColor(config).brighter());
+			return ColorUtil.wrapWithColorTag(safeguard.getSettings().logoutBugMessage(boss), safeguard.getSettings().highlightColor(boss).brighter());
 		}
 
 		if (!config.deprioritizeEntranceEnterOption() || !warnings.applyHere() || WorldType.isPvpWorld(client.getWorldType()))

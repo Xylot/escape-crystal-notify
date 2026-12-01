@@ -66,8 +66,7 @@ final class Scenarios
 		all.add(yama());
 		all.add(yamaThroneReload(5789));
 		all.add(yamaThroneReload(6045));
-		all.addAll(leviathan());
-		all.addAll(doom());
+		all.addAll(safeguards());
 		all.add(mysteriousFigure());
 		for (int rotation = -1; rotation < 4; rotation++) all.add(brutusInstance(rotation));
 		all.add(grotesqueGuardiansFloors());
@@ -435,91 +434,98 @@ final class Scenarios
 
 	// ---- Safeguards ----
 
-	static List<Scenario> leviathan()
+	/**
+	 * Every boss marked .safeguard(...) in the candidate's region table, under each logout and six-hour mode, on a
+	 * regular and a hardcore account: its entrance (and its despawn, when it despawns as another ID), logout at
+	 * the entrance, in the lobby and in the fight, its floors when it has them, the six-hour warning switching
+	 * off, the notice's "Confirm fix" (from the panel's own menu on a regular account, from the added right-click
+	 * entry on a hardcore one), and leaving.
+	 */
+	static List<Scenario> safeguards()
 	{
 		List<Scenario> scenarios = new ArrayList<>();
-		int[] lobby = chunk(525092);
-		int[] fight = region(8291);
-		int[] boat = chunk(529188);
-		for (String mode : new String[]{"DISABLED", "HC_ONLY", "ALWAYS"})
+		for (Safeguards.Boss boss : Safeguards.all())
 		{
-			for (Scenario.Account account : new Scenario.Account[]{Scenario.Account.REGULAR, Scenario.Account.HARDCORE})
+			for (String mode : new String[]{"DISABLED", "HC_ONLY", "ALWAYS"})
 			{
-				scenarios.add(base("leviathan safeguard " + mode + " " + account, account, Crystal.ACTIVE)
-					.developerMode()
-					.setting("leviathanLogoutSafeguardMode", mode)
-					.setting("leviathanSixHourMode", mode)
-					.setting("ticksSinceLoginOverride", SIX_HOURS_TICKS - 100)
-					.arrive(boat[0] + 1, boat[1], 0)
-					.spawn("boat", GAME_OBJECT, ObjectID.DT2_SCAR_BOAT_CAMP, boat[0], boat[1], 0)
-					.tick()
-					.hover("boat", cancel(), walkHere(), object("Board", ObjectID.DT2_SCAR_BOAT_CAMP))
-					.hover("logout at the boat", cancel(), widget("Logout"))
-					.step("boat despawns as the island boat", d ->
-					{
-						d.setEntityId("boat", ObjectID.DT2_SCAR_BOAT_ISLAND);
-						d.despawn("boat");
-					})
-					.tick()
-					.arrive(lobby[0], lobby[1], 0)
-					.hover("logout in lobby", cancel(), widget("Logout"))
-					.arrive(fight[0], fight[1], 0)
-					.hover("logout in fight", cancel(), widget("Logout"))
-					.hover("logout only entry", widget("Logout"))
-					.change("ticksSinceLoginOverride", -1)
-					.tick()
-					.hover("logout early in session", cancel(), widget("Logout"))
-					.arrive(lobby[0], lobby[1], 0)
-					.step("mouse over the safeguard panel and right-click", d ->
-					{
-						d.mouseOver("SafeguardPanel");
-						d.rightClick(cancel(), walkHere());
-					})
-					.step("confirm the fix from the panel's own menu", d -> d.clickOverlayMenu("SafeguardPanel", "Confirm fix"))
-					.tick()
-					.change("displayLeviathanFixInfo", false)
-					.tick());
+				for (Scenario.Account account : new Scenario.Account[]{Scenario.Account.REGULAR, Scenario.Account.HARDCORE})
+				{
+					scenarios.add(safeguard(boss, mode, account));
+				}
 			}
 		}
 		return scenarios;
 	}
 
-	static List<Scenario> doom()
+	private static Scenario safeguard(Safeguards.Boss boss, String mode, Scenario.Account account)
 	{
-		List<Scenario> scenarios = new ArrayList<>();
-		int[] lobby = chunk(335016);
-		int[] fight = region(5269);
-		for (String mode : new String[]{"DISABLED", "ALWAYS"})
+		int[] lobby = chunk(boss.lobbyChunk);
+		int[] fight = boss.fight;
+		int[] door = chunk(boss.entranceChunk);
+		FakeGame.Kind doorKind = boss.entranceIsNpc ? NPC : GAME_OBJECT;
+		Scenario scenario = base(boss.key + " safeguard " + mode + " " + account, account, Crystal.ACTIVE)
+			.developerMode()
+			.setting(boss.key + "LogoutSafeguardMode", mode)
+			.setting(boss.key + "SixHourMode", mode)
+			.setting("ticksSinceLoginOverride", SIX_HOURS_TICKS - 100)
+			.arrive(door[0] + 1, door[1], 0)
+			.spawn("entrance", doorKind, boss.entranceId, door[0], door[1], 0)
+			.tick()
+			.hover("entrance", cancel(), walkHere(), boss.entranceIsNpc ? npc("Enter", boss.name, boss.entranceId) : object("Enter", boss.entranceId))
+			.hover("logout at the entrance", cancel(), widget("Logout"));
+		if (boss.entranceDespawnId >= 0)
 		{
-			scenarios.add(base("doom safeguard " + mode, Scenario.Account.HARDCORE, Crystal.ACTIVE)
-				.developerMode()
-				.setting("doomLogoutSafeguardMode", mode)
-				.setting("doomSixHourMode", mode)
-				.setting("ticksSinceLoginOverride", SIX_HOURS_TICKS - 100)
-				.arrive(lobby[0], lobby[1], 0)
-				.hover("logout in lobby", cancel(), widget("Logout"))
-				.step("right-click over the safeguard panel", d ->
-				{
-					d.mouseOver("SafeguardPanel");
-					d.rightClick(cancel(), walkHere());
-				})
-				.step("click the added confirm entry", d -> d.click("Confirm fix"))
+			scenario.step("entrance despawns as its other ID", d ->
+			{
+				d.setEntityId("entrance", boss.entranceDespawnId);
+				d.despawn("entrance");
+			}).tick();
+		}
+		scenario.arrive(lobby[0], lobby[1], 0)
+			.hover("logout in lobby", cancel(), widget("Logout"))
+			.arrive(fight[0], fight[1], 0)
+			.hover("logout in fight", cancel(), widget("Logout"))
+			.hover("logout only entry", widget("Logout"));
+		if (!boss.floorBossNpcs.isEmpty())
+		{
+			int firstBoss = boss.floorBossNpcs.get(0);
+			int nextBoss = boss.floorBossNpcs.get(boss.floorBossNpcs.size() - 1);
+			scenario.spawn("floor boss", NPC, firstBoss, fight[0] + 3, fight[1], 0)
 				.tick()
-				.arrive(fight[0], fight[1], 0)
-				.spawn("doom", NPC, NpcID.DOM_BOSS, fight[0] + 3, fight[1], 0)
-				.tick()
-				.hover("logout while doom is up", cancel(), widget("Logout"))
-				.spawn("hole", GAME_OBJECT, ObjectID.DOM_DESCEND_HOLE, fight[0], fight[1] + 2, 0)
+				.hover("logout while the floor boss is up", cancel(), widget("Logout"))
+				.spawn("floor cleared", GAME_OBJECT, boss.floorClearedObjects.get(0), fight[0], fight[1] + 2, 0)
 				.tick()
 				.hover("logout between floors", cancel(), widget("Logout"))
-				.spawn("doom2", NPC, NpcID.DOM_BOSS_SHIELDED, fight[0] + 3, fight[1], 0)
+				.spawn("next floor boss", NPC, nextBoss, fight[0] + 3, fight[1], 0)
 				.tick()
-				.hover("logout on next floor", cancel(), widget("Logout"))
-				.arrive(NEUTRAL.getX(), NEUTRAL.getY(), 0)
-				.spawn("stranger", NPC, NpcID.DOM_BOSS, NEUTRAL.getX() + 1, NEUTRAL.getY(), 0)
-				.tick());
+				.hover("logout on next floor", cancel(), widget("Logout"));
 		}
-		return scenarios;
+		scenario.change("ticksSinceLoginOverride", -1)
+			.tick()
+			.hover("logout early in session", cancel(), widget("Logout"))
+			.arrive(lobby[0], lobby[1], 0)
+			.step("mouse over the safeguard panel and right-click", d ->
+			{
+				d.mouseOver("SafeguardPanel");
+				d.rightClick(cancel(), walkHere());
+			});
+		if (account == Scenario.Account.REGULAR)
+		{
+			scenario.step("confirm the fix from the panel's own menu", d -> d.clickOverlayMenu("SafeguardPanel", "Confirm fix"));
+		}
+		else
+		{
+			scenario.step("click the added confirm entry", d -> d.click("Confirm fix"));
+		}
+		scenario.tick()
+			.change("display" + boss.name + "FixInfo", true)
+			.tick()
+			.arrive(NEUTRAL.getX(), NEUTRAL.getY(), 0);
+		if (!boss.floorBossNpcs.isEmpty())
+		{
+			scenario.spawn("floor boss elsewhere", NPC, boss.floorBossNpcs.get(0), NEUTRAL.getX() + 1, NEUTRAL.getY(), 0);
+		}
+		return scenario.tick();
 	}
 
 	/** The altar stops being an entrance once the fight's NPC spawns. */

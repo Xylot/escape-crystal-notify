@@ -12,7 +12,6 @@ location.plane=0
 location.chunk=663876
 location.z=0
 location.atNotifyRegion=false
-location.enteredNotifyRegion=false
 location.atSafeRegion=false
 location.requirementsMet=true
 location.inTzhaarEntranceRegion=false
@@ -84,7 +83,6 @@ location.point=2069,6436,0
 location.region=8292
 location.chunk=529188
 location.atNotifyRegion=true
-location.enteredNotifyRegion=true
 location.atEntranceLocation=true
 crystal.clientInactivityTicks=60
 crystal.expectedServerInactivityTicks=2
@@ -93,24 +91,23 @@ render.SafeguardPanel=8x8
 render.SafeguardPanel.text=LineComponent(                 WARNING: LEVIATHAN BUG                  , #FFFFFF00, #FFFFFFFF) / LineComponent(Attempting to logout during the encounter can/will DISABLE ALL PLAYER ACTIONS (teleports, prayers, food, etc...) and cause an UNAVOIDABLE DEATH, #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(The Leviathan logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting., #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Current Logout Setting:, Left-Click, #FFFF981F, #FFEF5050) / LineComponent(NOT PROTECTED, #FFFFFFFF, #FFEF5050) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Right-click this panel and select 'Confirm fix' to hide this notice. Enable 'Display Fix Info' in the safeguard settings to show it again., #FFFFFF00, #FFFFFFFF)
 render.SafeguardPanel.menu=Confirm fix|Leviathan logout bug|RUNELITE_OVERLAY
 pixels.SafeguardPanel=480x360/8296/73cab0f8
-@ spawn boat GAME_OBJECT 49212 at 2068,6436,0
+@ spawn entrance GAME_OBJECT 49212 at 2068,6436,0
 entrances.possible={8292: [49212 at 2068,6436,0 owner=The Leviathan canHighlight canDeprioritize shouldDeprioritizeForLogoutBug isEntranceInValidChunk LogoutBugPossible]}
 render.SafeguardPanel=235x260
 pixels.SafeguardPanel=480x360/61100/ef53da08
 @ tick
 session.ticksSinceLogin=3
-location.enteredNotifyRegion=false
 entrances.valid=[49212 at 2068,6436,0 owner=The Leviathan canHighlight canDeprioritize shouldDeprioritizeForLogoutBug isEntranceInValidChunk LogoutBugPossible]
 entrances.nearbyBosses=[The Leviathan]
 crystal.clientInactivityTicks=90
 crystal.expectedServerInactivityTicks=3
 crystal.expectedTicksUntilTeleport=97
 panel.Escape Crystal Notify=<html><div style='width:150px'><b>Maximum crystal settings</b><br>All values are in seconds.</div></html> | Search bosses and raids | Nearby | <html><div style='width:112px'>The Leviathan</div></html> | [2] | (Reset) | Bosses | <html><div style='width:112px'>Abyssal Sire</div></html> | [2] | (Reset) | <html><div style='width:112px'>Alchemical Hydra</div></html> | [2] | (Reset) | <html><div style='width:112px'>Amoxliatl</div></html> | [4] | (Reset) | <html><div style='width:112px'>Araxxor</div></html> | [2] | (Reset) | <html><div style='width:112px'>Artio</div></html> | [2] | (Reset) | <html><div style='width:112px'>Barrows</div></html> | <html><div style='width:112px'>Entrance warning unavailable</div></html> | <html><div style='width:112px'>Brutus</div></html> | [5] | (Reset) | <html><div style='width:112px'>Bryophyta</div></html> | [4] | (Reset) | <html><div style='width:112px'>Calvar'ion</div></html> | [2] | (Reset) | <html><div style='width:112px'>Cerberus</div></html> | [2] | (Reset) | <html><div style='width:112px'>Commander Zilyana</div></html> | [2] | (Reset) | <html><div style='width:112px'>Corporeal Beast</div></html> | [2] | (Reset) | <html><div style='width:112px'>Crazy Archaeologist</div></html> | <html><div style='width:112px'>Entrance warning unavailable</div></html> | <html><div style='width:112px'>Dagannoth Kings</div></html> | [2] | (Reset) | <html><div style='width:112px'>Deranged Archaeologist</div></html> | [2] | (Reset) | <html><div style='width:112px'>Doom of Mokhaiotl</div></html> | [2] | (Reset) | <html><div style='width:112px'>Duke Sucellus</div></html> | [2] | (Reset) | <html><div style='width:112px'>Fortis Colosseum</div></html> | [2] | (Reset) | <html><div style='width:112px'>General Graardor</div></html> | [2] | (Reset) | <html><div style='width:112px'>Giant Mole</div></html> | <html><div style='width:112px'>Entrance warning unavailable</div></html> | <html><div style='width:112px'>Grotesque Guardians</div></html> | [2] | (Reset) | <html><div style='width:112px'>Hespori</div></html> | [4] | (Reset) | <html><div style='width:112px'>K'ril Tsutsaroth</div></html> | [2] | (Reset) | <html><div style='width:112px'>Kalphite Queen</div></html> | [2] | (Reset) | <html><div style='width:112px'>King Black Dragon</div></html> | [2] | (Reset) | <html><div style='width:112px'>Kraken</div></html> | [4] | (Reset) | <html><div style='width:112px'>Kree'arra</div></html> | [2] | (Reset) | <html><div style='width:112px'>Mad Angel</div></html> | [2] | (Reset) | <html><div style='width:112px'>Maggot King</div></html> | [2] | (Reset) | <html><div style='width:112px'>Mysterious Figure</div></html> | <html><div style='width:112px'>Entrance warning unavailable</div></html> | <html><div style='width:112px'>Nex</div></html> | [2] | (Reset) | <html><div style='width:112px'>Nightmare of Ashihama</div></html> | [2] | (Reset) | <html><div style='width:112px'>Obor</div></html> | [4] | (Reset) | <html><div style='width:112px'>Perilous Moons</div></html> | [3] | (Reset) | <html><div style='width:112px'>Phantom Muspah</div></html> | [2] | (Reset) | <html><div style='width:112px'>Prifddinas Rabbit</div></html> | [2] | (Reset) | <html><div style='width:112px'>Royal Titans</div></html> | [3] | (Reset) | <html><div style='width:112px'>Sarachnis</div></html> | [3] | (Reset) | <html><div style='width:112px'>Scurrius</div></html> | [4] | (Reset) | <html><div style='width:112px'>Shellbane Gryphon</div></html> | [3] | (Reset) | <html><div style='width:112px'>Skotizo</div></html> | <html><div style='width:112px'>Entrance warning unavailable</div></html> | <html><div style='width:112px'>Spindel</div></html> | [2] | (Reset) | <html><div style='width:112px'>The Gauntlet</div></html> | [2] | (Reset) | <html><div style='width:112px'>The Hueycoatl</div></html> | [4] | (Reset) | <html><div style='width:112px'>The Inferno</div></html> | [2] | (Reset) | <html><div style='width:112px'>The Mimic</div></html> | [2] | (Reset) | <html><div style='width:112px'>The Whisperer</div></html> | [2] | (Reset) | <html><div style='width:112px'>Thermonuclear smoke devil</div></html> | [4] | (Reset) | <html><div style='width:112px'>Tzhaar Fight Caves</div></html> | <html><div style='width:112px'>Entrance warning unavailable</div></html> | <html><div style='width:112px'>Vardorvis</div></html> | [2] | (Reset) | <html><div style='width:112px'>Vorkath</div></html> | [2] | (Reset) | <html><div style='width:112px'>Wintertodt</div></html> | [8] | (Reset) | <html><div style='width:112px'>Yama</div></html> | [2] | (Reset) | <html><div style='width:112px'>Zalcano</div></html> | [2] | (Reset) | <html><div style='width:112px'>Zulrah</div></html> | [2] | (Reset) | Raids | <html><div style='width:112px'>Chambers of Xeric</div></html> | [2] | (Reset) | <html><div style='width:112px'>Theatre of Blood</div></html> | [2] | (Reset) | <html><div style='width:112px'>Tombs of Amascut</div></html> | [2] | (Reset)
-@ hover boat
-menu=Cancel||CANCEL|0 / Walk here||WALK|0 / Board|<col=ffff>Object|GAME_OBJECT_FIRST_OPTION|49212
-@ hover logout at the boat
+@ hover entrance
+menu=Cancel||CANCEL|0 / Walk here||WALK|0 / Enter|<col=ffff>Object|GAME_OBJECT_FIRST_OPTION|49212
+@ hover logout at the entrance
 menu=Cancel||CANCEL|0 / Logout||CC_OP|1
-@ boat despawns as the island boat
+@ entrance despawns as its other ID
 entrances.possible={}
 entrances.valid=[49213 at 2068,6436,0 owner=The Leviathan canHighlight canDeprioritize shouldDeprioritizeForLogoutBug hasChangedTargetId isEntranceInValidChunk LogoutBugPossible]
 @ tick
@@ -182,9 +179,34 @@ crystal.expectedTicksUntilTeleport=91
 out=
 render.SafeguardPanel=235x212
 pixels.SafeguardPanel=480x360/49820/5daeb8f3
-@ setting displayLeviathanFixInfo=false
+@ setting displayLeviathanFixInfo=true
+render.SafeguardPanel.text=LineComponent(                 WARNING: LEVIATHAN BUG                  , #FFFFFF00, #FFFFFFFF) / LineComponent(Attempting to logout during the encounter can/will DISABLE ALL PLAYER ACTIONS (teleports, prayers, food, etc...) and cause an UNAVOIDABLE DEATH, #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(The Leviathan logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting., #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Current Logout Setting:, Left-Click, #FFFF981F, #FFEF5050) / LineComponent(NOT PROTECTED, #FFFFFFFF, #FFEF5050) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Right-click this panel and select 'Confirm fix' to hide this notice. Enable 'Display Fix Info' in the safeguard settings to show it again., #FFFFFF00, #FFFFFFFF)
+render.SafeguardPanel.menu=Confirm fix|Leviathan logout bug|RUNELITE_OVERLAY
+pixels.SafeguardPanel=480x360/51903/82db1a19
 @ tick
 session.ticksSinceLogin=10
 crystal.clientInactivityTicks=300
 crystal.expectedServerInactivityTicks=10
 crystal.expectedTicksUntilTeleport=90
+render.SafeguardPanel=235x260
+pixels.SafeguardPanel=480x360/61100/ef53da08
+@ arrive 2592,2592,0
+@ tick
+session.ticksSinceLogin=11
+location.point=2592,2592,0
+location.region=10280
+location.chunk=663876
+location.atNotifyRegion=false
+location.atEntranceLocation=false
+crystal.clientInactivityTicks=330
+crystal.expectedServerInactivityTicks=11
+crystal.expectedTicksUntilTeleport=89
+render.SafeguardPanel=nothing
+render.SafeguardPanel.text=
+pixels.SafeguardPanel=480x360/0/cfe5a001
+render.SafeguardPanel.menu=∅
+@ tick
+session.ticksSinceLogin=12
+crystal.clientInactivityTicks=360
+crystal.expectedServerInactivityTicks=12
+crystal.expectedTicksUntilTeleport=88

@@ -21,7 +21,10 @@ import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.menu.MenuController;
 import com.escapecrystalnotify.notification.NotificationMonitor;
+import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
+import net.runelite.client.config.ConfigItem;
+import net.runelite.client.config.ConfigManager;
 import com.escapecrystalnotify.entrance.thresholds.ui.SidePanelController;
 import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdInput;
 import java.lang.reflect.Constructor;
@@ -49,6 +52,7 @@ public final class PluginTestSupport
 		LocationMonitor.class,
 		EntranceMonitor.class,
 		SafeguardMonitor.class,
+		SafeguardSettings.class,
 		NotificationMonitor.class,
 		EntranceWarnings.class,
 		WarningThresholdInput.class,
@@ -87,11 +91,47 @@ public final class PluginTestSupport
 				if (component != null && component != owner) field.set(owner, component);
 			}
 		}
+		component(graph, SafeguardSettings.class, "configManager", readingThroughConfig(plugin));
 		if (get(plugin, "crystal") == null) CrystalTestSupport.installDefault(plugin);
 		Field clientThread = EscapeCrystalNotifyPlugin.class.getDeclaredField("clientThread");
 		clientThread.setAccessible(true);
 		if (clientThread.get(plugin) == null) clientThread.set(plugin, immediateClientThread());
 		return graph;
+	}
+
+	private static void component(Map<Class<?>, Object> graph, Class<?> owner, String name, Object value)
+		throws ReflectiveOperationException
+	{
+		Field field = owner.getDeclaredField(name);
+		field.setAccessible(true);
+		field.set(graph.get(owner), value);
+	}
+
+	/**
+	 * A settings store that answers each key from whatever config the test has set, by calling the config method
+	 * declared with that key, the way RuneLite's config and settings store always agree. Code that reads settings
+	 * by key then sees the same values as code that calls the config. A test that sets its own "configManager"
+	 * replaces this one.
+	 */
+	public static ConfigManager readingThroughConfig(EscapeCrystalNotifyPlugin plugin)
+	{
+		ConfigManager manager = org.mockito.Mockito.mock(ConfigManager.class);
+		org.mockito.Mockito.doAnswer(call -> readThroughConfig(plugin, call.getArgument(1)))
+			.when(manager).getConfiguration(org.mockito.ArgumentMatchers.eq(EscapeCrystalNotifyConfig.GROUP),
+				org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.any(java.lang.reflect.Type.class));
+		return manager;
+	}
+
+	private static Object readThroughConfig(EscapeCrystalNotifyPlugin plugin, String key) throws ReflectiveOperationException
+	{
+		Object config = get(plugin, "config");
+		if (config == null) return null;
+		for (Method method : EscapeCrystalNotifyConfig.class.getDeclaredMethods())
+		{
+			ConfigItem item = method.getAnnotation(ConfigItem.class);
+			if (item != null && item.keyName().equals(key) && method.getParameterCount() == 0) return method.invoke(config);
+		}
+		throw new AssertionError("No setting has the key " + key);
 	}
 
 	/** A client thread that runs each task at once, as the real one does when already on the client thread. */
@@ -261,10 +301,10 @@ public final class PluginTestSupport
 		return new EntranceOverlay(plugin, config, images(plugin), entrance(plugin), warnings(plugin));
 	}
 
-	public static SafeguardPanel safeguardPanel(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config)
+	public static SafeguardPanel safeguardPanel(EscapeCrystalNotifyPlugin plugin)
 		throws PluginInstantiationException
 	{
-		return new SafeguardPanel(plugin, config, safeguard(plugin));
+		return new SafeguardPanel(plugin, safeguard(plugin));
 	}
 
 	public static PlayerOutlineOverlay playerOutlineOverlay(Client client, EscapeCrystalNotifyPlugin plugin,

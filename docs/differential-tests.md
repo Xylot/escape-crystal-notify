@@ -90,7 +90,7 @@ Results:
   - "Set crystal maximum": invalid input, a value below the minimum, and a value typed after switching profile
   - with deprioritising turned off, with the crystal inactive, and in PvP worlds
 - **Special cases:** Hydra, the Inferno and Fight Caves, the Whisperer, Nightmare, Yama (including the throne after a reload in each Yama region), and the Mysterious Figure
-- **Leviathan and Doom safeguards** in every mode, with six-hour warnings and the Doom floor
+- **Safeguards** for every boss marked `.safeguard(...)` in the working tree's region table (read by `Safeguards`), in every mode on a regular and a hardcore account, with six-hour warnings and, for a boss with floors, its floors. A newly safeguarded boss gets these scenarios at once; they report "no golden trace" until recorded with `-Ponly=safeguard`
 - **Confirming a safeguard fix** both ways: from the plugin's right-click entry over the panel, and from the panel's own overlay menu
 - **Brutus:** outside its instance and in each instance rotation
 - **Grotesque Guardians** on every floor

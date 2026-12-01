@@ -2,7 +2,19 @@ package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
 import com.escapecrystalnotify.safeguard.SafeguardBoss;
+import com.escapecrystalnotify.safeguard.SafeguardSettings;
+import com.google.common.primitives.Primitives;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
+import net.runelite.client.config.ConfigItem;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
+import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import java.lang.reflect.Proxy;
 import net.runelite.api.GameObject;
 import net.runelite.api.NPC;
@@ -17,6 +29,8 @@ import static org.junit.Assert.*;
  */
 public class SafeguardRulesTest
 {
+	private static final SafeguardBoss LEVIATHAN = SafeguardBoss.of(RegionDefinition.BOSS_THE_LEVIATHAN);
+	private static final SafeguardBoss DOOM = SafeguardBoss.of(RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL);
 	private static final int DOOM_REGION = 5269;
 	private final EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
 	private final Settings settings = new Settings();
@@ -52,16 +66,16 @@ public class SafeguardRulesTest
 	{
 		PluginTestSupport.set(plugin, "currentRegionId", DOOM_REGION);
 		monitor().onGameObjectSpawned(object(ObjectID.DOM_DESCEND_HOLE + 1000));
-		assertFalse(monitor().isDoomFloorCleared());
+		assertFalse(monitor().isFloorCleared());
 		monitor().onGameObjectSpawned(object(ObjectID.DOM_DESCEND_HOLE));
-		assertTrue(monitor().isDoomFloorCleared());
+		assertTrue(monitor().isFloorCleared());
 
 		monitor().onNpcSpawned(npc(NpcID.DOM_BOSS + 1000));
-		assertTrue("Another NPC on the floor", monitor().isDoomFloorCleared());
+		assertTrue("Another NPC on the floor", monitor().isFloorCleared());
 		monitor().onNpcSpawned(npc(NpcID.DOM_BOSS_SHIELDED));
-		assertFalse("Doom is back on the next floor", monitor().isDoomFloorCleared());
+		assertFalse("Doom is back on the next floor", monitor().isFloorCleared());
 		monitor().onGameObjectSpawned(object(ObjectID.DOM_DESCEND_HOLE_UNIQUE));
-		assertTrue(monitor().isDoomFloorCleared());
+		assertTrue(monitor().isFloorCleared());
 	}
 
 	/** Outside the Doom regions nothing about Doom is tracked, and any NPC spawn there counts as cleared. */
@@ -70,36 +84,36 @@ public class SafeguardRulesTest
 	{
 		PluginTestSupport.set(plugin, "currentRegionId", 1234);
 		monitor().onNpcSpawned(npc(NpcID.DOM_BOSS));
-		assertTrue(monitor().isDoomFloorCleared());
-		PluginTestSupport.set(plugin, "doomFloorCleared", false);
+		assertTrue(monitor().isFloorCleared());
+		PluginTestSupport.set(plugin, "floorCleared", false);
 		monitor().onGameObjectSpawned(object(ObjectID.DOM_DESCEND_HOLE));
-		assertFalse(monitor().isDoomFloorCleared());
+		assertFalse(monitor().isFloorCleared());
 	}
 
 	@Test
 	public void theLobbyPanelShowsOnlyWhenOneOfItsPartsIsOn() throws Exception
 	{
-		PluginTestSupport.set(plugin, "currentChunkId", SafeguardBoss.LEVIATHAN.getLobbyChunkIds().iterator().next());
+		PluginTestSupport.set(plugin, "currentChunkId", LEVIATHAN.getLobbyChunkIds().iterator().next());
 		assertNull("Nothing switched on", monitor().getPanelBoss());
 
 		settings.fixInfo = true;
-		assertEquals(SafeguardBoss.LEVIATHAN, monitor().getPanelBoss());
+		assertEquals(LEVIATHAN, monitor().getPanelBoss());
 		settings.fixInfo = false;
 
 		settings.bugInfo = true;
 		assertNull("Bug info needs the safeguard selected", monitor().getPanelBoss());
 		settings.logout = SafeguardAccountType.HC_ONLY;
-		assertEquals(SafeguardBoss.LEVIATHAN, monitor().getPanelBoss());
+		assertEquals(LEVIATHAN, monitor().getPanelBoss());
 		settings.bugInfo = false;
 		assertNull(monitor().getPanelBoss());
 		settings.logoutSetting = true;
-		assertEquals(SafeguardBoss.LEVIATHAN, monitor().getPanelBoss());
+		assertEquals(LEVIATHAN, monitor().getPanelBoss());
 		settings.logoutSetting = false;
 
 		settings.sixHour = SafeguardAccountType.ALWAYS;
 		PluginTestSupport.loggedInForTicks(plugin, 100);
-		assertEquals("The six-hour warning alone", SafeguardBoss.LEVIATHAN, monitor().getPanelBoss());
-		assertEquals(SafeguardBoss.LEVIATHAN, monitor().getLobbySixHourWarning());
+		assertEquals("The six-hour warning alone", LEVIATHAN, monitor().getPanelBoss());
+		assertEquals(LEVIATHAN, monitor().getLobbySixHourWarning());
 
 		PluginTestSupport.set(plugin, "currentChunkId", 1);
 		assertNull("Outside the lobby", monitor().getPanelBoss());
@@ -110,15 +124,15 @@ public class SafeguardRulesTest
 	public void theSixHourWarningNeedsItsModeAndTheTime() throws Exception
 	{
 		PluginTestSupport.loggedInForTicks(plugin, 100);
-		assertTrue(monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
-		assertFalse("Mode off", monitor().isSixHourWarningShown(SafeguardBoss.LEVIATHAN));
+		assertTrue(monitor().isCloseToSixHourLogout(LEVIATHAN));
+		assertFalse("Mode off", monitor().isSixHourWarningShown(LEVIATHAN));
 		settings.sixHour = SafeguardAccountType.HC_ONLY;
-		assertTrue(monitor().isSixHourWarningShown(SafeguardBoss.LEVIATHAN));
+		assertTrue(monitor().isSixHourWarningShown(LEVIATHAN));
 		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.NON_HARDCORE);
-		assertFalse("Hardcore only", monitor().isSixHourWarningShown(SafeguardBoss.LEVIATHAN));
+		assertFalse("Hardcore only", monitor().isSixHourWarningShown(LEVIATHAN));
 		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
 		PluginTestSupport.loggedInForTicks(plugin, 99);
-		assertFalse("Not yet", monitor().isSixHourWarningShown(SafeguardBoss.LEVIATHAN));
+		assertFalse("Not yet", monitor().isSixHourWarningShown(LEVIATHAN));
 	}
 
 	/**
@@ -129,14 +143,14 @@ public class SafeguardRulesTest
 	public void startedPartWayThroughALoginItCountsFromItsOwnStart() throws Exception
 	{
 		PluginTestSupport.set(plugin, "loginTime", null);
-		assertFalse("Before the plugin starts", monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
+		assertFalse("Before the plugin starts", monitor().isCloseToSixHourLogout(LEVIATHAN));
 
 		TestClock clock = new TestClock();
 		PluginTestSupport.set(plugin, "clock", clock);
 		PluginTestSupport.component(plugin, com.escapecrystalnotify.account.monitors.SessionMonitor.class).startUp();
-		assertFalse("Just started", monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
+		assertFalse("Just started", monitor().isCloseToSixHourLogout(LEVIATHAN));
 		clock.advance(java.time.Duration.ofMillis(100 * 600));
-		assertTrue("The warning time after the plugin started", monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
+		assertTrue("The warning time after the plugin started", monitor().isCloseToSixHourLogout(LEVIATHAN));
 	}
 
 	/** The warning follows wall time, so it comes on time even when no ticks arrive, as while disconnected. */
@@ -144,11 +158,11 @@ public class SafeguardRulesTest
 	public void theWarningFollowsTheClockNotTheTicks() throws Exception
 	{
 		TestClock clock = PluginTestSupport.loggedInForTicks(plugin, 0);
-		assertFalse(monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
+		assertFalse(monitor().isCloseToSixHourLogout(LEVIATHAN));
 		clock.advance(java.time.Duration.ofMillis(100 * 600 - 1));
-		assertFalse("One millisecond short", monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
+		assertFalse("One millisecond short", monitor().isCloseToSixHourLogout(LEVIATHAN));
 		clock.advance(java.time.Duration.ofMillis(1));
-		assertTrue(monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
+		assertTrue(monitor().isCloseToSixHourLogout(LEVIATHAN));
 	}
 
 	/** The login time override is for testing: it only applies in a developer build, and -1 turns it off. */
@@ -157,34 +171,182 @@ public class SafeguardRulesTest
 	{
 		settings.loginOverride = 100;
 		PluginTestSupport.loggedInForTicks(plugin, 0);
-		assertFalse(monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
+		assertFalse(monitor().isCloseToSixHourLogout(LEVIATHAN));
 		PluginTestSupport.set(plugin, "developerMode", true);
-		assertTrue(monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
+		assertTrue(monitor().isCloseToSixHourLogout(LEVIATHAN));
 		settings.loginOverride = 0;
 		PluginTestSupport.loggedInForTicks(plugin, 100);
-		assertFalse("An override of 0 is used too", monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
+		assertFalse("An override of 0 is used too", monitor().isCloseToSixHourLogout(LEVIATHAN));
 		settings.loginOverride = -1;
-		assertTrue("Off at -1", monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
+		assertTrue("Off at -1", monitor().isCloseToSixHourLogout(LEVIATHAN));
 	}
 
 	@Test
 	public void eachBossNamesItselfInItsNotices()
 	{
-		assertEquals("WARNING: LEVIATHAN BUG", SafeguardBoss.LEVIATHAN.getBugHeader());
-		assertEquals("DOOM BUG FIXED", SafeguardBoss.DOOM.getFixedHeader());
-		assertTrue(SafeguardBoss.DOOM.getInstructionText().contains("'Doom Safeguards'"));
-		assertTrue(SafeguardBoss.LEVIATHAN.getFixInfoText().startsWith("The Leviathan logout bug"));
-		assertEquals("Doom logout bug", SafeguardBoss.DOOM.getFixTarget());
-		assertNull(SafeguardBoss.LEVIATHAN.getProtectedNote());
-		assertEquals("Left-Click enabled between floors", SafeguardBoss.DOOM.getProtectedNote());
-		assertFalse(SafeguardBoss.LEVIATHAN.displayLogoutSetting(new EscapeCrystalNotifyConfig()
+		assertEquals("WARNING: LEVIATHAN BUG", LEVIATHAN.getBugHeader());
+		assertEquals("DOOM BUG FIXED", DOOM.getFixedHeader());
+		assertTrue(DOOM.getInstructionText().contains("'Doom Safeguards'"));
+		assertTrue(LEVIATHAN.getFixInfoText().startsWith("The Leviathan logout bug"));
+		assertEquals("Doom logout bug", DOOM.getFixTarget());
+		assertNull(LEVIATHAN.getProtectedNote());
+		assertEquals("Left-Click enabled between floors", DOOM.getProtectedNote());
+	}
+
+	/**
+	 * Every key a boss's settings are read under is a setting the config interface declares, of the type it is
+	 * read as and with the same default.
+	 */
+	@Test
+	public void eachBossSettingKeyIsADeclaredSetting() throws Exception
+	{
+		Map<String, Method> declared = new HashMap<>();
+		for (Method method : EscapeCrystalNotifyConfig.class.getDeclaredMethods())
 		{
-			@Override public boolean displayLeviathanLogoutSetting() { return false; }
-		}));
-		assertTrue(SafeguardBoss.LEVIATHAN.displayLogoutSetting(new EscapeCrystalNotifyConfig()
+			ConfigItem item = method.getAnnotation(ConfigItem.class);
+			if (item != null) declared.put(item.keyName(), method);
+		}
+		EscapeCrystalNotifyConfig defaults = new EscapeCrystalNotifyConfig() {};
+		for (SafeguardBoss boss : SafeguardBoss.all())
 		{
-			@Override public boolean displayLeviathanLogoutSetting() { return true; }
-		}));
+			for (SafeguardSettings.Setting setting : SafeguardSettings.Setting.values())
+			{
+				String key = setting.key(boss);
+				Method method = declared.get(key);
+				assertNotNull("No setting has the key " + key, method);
+				assertEquals(key, setting.getType(), Primitives.wrap(method.getReturnType()));
+				assertEquals(key, method.invoke(defaults), setting.getDefaultValue());
+			}
+		}
+		assertEquals("doomSixHourWarningTicks", SafeguardSettings.Setting.SIX_HOUR_WARNING_TICKS.key(DOOM));
+		assertEquals("displayLeviathanFixInfo", SafeguardSettings.Setting.DISPLAY_FIX_INFO.key(LEVIATHAN));
+	}
+
+	/**
+	 * Players' saved settings are stored under these keys, so they must never change, even if the template and
+	 * the Setting table are changed together. A new boss adds its own; it never renames these.
+	 */
+	@Test
+	public void theExistingBossesKeepTheirSavedSettingKeys()
+	{
+		List<String> keys = new ArrayList<>();
+		for (SafeguardBoss boss : List.of(LEVIATHAN, DOOM))
+		{
+			for (SafeguardSettings.Setting setting : SafeguardSettings.Setting.values()) keys.add(setting.key(boss));
+		}
+		assertEquals(List.of(
+			"leviathanLogoutSafeguardMode", "displayLeviathanBugInfo", "displayLeviathanFixInfo", "displayLeviathanLogoutSetting",
+			"leviathanSixHourMode", "leviathanLogoutBugHighlightColor", "leviathanLogoutBugMessage", "leviathanSixHourWarningTicks",
+			"doomLogoutSafeguardMode", "displayDoomBugInfo", "displayDoomFixInfo", "displayDoomLogoutSetting",
+			"doomSixHourMode", "doomLogoutBugHighlightColor", "doomLogoutBugMessage", "doomSixHourWarningTicks"), keys);
+	}
+
+	/** Each boss marked with .safeguard(...) is safeguarded, and its entrance is one where logout could hit the bug. */
+	@Test
+	public void eachSafeguardedRegionIsABossWithALogoutBugEntrance()
+	{
+		assertFalse(SafeguardBoss.all().isEmpty());
+		for (SafeguardBoss boss : SafeguardBoss.all())
+		{
+			assertSame(boss, SafeguardBoss.of(boss.getRegion()));
+			assertTrue(boss.toString(), boss.getRegion().getRegionEntrance().isLogoutBugPossible());
+		}
+		try
+		{
+			SafeguardBoss.of(RegionDefinition.BOSS_ZULRAH);
+			fail("Zulrah has no safeguard");
+		}
+		catch (IllegalArgumentException expected)
+		{
+			// As intended.
+		}
+	}
+
+	/** Short names become settings keys, so no two bosses may share one. */
+	@Test
+	public void eachBossHasItsOwnShortName()
+	{
+		Set<String> names = new HashSet<>();
+		for (SafeguardBoss boss : SafeguardBoss.all()) assertTrue("Two bosses are called " + boss, names.add(boss.getShortName()));
+	}
+
+	@Test
+	public void aShortNameMustBeOneCapitalisedWord()
+	{
+		for (String bad : new String[]{"Duke Sucellus", "doom", "Doom's", "", "9Lives"})
+		{
+			try
+			{
+				SafeguardDefinition.safeguard(bad);
+				fail(bad);
+			}
+			catch (IllegalArgumentException expected)
+			{
+				// As intended.
+			}
+		}
+		assertEquals("Vardorvis2", SafeguardDefinition.safeguard("Vardorvis2").getShortName());
+	}
+
+	/**
+	 * Every lobby chunk is in one of its boss's own regions, the encounter's or the entrance's, so a mistyped chunk
+	 * cannot put the notice somewhere else, and has room left over for the fight: some encounter region of each
+	 * boss is not all lobby.
+	 */
+	@Test
+	public void eachLobbyIsInItsBossesOwnRegions()
+	{
+		for (SafeguardBoss boss : SafeguardBoss.all())
+		{
+			Set<Integer> ownRegions = boss.getRegion().getRegionIdSet();
+			assertFalse(boss + " has no lobby", boss.getLobbyChunkIds().isEmpty());
+			for (int chunk : boss.getLobbyChunkIds())
+			{
+				assertTrue(boss + " lobby chunk " + chunk + " is in region " + regionOf(chunk), ownRegions.contains(regionOf(chunk)));
+			}
+			assertNotNull(boss + " has no encounter region outside its lobby", fightChunk(boss));
+		}
+	}
+
+	/** Lobbies and encounters never overlap, since the lookups return the first boss that matches. */
+	@Test
+	public void noTwoBossesShareALobbyChunkOrAnEncounterRegion()
+	{
+		Set<Integer> lobbies = new HashSet<>();
+		Set<Integer> encounters = new HashSet<>();
+		for (SafeguardBoss boss : SafeguardBoss.all())
+		{
+			for (int chunk : boss.getLobbyChunkIds()) assertTrue(boss + " shares lobby chunk " + chunk, lobbies.add(chunk));
+			for (int region : boss.getRegion().getEncounterRegionIdSet())
+			{
+				assertTrue(boss + " shares encounter region " + region, encounters.add(region));
+			}
+		}
+	}
+
+	/** The region a chunk ID is in: chunks are 8 tiles and regions 64, so a region is 8 by 8 chunks. */
+	static int regionOf(int chunkId)
+	{
+		int chunkX = chunkId >> 11;
+		int chunkY = chunkId & 0x7FF;
+		return ((chunkX >> 3) << 8) | (chunkY >> 3);
+	}
+
+	/** A chunk of one of the boss's encounter regions that is not in its lobby, or null if there is none. */
+	static Integer fightChunk(SafeguardBoss boss)
+	{
+		for (int region : new java.util.TreeSet<>(boss.getRegion().getEncounterRegionIdSet()))
+		{
+			for (int x = 0; x < 8; x++)
+			{
+				for (int y = 0; y < 8; y++)
+				{
+					int chunk = ((((region >> 8) << 3) + x) << 11) | (((region & 0xFF) << 3) + y);
+					if (!boss.getLobbyChunkIds().contains(chunk)) return chunk;
+				}
+			}
+		}
+		return null;
 	}
 
 	private SafeguardMonitor monitor()

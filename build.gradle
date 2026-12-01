@@ -37,6 +37,18 @@ tasks.withType(JavaCompile) {
 	options.release.set(11)
 }
 
+// Rewrites the safeguard settings sections of EscapeCrystalNotifyConfig.java, one per boss marked .safeguard(...) in
+// the region table, from src/test/resources/com/escapecrystalnotify/safeguard-config-section.txt. Run it after
+// adding a safeguarded boss or editing the template, and commit the result: the Plugin Hub compiles the committed
+// source and never runs this. SafeguardConfigTest fails while the committed sections are out of date.
+tasks.register('generateSafeguardConfig', JavaExec) {
+	group = 'build setup'
+	description = 'Rewrites the generated safeguard sections of the config interface.'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.escapecrystalnotify.SafeguardConfigGenerator'
+	workingDir = projectDir
+}
+
 // Mutation testing: `./gradlew pitest` makes small changes to the plugin's logic, one at a time, and runs the unit
 // tests against each. A change no test notices ("survived") marks code the tests run without checking. Not part
 // of `check`; it takes a few minutes. Report: build/reports/pitest/index.html. -PpitTargets=<package glob> narrows it.

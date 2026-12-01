@@ -12,7 +12,6 @@ location.plane=0
 location.chunk=663876
 location.z=0
 location.atNotifyRegion=false
-location.enteredNotifyRegion=false
 location.atSafeRegion=false
 location.requirementsMet=true
 location.inTzhaarEntranceRegion=false
@@ -84,7 +83,6 @@ location.point=2069,6436,0
 location.region=8292
 location.chunk=529188
 location.atNotifyRegion=true
-location.enteredNotifyRegion=true
 location.atEntranceLocation=true
 crystal.clientInactivityTicks=60
 crystal.expectedServerInactivityTicks=2
@@ -95,13 +93,12 @@ render.SafeguardPanel=8x8
 render.SafeguardPanel.text=LineComponent(                     LEVIATHAN BUG FIXED                     , #FFFFFF00, #FFFFFFFF) / LineComponent(The Leviathan logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting., #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Right-click this panel and select 'Confirm fix' to hide this notice. Enable 'Display Fix Info' in the safeguard settings to show it again., #FFFFFF00, #FFFFFFFF)
 render.SafeguardPanel.menu=Confirm fix|Leviathan logout bug|RUNELITE_OVERLAY
 pixels.SafeguardPanel=480x360/4682/82436e81
-@ spawn boat GAME_OBJECT 49212 at 2068,6436,0
+@ spawn entrance GAME_OBJECT 49212 at 2068,6436,0
 entrances.possible={8292: [49212 at 2068,6436,0 owner=The Leviathan canHighlight canDeprioritize shouldDeprioritizeForLogoutBug isEntranceInValidChunk LogoutBugPossible]}
 render.SafeguardPanel=235x136
 pixels.SafeguardPanel=480x360/31960/c2bc2d0f
 @ tick
 session.ticksSinceLogin=3
-location.enteredNotifyRegion=false
 entrances.valid=[49212 at 2068,6436,0 owner=The Leviathan canHighlight canDeprioritize shouldDeprioritizeForLogoutBug isEntranceInValidChunk LogoutBugPossible]
 entrances.nearbyBosses=[The Leviathan]
 crystal.clientInactivityTicks=90
@@ -112,11 +109,11 @@ panel.Escape Crystal Notify=<html><div style='width:150px'><b>Maximum crystal se
 pixels.ActiveCrystalOverlay=480x360/2765/f26b4486
 pixels.EntranceOverlay=480x360/3042/38660101
 pixels.InventoryOverlay=480x360/771/d7f7117f
-@ hover boat
-menu=Cancel||CANCEL|0 / Walk here||WALK|0 / Board|<col=ffff>Object|GAME_OBJECT_FIRST_OPTION|49212 / <col=ff8c00>Crystal setting too high (60s > 2s)</col>||CANCEL|0
-@ hover logout at the boat
+@ hover entrance
+menu=Cancel||CANCEL|0 / Walk here||WALK|0 / Enter|<col=ffff>Object|GAME_OBJECT_FIRST_OPTION|49212 / <col=ff8c00>Crystal setting too high (60s > 2s)</col>||CANCEL|0
+@ hover logout at the entrance
 menu=Cancel||CANCEL|0 / Logout||CC_OP|1
-@ boat despawns as the island boat
+@ entrance despawns as its other ID
 entrances.possible={}
 entrances.valid=[49213 at 2068,6436,0 owner=The Leviathan canHighlight canDeprioritize shouldDeprioritizeForLogoutBug hasChangedTargetId isEntranceInValidChunk LogoutBugPossible]
 @ tick
@@ -185,7 +182,7 @@ render.SafeguardPanel.menu=Confirm fix|Leviathan logout bug|RUNELITE_OVERLAY
 pixels.SafeguardPanel=480x360/31960/c2bc2d0f
 @ mouse over the safeguard panel and right-click
 menu=Cancel||CANCEL|0 / Confirm fix|<col=ffc800>Leviathan logout bug</col>|RUNELITE_OVERLAY|0 / Walk here||WALK|0
-@ confirm the fix from the panel's own menu
+@ click the added confirm entry
 out=config.set escapecrystalnotify.displayLeviathanFixInfo=false
 render.SafeguardPanel=nothing
 render.SafeguardPanel.text=
@@ -197,7 +194,11 @@ crystal.clientInactivityTicks=270
 crystal.expectedServerInactivityTicks=9
 crystal.expectedTicksUntilTeleport=91
 out=
-@ setting displayLeviathanFixInfo=false
+@ setting displayLeviathanFixInfo=true
+render.SafeguardPanel=235x136
+render.SafeguardPanel.text=LineComponent(                     LEVIATHAN BUG FIXED                     , #FFFFFF00, #FFFFFFFF) / LineComponent(The Leviathan logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting., #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Right-click this panel and select 'Confirm fix' to hide this notice. Enable 'Display Fix Info' in the safeguard settings to show it again., #FFFFFF00, #FFFFFFFF)
+render.SafeguardPanel.menu=Confirm fix|Leviathan logout bug|RUNELITE_OVERLAY
+pixels.SafeguardPanel=480x360/31960/c2bc2d0f
 @ tick
 session.ticksSinceLogin=10
 crystal.clientInactivityTicks=300
@@ -206,3 +207,27 @@ crystal.expectedTicksUntilTeleport=90
 infobox.text=54s
 pixels.ActiveCrystalOverlay=480x360/2765/675d12ef
 pixels.InventoryOverlay=480x360/771/fe92746a
+@ arrive 2592,2592,0
+@ tick
+session.ticksSinceLogin=11
+location.point=2592,2592,0
+location.region=10280
+location.chunk=663876
+location.atNotifyRegion=false
+location.atEntranceLocation=false
+crystal.clientInactivityTicks=330
+crystal.expectedServerInactivityTicks=11
+crystal.expectedTicksUntilTeleport=89
+infobox.text=53s
+render.ActiveCrystalOverlay=nothing
+pixels.ActiveCrystalOverlay=480x360/0/cfe5a001
+pixels.InventoryOverlay=480x360/771/d1c66c70
+render.SafeguardPanel=nothing
+render.SafeguardPanel.text=
+pixels.SafeguardPanel=480x360/0/cfe5a001
+render.SafeguardPanel.menu=∅
+@ tick
+session.ticksSinceLogin=12
+crystal.clientInactivityTicks=360
+crystal.expectedServerInactivityTicks=12
+crystal.expectedTicksUntilTeleport=88

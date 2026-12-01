@@ -29,6 +29,8 @@ import static org.junit.Assert.*;
 
 public class WarningThresholdsTest
 {
+	private static final SafeguardBoss LEVIATHAN = SafeguardBoss.of(RegionDefinition.BOSS_THE_LEVIATHAN);
+	private static final SafeguardBoss DOOM = SafeguardBoss.of(RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL);
 	private Map<String, String> profile = new HashMap<>();
 	private final WarningThresholds thresholds = new WarningThresholds(
 		key -> profile.get(key), (key, value) -> profile.put(key, value.toString()), () -> profile);
@@ -480,7 +482,7 @@ public class WarningThresholdsTest
 		LocatedEntrance doom = entrance(BOSS_DOOM_OF_MOKHAIOTL);
 		PluginTestSupport.entrance(plugin).getValidEntrances().clear();
 		PluginTestSupport.entrance(plugin).getValidEntrances().add(doom);
-		set(plugin, "currentChunkId", lobbyChunk(SafeguardBoss.DOOM));
+		set(plugin, "currentChunkId", lobbyChunk(DOOM));
 		PluginTestSupport.loggedInForTicks(plugin, 31500);
 		set(plugin, "config", new EscapeCrystalNotifyConfig()
 		{
@@ -515,7 +517,7 @@ public class WarningThresholdsTest
 		for (RegionDefinition region : Arrays.asList(BOSS_THE_LEVIATHAN, BOSS_DOOM_OF_MOKHAIOTL))
 		{
 			boolean leviathan = region == BOSS_THE_LEVIATHAN;
-			set(plugin, "currentChunkId", lobbyChunk(leviathan ? SafeguardBoss.LEVIATHAN : SafeguardBoss.DOOM));
+			set(plugin, "currentChunkId", lobbyChunk(leviathan ? LEVIATHAN : DOOM));
 			LocatedEntrance entrance = entrance(region);
 			int threshold = leviathan ? 32000 : 33000;
 			PluginTestSupport.loggedInForTicks(plugin, threshold - 1);
@@ -533,7 +535,7 @@ public class WarningThresholdsTest
 		});
 		for (RegionDefinition region : Arrays.asList(BOSS_THE_LEVIATHAN, BOSS_DOOM_OF_MOKHAIOTL))
 		{
-			set(plugin, "currentChunkId", lobbyChunk(region == BOSS_THE_LEVIATHAN ? SafeguardBoss.LEVIATHAN : SafeguardBoss.DOOM));
+			set(plugin, "currentChunkId", lobbyChunk(region == BOSS_THE_LEVIATHAN ? LEVIATHAN : DOOM));
 			assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(entrance(region)));
 		}
 	}

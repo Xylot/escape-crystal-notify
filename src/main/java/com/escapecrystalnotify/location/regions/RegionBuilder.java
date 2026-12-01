@@ -17,6 +17,7 @@ final class RegionBuilder
 	List<Integer> warnChunkIds;
 	Quest questNotCompleted;
 	EntranceDefinition entrance;
+	SafeguardDefinition safeguard;
 	/** The floor the player must be on to count, or -1 for any floor. */
 	int plane = -1;
 	/** The regions the floor rule covers, or null for all of them. */
@@ -90,6 +91,13 @@ final class RegionBuilder
 	RegionBuilder entrance(EntranceDefinition entrance)
 	{
 		this.entrance = entrance;
+		return this;
+	}
+
+	/** The boss has a logout safeguard and six-hour warning, which also marks its entrance for the logout bug. */
+	RegionBuilder safeguard(SafeguardDefinition safeguard)
+	{
+		this.safeguard = safeguard;
 		return this;
 	}
 }
