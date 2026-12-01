@@ -328,8 +328,18 @@ public final class Scenario
 		{
 			MenuEntry entry = driver.game.newMenuEntry(option, target, type, identifier,
 				npcName == null ? null : driver.session.named.get(npcName));
-			net.runelite.api.coords.LocalPoint tile = tile(driver);
-			if (tile != null) entry.setParam0(tile.getSceneX()).setParam1(tile.getSceneY());
+			// The client gives an object or ground item option its scene tile and world view.
+			FakeGame.Entity entity = entity(driver);
+			if (entity != null)
+			{
+				net.runelite.api.coords.LocalPoint tile = driver.game.local(entity.real, entity.view);
+				entry.setParam0(tile.getSceneX()).setParam1(tile.getSceneY()).setWorldViewId(entity.view);
+			}
+			else if (where == Where.PLAYER)
+			{
+				net.runelite.api.coords.LocalPoint tile = driver.game.local(driver.game.playerPoint(), FakeGame.TOP_VIEW);
+				entry.setParam0(tile.getSceneX()).setParam1(tile.getSceneY()).setWorldViewId(FakeGame.TOP_VIEW);
+			}
 			if (widgetId != -1)
 			{
 				driver.game.linkWidget(entry, widgetId);
@@ -338,24 +348,23 @@ public final class Scenario
 			return entry;
 		}
 
-		private net.runelite.api.coords.LocalPoint tile(Driver driver)
+		/** The object this entry is an option on, or null for an entry on no object. */
+		private FakeGame.Entity entity(Driver driver)
 		{
 			switch (where)
 			{
 				case FIRST_WITH_ID:
 					for (FakeGame.Entity entity : driver.game.entities())
 					{
-						if (entity.kind != FakeGame.Kind.NPC && entity.id == identifier) return driver.game.local(entity.real, entity.view);
+						if (entity.kind != FakeGame.Kind.NPC && entity.id == identifier) return entity;
 					}
 					return null;
 				case NAMED:
 				{
 					FakeGame.Entity entity = driver.session.named.get(objectName);
 					if (entity == null) throw new IllegalArgumentException("Nothing called " + objectName + " is spawned");
-					return driver.game.local(entity.real, entity.view);
+					return entity;
 				}
-				case PLAYER:
-					return driver.game.local(driver.game.playerPoint(), FakeGame.TOP_VIEW);
 				default:
 					return null;
 			}

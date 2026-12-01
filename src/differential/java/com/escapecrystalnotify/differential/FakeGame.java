@@ -666,6 +666,12 @@ public final class FakeGame
 				case "getName": return "Entity " + entity.id;
 				case "getWorldLocation": return raw(entity.real);
 				case "getLocalLocation": return local(entity.real, entity.view);
+				// Every fake object is one tile, so its south-west tile is its own.
+				case "getSceneMinLocation":
+				{
+					LocalPoint point = local(entity.real, entity.view);
+					return new net.runelite.api.Point(point.getSceneX(), point.getSceneY());
+				}
 				case "getPlane": return entity.real.getPlane();
 				case "getWorldView": return entity.view == OTHER_VIEW ? otherView : topView;
 				case "getZ": return 0;

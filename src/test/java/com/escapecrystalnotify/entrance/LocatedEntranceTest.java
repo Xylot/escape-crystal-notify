@@ -174,6 +174,92 @@ public class LocatedEntranceTest
 		assertEquals("An object's own height", 0, target.getZ());
 	}
 
+	/** A menu entry is the target's own option only when it names that NPC, or is an action on that object's tile. */
+	@Test
+	public void aMenuEntryMatchesOnlyItsOwnObjectOrNpc()
+	{
+		net.runelite.api.NPC npc = (net.runelite.api.NPC) Proxy.newProxyInstance(getClass().getClassLoader(),
+			new Class<?>[]{net.runelite.api.NPC.class}, (proxy, method, args) -> method.getName().equals("getId") ? 5 : null);
+		net.runelite.api.NPC twin = (net.runelite.api.NPC) Proxy.newProxyInstance(getClass().getClassLoader(),
+			new Class<?>[]{net.runelite.api.NPC.class}, (proxy, method, args) -> method.getName().equals("getId") ? 5 : null);
+		EntranceTarget npcTarget = new EntranceTarget(npc);
+		assertTrue(npcTarget.matches(entry(net.runelite.api.MenuAction.NPC_FIRST_OPTION, 0, 0, 0, -1, npc)));
+		assertFalse("Another NPC with the same ID", npcTarget.matches(entry(net.runelite.api.MenuAction.NPC_FIRST_OPTION, 5, 0, 0, -1, twin)));
+		assertFalse(npcTarget.matches(null));
+
+		net.runelite.api.WorldView top = view(-1);
+		GameObject gate = (GameObject) Proxy.newProxyInstance(GameObject.class.getClassLoader(), new Class<?>[]{GameObject.class},
+			(proxy, method, args) ->
+			{
+				switch (method.getName())
+				{
+					case "getId": return 7;
+					case "getWorldView": return top;
+					// A two-tile object: its options are on its south-west tile, not its centre.
+					case "getSceneMinLocation": return new net.runelite.api.Point(10, 20);
+					case "getLocalLocation": return new net.runelite.api.coords.LocalPoint(11 * 128, 20 * 128, -1);
+					default: return null;
+				}
+			});
+		EntranceTarget object = new EntranceTarget(gate);
+		assertTrue(object.matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 7, 10, 20, -1, null)));
+		assertTrue(object.matches(entry(net.runelite.api.MenuAction.EXAMINE_OBJECT, 7, 10, 20, -1, null)));
+		assertTrue(object.matches(entry(net.runelite.api.MenuAction.WIDGET_TARGET_ON_GAME_OBJECT, 7, 10, 20, -1, null)));
+		assertFalse("Its centre tile", object.matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 7, 11, 20, -1, null)));
+		assertFalse("Another ID", object.matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 8, 10, 20, -1, null)));
+		assertFalse("Another world view", object.matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 7, 10, 20, 3, null)));
+		assertFalse("A ground item", object.matches(entry(net.runelite.api.MenuAction.GROUND_ITEM_THIRD_OPTION, 7, 10, 20, -1, null)));
+		assertFalse("An NPC option", object.matches(entry(net.runelite.api.MenuAction.NPC_FIRST_OPTION, 7, 10, 20, -1, null)));
+	}
+
+	/** A wall or decorative object's options are on its own tile. */
+	@Test
+	public void aWallObjectsOptionsAreOnItsOwnTile()
+	{
+		net.runelite.api.WallObject door = (net.runelite.api.WallObject) Proxy.newProxyInstance(getClass().getClassLoader(),
+			new Class<?>[]{net.runelite.api.WallObject.class}, (proxy, method, args) ->
+			{
+				switch (method.getName())
+				{
+					case "getId": return 9;
+					case "getLocalLocation": return new net.runelite.api.coords.LocalPoint(30 * 128 + 64, 40 * 128 + 64, -1);
+					default: return null;
+				}
+			});
+		EntranceTarget target = new EntranceTarget(door);
+		assertTrue(target.matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 9, 30, 40, -1, null)));
+		assertFalse(target.matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 9, 30, 41, -1, null)));
+
+		net.runelite.api.WallObject unplaced = (net.runelite.api.WallObject) Proxy.newProxyInstance(getClass().getClassLoader(),
+			new Class<?>[]{net.runelite.api.WallObject.class}, (proxy, method, args) -> method.getName().equals("getId") ? 9 : null);
+		assertFalse("Not in the scene", new EntranceTarget(unplaced).matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 9, 0, 0, -1, null)));
+	}
+
+	private static net.runelite.api.WorldView view(int id)
+	{
+		return (net.runelite.api.WorldView) Proxy.newProxyInstance(net.runelite.api.WorldView.class.getClassLoader(),
+			new Class<?>[]{net.runelite.api.WorldView.class}, (proxy, method, args) -> method.getName().equals("getId") ? id : null);
+	}
+
+	private static net.runelite.api.MenuEntry entry(net.runelite.api.MenuAction type, int identifier, int param0, int param1,
+		int worldViewId, net.runelite.api.NPC npc)
+	{
+		return (net.runelite.api.MenuEntry) Proxy.newProxyInstance(net.runelite.api.MenuEntry.class.getClassLoader(),
+			new Class<?>[]{net.runelite.api.MenuEntry.class}, (proxy, method, args) ->
+			{
+				switch (method.getName())
+				{
+					case "getType": return type;
+					case "getIdentifier": return identifier;
+					case "getParam0": return param0;
+					case "getParam1": return param1;
+					case "getWorldViewId": return worldViewId;
+					case "getNpc": return npc;
+					default: return null;
+				}
+			});
+	}
+
 	/** Checks a direction on the tile before, on and after the entrance, along its axis. */
 	private static void assertInside(EntranceDirection direction, boolean before, boolean on, boolean after)
 	{

@@ -88,6 +88,13 @@ fuzz seed 28 REGULAR | location.atNotifyRegion | Theatre of Blood's lobby, regio
 fuzz seed 40 REGULAR | location.atNotifyRegion | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there | false
 
 # ---- Entrances ----
+# Fix 1c: master warned on any menu entry with an entrance's ID.
+edge ground item with an entrance's id @ *the item | menu | A menu option counts as an entrance's only on that object, not on anything sharing its ID (fix 1c): not a ground item, so the menu ends with the item | *Take*30352
+chambers doorways @ hover doorway after walking | menu | A menu option counts as an entrance's only on that object, not on anything sharing its ID (fix 1c): the hovered doorway is not the nearest, which alone counts, so the menu ends with the doorway | *Object*29789
+chambers doorways @ varbit 6386=1 | menu | A menu option counts as an entrance's only on that object, not on anything sharing its ID (fix 1c): the hovered doorway is not the nearest, which alone counts, so the menu ends with the doorway | *Object*29789
+chambers doorways @ tick | menu | A menu option counts as an entrance's only on that object, not on anything sharing its ID (fix 1c): the hovered doorway is not the nearest, which alone counts, so the menu ends with the doorway | *Object*29789
+fuzz seed 37 GROUP_HARDCORE | menu | A menu option counts as an entrance's only on that object, not on anything sharing its ID (fix 1c): the hovered doorway is not the nearest, which alone counts, so the menu ends with the doorway | *Object*29789
+edge another ladder with the entrance's id @ *the other ladder | menu | A menu option counts as an entrance's only on that object, not on anything sharing its ID (fix 1c): not on another ladder of the same kind, so the menu ends with it | *Climb-down*3831
 # Fix 1b: master dropped every object with the despawned ID in its region. These scenarios spawn several
 # objects with one ID, so the difference carries through every later step; KnownBugTest checks the behaviour.
 edge one doorway of two despawns | entrances.* | A despawn removes only that object, so other objects with its ID stay (fix 1b)

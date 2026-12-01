@@ -23,7 +23,6 @@ import javax.inject.Singleton;
 import net.runelite.api.Client;
 import net.runelite.api.MenuAction;
 import net.runelite.api.MenuEntry;
-import net.runelite.api.NPC;
 import net.runelite.api.WorldType;
 import net.runelite.api.events.MenuOpened;
 import net.runelite.api.widgets.InterfaceID;
@@ -76,7 +75,7 @@ public class MenuController
 			if (encounter == null || added.contains(encounter)) continue;
 			for (MenuEntry entry : event.getMenuEntries())
 			{
-				if (menuEntryTargetId(entry) != located.getTarget().getId()) continue;
+				if (!located.getTarget().matches(entry)) continue;
 				// Only add this after right-click opens the menu; preserve normal left-click and safeguards.
 				client.createMenuEntry(1).setOption("Set crystal maximum")
 					.setTarget(ColorUtil.wrapWithColorTag(encounter.getRegionName(), Color.ORANGE))
@@ -171,11 +170,10 @@ public class MenuController
 		if (entrance.getValidEntrances().isEmpty()) return;
 
 		String optionText = null;
-		int entryId = menuEntryTargetId(topEntry);
 
 		for (LocatedEntrance located : entrance.getValidEntrances())
 		{
-			if (entryId == located.getTarget().getId())
+			if (located.getTarget().matches(topEntry))
 			{
 				optionText = getEntranceMenuWarning(located);
 				if (optionText != null) break;
@@ -218,11 +216,5 @@ public class MenuController
 		int maximum = thresholdCheck.getExceededMaximumSeconds(located);
 		return maximum > 0 ? ColorUtil.wrapWithColorTag("Crystal setting too high (" + state.getInactivitySeconds()
 			+ "s > " + maximum + "s)", config.highSettingMenuTextColor()) : null;
-	}
-
-	private static int menuEntryTargetId(MenuEntry entry)
-	{
-		NPC npc = entry.getNpc();
-		return npc != null ? npc.getId() : entry.getIdentifier();
 	}
 }

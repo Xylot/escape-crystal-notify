@@ -421,15 +421,16 @@ public class WarningThresholdsTest {
         plugin.onPostMenuSort(new PostMenuSort());
         assertEquals(1, menu[0].length);
         assertTrue(reads.isEmpty());
+        // Entries that only share the entrance's ID are not it: another tile, another world view, or not an
+        // action on an object at all.
         for (MenuEntry matchingId : Arrays.asList(
             menuEntry(araxxor.getTarget().getId()).setParam0(11),
             menuEntry(araxxor.getTarget().getId()).setWorldViewId(2),
             menuEntry(araxxor.getTarget().getId()).setType(MenuAction.WALK))) {
             menu[0] = new MenuEntry[]{matchingId};
             plugin.onPostMenuSort(new PostMenuSort());
-            assertEquals(2, menu[0].length);
-            assertTrue(menu[0][1].getOption().contains("Crystal setting too high (6s > 4s)"));
-            assertEquals(Arrays.asList("maximumSeconds_BOSS_ARAXXOR"), reads);
+            assertEquals(1, menu[0].length);
+            assertTrue(reads.isEmpty());
             reads.clear();
         }
         for (String field : Arrays.asList("escapeCrystalActive", "escapeCrystalWithPlayer")) {
@@ -601,6 +602,16 @@ public class WarningThresholdsTest {
         return boss == null ? 0 : boss.getLobbyChunkIds().iterator().next();
     }
 
+    /** The main scene, not an instance, as every entrance here is in. */
+    private static final WorldView TOP_LEVEL_VIEW = (WorldView) Proxy.newProxyInstance(WorldView.class.getClassLoader(),
+        new Class[]{WorldView.class}, (p, m, a) -> {
+            switch (m.getName()) {
+                case "getId": return WorldView.TOPLEVEL;
+                case "isInstance": return false;
+                default: return null;
+            }
+        });
+
     private LocatedEntrance entrance(RegionDefinition region) {
         EntranceDefinition definition = region.getRegionEntrance();
         int id = definition.getEntranceIds()[0];
@@ -611,6 +622,7 @@ public class WarningThresholdsTest {
                     case "getWorldLocation": return new WorldPoint(3200, 3200, 0);
                     case "getLocalLocation": return new net.runelite.api.coords.LocalPoint(10 * 128, 20 * 128);
                     case "getSceneMinLocation": return new net.runelite.api.Point(10, 20);
+                    case "getWorldView": return TOP_LEVEL_VIEW;
                     case "getConvexHull": return new Rectangle(10, 10, 20, 20);
                     case "getCanvasTextLocation": return new net.runelite.api.Point(200, 100);
                     default: return null;

@@ -180,7 +180,7 @@ final class Snapshots
 			resolvedBy.putIfAbsent(key, (String) found[1]);
 			try
 			{
-				return text(found[0]);
+				return text(key.equals("entrances.possible") ? byRegion(found[0]) : found[0]);
 			}
 			catch (RuntimeException e)
 			{
@@ -188,6 +188,24 @@ final class Snapshots
 			}
 		}
 		return UNRESOLVED;
+	}
+
+	/**
+	 * Possible entrances by the region each was first seen in, as master keeps them. A version that keeps them in one
+	 * list is read the same way, so the two only differ where the entrances themselves differ: a list read as a list
+	 * would differ on every step with an entrance, and every such step would look like an entrance change.
+	 */
+	private static Object byRegion(Object possible)
+	{
+		if (!(possible instanceof Collection)) return possible;
+		Map<Integer, List<Object>> regions = new TreeMap<>();
+		for (Object entrance : (Collection<?>) possible)
+		{
+			Object point = call(entrance, "getInitialWorldPoint");
+			int region = point instanceof WorldPoint ? ((WorldPoint) point).getRegionID() : -1;
+			regions.computeIfAbsent(region, k -> new ArrayList<>()).add(entrance);
+		}
+		return regions;
 	}
 
 	/** The value and where it came from, or null when nothing in the graph has that name. */

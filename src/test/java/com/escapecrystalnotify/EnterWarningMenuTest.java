@@ -29,6 +29,8 @@ import static org.junit.Assert.*;
 public class EnterWarningMenuTest
 {
 	private static final int INFERNO = ObjectID.INFERNO_ENTRANCE;
+	/** The entrance's scene tile, which the client puts in an object option's params. */
+	private static final int TILE_X = 40, TILE_Y = 50;
 	private final EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
 	private final List<MenuEntry> menu = new ArrayList<>();
 	private final EnumSet<WorldType> worldTypes = EnumSet.of(WorldType.MEMBERS);
@@ -57,7 +59,17 @@ public class EnterWarningMenuTest
 		EntranceDefinition inferno = RegionDefinition.BOSS_INFERNO.getRegionEntrance();
 		WorldPoint at = EntranceLifecycleTest.inChunk(inferno.getChunkIds().get(0));
 		PluginTestSupport.set(plugin, "currentWorldPoint", at.dx(1));
-		GameObject object = EntranceLifecycleTest.target(GameObject.class, INFERNO, at);
+		GameObject object = (GameObject) java.lang.reflect.Proxy.newProxyInstance(GameObject.class.getClassLoader(),
+			new Class<?>[]{GameObject.class}, (proxy, method, args) ->
+			{
+				switch (method.getName())
+				{
+					case "getId": return INFERNO;
+					case "getWorldLocation": return at;
+					case "getSceneMinLocation": return new net.runelite.api.Point(TILE_X, TILE_Y);
+					default: return null;
+				}
+			});
 		PluginTestSupport.entrance(plugin).getValidEntrances().add(new LocatedEntrance(new EntranceTarget(object), inferno, at, INFERNO));
 		crystal(s -> s.withPlayer(true).active(false).inactivityTicks(100));
 	}
@@ -67,7 +79,7 @@ public class EnterWarningMenuTest
 	{
 		MenuEntry cancel = entry("Cancel", MenuAction.CANCEL, 0, null);
 		MenuEntry walk = entry("Walk here", MenuAction.WALK, 0, null);
-		MenuEntry enter = entry("Jump-in", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null);
+		MenuEntry enter = onTile(entry("Jump-in", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null));
 		sort(cancel, walk, enter);
 		assertEquals(4, menu.size());
 		assertEquals(List.of(cancel, walk, enter), menu.subList(0, 3));
@@ -81,7 +93,7 @@ public class EnterWarningMenuTest
 	public void anotherLeftClickEntryGetsNoWarning()
 	{
 		MenuEntry cancel = entry("Cancel", MenuAction.CANCEL, 0, null);
-		MenuEntry other = entry("Open", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO + 1, null);
+		MenuEntry other = onTile(entry("Open", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO + 1, null));
 		sort(cancel, other);
 		assertEquals(List.of(cancel, other), menu);
 		sort();
@@ -122,30 +134,49 @@ public class EnterWarningMenuTest
 	@Test
 	public void setCrystalMaximumIsOfferedOnceOnTheEntrance() throws Exception
 	{
-		open(entry("Cancel", MenuAction.CANCEL, 0, null), entry("Jump-in", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null),
-			entry("Examine", MenuAction.EXAMINE_OBJECT, INFERNO, null));
+		open(entry("Cancel", MenuAction.CANCEL, 0, null), onTile(entry("Jump-in", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null)),
+			onTile(entry("Examine", MenuAction.EXAMINE_OBJECT, INFERNO, null)));
 		long offered = menu.stream().filter(e -> "Set crystal maximum".equals(e.getOption())).count();
 		assertEquals(1, offered);
 		assertEquals("Placed second from the bottom", "Set crystal maximum", menu.get(1).getOption());
 		assertEquals(MenuAction.RUNELITE, menu.get(1).getType());
 
-		open(entry("Cancel", MenuAction.CANCEL, 0, null), entry("Open", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO + 1, null));
+		open(entry("Cancel", MenuAction.CANCEL, 0, null), onTile(entry("Open", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO + 1, null)));
 		assertTrue("Not on another object", menu.stream().noneMatch(e -> "Set crystal maximum".equals(e.getOption())));
 
 		settings.setMaximumOption = false;
-		open(entry("Cancel", MenuAction.CANCEL, 0, null), entry("Jump-in", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null));
+		open(entry("Cancel", MenuAction.CANCEL, 0, null), onTile(entry("Jump-in", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null)));
 		assertTrue("Setting off", menu.stream().noneMatch(e -> "Set crystal maximum".equals(e.getOption())));
 		settings.setMaximumOption = true;
 
 		PluginTestSupport.set(plugin, "hardcoreAccountType", false);
-		open(entry("Cancel", MenuAction.CANCEL, 0, null), entry("Jump-in", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null));
+		open(entry("Cancel", MenuAction.CANCEL, 0, null), onTile(entry("Jump-in", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null)));
 		assertTrue("Account type off", menu.stream().noneMatch(e -> "Set crystal maximum".equals(e.getOption())));
+	}
+
+	/** Puts an object option on the entrance's tile, as the client does for options on the object there. */
+	private static MenuEntry onTile(MenuEntry entry)
+	{
+		return entry.setParam0(TILE_X).setParam1(TILE_Y);
+	}
+
+	/** An option with the entrance's ID on another tile, such as another object of the same kind nearby. */
+	@Test
+	public void anotherObjectWithTheEntrancesIdGetsNoWarning()
+	{
+		MenuEntry cancel = entry("Cancel", MenuAction.CANCEL, 0, null);
+		MenuEntry other = onTile(entry("Jump-in", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null)).setParam0(TILE_X + 1);
+		sort(cancel, other);
+		assertEquals(List.of(cancel, other), menu);
+		MenuEntry item = onTile(entry("Take", MenuAction.GROUND_ITEM_THIRD_OPTION, INFERNO, null));
+		sort(cancel, item);
+		assertEquals("An item on the ground with the same number", List.of(cancel, item), menu);
 	}
 
 	/** Hovers the entrance's left-click option and returns the menu's size afterwards. */
 	private int sortEntrance()
 	{
-		sort(entry("Cancel", MenuAction.CANCEL, 0, null), entry("Jump-in", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null));
+		sort(entry("Cancel", MenuAction.CANCEL, 0, null), onTile(entry("Jump-in", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null)));
 		return menu.size();
 	}
 

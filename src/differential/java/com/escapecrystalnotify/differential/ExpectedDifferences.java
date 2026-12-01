@@ -55,6 +55,9 @@ public final class ExpectedDifferences
 				if (line.isEmpty() || line.startsWith("#")) continue;
 				String[] parts = line.split("\\s*\\|\\s*");
 				if (parts.length < 3) throw new IllegalArgumentException("Expected 'scenario | key | reason': " + line);
+				// A '|' inside a glob would split it, cutting the value glob short and leaving a rule that matches
+				// more than it says, so a line with more parts is a mistake.
+				if (parts.length > 4) throw new IllegalArgumentException("A rule has at most four parts; a glob cannot contain '|': " + line);
 				expected.rules.add(new Rule(parts[0], parts[1], parts[2], parts.length > 3 ? parts[3] : null));
 			}
 		}

@@ -54,7 +54,7 @@ public class KnownBugTest
 		assertWarned(trace, "hover the doorway still there");
 	}
 
-	// ---- Bug 3: menu entries matched to entrances by ID alone ----
+	// ---- Bug 3: menu entries matched to entrances by ID alone (fixed) ----
 
 	/** The control: the entrance itself is warned about. */
 	@Test
@@ -64,7 +64,6 @@ public class KnownBugTest
 	}
 
 	@Test
-	@KnownBug("A ground item whose item ID equals an entrance's object ID gets the entrance warning")
 	public void aGroundItemIsNotWarnedAbout() throws Exception
 	{
 		Trace trace = play(EdgeCases.groundItemWithAnEntrancesId());
@@ -80,7 +79,6 @@ public class KnownBugTest
 	}
 
 	@Test
-	@KnownBug("Any object sharing an entrance's ID gets its warning, wherever it is")
 	public void anotherLadderWithTheSameIdIsNotWarnedAbout() throws Exception
 	{
 		Trace trace = play(EdgeCases.anotherLadderWithTheEntrancesId());
