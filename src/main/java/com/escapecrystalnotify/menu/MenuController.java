@@ -26,6 +26,7 @@ import net.runelite.api.MenuEntry;
 import net.runelite.api.WorldType;
 import net.runelite.api.events.MenuOpened;
 import net.runelite.api.widgets.InterfaceID;
+import net.runelite.api.widgets.Widget;
 import net.runelite.api.widgets.WidgetUtil;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.events.OverlayMenuClicked;
@@ -140,9 +141,11 @@ public class MenuController
 
 		int topEntryIndex = menuEntries.length - 1;
 		MenuEntry topEntry = menuEntries[topEntryIndex];
-		boolean isLogoutOption = topEntry.getOption().equals("Logout");
-		boolean isWorldSwitchOption = topEntry.getOption().equals("Switch")
-			&& WidgetUtil.componentToInterface(topEntry.getWidget().getId()) == InterfaceID.WORLD_SWITCHER;
+		boolean isLogoutOption = "Logout".equals(topEntry.getOption());
+		// Only a world on the world switcher: objects and NPCs can have a "Switch" option too, with no widget.
+		Widget widget = topEntry.getWidget();
+		boolean isWorldSwitchOption = "Switch".equals(topEntry.getOption()) && widget != null
+			&& WidgetUtil.componentToInterface(widget.getId()) == InterfaceID.WORLD_SWITCHER;
 
 		if (!isLogoutOption && !isWorldSwitchOption) return;
 

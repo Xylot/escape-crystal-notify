@@ -87,7 +87,7 @@ public class KnownBugTest
 			value(trace, "right-click the other ladder", "menu").contains("Set crystal maximum"));
 	}
 
-	// ---- Bug 4: "Switch" entries without a widget ----
+	// ---- Bug 4: "Switch" entries without a widget (fixed) ----
 
 	/** The control: with logout blocked, a world switcher entry is moved below Cancel. */
 	@Test
@@ -98,7 +98,6 @@ public class KnownBugTest
 	}
 
 	@Test
-	@KnownBug("A \"Switch\" menu entry with no widget throws a NullPointerException while logout is blocked")
 	public void aSwitchOptionOnAnObjectDoesNotThrow() throws Exception
 	{
 		Trace trace = play(EdgeCases.switchEntries());

@@ -72,6 +72,16 @@ public class LogoutMenuTest
 		assertEquals(List.of(cancel, other), menu);
 	}
 
+	/** A "Switch" option on an object or NPC has no widget; it stays where it is. */
+	@Test
+	public void aSwitchOptionWithoutAWidgetStays()
+	{
+		MenuEntry cancel = entry("Cancel", MenuAction.CANCEL, 0, null);
+		MenuEntry onObject = entry("Switch", MenuAction.GAME_OBJECT_FIRST_OPTION, 1234, null);
+		sort(cancel, onObject);
+		assertEquals(List.of(cancel, onObject), menu);
+	}
+
 	@Test
 	public void otherLeftClickEntriesStay()
 	{
