@@ -3,6 +3,7 @@ package com.escapecrystalnotify.entrance;
 import com.escapecrystalnotify.location.regions.EntranceDefinition;
 import com.escapecrystalnotify.location.regions.EntranceDirection;
 import com.escapecrystalnotify.util.Chunks;
+import java.util.List;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.runelite.api.coords.WorldPoint;
@@ -28,15 +29,11 @@ public class LocatedEntrance
 		return this.target.getId() != this.initialTargetId;
 	}
 
-	public boolean isChunkless()
-	{
-		return this.definition.getFoundInChunkIds() == null;
-	}
-
+	/** True when the entrance has no chunk rule, or is in one of its chunks. */
 	public boolean isEntranceInValidChunk()
 	{
-		if (this.isChunkless()) return true;
-		return this.definition.getFoundInChunkIds().contains(Chunks.id(this.target.getWorldLocation()));
+		List<Integer> chunks = this.definition.getFoundInChunkIds();
+		return chunks == null || chunks.contains(Chunks.id(this.target.getWorldLocation()));
 	}
 
 	public boolean matchesPlayerPlane(int playerPlane)

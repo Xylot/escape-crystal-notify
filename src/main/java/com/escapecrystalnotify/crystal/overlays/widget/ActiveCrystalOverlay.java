@@ -14,6 +14,7 @@ import java.awt.Graphics2D;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import javax.inject.Inject;
+import lombok.Value;
 import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayPosition;
@@ -21,7 +22,9 @@ import net.runelite.client.ui.overlay.components.ImageComponent;
 
 public class ActiveCrystalOverlay extends Overlay
 {
-	private final EscapeCrystalImage previouslyGeneratedImage = new EscapeCrystalImage();
+	/** What the last image was drawn from, and the image; it is drawn again only when what it shows changes. */
+	private Drawn drawn;
+	private BufferedImage drawnImage;
 	private final EscapeCrystalNotifyConfig config;
 	private final CrystalMonitor crystal;
 	private final CrystalVisibility visibility;
@@ -69,24 +72,13 @@ public class ActiveCrystalOverlay extends Overlay
 		boolean displayLeftClickWarning = !crystal.getState().isLeftClickTeleportEnabled() && config.displayDisabledLeftClickTeleportText();
 
 		BufferedImage scaledEscapeCrystalImage = images.getWidget(true, config.activeCrystalWidgetScale());
-		if (scaledEscapeCrystalImage == previouslyGeneratedImage.scaledBaseImage
-			&& overlayText.equals(previouslyGeneratedImage.text)
-			&& textColor.equals(previouslyGeneratedImage.textColor)
-			&& displayLeftClickWarning == previouslyGeneratedImage.leftClickWarning)
-			{
-			return previouslyGeneratedImage.generatedImage;
+		Drawn next = new Drawn(scaledEscapeCrystalImage, overlayText, textColor, displayLeftClickWarning);
+		if (!next.equals(drawn))
+		{
+			drawnImage = drawInfoTextOnImage(scaledEscapeCrystalImage, targetScale, overlayText, textColor, displayLeftClickWarning);
+			drawn = next;
 		}
-
-		BufferedImage generatedEscapeCrystalImage = drawInfoTextOnImage(scaledEscapeCrystalImage, targetScale,
-			overlayText, textColor, displayLeftClickWarning);
-
-		previouslyGeneratedImage.scaledBaseImage = scaledEscapeCrystalImage;
-		previouslyGeneratedImage.generatedImage = generatedEscapeCrystalImage;
-		previouslyGeneratedImage.text = overlayText;
-		previouslyGeneratedImage.textColor = textColor;
-		previouslyGeneratedImage.leftClickWarning = displayLeftClickWarning;
-
-		return generatedEscapeCrystalImage;
+		return drawnImage;
 	}
 
 	private String determineActiveEscapeCrystalOverlayText()
@@ -101,15 +93,7 @@ public class ActiveCrystalOverlay extends Overlay
 		Graphics g = imageWithInfoText.getGraphics();
 		g.drawImage(image, 0, 0, null);
 
-		int fontSize;
-		if (overlayText.length() >= 4)
-		{
-			fontSize = 5;
-		}
-		else
-		{
-			fontSize = 6;
-		}
+		int fontSize = overlayText.length() >= 4 ? 5 : 6;
 
 		Font font = new Font("Arial", Font.BOLD, fontSize * (int) Math.ceil(scale));
 
@@ -158,12 +142,13 @@ public class ActiveCrystalOverlay extends Overlay
 		g.drawString(text, xDrawLocation, y);
 	}
 
-	private static class EscapeCrystalImage
+	/** The base image (compared by identity, as images are), the text, its colour and the left-click warning. */
+	@Value
+	private static class Drawn
 	{
-		private BufferedImage scaledBaseImage;
-		private BufferedImage generatedImage;
-		private String text;
-		private Color textColor;
-		private boolean leftClickWarning;
+		BufferedImage baseImage;
+		String text;
+		Color textColor;
+		boolean leftClickWarning;
 	}
 }

@@ -51,8 +51,8 @@ public class RegionTargets
 		if (config.displayTeleportDisabled()) targetRegions.add(RegionType.TELEPORT_DISABLED);
 
 		Set<Integer> regionIds = new HashSet<>(RegionIndex.regionIds(targetRegions, accountType));
-		List<Integer> includeRegionIds = parseAdditionalConfigRegionIds(config.includeRegionIds());
-		List<Integer> excludeRegionIds = parseAdditionalConfigRegionIds(config.excludeRegionIds());
+		Set<Integer> includeRegionIds = IdParser.parseIds(config.includeRegionIds());
+		Set<Integer> excludeRegionIds = IdParser.parseIds(config.excludeRegionIds());
 		Set<Integer> entranceOnly = RegionIndex.entranceOnlyRegionIds(targetRegions, accountType);
 		entranceOnly.removeAll(excludeRegionIds);
 		Set<Integer> instancedOnly = RegionIndex.instancedOnlyRegionIds(targetRegions, accountType);
@@ -79,10 +79,5 @@ public class RegionTargets
 		if (!targetRegionIds.contains(regionId)) return false;
 		if (!RegionIndex.ZULRAH_REGION_IDS.contains(regionId)) return true;
 		return !config.excludeZulrahWithEliteDiary() || !completedWesternEliteDiary || diedAtZulrah.getAsBoolean();
-	}
-
-	private static List<Integer> parseAdditionalConfigRegionIds(String regionIds)
-	{
-		return new ArrayList<>(IdParser.parseIds(regionIds));
 	}
 }
