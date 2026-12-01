@@ -215,8 +215,8 @@ public class DebugReport
 			String details = possible
 				? " (For Account: " + forAccount + ", Valid: " + valid + ", Moved: " + moved + ", Past: " + past + ", Plane Match: " + planeMatch
 					+ ", Varbits: " + varbits + ")"
-				: " (Can Deprioritize: " + entrance.canDeprioritize()
-					+ ", Prioritized: " + entrance.isPrioritized() + ")";
+				: " (Can Deprioritize: " + entrance.getDefinition().canDeprioritize()
+					+ ", Prioritized: " + entrance.getDefinition().isPrioritized() + ")";
 			lines.overlay().note((possible ? "  - " : "- ") + id + " at " + where + details, Color.WHITE);
 
 			lines.group(group).panel().note(id + (owner == null ? "" : " - " + owner.getRegionName()), JagexColors.DARK_ORANGE_INTERFACE_TEXT);
@@ -233,9 +233,9 @@ public class DebugReport
 			}
 			else
 			{
-				lines.group(group).panel().row("Can Deprioritize:", entrance.canDeprioritize());
-				lines.group(group).panel().row("Prioritized:", entrance.isPrioritized());
-				lines.group(group).panel().row("Logout Bug:", entrance.shouldDeprioritizeForLogoutBug());
+				lines.group(group).panel().row("Can Deprioritize:", entrance.getDefinition().canDeprioritize());
+				lines.group(group).panel().row("Prioritized:", entrance.getDefinition().isPrioritized());
+				lines.group(group).panel().row("Logout Bug:", entrance.getDefinition().shouldDeprioritizeForLogoutBug());
 				int exceeded = warnings.getExceededMaximumSeconds(entrance);
 				lines.group(group).panel().row("Threshold Exceeded:", exceeded == 0 ? "No" : "Yes (max " + exceeded + "s)",
 					exceeded == 0 ? Color.WHITE : Color.RED);

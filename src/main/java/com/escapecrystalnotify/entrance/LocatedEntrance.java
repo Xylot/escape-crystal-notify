@@ -45,21 +45,6 @@ public class LocatedEntrance
 		return this.definition.getFoundInChunkIds().contains(Chunks.id(this.target.getWorldLocation()));
 	}
 
-	public boolean canDeprioritize()
-	{
-		return !this.definition.isPrioritized() && !this.definition.isEscapeCrystalDisabled();
-	}
-
-	public boolean shouldDeprioritizeForLogoutBug()
-	{
-		return this.definition.isLogoutBugPossible() && !this.definition.isEscapeCrystalDisabled();
-	}
-
-	public boolean isPrioritized()
-	{
-		return this.definition.isPrioritized();
-	}
-
 	public boolean matchesPlayerPlane(int playerPlane)
 	{
 		return this.definition.getPlaneLevel().matchesPlane(playerPlane);

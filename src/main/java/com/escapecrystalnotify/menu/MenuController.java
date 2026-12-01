@@ -9,6 +9,7 @@ import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.SafeguardDefinition;
+import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;
 import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdInput;
@@ -188,34 +189,31 @@ public class MenuController
 
 	/**
 	 * The text of the warning entry placed above a valid entrance's "Enter" option, or null for none. Valid
-	 * entrances are only those the player is not already past.
+	 * entrances are only those the player is not already past. The six-hour warning takes priority and does not
+	 * depend on the crystal reminder setting; where the crystal does not work, "Enter" keeps its place.
 	 */
 	public String getEntranceMenuWarning(LocatedEntrance located)
 	{
-		if (!located.canDeprioritize()) return null;
-
-		// Logout safeguards take priority and do not depend on the crystal reminder toggle.
-		SafeguardDefinition boss = safeguard.getLogoutBugWarning(located);
-		if (boss != null)
+		if (!located.getDefinition().canDeprioritize()) return null;
+		EntranceWarnings.Warning warning = warnings.logoutBugWarningFor(located);
+		if (warning == null && config.deprioritizeEntranceEnterOption() && warnings.applyHere()
+			&& !WorldType.isPvpWorld(client.getWorldType()))
 		{
-			return ColorUtil.wrapWithColorTag(safeguard.getSettings().logoutBugMessage(boss), safeguard.getSettings().highlightColor(boss).brighter());
+			warning = warnings.warningFor(located);
 		}
-
-		if (!config.deprioritizeEntranceEnterOption() || !warnings.applyHere() || WorldType.isPvpWorld(client.getWorldType()))
-		{
-			return null;
-		}
-		EntranceWarnings.Warning warning = warnings.warningFor(located);
 		if (warning == null) return null;
 		switch (warning.getKind())
 		{
+			case LOGOUT_BUG:
+				SafeguardSettings settings = safeguard.getSettings();
+				return ColorUtil.wrapWithColorTag(settings.logoutBugMessage(warning.getBoss()),
+					settings.highlightColor(warning.getBoss()).brighter());
 			case CRYSTAL_INACTIVE:
 				return ColorUtil.wrapWithColorTag(config.deprioritizedMenuText(), config.deprioritizedMenuTextColor().brighter());
 			case SETTING_TOO_HIGH:
 				return ColorUtil.wrapWithColorTag("Crystal setting too high (" + warning.getCurrentSeconds() + "s > "
 					+ warning.getMaximumSeconds() + "s)", config.highSettingMenuTextColor());
 			default:
-				// Where the crystal does not work, the "Enter" option keeps its place.
 				return null;
 		}
 	}

@@ -209,6 +209,18 @@ public class EntranceDefinition
 		return this;
 	}
 
+	/** True when a warning may take the "Enter" option's place: the entrance is not prioritized and the crystal works there. */
+	public boolean canDeprioritize()
+	{
+		return !prioritized && !escapeCrystalDisabled;
+	}
+
+	/** True when the six-hour warning applies here: logging out could hit the logout bug, and the crystal works. */
+	public boolean shouldDeprioritizeForLogoutBug()
+	{
+		return logoutBugPossible && !escapeCrystalDisabled;
+	}
+
 	private Set<Integer> idsOrAll(int[] ids)
 	{
 		return Arrays.stream(ids.length == 0 ? entranceIds : ids).boxed().collect(Collectors.toUnmodifiableSet());

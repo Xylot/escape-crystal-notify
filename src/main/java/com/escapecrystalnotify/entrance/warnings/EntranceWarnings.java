@@ -8,14 +8,20 @@ import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.location.regions.SafeguardDefinition;
+import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Value;
 
 /**
- * What the crystal means at each valid entrance. The entrance overlay and the "Enter" menu warning both draw
- * from here, so they always agree; each only adds its own on/off setting and its own wording. The six-hour
- * logout warning is the safeguards' and comes from {@code SafeguardMonitor#getLogoutBugWarning}.
+ * What each valid entrance warns about. The entrance overlay and the "Enter" menu warning both draw from here,
+ * so they always agree; each only adds its own on/off setting and its own wording.
+ *
+ * <p>There are two independent warnings. The crystal warning ({@link #warningFor}) follows the crystal and the
+ * encounter's maximum, and only applies where {@link #applyHere()}. The six-hour warning
+ * ({@link #logoutBugWarningFor}) is a safeguarded boss's: it applies in its lobby whatever the crystal, the
+ * hardcore-only setting or the entrance settings, and in the menu it takes the crystal warning's place.
  */
 @Singleton
 public class EntranceWarnings
@@ -27,16 +33,27 @@ public class EntranceWarnings
 		/** The crystal is missing or its inactivity teleport is switched off. */
 		CRYSTAL_INACTIVE,
 		/** The crystal's inactivity setting is above the maximum chosen for this encounter. */
-		SETTING_TOO_HIGH
+		SETTING_TOO_HIGH,
+		/** Close to the six-hour logout at a safeguarded boss, whose logout bug a relog avoids. */
+		LOGOUT_BUG
 	}
 
-	/** A warning, with the crystal's setting and the encounter's maximum in seconds when the setting is too high. */
+	/**
+	 * A warning, with the crystal's setting and the encounter's maximum in seconds when the setting is too high,
+	 * or the boss for a logout bug warning.
+	 */
 	@Value
 	public static class Warning
 	{
 		Kind kind;
 		int currentSeconds;
 		int maximumSeconds;
+		SafeguardDefinition boss;
+
+		static Warning of(Kind kind)
+		{
+			return new Warning(kind, 0, 0, null);
+		}
 	}
 
 	@Inject
@@ -47,6 +64,8 @@ public class EntranceWarnings
 	private CrystalMonitor crystal;
 	@Inject
 	private WarningThresholds thresholds;
+	@Inject
+	private SafeguardMonitor safeguard;
 
 	/** True where entrance warnings apply: an enabled account at an entrance's location. */
 	public boolean applyHere()
@@ -57,11 +76,22 @@ public class EntranceWarnings
 	/** The warning for this entrance, or null when the crystal is ready for it. */
 	public Warning warningFor(LocatedEntrance located)
 	{
-		if (located.getDefinition().isEscapeCrystalDisabled()) return new Warning(Kind.CRYSTAL_DOES_NOT_WORK, 0, 0);
+		if (located.getDefinition().isEscapeCrystalDisabled()) return Warning.of(Kind.CRYSTAL_DOES_NOT_WORK);
 		CrystalState state = crystal.getState();
-		if (!state.isInactivityTeleportActive()) return new Warning(Kind.CRYSTAL_INACTIVE, 0, 0);
+		if (!state.isInactivityTeleportActive()) return Warning.of(Kind.CRYSTAL_INACTIVE);
 		int maximum = getExceededMaximumSeconds(located);
-		return maximum > 0 ? new Warning(Kind.SETTING_TOO_HIGH, state.getInactivitySeconds(), maximum) : null;
+		return maximum > 0 ? new Warning(Kind.SETTING_TOO_HIGH, state.getInactivitySeconds(), maximum, null) : null;
+	}
+
+	/**
+	 * The six-hour warning at this entrance, or null: only at an entrance where logging out could hit the logout
+	 * bug and the crystal works, while the player is in its boss's lobby and the warning is due.
+	 */
+	public Warning logoutBugWarningFor(LocatedEntrance located)
+	{
+		if (!located.getDefinition().shouldDeprioritizeForLogoutBug()) return null;
+		SafeguardDefinition boss = safeguard.getLobbySixHourWarning();
+		return boss == null ? null : new Warning(Kind.LOGOUT_BUG, 0, 0, boss);
 	}
 
 	/**

@@ -118,19 +118,19 @@ public class LocatedEntranceTest
 	public void theWarningModeDecidesHighlightAndOrder()
 	{
 		LocatedEntrance normal = located(EntranceDefinition.object(1), DOOR, 1);
-		assertTrue(normal.canDeprioritize());
-		assertFalse(normal.isPrioritized());
+		assertTrue(normal.getDefinition().canDeprioritize());
+		assertFalse(normal.getDefinition().isPrioritized());
 
 		LocatedEntrance prioritized = located(EntranceDefinition.object(1).prioritized(), DOOR, 1);
-		assertFalse(prioritized.canDeprioritize());
-		assertTrue(prioritized.isPrioritized());
+		assertFalse(prioritized.getDefinition().canDeprioritize());
+		assertTrue(prioritized.getDefinition().isPrioritized());
 
 		// Where the crystal does not work, its "Enter" option is left alone, logout bug or not.
 		LocatedEntrance disabled = located(EntranceDefinition.object(1).crystalDisabled().logoutBug(), DOOR, 1);
-		assertFalse(disabled.canDeprioritize());
-		assertFalse(disabled.shouldDeprioritizeForLogoutBug());
-		assertTrue(located(EntranceDefinition.object(1).logoutBug(), DOOR, 1).shouldDeprioritizeForLogoutBug());
-		assertFalse(normal.shouldDeprioritizeForLogoutBug());
+		assertFalse(disabled.getDefinition().canDeprioritize());
+		assertFalse(disabled.getDefinition().shouldDeprioritizeForLogoutBug());
+		assertTrue(located(EntranceDefinition.object(1).logoutBug(), DOOR, 1).getDefinition().shouldDeprioritizeForLogoutBug());
+		assertFalse(normal.getDefinition().shouldDeprioritizeForLogoutBug());
 	}
 
 	@Test

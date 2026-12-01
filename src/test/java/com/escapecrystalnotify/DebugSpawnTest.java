@@ -335,7 +335,7 @@ public class DebugSpawnTest
 		LocatedEntrance entrance = PluginTestSupport.entrance(plugin).getPossibleEntrances().get(0);
 		assertEquals(id, entrance.getInitialTargetId());
 		assertTrue(entrance.getDefinition().isDebug());
-		assertTrue(entrance.canDeprioritize());
+		assertTrue(entrance.getDefinition().canDeprioritize());
 	}
 
 	private EscapeCrystalNotifyPlugin plugin(boolean enabled) throws Exception

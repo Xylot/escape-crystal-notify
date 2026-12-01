@@ -17,7 +17,6 @@ import com.escapecrystalnotify.debug.DebugOverlay;
 import com.escapecrystalnotify.debug.panel.DebugPanelController;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.entrance.overlays.EntranceOverlay;
-import com.escapecrystalnotify.safeguard.overlays.SixHourEntranceOverlay;
 import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.overlays.TeleportDisabledPanel;
@@ -125,8 +124,6 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Inject
 	private EntranceOverlay entranceOverlay;
 	@Inject
-	private SixHourEntranceOverlay sixHourEntranceOverlay;
-	@Inject
 	private DebugOverlay debugOverlay;
 	@Inject
 	private DebugPanelController debugPanel;
@@ -175,7 +172,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	private List<Overlay> overlays()
 	{
 		return List.of(activeOverlay, inactiveOverlay, inventoryOverlay, playerOutlineOverlay, teleportNpcOverlay,
-			safeguardPanel, teleportDisabledPanel, entranceOverlay, sixHourEntranceOverlay);
+			safeguardPanel, teleportDisabledPanel, entranceOverlay);
 	}
 
 	@Subscribe

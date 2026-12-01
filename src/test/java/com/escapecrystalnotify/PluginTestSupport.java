@@ -298,7 +298,7 @@ public final class PluginTestSupport
 	public static EntranceOverlay entranceOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config)
 		throws PluginInstantiationException
 	{
-		return new EntranceOverlay(plugin, config, images(plugin), entrance(plugin), warnings(plugin));
+		return new EntranceOverlay(plugin, config, images(plugin), entrance(plugin), warnings(plugin), component(plugin, SafeguardSettings.class));
 	}
 
 	public static SafeguardPanel safeguardPanel(EscapeCrystalNotifyPlugin plugin)
