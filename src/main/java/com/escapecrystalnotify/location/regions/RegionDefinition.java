@@ -113,13 +113,13 @@ public enum RegionDefinition {
     BOSS_PHANTOM_MUSPAH(boss("Phantom Muspah").icon(ItemID.MUSPAHPET).regions(11330, 11681)
         .entrance(object(ObjectID.GHORROCK_DUNGEON_CAVE_ENTRY).defaultWarnThreshold(2).chunks(744713))),
     BOSS_PRIFDDINAS_RABBIT(boss("Prifddinas Rabbit").icon(ItemID.HUNTING_RABBIT_FOOT).regions(13252)
-        .entrance(object(ObjectID.PRIF_RABBIT_CAVE_ENTRANCE).defaultWarnThreshold(2).regions(9013).warnChunks(577962, 577963, 580011).safe()
+        .entrance(object(ObjectID.PRIF_RABBIT_CAVE_ENTRANCE).defaultWarnThreshold(2).regions(9013).safe()
             .chunks(580011))),
     BOSS_ROYAL_TITANS(boss("Royal Titans").icon(ItemID.RTBRANDAPET).regions(11669, 11925)
         .entrance(object(ObjectID.ROYAL_TITANS_ENTRANCE).defaultWarnThreshold(3).chunks(754860))),
     BOSS_SARACHNIS(boss("Sarachnis").icon(ItemID.SARACHNISPET).regions(7322)
         .entrance(object(ObjectID.HOSDUN_SARACHNIS_ENTRANCE, ObjectID.HOSDUN_SARACHNIS_ENTRANCE_INSTANCE).defaultWarnThreshold(3).chunks(472279).insideWhen(EntranceDirection.SOUTHWARD).sharedText())),
-    BOSS_SCURRIUS(boss("Scurrius").icon(ItemID.SCURRIUSPET).regions(13210)
+    BOSS_SCURRIUS(boss("Scurrius").icon(ItemID.SCURRIUSPET).regions(12954, 13210)
         .entrance(object(ObjectID.RAT_BOSS_ENTRANCE).defaultWarnThreshold(Encounters.DEFAULT_SECONDS).chunks(840913).insideWhen(EntranceDirection.EASTWARD))),
     BOSS_SKOTIZO(boss("Skotizo").icon(ItemID.SKOTIZOPET).warnThreshold(2).regions(9048)),
     BOSS_SPINDEL(boss("Spindel").icon(ItemID.VENENATIS_PET).regions(6580, 12602)
@@ -137,7 +137,7 @@ public enum RegionDefinition {
     BOSS_VORKATH(boss("Vorkath").icon(ItemID.VORKATHPET).regions(9023)
         .entrance(object(ObjectID.UNGAEL_CRATER_ENTRANCE).defaultWarnThreshold(2).chunks(582138).insideWhen(EntranceDirection.NORTHWARD))),
     BOSS_WINTERTODT(boss("Wintertodt").icon(ItemID.PHOENIXPET).regions(6462)
-        .entrance(object(ObjectID.WINT_DOOR).defaultWarnThreshold(8).regions(6461).warnChunks(416238, 416239, 418287, 418287).prioritized()
+        .entrance(object(ObjectID.WINT_DOOR).defaultWarnThreshold(8).regions(6461).safe().prioritized()
             .chunks(416239, 418287))),
     BOSS_YAMA(boss("Yama").icon(ItemID.YAMAPET).regions(5789, 6045)
         .entrance(npc(NpcID.YAMA_THRONE_OCCUPIED, NpcID.VOICE_OF_YAMA_3OP).defaultWarnThreshold(2).chunks(367851, 367852, 369899, 369900, 384237)
@@ -229,7 +229,7 @@ public enum RegionDefinition {
         .entrance(object(ObjectID.RAIDS_DOORWAY).defaultWarnThreshold(2).closest().whenVarbit(VarbitID.RAIDS_CLIENT_PROGRESS, 0).whenVarbit(VarbitID.RAIDS_TIMER, 0))),
     RAIDS_THEATRE_OF_BLOOD(raid("Theatre of Blood").icon(ItemID.VERZIKPET).regions(12611, 12612, 12613, 12867, 12869, 13122, 13123, 13125, 13379)
         .entrance(object(ObjectID.TOB_SURFACE_RAID_ENTRANCE).defaultWarnThreshold(2)
-            .regions(14642).warnChunks(938385, 938386, 938387, 940433, 940434, 940435).chunks(940434))),
+            .regions(14642).safe().chunks(940434))),
     // 14672 is Osmumten's Burial Chamber.
     RAIDS_TOMBS_OF_AMASCUT(raid("Tombs of Amascut").icon(ItemID.WARDENPET_TUMEKEN).regions(14160, 14162, 14164, 14672, 14674, 14676, 15184, 15186, 15188, 15696, 15698, 15700)
         .entrance(object(ObjectID.TOA_LOBBY_RAID_ENTRY).defaultWarnThreshold(2).regions(13454).chunks(859251, 861299))),

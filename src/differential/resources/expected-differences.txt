@@ -47,6 +47,41 @@ sweep regions HARDCORE every type off | location.requirementsMet | Chunk rules c
 sweep regions * @ region 10618 * | location.* | Maggot King warns across region 10618, not only at its entrance chunk
 sweep regions * @ region 10618 * | notify.* | Maggot King warns across region 10618, not only at its entrance chunk
 sweep regions * @ region 10618 * | out | Maggot King warns across region 10618, not only at its entrance chunk
+* | targets.entranceOnlyRegions | Wintertodt's lobby, region 6461, is safe: only its door warns there | *6461*
+* | targets.regions | Wintertodt's lobby, region 6461, is safe: only its door warns there
+sweep regions * @ region 6461 * | location.* | Wintertodt's lobby, region 6461, is safe: only its door warns there
+sweep regions * @ region 6461 * | notify.* | Wintertodt's lobby, region 6461, is safe: only its door warns there
+sweep regions * @ region 6461 * | out | Wintertodt's lobby, region 6461, is safe: only its door warns there
+sweep regions * @ region 9013 * | location.* | The Prifddinas rabbit cave warns across region 9013, not only near its entrance
+sweep entrances * @ Wintertodt Entrance * | location.atNotifyRegion | Wintertodt's lobby, region 6461, is safe: only its door warns there | false
+sweep entrances * @ Wintertodt Entrance * | notify.timeRemaining | Wintertodt's lobby, region 6461, is safe: only its door warns there | false
+sweep entrances * | notify.timeRemaining | Carried over from the Wintertodt lobby being safe: master's pending time-remaining notification from there stayed set for the rest of the sweep | false
+sweep entrances * @ Obor * | location.enteredNotifyRegion | Carried over from the Wintertodt lobby being safe: the next region is entered fresh | true
+fuzz seed 12 GROUP_HARDCORE | location.atNotifyRegion | Wintertodt's lobby, region 6461, is safe: only its door warns there | false
+fuzz seed 13 HARDCORE_MAIN | location.atNotifyRegion | Wintertodt's lobby, region 6461, is safe: only its door warns there | false
+fuzz seed 19 REGULAR | location.atNotifyRegion | Wintertodt's lobby, region 6461, is safe: only its door warns there | false
+fuzz seed 12 GROUP_HARDCORE @ load 3091,9835,0 * | location.enteredNotifyRegion | Carried over from the Wintertodt lobby being safe: the next region is entered fresh | true
+fuzz seed 12 GROUP_HARDCORE @ load 3091,9835,0 * | out | Carried over from the Wintertodt lobby being safe: the next region is entered fresh | *missing an escape crystal*
+fuzz seed 13 HARDCORE_MAIN @ arrive at 1252,10091,0 | location.enteredNotifyRegion | Carried over from the Wintertodt lobby being safe: the next region is entered fresh | true
+fuzz seed 13 HARDCORE_MAIN @ arrive at 1252,10091,0 | out | Carried over from the Wintertodt lobby being safe: the next region is entered fresh | *missing an escape crystal*
+* | targets.entranceOnlyRegions | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there | *14642*
+sweep regions * @ region 14642 * | location.* | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there
+sweep regions * @ region 14642 * | notify.* | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there
+sweep regions * @ region 14642 * | out | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there
+sweep regions * @ region 12954 * | location.* | Carried over from the Theatre of Blood lobby being safe: the next region is entered fresh
+sweep regions * @ region 12954 * | notify.* | Carried over from the Theatre of Blood lobby being safe: the next region is entered fresh
+sweep regions * @ region 12954 * | out | Carried over from the Theatre of Blood lobby being safe: the next region is entered fresh
+sweep entrances * @ Theatre of Blood Entrance * | location.atNotifyRegion | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there | false
+sweep entrances * @ Hespori * | location.enteredNotifyRegion | Carried over from the Theatre of Blood lobby being safe: the next region is entered fresh | true
+fuzz seed 10 REGULAR @ arrive at 3029,4790,0 | location.enteredNotifyRegion | Carried over from the Theatre of Blood lobby being safe: the next region is entered fresh | true
+fuzz seed 28 REGULAR | location.enteredNotifyRegion | Carried over from the Theatre of Blood lobby being safe: the next region is entered fresh | true
+fuzz seed 28 REGULAR | notify.*imeRemaining* | Carried over from the Theatre of Blood lobby being safe: the crystal timers no longer line up with master's
+fuzz seed 10 REGULAR | location.*NotifyRegion | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there | false
+fuzz seed 16 GROUP_HARDCORE | location.*NotifyRegion | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there | false
+fuzz seed 16 GROUP_HARDCORE | notify.inTimeRemainingThreshold | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there | false
+fuzz seed 16 GROUP_HARDCORE @ arrive at 3675,3218,0 | out | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there
+fuzz seed 28 REGULAR | location.atNotifyRegion | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there | false
+fuzz seed 40 REGULAR | location.atNotifyRegion | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there | false
 
 # ---- Entrances ----
 mysterious figure @ *figure* | entrances.* | The altar is cleared when the fight starts; master never cleared it (9a9a567)
