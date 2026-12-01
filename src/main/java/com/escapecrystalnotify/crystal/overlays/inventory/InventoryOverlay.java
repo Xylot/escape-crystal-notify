@@ -57,6 +57,7 @@ public class InventoryOverlay extends WidgetItemOverlay
 			return;
 		}
 
+		// Not isShown: the non-hardcore highlight is for exactly the accounts the hardcore-only setting turns off.
 		if (!visibility.isInDisplayArea(CrystalVisibility.Category.ALWAYS_WHEN_EVERYWHERE, config.alwaysDisplayInventory())) return;
 
 		boolean shouldRenderMainDisplay = visibility.isShown(CrystalVisibility.Category.ALWAYS_WHEN_EVERYWHERE, config.enableInventoryDisplay(), true);

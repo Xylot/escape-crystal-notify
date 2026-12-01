@@ -36,6 +36,10 @@ public class InfoBoxController
 
 	private CrystalInfoBox activeInfoBox;
 
+	/**
+	 * Keeps the info box registered while it is switched on for this account. Where it shows is the box's own
+	 * check, made each frame, so it can hide outside warning regions without being removed and added again.
+	 */
 	public void update()
 	{
 		if (config.enableInfoBox() && account.isAccountTypeEnabled())
