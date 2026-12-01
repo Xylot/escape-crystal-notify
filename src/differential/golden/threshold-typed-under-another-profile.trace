@@ -113,8 +113,7 @@ menu=Cancel||CANCEL|0 / Set crystal maximum|<col=ffc800>Commander Zilyana</col>|
 @ click set crystal maximum
 out=chatbox.input Commander Zilyana: maximum crystal setting (whole seconds, at least 2) | chatbox.value 30
 @ switch profile
-out=nav+ Escape Crystal Notify
-navigation=Escape Crystal Notify, Escape Crystal Notify
+out=
 @ type 9
 out=chatbox.accepted true
 @ hover door after profile switch

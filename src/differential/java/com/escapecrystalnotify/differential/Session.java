@@ -507,7 +507,9 @@ public final class Session implements AutoCloseable
 		ClientToolbar toolbar = mock(ClientToolbar.class);
 		doAnswer(call ->
 		{
+			// The client ignores a button that is already shown, so adding one again is not recorded.
 			NavigationButton button = call.getArgument(0);
+			if (navigation.contains(button)) return null;
 			navigation.add(button);
 			outputs.add("nav+ " + button.getTooltip());
 			return null;

@@ -10,14 +10,13 @@ import static org.junit.Assert.*;
 
 public class ConfigRoutingTest
 {
+	/**
+	 * Every setting of this plugin rebuilds everything worked out from the settings, so no setting can be left
+	 * out of the refresh, including ones added later.
+	 */
 	@Test
-	public void everyDeclaredConfigKeyRoutesToOnlyItsDependentCaches() throws Exception
+	public void everyDeclaredSettingRefreshesEverything() throws Exception
 	{
-		Set<String> regionKeys = Set.of("enableDebugMode", "displayBosses", "displayRaids",
-			"displayDungeons", "displayMinigames", "displayTeleportDisabled", "excludeZulrahWithEliteDiary",
-			"includeRegionIds", "excludeRegionIds", "debugEntranceObjects", "debugEntranceNpcs");
-		Set<String> notificationKeys = Set.of("notifyTimeUntilTeleportThreshold",
-			"notificationInactivityTimeFormat");
 		int checked = 0;
 		for (Method method : EscapeCrystalNotifyConfig.class.getDeclaredMethods())
 		{
@@ -25,52 +24,43 @@ public class ConfigRoutingTest
 			if (item == null) continue;
 			Fixture f = new Fixture();
 			f.change(item.keyName());
-			assertEquals(item.keyName(), regionKeys.contains(item.keyName()), f.settings.regionReads > 0);
-			assertEquals(item.keyName(), notificationKeys.contains(item.keyName()), f.settings.notificationReads > 0);
+			assertTrue(item.keyName(), f.settings.regionReads > 0);
+			assertTrue(item.keyName(), f.settings.notificationReads > 0);
 			checked++;
 		}
-		assertEquals("Update the audit when config options are added or removed", 134, checked);
+		assertTrue("Every setting was checked", checked > 100);
 	}
 
 	@Test
-	public void testingModeRefreshesRegionOverrides() throws Exception
+	public void aChangedSettingIsUsedStraightAway() throws Exception
 	{
 		Fixture f = new Fixture();
-		f.change("enableDebugMode");
-		assertTrue(f.settings.regionReads > 0);
-		assertEquals(0, f.settings.notificationReads);
+		f.change("includeRegionIds");
+		assertTrue(((java.util.Set<?>) get(f.plugin, "targetRegionIds")).contains(12345));
+		assertEquals("Your escape crystal will teleport you in 42 ticks!",
+			get(f.plugin, "notifyTimeRemainingThresholdMessage"));
 	}
 
+	/** A maximum crystal setting changes with every spinner step; only the side panel needs it. */
 	@Test
-	public void displayChangesDoNotRebuildRegionOrNotificationSettings() throws Exception
+	public void aMaximumCrystalSettingOnlyRefreshesTheSidePanel() throws Exception
 	{
 		Fixture f = new Fixture();
-		for (String key : new String[]{"playerOutlineActiveColor", "enablePlayerOutline",
-			"alwaysDisplayPlayerOutline", "requireHardcoreAccountType", "crystal3dSize", "enableCrystal3d",
-			"enableTeleportNpc", "teleportNpcType", "debugTeleportNpcOnAnyTeleport", "inventoryActiveFillColor",
-			"alwaysDisplayInventory", "enableNonHardcoreInventoryHighlight", "entranceOverlayFillColor",
-			"activeWidgetPriority", "activeWidgetLayer", "inactiveWidgetPriority", "inactiveWidgetLayer"})
-		{
-			f.change(key);
-		}
+		f.change(com.escapecrystalnotify.entrance.thresholds.WarningThresholds.PREFIX + "BOSS_ZULRAH");
 		assertEquals(0, f.settings.regionReads);
 		assertEquals(0, f.settings.notificationReads);
 	}
 
 	@Test
-	public void dependentSettingsRefreshOnlyTheirOwnCachedValues() throws Exception
+	public void aProfileSwitchRefreshesEverything() throws Exception
 	{
 		Fixture f = new Fixture();
-		f.change("includeRegionIds");
+		// The crystal monitor hands its own profile reset to the client thread.
+		CrystalTestSupport.install(f.plugin, new com.escapecrystalnotify.crystal.monitors.CrystalMonitor(null,
+			org.mockito.Mockito.mock(net.runelite.client.callback.ClientThread.class), null, (group, key) -> null));
+		f.plugin.onProfileChanged(new net.runelite.client.events.ProfileChanged());
 		assertTrue(f.settings.regionReads > 0);
-		assertEquals(0, f.settings.notificationReads);
-		assertTrue(((java.util.Set<?>) get(f.plugin, "targetRegionIds")).contains(12345));
-		int reads = f.settings.regionReads;
-		f.change("notifyTimeUntilTeleportThreshold");
 		assertTrue(f.settings.notificationReads > 0);
-		assertEquals(reads, f.settings.regionReads);
-		assertEquals("Your escape crystal will teleport you in 42 ticks!",
-			get(f.plugin, "notifyTimeRemainingThresholdMessage"));
 	}
 
 	@Test

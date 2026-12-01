@@ -340,66 +340,36 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		if (event != null) crystal.onConfigChanged(event.getGroup(), event.getKey());
 		if (event != null && !EscapeCrystalNotifyConfig.GROUP.equals(event.getGroup())) return;
 		String key = event == null ? null : event.getKey();
-		if (key == null)
-		{
-			sidePanel.refreshNavigation();
-			debugPanel.refreshNavigation();
-			refreshRegionSettings();
-			notifications.refreshNotificationSettings();
-			return;
-		}
-		if (key.startsWith(WarningThresholds.PREFIX))
+		// A maximum crystal setting changes with every step of its spinner and only the side panel shows it.
+		if (key != null && key.startsWith(WarningThresholds.PREFIX))
 		{
 			sidePanel.refreshThresholds(key);
 			return;
 		}
-		switch (key)
-		{
-			case "activeWidgetPriority":
-			case "activeWidgetLayer":
-			case "inactiveWidgetPriority":
-			case "inactiveWidgetLayer":
-				refreshOnScreenWidgetSettings();
-				break;
-			case "showSidePanel":
-				sidePanel.refreshNavigation();
-				break;
-			case "showDebugPanel":
-				debugPanel.refreshNavigation();
-				break;
-			case "enableDebugMode":
-				debugPanel.refreshNavigation();
-				refreshRegionSettings();
-				break;
-			case "displayBosses":
-			case "displayRaids":
-			case "displayDungeons":
-			case "displayMinigames":
-			case "displayTeleportDisabled":
-			case "excludeZulrahWithEliteDiary":
-			case "includeRegionIds":
-			case "excludeRegionIds":
-			case "debugEntranceObjects":
-			case "debugEntranceNpcs":
-				refreshRegionSettings();
-				break;
-			case "notifyTimeUntilTeleportThreshold":
-			case "notificationInactivityTimeFormat":
-				notifications.refreshNotificationSettings();
-				break;
-			default:
-				// Other settings are read when used, or account state is refreshed on the next tick.
-		}
+		refreshSettings();
+	}
+
+	/**
+	 * Rebuilds everything the plugin works out from its settings. Each step is cheap and does nothing when its
+	 * settings are unchanged, so any change to the plugin's settings runs them all, and a new setting cannot be
+	 * missed. Settings read where they are used need nothing here.
+	 */
+	private void refreshSettings()
+	{
+		sidePanel.refreshNavigation();
+		debugPanel.refreshNavigation();
+		refreshRegionSettings();
+		notifications.refreshNotificationSettings();
+		refreshOnScreenWidgetSettings();
 	}
 
 	@Subscribe
+	/** Another settings profile can change every setting at once, so everything worked out from them is rebuilt. */
 	public void onProfileChanged(ProfileChanged event)
 	{
 		crystal.onProfileChanged();
-		refreshOnScreenWidgetSettings();
-		sidePanel.refreshNavigation();
+		refreshSettings();
 		sidePanel.refreshThresholds(null);
-		debugPanel.refreshNavigation();
 	}
 
 	private void refreshRegionSettings()
