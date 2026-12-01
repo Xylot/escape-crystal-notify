@@ -219,7 +219,7 @@ public class DebugReport
 			String details = possible
 				? " (For Account: " + forAccount + ", Valid: " + valid + ", Moved: " + moved + ", Past: " + past + ", Plane Match: " + planeMatch
 					+ ", Varbits: " + varbits + ")"
-				: " (Can Highlight: " + entrance.canHighlight() + ", Can Deprioritize: " + entrance.canDeprioritize()
+				: " (Can Deprioritize: " + entrance.canDeprioritize()
 					+ ", Prioritized: " + entrance.isPrioritized() + ")";
 			lines.overlay().note((possible ? "  - " : "- ") + id + " at " + where + details, Color.WHITE);
 
@@ -237,7 +237,6 @@ public class DebugReport
 			}
 			else
 			{
-				lines.group(group).panel().row("Can Highlight:", entrance.canHighlight());
 				lines.group(group).panel().row("Can Deprioritize:", entrance.canDeprioritize());
 				lines.group(group).panel().row("Prioritized:", entrance.isPrioritized());
 				lines.group(group).panel().row("Logout Bug:", entrance.shouldDeprioritizeForLogoutBug());

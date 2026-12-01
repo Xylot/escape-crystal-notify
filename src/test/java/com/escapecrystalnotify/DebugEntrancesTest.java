@@ -1,8 +1,6 @@
 package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.location.regions.EntranceDefinition;
-import com.escapecrystalnotify.location.regions.EntranceTargetType;
-import com.escapecrystalnotify.location.regions.EntranceWarningMode;
 import com.escapecrystalnotify.util.IdParser;
 import java.util.Set;
 import org.junit.Test;
@@ -29,9 +27,7 @@ public class DebugEntrancesTest
 	@Test
 	public void normalDefinitionsAreNotDebugEntrances()
 	{
-		EntranceDefinition definition = new EntranceDefinition(
-			EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, null,
-			EntranceTargetType.GAME_OBJECT, 123);
+		EntranceDefinition definition = EntranceDefinition.object(123);
 		assertFalse(definition.isDebug());
 		assertTrue(EntranceDefinition.debug(123).isDebug());
 		assertArrayEquals(new int[]{123}, EntranceDefinition.debug(123).getEntranceIds());

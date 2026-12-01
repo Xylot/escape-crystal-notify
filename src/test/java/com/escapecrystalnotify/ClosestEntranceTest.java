@@ -3,8 +3,6 @@ package com.escapecrystalnotify;
 import com.escapecrystalnotify.entrance.EntranceTarget;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.location.regions.EntranceDefinition;
-import com.escapecrystalnotify.location.regions.EntranceTargetType;
-import com.escapecrystalnotify.location.regions.EntranceWarningMode;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.Arrays;
@@ -111,7 +109,8 @@ public class ClosestEntranceTest
 
 	private EntranceDefinition definition(List<Integer> chunkIds, int id)
 	{
-		return new EntranceDefinition(EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT, chunkIds, EntranceTargetType.ANY, id);
+		EntranceDefinition definition = EntranceDefinition.objectOrNpc(id);
+		return chunkIds == null ? definition : definition.chunks(chunkIds.toArray(new Integer[0]));
 	}
 
 	private LocatedEntrance entrance(EntranceDefinition definition, int x, int y, int plane, WorldView targetView)

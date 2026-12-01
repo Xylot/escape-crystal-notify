@@ -385,7 +385,10 @@ final class Snapshots
 		for (String flag : List.of("canHighlight", "canDeprioritize", "isPrioritized", "shouldDeprioritizeForLogoutBug",
 			"hasMoved", "hasChangedTargetId", "isEntranceInValidChunk"))
 		{
-			if (Boolean.TRUE.equals(call(located, flag))) text.append(' ').append(flag);
+			Object set = call(located, flag);
+			// Versions without the method highlight every entrance.
+			if (set == null && flag.equals("canHighlight")) set = true;
+			if (Boolean.TRUE.equals(set)) text.append(' ').append(flag);
 		}
 		for (String flag : List.of("isClosest", "isDebug", "isBossInstanced", "isEscapeCrystalDisabled", "isLogoutBugPossible"))
 		{

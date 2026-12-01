@@ -67,10 +67,6 @@ public class EntranceOverlay extends Overlay
 		for (LocatedEntrance entrance : validEntrances)
 		{
 			// Valid entrances are only those the player is not already past.
-			if (!entrance.canHighlight())
-			{
-				continue;
-			}
 			int maximum = thresholdCheck.getExceededMaximumSeconds(entrance);
 			boolean settingTooHigh = maximum > 0;
 			if (active && !entrance.getDefinition().isEscapeCrystalDisabled() && !settingTooHigh)

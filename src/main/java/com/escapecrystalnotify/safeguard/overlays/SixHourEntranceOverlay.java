@@ -54,10 +54,6 @@ public class SixHourEntranceOverlay extends Overlay
 		for (LocatedEntrance entrance : validEntrances)
 		{
 			// Valid entrances are only those the player is not already past.
-			if (!entrance.canHighlight())
-			{
-				continue;
-			}
 
 			if (!entrance.getDefinition().isLogoutBugPossible())
 			{

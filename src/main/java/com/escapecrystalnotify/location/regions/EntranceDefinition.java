@@ -14,13 +14,15 @@ import lombok.Getter;
  * An entrance the plugin warns about: which objects or NPCs it is, where they count, and how to warn.
  * Region table entries start from {@link #object}, {@link #npc} or {@link #objectOrNpc} and add only
  * the rules that differ from the defaults; the rule methods are only called while the table is built.
+ * Every entrance is highlighted, and its "Enter" option moved down unless it is {@link #prioritized}.
  */
 @Getter
 public class EntranceDefinition
 {
 	private final EntranceTargetType objectType;
 	private final int[] entranceIds;
-	private EntranceWarningMode overlayType = EntranceWarningMode.DEPRIORITIZED_WITH_HIGHLIGHT;
+	/** Highlighted like any entrance, but its "Enter" option keeps its place instead of being moved down. */
+	private boolean prioritized;
 	/** The chunks the entrance must be in, or null to accept anywhere in its regions. */
 	private List<Integer> chunkIds;
 	/** The regions outside the encounter that count as being at its entrance, such as a lobby, or none. */
@@ -57,15 +59,6 @@ public class EntranceDefinition
 	/** Copies next to each other, such as the halves of a gate, show one copy of the warning text between them. */
 	private boolean sharedText;
 
-	public EntranceDefinition(EntranceWarningMode overlayType, List<Integer> chunkIds, EntranceTargetType objectType,
-		int... entranceIds)
-	{
-		this.overlayType = overlayType;
-		this.chunkIds = chunkIds;
-		this.objectType = objectType;
-		this.entranceIds = entranceIds;
-	}
-
 	private EntranceDefinition(EntranceTargetType objectType, int... entranceIds)
 	{
 		this.objectType = objectType;
@@ -100,7 +93,7 @@ public class EntranceDefinition
 	/** Highlighted, but its "Enter" option stays first. */
 	public EntranceDefinition prioritized()
 	{
-		this.overlayType = EntranceWarningMode.PRIORITIZED_WITH_HIGHLIGHT;
+		this.prioritized = true;
 		return this;
 	}
 

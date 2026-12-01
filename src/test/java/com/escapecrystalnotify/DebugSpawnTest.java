@@ -335,7 +335,6 @@ public class DebugSpawnTest
 		LocatedEntrance entrance = PluginTestSupport.entrance(plugin).getPossibleEntrances().get(0);
 		assertEquals(id, entrance.getInitialTargetId());
 		assertTrue(entrance.getDefinition().isDebug());
-		assertTrue(entrance.canHighlight());
 		assertTrue(entrance.canDeprioritize());
 	}
 

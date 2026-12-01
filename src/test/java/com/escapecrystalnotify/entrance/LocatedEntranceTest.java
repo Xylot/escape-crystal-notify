@@ -3,7 +3,6 @@ package com.escapecrystalnotify.entrance;
 import com.escapecrystalnotify.location.regions.EntranceDefinition;
 import com.escapecrystalnotify.location.regions.EntranceDirection;
 import com.escapecrystalnotify.location.regions.EntrancePlane;
-import com.escapecrystalnotify.location.regions.EntranceWarningMode;
 import com.escapecrystalnotify.util.Chunks;
 import java.lang.reflect.Proxy;
 import java.util.Map;
@@ -119,19 +118,12 @@ public class LocatedEntranceTest
 	public void theWarningModeDecidesHighlightAndOrder()
 	{
 		LocatedEntrance normal = located(EntranceDefinition.object(1), DOOR, 1);
-		assertTrue(normal.canHighlight());
 		assertTrue(normal.canDeprioritize());
 		assertFalse(normal.isPrioritized());
 
 		LocatedEntrance prioritized = located(EntranceDefinition.object(1).prioritized(), DOOR, 1);
-		assertTrue(prioritized.canHighlight());
 		assertFalse(prioritized.canDeprioritize());
 		assertTrue(prioritized.isPrioritized());
-
-		assertFalse(EntranceWarningMode.NONE.canHighlight());
-		assertFalse(EntranceWarningMode.NONE.canDeprioritize());
-		assertFalse(EntranceWarningMode.DEPRIORITIZED_NO_HIGHLIGHT.canHighlight());
-		assertTrue(EntranceWarningMode.DEPRIORITIZED_NO_HIGHLIGHT.canDeprioritize());
 
 		// Where the crystal does not work, its "Enter" option is left alone, logout bug or not.
 		LocatedEntrance disabled = located(EntranceDefinition.object(1).crystalDisabled().logoutBug(), DOOR, 1);

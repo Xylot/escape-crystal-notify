@@ -1,7 +1,6 @@
 package com.escapecrystalnotify.entrance;
 
 import com.escapecrystalnotify.location.regions.EntranceDefinition;
-import com.escapecrystalnotify.location.regions.EntranceWarningMode;
 import com.escapecrystalnotify.util.Chunks;
 import lombok.Getter;
 import net.runelite.api.coords.WorldPoint;
@@ -45,14 +44,9 @@ public class LocatedEntrance
 		return this.definition.getChunkIds().contains(Chunks.id(this.target.getWorldLocation()));
 	}
 
-	public boolean canHighlight()
-	{
-		return this.definition.getOverlayType().canHighlight();
-	}
-
 	public boolean canDeprioritize()
 	{
-		return this.definition.getOverlayType().canDeprioritize() && !this.definition.isEscapeCrystalDisabled();
+		return !this.definition.isPrioritized() && !this.definition.isEscapeCrystalDisabled();
 	}
 
 	public boolean shouldDeprioritizeForLogoutBug()
@@ -62,7 +56,7 @@ public class LocatedEntrance
 
 	public boolean isPrioritized()
 	{
-		return this.definition.getOverlayType() == EntranceWarningMode.PRIORITIZED_WITH_HIGHLIGHT;
+		return this.definition.isPrioritized();
 	}
 
 	public boolean matchesPlayerPlane(int playerPlane)

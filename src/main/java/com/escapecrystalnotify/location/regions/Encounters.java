@@ -27,7 +27,7 @@ public final class Encounters
 		{
 			if (supported(region) && region.getRegionEntrance() != null)
 			{
-				if (!region.getRegionEntrance().isEscapeCrystalDisabled() && region.getRegionEntrance().getOverlayType().canHighlight())
+				if (!region.getRegionEntrance().isEscapeCrystalDisabled())
 				{
 					WITH_ENTRANCE.add(region);
 				}
