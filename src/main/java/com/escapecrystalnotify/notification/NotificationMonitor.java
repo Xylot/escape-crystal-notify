@@ -13,6 +13,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
 import net.runelite.api.Client;
+import net.runelite.api.GameState;
 import net.runelite.client.Notifier;
 
 /**
@@ -72,19 +73,19 @@ public class NotificationMonitor
 		this.timeRemainingThresholdTicks = inTicks ? threshold : Ticks.toTicks(threshold);
 	}
 
-	/** A new login or world hop starts the combat grace period again. */
+	/**
+	 * A new login or world hop starts the combat grace period again. Logging in, possibly as another account, also
+	 * counts as entering wherever the player is. A world hop does not: it is the same account, with the same crystal.
+	 */
+	public void onGameStateChanged(GameState state, boolean newSession)
+	{
+		if (newSession || state == GameState.LOGGING_IN || state == GameState.HOPPING) resetCombatTime();
+		if (state == GameState.LOGGING_IN) this.watching = false;
+	}
+
 	public void resetCombatTime()
 	{
 		this.lastCombatTime = null;
-	}
-
-	/**
-	 * Logging in, possibly as another account, counts as entering wherever the player is. A world hop does not:
-	 * it is the same account, with the same crystal.
-	 */
-	public void onLoggingIn()
-	{
-		this.watching = false;
 	}
 
 	/** Runs each tick after the crystal and location monitors have updated. */

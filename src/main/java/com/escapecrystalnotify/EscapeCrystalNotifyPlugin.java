@@ -180,10 +180,8 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	{
 		updateAccount();
 		if (!location.update()) return;
-		for (NPC npc : entrance.takeNpcsToRecheck())
-		{
-			onNpcSpawned(new NpcSpawned(npc));
-		}
+		// NPCs still standing after a load sent no spawn event, so they are handled as new spawns now.
+		entrance.takeNpcsToRecheck().forEach(this::npcSpawned);
 		entrance.update();
 		crystal.update();
 		updateCrystal3dState();
@@ -236,11 +234,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		}
 
 		boolean newSession = session.onGameStateChanged(state);
-		if (newSession || state == GameState.LOGGING_IN || state == GameState.HOPPING)
-		{
-			notifications.resetCombatTime();
-		}
-		if (state == GameState.LOGGING_IN) notifications.onLoggingIn();
+		notifications.onGameStateChanged(state, newSession);
 
 		entrance.onGameStateChanged(state);
 	}
@@ -267,8 +261,14 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Subscribe
 	public void onNpcSpawned(NpcSpawned event)
 	{
-		entrance.onNpcSpawned(event.getNpc());
-		safeguard.onNpcSpawned(event.getNpc());
+		npcSpawned(event.getNpc());
+	}
+
+	/** Every monitor that hears of an NPC spawning, for real spawns and for NPCs rechecked after a load. */
+	private void npcSpawned(NPC npc)
+	{
+		entrance.onNpcSpawned(npc);
+		safeguard.onNpcSpawned(npc);
 	}
 
 	@Subscribe
