@@ -160,7 +160,7 @@ public class HardcoreTypeTest
 		Fixture group = new Fixture();
 		group.accountVarbit = 5;
 		group.refresh();
-		String[] inputs = {"atNotifyRegionId", "enteredNotifyRegionId", "escapeCrystalWithPlayer",
+		String[] inputs = {"inWarningRegion", "watching", "escapeCrystalWithPlayer",
 			"escapeCrystalActive", "escapeCrystalLeftClickTeleportEnabled", "inTimeRemainingThreshold"};
 		String[] outputs = {"notifyMissing", "notifyInactive", "notifyTimeRemainingThreshold",
 			"notifyNonLeftClickTeleport", "inTimeRemainingThreshold"};
@@ -178,7 +178,7 @@ public class HardcoreTypeTest
 					"notifyNonLeftClickTeleport"}) set(f.plugin, flag, false);
 				set(f.plugin, "timeRemainingThresholdTicks", 10);
 				CrystalTestSupport.set(f.plugin, "expectedTicksUntilTeleport", (mask & 128) != 0 ? 5 : 20);
-				invoke(f.plugin, "computeNotificationMetrics");
+				PluginTestSupport.component(f.plugin, com.escapecrystalnotify.notification.NotificationMonitor.class).update();
 			}
 			for (String output : outputs)
 			{
@@ -254,7 +254,7 @@ public class HardcoreTypeTest
 
 		void refresh() throws Exception
 		{
-			PluginTestSupport.invoke(plugin, "computeAccountTypeMetrics");
+			PluginTestSupport.invoke(plugin, "updateAccount");
 		}
 	}
 

@@ -43,43 +43,37 @@ public class LocationMonitor
 	@Getter
 	private int currentChunkId;
 	@Getter
-	private boolean atNotifyRegionId = false;
-	private boolean previouslyAtNotifyRegionId = false;
+	private boolean inWarningRegion = false;
 	@Getter
-	private boolean enteredNotifyRegionId = false;
+	private boolean inSafeRegion = false;
 	@Getter
-	private boolean atSafeRegionId = false;
-	@Getter
-	private boolean regionLocationRequirementsMet = false;
+	private boolean chunkAndFloorRulesMet = false;
 	@Getter
 	private boolean inTzhaarEntranceRegion = false;
 	@Getter
-	private boolean atTeleportDisabledRegion = false;
+	private boolean inTeleportDisabledRegion = false;
 
 	/**
 	 * Updates the player's location and region rules. Returns false, changing nothing, when there is no
 	 * local player, such as while logging in; the rest of that tick's updates are then skipped.
 	 */
-	public boolean computeLocationMetrics()
+	public boolean update()
 	{
 		Player player = client.getLocalPlayer();
 		if (player == null) return false;
 
-		this.previouslyAtNotifyRegionId = this.atNotifyRegionId;
+		this.updatePosition(player);
 
-		this.computeWorldPointMetrics(player);
-
-		this.regionLocationRequirementsMet = this.meetsRegionLocationRequirements();
-		this.atSafeRegionId = this.isRegionSafe(this.currentRegionId);
-		this.atNotifyRegionId = this.checkAtNotifyLocation();
-		this.enteredNotifyRegionId = !this.previouslyAtNotifyRegionId && this.atNotifyRegionId;
+		this.chunkAndFloorRulesMet = this.meetsChunkAndFloorRules();
+		this.inSafeRegion = this.isRegionSafe(this.currentRegionId);
+		this.inWarningRegion = this.isInWarningRegionNow();
 
 		this.inTzhaarEntranceRegion = RegionIndex.TZHAAR_ENTRANCE_REGION_IDS.contains(this.currentRegionId);
-		this.atTeleportDisabledRegion = this.isRegionTeleportDisabled(this.currentRegionId);
+		this.inTeleportDisabledRegion = this.isRegionTeleportDisabled(this.currentRegionId);
 		return true;
 	}
 
-	private void computeWorldPointMetrics(Player player)
+	private void updatePosition(Player player)
 	{
 		// The player's own floor is the current floor, so RuneLite's conversion is right here.
 		this.currentWorldPoint = WorldPoint.fromLocalInstance(client, player.getLocalLocation());
@@ -90,9 +84,9 @@ public class LocationMonitor
 		this.currentZ = Perspective.getTileHeight(client, player.getLocalLocation(), player.getWorldLocation().getPlane());
 	}
 
-	private boolean checkAtNotifyLocation()
+	private boolean isInWarningRegionNow()
 	{
-		if (this.atSafeRegionId) return false;
+		if (this.inSafeRegion) return false;
 
 		if (config.displayEverywhere()) return true;
 
@@ -100,10 +94,10 @@ public class LocationMonitor
 			return false;
 		if (targets.getInstancedOnlyRegionIds().contains(this.currentRegionId) && !client.isInInstancedRegion()) return false;
 
-		return this.regionLocationRequirementsMet;
+		return this.chunkAndFloorRulesMet;
 	}
 
-	private boolean meetsRegionLocationRequirements()
+	private boolean meetsChunkAndFloorRules()
 	{
 		if (RegionIndex.EXCLUDED_CHUNK_IDS.contains(this.currentChunkId)) return false;
 
@@ -112,6 +106,16 @@ public class LocationMonitor
 
 		int planeRequirement = RegionIndex.PLANE_REQUIREMENTS.getOrDefault(this.currentRegionId, this.currentPlaneId);
 		return this.currentPlaneId == planeRequirement;
+	}
+
+	/**
+	 * True where entrances are warned about: in a warning region, or in a region of the settings where only the
+	 * entrance warns, outside the safe regions and within its chunk and floor rules.
+	 */
+	public boolean isAtEntranceLocation()
+	{
+		return this.inWarningRegion || (!this.inSafeRegion
+			&& targets.getEntranceOnlyRegionIds().contains(this.currentRegionId) && this.chunkAndFloorRulesMet);
 	}
 
 	/** True where the crystal cannot teleport. Some regions only block it until a quest is completed. */
@@ -134,6 +138,6 @@ public class LocationMonitor
 
 	public boolean isTeleportDisabledPanelEnabled()
 	{
-		return this.atTeleportDisabledRegion && config.displayTeleportDisabled();
+		return this.inTeleportDisabledRegion && config.displayTeleportDisabled();
 	}
 }

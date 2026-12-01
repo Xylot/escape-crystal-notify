@@ -4,8 +4,8 @@ import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
+import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import javax.inject.Inject;
@@ -42,7 +42,7 @@ public class EntranceWarnings
 	@Inject
 	private AccountMonitor account;
 	@Inject
-	private EntranceMonitor entrance;
+	private LocationMonitor location;
 	@Inject
 	private CrystalMonitor crystal;
 	@Inject
@@ -51,7 +51,7 @@ public class EntranceWarnings
 	/** True where entrance warnings apply: an enabled account at an entrance's location. */
 	public boolean applyHere()
 	{
-		return account.isAccountTypeEnabled() && entrance.isAtEntranceLocation();
+		return account.isAccountTypeEnabled() && location.isAtEntranceLocation();
 	}
 
 	/** The warning for this entrance, or null when the crystal is ready for it. */

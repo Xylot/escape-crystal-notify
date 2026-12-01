@@ -17,7 +17,7 @@ import net.runelite.client.Notifier;
 
 /**
  * Decides when to send the missing, inactive, time-remaining and left-click notifications.
- * {@link #computeNotificationMetrics()} runs each game tick after the crystal and location are updated.
+ * {@link #update()} runs each game tick after the crystal and location are updated.
  */
 @Singleton
 public class NotificationMonitor
@@ -88,7 +88,7 @@ public class NotificationMonitor
 	}
 
 	/** Runs each tick after the crystal and location monitors have updated. */
-	public void computeNotificationMetrics()
+	public void update()
 	{
 		// Input since the last tick restarts the countdown, so a time-remaining warning not yet sent is dropped.
 		if (crystal.getState().getExpectedServerInactivityTicks() == 0)
@@ -96,7 +96,7 @@ public class NotificationMonitor
 			this.notifyTimeRemainingThreshold = false;
 		}
 
-		if (!location.isAtNotifyRegionId() || !account.isAccountTypeEnabled())
+		if (!location.isInWarningRegion() || !account.isAccountTypeEnabled())
 		{
 			resetNotificationFlags();
 			this.watching = false;

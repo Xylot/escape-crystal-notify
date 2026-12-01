@@ -80,23 +80,23 @@ public class AccountAndLocationRulesTest
 	@Test
 	public void onlyAChangeOfTypeIsReported()
 	{
-		assertFalse("Starts as non-hardcore", account().computeAccountTypeMetrics());
+		assertFalse("Starts as non-hardcore", account().update());
 		varbits.put(VarbitID.IRONMAN, 3);
-		assertTrue(account().computeAccountTypeMetrics());
-		assertFalse("Unchanged", account().computeAccountTypeMetrics());
+		assertTrue(account().update());
+		assertFalse("Unchanged", account().update());
 		varbits.put(VarbitID.IRONMAN, 0);
-		assertTrue(account().computeAccountTypeMetrics());
+		assertTrue(account().update());
 	}
 
 	@Test
 	public void theDiaryAndReviveAreReadFromTheirVarbits()
 	{
-		account().computeAccountTypeMetrics();
+		account().update();
 		assertFalse(account().isCompletedWesternEliteDiary());
 		assertFalse(account().hasDiedAtZulrah());
 		varbits.put(VarbitID.WESTERN_DIARY_ELITE_COMPLETE, 1);
 		varbits.put(VarbitID.ZULRAH_REVIVE, 1);
-		account().computeAccountTypeMetrics();
+		account().update();
 		assertTrue(account().isCompletedWesternEliteDiary());
 		assertTrue(account().hasDiedAtZulrah());
 	}
@@ -107,13 +107,13 @@ public class AccountAndLocationRulesTest
 	{
 		config.accountType = TestingAccountType.GROUP_HARDCORE;
 		config.diary = TestingZulrahDiary.REVIVE_USED;
-		account().computeAccountTypeMetrics();
+		account().update();
 		assertEquals(HardcoreType.NON_HARDCORE, account().getAccountType());
 		assertFalse(account().isCompletedWesternEliteDiary());
 		assertFalse(account().hasDiedAtZulrah());
 
 		PluginTestSupport.set(plugin, "developerMode", true);
-		account().computeAccountTypeMetrics();
+		account().update();
 		assertEquals(HardcoreType.GROUP_HARDCORE, account().getAccountType());
 		assertTrue(account().isHardcoreAccountType());
 		assertTrue(account().isCompletedWesternEliteDiary());
@@ -121,12 +121,12 @@ public class AccountAndLocationRulesTest
 
 		config.diary = TestingZulrahDiary.REVIVE_UNUSED;
 		varbits.put(VarbitID.ZULRAH_REVIVE, 1);
-		account().computeAccountTypeMetrics();
+		account().update();
 		assertFalse("The override wins over the varbit", account().hasDiedAtZulrah());
 
 		config.diary = TestingZulrahDiary.DEFAULT;
 		config.accountType = TestingAccountType.DEFAULT;
-		account().computeAccountTypeMetrics();
+		account().update();
 		assertTrue("Back to the real revive", account().hasDiedAtZulrah());
 		assertEquals(HardcoreType.NON_HARDCORE, account().getAccountType());
 	}
@@ -160,8 +160,8 @@ public class AccountAndLocationRulesTest
 	{
 		LocationMonitor location = PluginTestSupport.location(plugin);
 		assertFalse(location.isTeleportDisabledPanelEnabled());
-		PluginTestSupport.set(plugin, "atTeleportDisabledRegion", true);
-		assertTrue(location.isAtTeleportDisabledRegion());
+		PluginTestSupport.set(plugin, "inTeleportDisabledRegion", true);
+		assertTrue(location.isInTeleportDisabledRegion());
 		assertTrue(location.isTeleportDisabledPanelEnabled());
 		config.displayTeleportDisabled = false;
 		assertFalse(location.isTeleportDisabledPanelEnabled());
@@ -170,9 +170,9 @@ public class AccountAndLocationRulesTest
 	@Test
 	public void aTickWithNoPlayerChangesNothing() throws Exception
 	{
-		PluginTestSupport.set(plugin, "atNotifyRegionId", true);
-		assertFalse(PluginTestSupport.location(plugin).computeLocationMetrics());
-		assertTrue(PluginTestSupport.location(plugin).isAtNotifyRegionId());
+		PluginTestSupport.set(plugin, "inWarningRegion", true);
+		assertFalse(PluginTestSupport.location(plugin).update());
+		assertTrue(PluginTestSupport.location(plugin).isInWarningRegion());
 	}
 
 	/**
@@ -224,7 +224,7 @@ public class AccountAndLocationRulesTest
 
 	private void assertType(HardcoreType expected, boolean hardcore)
 	{
-		account().computeAccountTypeMetrics();
+		account().update();
 		assertEquals(expected, account().getAccountType());
 		assertEquals(hardcore, account().isHardcoreAccountType());
 	}

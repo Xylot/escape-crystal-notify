@@ -173,7 +173,7 @@ public class PlayerOutlineTest
 		f.settings.circleEverywhere = false;
 		assertEquals(Color.CYAN, f.overlay.outlineColor());
 		assertNull(f.overlay.circleColor());
-		set(f.plugin, "atNotifyRegionId", true);
+		set(f.plugin, "inWarningRegion", true);
 		assertEquals(Color.ORANGE, f.overlay.circleColor());
 		CrystalTestSupport.set(f.plugin, "escapeCrystalActive", false);
 		assertEquals(Color.MAGENTA, f.overlay.outlineColor());
@@ -207,13 +207,13 @@ public class PlayerOutlineTest
 		f.settings.enabled = true;
 		f.settings.everywhere = false;
 		assertNull(f.color());
-		set(f.plugin, "atNotifyRegionId", true);
+		set(f.plugin, "inWarningRegion", true);
 		assertEquals(Color.CYAN, f.color());
 		f.settings.hardcoreOnly = true;
 		assertNull(f.color());
 		set(f.plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
 		assertEquals(Color.CYAN, f.color());
-		set(f.plugin, "atNotifyRegionId", false);
+		set(f.plugin, "inWarningRegion", false);
 		f.settings.everywhere = true;
 		assertEquals(Color.CYAN, f.color());
 	}

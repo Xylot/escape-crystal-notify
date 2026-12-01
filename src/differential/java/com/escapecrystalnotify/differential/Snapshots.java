@@ -67,12 +67,12 @@ final class Snapshots
 		probe("location.plane", "currentPlaneId");
 		probe("location.chunk", "currentChunkId");
 		probe("location.z", "currentZ");
-		probe("location.atNotifyRegion", "atNotifyRegionId");
-		probe("location.enteredNotifyRegion", "enteredNotifyRegionId");
-		probe("location.atSafeRegion", "atSafeRegionId");
-		probe("location.requirementsMet", "regionLocationRequirementsMet");
+		probe("location.atNotifyRegion", "atNotifyRegionId", "inWarningRegion");
+		// location.enteredNotifyRegion is gone: the notification monitor decides when warnings start.
+		probe("location.atSafeRegion", "atSafeRegionId", "inSafeRegion");
+		probe("location.requirementsMet", "regionLocationRequirementsMet", "chunkAndFloorRulesMet");
 		probe("location.inTzhaarEntranceRegion", "inTzhaarEntranceRegion");
-		probe("location.atTeleportDisabledRegion", "atTeleportDisabledRegion");
+		probe("location.atTeleportDisabledRegion", "atTeleportDisabledRegion", "inTeleportDisabledRegion");
 		probe("location.atEntranceLocation", "isAtEntranceLocation()");
 		probe("location.teleportDisabledPanel", "isTeleportDisabledPanelEnabled()");
 		probe("targets.regions", "targetRegionIds");

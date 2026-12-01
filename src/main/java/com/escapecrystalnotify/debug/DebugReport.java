@@ -113,9 +113,9 @@ public class DebugReport
 		lines.row("Region ID:", location.getCurrentRegionId());
 		lines.row("Plane:", location.getCurrentPlaneId());
 		lines.row("Chunk ID:", location.getCurrentChunkId());
-		lines.flag("Location Requirements Met:", location.isRegionLocationRequirementsMet());
-		lines.flag("At Notify Region:", location.isAtNotifyRegionId());
-		lines.flag("At Entrance Location:", entranceMonitor.isAtEntranceLocation());
+		lines.flag("Chunk And Floor Rules Met:", location.isChunkAndFloorRulesMet());
+		lines.flag("In Warning Region:", location.isInWarningRegion());
+		lines.flag("At Entrance Location:", location.isAtEntranceLocation());
 		return "Player Location";
 	}
 
@@ -256,12 +256,12 @@ public class DebugReport
 		lines.flag("At Doom Region:", SafeguardBoss.DOOM.isAtRegion(location));
 		lines.flag("At Doom Lobby:", SafeguardBoss.DOOM.isAtLobby(location));
 		lines.flag("Doom Floor Cleared:", safeguard.isDoomFloorCleared());
-		lines.flag("At Safe Region:", location.isAtSafeRegionId());
+		lines.flag("In Safe Region:", location.isInSafeRegion());
 		lines.flag("Western Elite Diary Done:", account.isCompletedWesternEliteDiary());
 		lines.flag("Zulrah Revive Active:", !account.hasDiedAtZulrah());
 		lines.panel().row("In TzHaar Entrance Region:", location.isInTzhaarEntranceRegion());
-		lines.panel().row("At Teleport Disabled Region:", location.isAtTeleportDisabledRegion(),
-			location.isAtTeleportDisabledRegion() ? WARNING : Color.WHITE);
+		lines.panel().row("In Teleport Disabled Region:", location.isInTeleportDisabledRegion(),
+			location.isInTeleportDisabledRegion() ? WARNING : Color.WHITE);
 		return "Special Region Status";
 	}
 
@@ -302,7 +302,6 @@ public class DebugReport
 		List<Integer> chunks = targets.getChunkRequirements().get(regionId);
 		lines.row("Required Chunks:", chunks == null ? "Any" : chunks);
 		if (chunks != null) lines.flag("In Required Chunk:", chunks.contains(location.getCurrentChunkId()));
-		lines.row("Entered Notify Region:", location.isEnteredNotifyRegionId());
 		lines.row("Teleport Disabled Panel:", location.isTeleportDisabledPanelEnabled());
 		return "Region Rules";
 	}

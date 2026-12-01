@@ -372,13 +372,13 @@ public class NotificationTest
 
 	private void stay() throws ReflectiveOperationException
 	{
-		PluginTestSupport.set(plugin, "atNotifyRegionId", true);
-		monitor().computeNotificationMetrics();
+		PluginTestSupport.set(plugin, "inWarningRegion", true);
+		monitor().update();
 	}
 
 	private void leave() throws ReflectiveOperationException
 	{
-		PluginTestSupport.set(plugin, "atNotifyRegionId", false);
-		monitor().computeNotificationMetrics();
+		PluginTestSupport.set(plugin, "inWarningRegion", false);
+		monitor().update();
 	}
 }

@@ -47,8 +47,8 @@ public class CrystalVisibilityTest
 			new AccountMonitor() { @Override public boolean isAccountTypeEnabled() { return accountAllowed; } },
 			new LocationMonitor()
 			{
-				@Override public boolean isAtNotifyRegionId() { return atNotify; }
-				@Override public boolean isAtSafeRegionId() { return atSafe; }
+				@Override public boolean isInWarningRegion() { return atNotify; }
+				@Override public boolean isInSafeRegion() { return atSafe; }
 			});
 	}
 }

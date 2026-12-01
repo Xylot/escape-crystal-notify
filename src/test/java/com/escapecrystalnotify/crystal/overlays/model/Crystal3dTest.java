@@ -848,8 +848,8 @@ public class Crystal3dTest
 			new AccountMonitor() { @Override public boolean isAccountTypeEnabled() { return accountAllowed; } },
 			new LocationMonitor()
 			{
-				@Override public boolean isAtNotifyRegionId() { return notifyLocation; }
-				@Override public boolean isAtSafeRegionId() { return safeRegion; }
+				@Override public boolean isInWarningRegion() { return notifyLocation; }
+				@Override public boolean isInSafeRegion() { return safeRegion; }
 			});
 		final Crystal3d renderer = new Crystal3d(client, config, visibility);
 

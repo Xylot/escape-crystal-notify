@@ -264,20 +264,20 @@ public class EntranceRemovalTest
 			(proxy, method, args) -> method.getName().equals("getId") ? whispererId[0]
 				: method.getName().equals("getWorldLocation") ? at.dx(2) : null);
 		plugin.onNpcSpawned(new NpcSpawned(whisperer));
-		PluginTestSupport.set(plugin, "atNotifyRegionId", true);
+		PluginTestSupport.set(plugin, "inWarningRegion", true);
 		PluginTestSupport.set(plugin, "currentWorldPoint", at.dx(1));
 
-		monitor().computeEntranceObjectMetrics();
-		monitor().computeEntranceObjectMetrics();
+		monitor().update();
+		monitor().update();
 		assertEquals("Not doubled by a second tick", 2, monitor().getValidEntrances().size());
 
 		whispererId[0] = NpcID.WHISPERER;
-		monitor().computeEntranceObjectMetrics();
+		monitor().update();
 		assertEquals(1, monitor().getValidEntrances().size());
 		assertEquals(ObjectID.INFERNO_ENTRANCE, monitor().getValidEntrances().get(0).getTarget().getId());
 
-		PluginTestSupport.set(plugin, "atNotifyRegionId", false);
-		monitor().computeEntranceObjectMetrics();
+		PluginTestSupport.set(plugin, "inWarningRegion", false);
+		monitor().update();
 		assertTrue("Away from any entrance location", monitor().getValidEntrances().isEmpty());
 	}
 

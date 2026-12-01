@@ -52,7 +52,7 @@ public class EnterWarningMenuTest
 		PluginTestSupport.set(plugin, "config", settings);
 		PluginTestSupport.set(plugin, "developerMode", false);
 		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
-		PluginTestSupport.set(plugin, "atNotifyRegionId", true);
+		PluginTestSupport.set(plugin, "inWarningRegion", true);
 		PluginTestSupport.set(plugin, "thresholds", new WarningThresholds(key -> null, (key, value) -> { }, () -> null));
 		PluginTestSupport.set(plugin, "client", MenuEntries.client(menu,
 			(name, args) -> name.equals("getWorldType") ? EnumSet.copyOf(worldTypes) : null));
@@ -125,9 +125,9 @@ public class EnterWarningMenuTest
 		assertEquals("Account type off", 2, sortEntrance());
 		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
 
-		PluginTestSupport.set(plugin, "atNotifyRegionId", false);
+		PluginTestSupport.set(plugin, "inWarningRegion", false);
 		assertEquals("Not at the entrance's location", 2, sortEntrance());
-		PluginTestSupport.set(plugin, "atNotifyRegionId", true);
+		PluginTestSupport.set(plugin, "inWarningRegion", true);
 		assertEquals(3, sortEntrance());
 	}
 

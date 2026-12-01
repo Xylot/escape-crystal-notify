@@ -48,8 +48,8 @@ public class DebugSpawnTest
 		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
 		assertEquals(1, PluginTestSupport.entrance(plugin).getPossibleEntrances().size());
 		computeEntrances(plugin, location, false);
-		assertFalse(PluginTestSupport.location(plugin).isAtNotifyRegionId());
-		assertTrue(PluginTestSupport.entrance(plugin).isAtEntranceLocation());
+		assertFalse(PluginTestSupport.location(plugin).isInWarningRegion());
+		assertTrue(PluginTestSupport.location(plugin).isAtEntranceLocation());
 		assertEquals(1, PluginTestSupport.entrance(plugin).getValidEntrances().size());
 		assertSame(region.getRegionEntrance(), PluginTestSupport.entrance(plugin).getValidEntrances().get(0).getDefinition());
 		assertEquals(java.util.Set.of(RegionDefinition.BOSS_SHELLBANE_GRYPHON), PluginTestSupport.entrance(plugin).getNearbyBosses());
@@ -95,13 +95,13 @@ public class DebugSpawnTest
 
 	private void computeEntrances(EscapeCrystalNotifyPlugin plugin, WorldPoint location, boolean notify) throws Exception
 	{
-		set(plugin, "atNotifyRegionId", notify);
+		set(plugin, "inWarningRegion", notify);
 		set(plugin, "currentRegionId", location.getRegionID());
 		set(plugin, "currentPlaneId", location.getPlane());
 		set(plugin, "currentChunkId", Chunks.id(location));
 		set(plugin, "currentWorldPoint", location);
-		set(plugin, "regionLocationRequirementsMet", PluginTestSupport.invoke(plugin, "meetsRegionLocationRequirements"));
-		PluginTestSupport.invoke(plugin, "computeEntranceObjectMetrics");
+		set(plugin, "chunkAndFloorRulesMet", PluginTestSupport.invoke(plugin, "meetsChunkAndFloorRules"));
+		PluginTestSupport.entrance(plugin).update();
 	}
 
 	@Test
@@ -110,11 +110,11 @@ public class DebugSpawnTest
 		EscapeCrystalNotifyPlugin plugin = plugin(false);
 		WorldPoint entrance = new WorldPoint(3176, 2477, 0);
 		computeEntrances(plugin, entrance, false);
-		assertFalse((boolean) PluginTestSupport.invoke(plugin, "checkAtNotifyLocation"));
-		assertTrue(PluginTestSupport.entrance(plugin).isAtEntranceLocation());
+		assertFalse((boolean) PluginTestSupport.invoke(plugin, "isInWarningRegionNow"));
+		assertTrue(PluginTestSupport.location(plugin).isAtEntranceLocation());
 
 		computeEntrances(plugin, new WorldPoint((12682 >> 8) * 64, (12682 & 255) * 64, 0), false);
-		assertTrue((boolean) PluginTestSupport.invoke(plugin, "checkAtNotifyLocation"));
+		assertTrue((boolean) PluginTestSupport.invoke(plugin, "isInWarningRegionNow"));
 
 		set(plugin, "config", new EscapeCrystalNotifyConfig()
 		{
@@ -122,21 +122,21 @@ public class DebugSpawnTest
 		});
 		plugin.onConfigChanged(null);
 		computeEntrances(plugin, entrance, false);
-		assertFalse(PluginTestSupport.entrance(plugin).isAtEntranceLocation());
+		assertFalse(PluginTestSupport.location(plugin).isAtEntranceLocation());
 
 		set(plugin, "config", new EscapeCrystalNotifyConfig()
 		{
 			@Override public String excludeRegionIds() { return "12582"; }
 		});
 		plugin.onConfigChanged(null);
-		assertFalse(PluginTestSupport.entrance(plugin).isAtEntranceLocation());
+		assertFalse(PluginTestSupport.location(plugin).isAtEntranceLocation());
 
 		set(plugin, "config", new EscapeCrystalNotifyConfig()
 		{
 			@Override public String includeRegionIds() { return "12582"; }
 		});
 		plugin.onConfigChanged(null);
-		assertTrue((boolean) PluginTestSupport.invoke(plugin, "checkAtNotifyLocation")); // Explicit user overrides still work.
+		assertTrue((boolean) PluginTestSupport.invoke(plugin, "isInWarningRegionNow")); // Explicit user overrides still work.
 	}
 
 	@Test
@@ -165,8 +165,8 @@ public class DebugSpawnTest
 		computeEntrances(plugin, location);
 		assertEquals(2, PluginTestSupport.entrance(plugin).getValidEntrances().size());
 		assertEquals(java.util.Set.of(RegionDefinition.RAIDS_TOMBS_OF_AMASCUT), PluginTestSupport.entrance(plugin).getNearbyBosses());
-		set(plugin, "atNotifyRegionId", false);
-		PluginTestSupport.invoke(plugin, "computeEntranceObjectMetrics");
+		set(plugin, "inWarningRegion", false);
+		PluginTestSupport.entrance(plugin).update();
 		assertTrue(PluginTestSupport.entrance(plugin).getNearbyBosses().isEmpty());
 		assertTrue(PluginTestSupport.entrance(plugin).getValidEntrances().isEmpty());
 		computeEntrances(plugin, location);
@@ -253,15 +253,15 @@ public class DebugSpawnTest
 		assertDebugEntrance(plugin, 123);
 		NPC npc = target(NPC.class, 456);
 		plugin.onNpcSpawned(new NpcSpawned(npc));
-		set(plugin, "atNotifyRegionId", true);
+		set(plugin, "inWarningRegion", true);
 		set(plugin, "currentWorldPoint", new WorldPoint(3200, 3200, 0));
-		PluginTestSupport.invoke(plugin, "computeEntranceObjectMetrics");
+		PluginTestSupport.entrance(plugin).update();
 		assertTrue(PluginTestSupport.entrance(plugin).getValidEntrances().isEmpty());
 		assertTrue(PluginTestSupport.entrance(plugin).getNearbyBosses().isEmpty());
 
 		set(plugin, "config", debugConfig(true));
 		plugin.onConfigChanged(null);
-		PluginTestSupport.invoke(plugin, "computeEntranceObjectMetrics");
+		PluginTestSupport.entrance(plugin).update();
 		assertEquals(2, PluginTestSupport.entrance(plugin).getValidEntrances().size());
 		assertTrue(PluginTestSupport.entrance(plugin).getNearbyBosses().isEmpty()); // Unmapped debug targets have no boss settings row.
 
@@ -269,7 +269,7 @@ public class DebugSpawnTest
 		plugin.onConfigChanged(null);
 		assertEquals(2, PluginTestSupport.entrance(plugin).getPossibleEntrances().size());
 		assertTrue(PluginTestSupport.entrance(plugin).getValidEntrances().isEmpty());
-		PluginTestSupport.invoke(plugin, "computeEntranceObjectMetrics");
+		PluginTestSupport.entrance(plugin).update();
 		assertTrue(PluginTestSupport.entrance(plugin).getValidEntrances().isEmpty());
 		plugin.onGameObjectDespawned(event(GameObjectDespawned.class, object));
 		plugin.onNpcDespawned(new NpcDespawned(npc));

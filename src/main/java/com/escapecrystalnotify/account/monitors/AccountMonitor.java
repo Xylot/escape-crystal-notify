@@ -34,7 +34,7 @@ public class AccountMonitor
 	private boolean completedWesternEliteDiary = false;
 
 	/** Runs once per game tick. Returns true when the account type changed. */
-	public boolean computeAccountTypeMetrics()
+	public boolean update()
 	{
 		HardcoreType previousAccountType = this.accountType;
 		this.accountType = determineAccountType();

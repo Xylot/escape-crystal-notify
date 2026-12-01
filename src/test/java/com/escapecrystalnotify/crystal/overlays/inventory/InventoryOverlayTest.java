@@ -184,7 +184,7 @@ public class InventoryOverlayTest
 	private static LocationMonitor location(boolean atNotifyRegion)
 	{
 		return new LocationMonitor() {
-			@Override public boolean isAtNotifyRegionId() { return atNotifyRegion; }
+			@Override public boolean isInWarningRegion() { return atNotifyRegion; }
 		};
 	}
 

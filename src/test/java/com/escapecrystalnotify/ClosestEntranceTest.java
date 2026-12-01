@@ -142,7 +142,7 @@ public class ClosestEntranceTest
 		{
 			EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
 			set(plugin, "client", selectedClient);
-			set(plugin, "atNotifyRegionId", true);
+			set(plugin, "inWarningRegion", true);
 			// The location monitor sets these each tick before entrances are checked.
 			Player player = selectedClient == null ? null : selectedClient.getLocalPlayer();
 			if (player != null)
@@ -153,7 +153,7 @@ public class ClosestEntranceTest
 			}
 			PluginTestSupport.entrance(plugin).getPossibleEntrances().clear();
 			PluginTestSupport.entrance(plugin).getPossibleEntrances().addAll(Arrays.asList(entries));
-			PluginTestSupport.invoke(plugin, "computeEntranceObjectMetrics");
+			PluginTestSupport.entrance(plugin).update();
 			return PluginTestSupport.entrance(plugin).getValidEntrances();
 		}
 		catch (ReflectiveOperationException e)

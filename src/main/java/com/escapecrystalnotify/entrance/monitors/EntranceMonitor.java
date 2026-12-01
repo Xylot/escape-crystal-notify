@@ -36,7 +36,7 @@ import net.runelite.api.coords.WorldPoint;
 
 /**
  * Tracks the boss and dungeon entrances around the player. Spawn and despawn events build the list of
- * possible entrances; {@link #computeEntranceObjectMetrics()} runs each game tick to pick the valid ones.
+ * possible entrances; {@link #update()} runs each game tick to pick the valid ones.
  */
 @Singleton
 public class EntranceMonitor
@@ -224,18 +224,11 @@ public class EntranceMonitor
 		return npcs;
 	}
 
-	public boolean isAtEntranceLocation()
-	{
-		return location.isAtNotifyRegionId() || (!location.isAtSafeRegionId()
-			&& targets.getEntranceOnlyRegionIds().contains(location.getCurrentRegionId())
-			&& location.isRegionLocationRequirementsMet());
-	}
-
-	public void computeEntranceObjectMetrics()
+	public void update()
 	{
 		removeChangedEntrances();
 
-		if (!isAtEntranceLocation() && !location.isInTzhaarEntranceRegion())
+		if (!location.isAtEntranceLocation() && !location.isInTzhaarEntranceRegion())
 		{
 			resetLocatedEntrance();
 			return;

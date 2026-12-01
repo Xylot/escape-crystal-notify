@@ -178,3 +178,6 @@ fuzz seed * | out | Logging in, or the account becoming one the plugin warns for
 
 # ---- Stopping the plugin ----
 plugin turned off and on @ turn off | out | Overlays are removed first, so nothing draws entrances being cleared on the client thread | overlay- *nav- Escape Crystal Notify*
+
+# ---- Removed state ----
+* | location.enteredNotifyRegion | The location monitor no longer keeps an "entered" flag; the notification monitor decides when the player starts being warned

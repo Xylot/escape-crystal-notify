@@ -551,7 +551,7 @@ public class WarningThresholdsTest
 		set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.NON_HARDCORE);
 		assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 		set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
-		set(plugin, "atNotifyRegionId", false);
+		set(plugin, "inWarningRegion", false);
 		assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 	}
 
@@ -606,9 +606,9 @@ public class WarningThresholdsTest
 		EscapeCrystalNotifyPlugin plugin = plugin();
 		set(plugin, "accountType", HardcoreType.STANDARD_HARDCORE);
 		plugin.onConfigChanged(null);
-		set(plugin, "atNotifyRegionId", false);
+		set(plugin, "inWarningRegion", false);
 		set(plugin, "currentRegionId", 12582);
-		set(plugin, "regionLocationRequirementsMet", true);
+		set(plugin, "chunkAndFloorRulesMet", true);
 		set(plugin, "currentWorldPoint", new WorldPoint(3176, 2477, 0));
 		set(plugin, "entranceIcon", new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB));
 		PluginTestSupport.entrance(plugin).getValidEntrances().add(entrance(BOSS_SHELLBANE_GRYPHON));
@@ -617,7 +617,7 @@ public class WarningThresholdsTest
 		java.awt.Graphics2D graphics = image.createGraphics();
 		overlay.render(graphics);
 		graphics.dispose();
-		assertFalse(PluginTestSupport.location(plugin).isAtNotifyRegionId());
+		assertFalse(PluginTestSupport.location(plugin).isInWarningRegion());
 		assertNotEquals(0, image.getRGB(15, 15));
 		assertNotNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 		assertEquals(BOSS_SHELLBANE_GRYPHON, RegionIndex.encounterOf(
@@ -640,7 +640,7 @@ public class WarningThresholdsTest
 		set(plugin, "config", new EscapeCrystalNotifyConfig() {});
 		set(plugin, "thresholds", thresholds);
 		set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
-		set(plugin, "atNotifyRegionId", true);
+		set(plugin, "inWarningRegion", true);
 		CrystalTestSupport.set(plugin, "escapeCrystalInactivityTicks", 10);
 		set(plugin, "currentWorldPoint", new WorldPoint(3200, 3200, 0));
 		installClient(plugin, new MenuEntry[][]{new MenuEntry[0]}, EnumSet.noneOf(WorldType.class));

@@ -181,24 +181,24 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Subscribe
 	public void onGameTick(GameTick event)
 	{
-		computeAccountTypeMetrics();
-		if (!location.computeLocationMetrics()) return;
+		updateAccount();
+		if (!location.update()) return;
 		for (NPC npc : entrance.takeNpcsToRecheck())
 		{
 			onNpcSpawned(new NpcSpawned(npc));
 		}
-		entrance.computeEntranceObjectMetrics();
+		entrance.update();
 		crystal.update();
 		updateCrystal3dState();
-		notifications.computeNotificationMetrics();
+		notifications.update();
 		infoBoxes.update();
 		debugPanel.onGameTick();
 		notifications.sendRequestedNotifications();
 	}
 
-	void computeAccountTypeMetrics()
+	void updateAccount()
 	{
-		if (account.computeAccountTypeMetrics())
+		if (account.update())
 		{
 			refreshRegionTargets();
 		}

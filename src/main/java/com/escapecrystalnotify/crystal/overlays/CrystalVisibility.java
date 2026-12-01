@@ -40,8 +40,8 @@ public class CrystalVisibility
 	public boolean isInDisplayArea(Category category, boolean everywhere)
 	{
 		// Warning regions are never safe, so the safe check only matters for "show everywhere".
-		if (location.isAtNotifyRegionId()) return true;
-		return everywhere && (category == Category.ALWAYS_WHEN_EVERYWHERE || !location.isAtSafeRegionId());
+		if (location.isInWarningRegion()) return true;
+		return everywhere && (category == Category.ALWAYS_WHEN_EVERYWHERE || !location.isInSafeRegion());
 	}
 
 	public boolean isShown(Category category, boolean enabled, boolean everywhere)
