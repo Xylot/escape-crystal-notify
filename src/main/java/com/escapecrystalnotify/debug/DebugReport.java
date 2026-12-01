@@ -11,7 +11,6 @@ import com.escapecrystalnotify.entrance.warnings.EntranceWarnings;
 import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
-import com.escapecrystalnotify.location.regions.Encounters;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.notification.NotificationMonitor;
@@ -319,7 +318,7 @@ public class DebugReport
 		{
 			int maximum = thresholds.get(boss);
 			boolean over = state.isInactivityTeleportActive() && state.getInactivitySeconds() > maximum;
-			lines.group("Nearby").row(boss.getRegionName() + ":", "max " + maximum + "s (default " + Encounters.defaultSeconds(boss) + "s)",
+			lines.group("Nearby").row(boss.getRegionName() + ":", "max " + maximum + "s (default " + boss.getDefaultMaximumSeconds() + "s)",
 				over ? Color.RED : Color.WHITE);
 		}
 		return "Warning Thresholds (" + nearby.size() + " nearby)";

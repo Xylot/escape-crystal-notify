@@ -1,7 +1,6 @@
 package com.escapecrystalnotify.entrance.thresholds;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
-import com.escapecrystalnotify.location.regions.Encounters;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -39,14 +38,14 @@ public final class WarningThresholds
 	public int get(RegionDefinition encounter)
 	{
 		String saved = read.apply(key(encounter));
-		if (saved == null || saved.trim().isEmpty()) return Encounters.defaultSeconds(encounter);
+		if (saved == null || saved.trim().isEmpty()) return encounter.getDefaultMaximumSeconds();
 		try
 		{
 			return parseSeconds(saved);
 		}
 		catch (NumberFormatException e)
 		{
-			return Encounters.defaultSeconds(encounter);
+			return encounter.getDefaultMaximumSeconds();
 		}
 	}
 

@@ -6,7 +6,7 @@ import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.entrance.warnings.EntranceWarnings;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
-import com.escapecrystalnotify.location.regions.Encounters;
+import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardBoss;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
@@ -68,9 +68,9 @@ public class MenuController
 		Set<RegionDefinition> added = new HashSet<>();
 		for (LocatedEntrance located : entrance.getValidEntrances())
 		{
-			RegionDefinition encounter = Encounters.forEntrance(located.getDefinition());
+			RegionDefinition encounter = RegionIndex.encounterOf(located.getDefinition());
 			// Offered only where the side panel has a spinner, so never where the crystal does not work.
-			if (encounter == null || !Encounters.hasEntrance(encounter) || added.contains(encounter)) continue;
+			if (encounter == null || !encounter.hasMaximumSetting() || added.contains(encounter)) continue;
 			for (MenuEntry entry : event.getMenuEntries())
 			{
 				if (!located.getTarget().matches(entry)) continue;

@@ -5,6 +5,7 @@ import com.escapecrystalnotify.util.Chunks;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -140,6 +141,20 @@ public final class RegionIndex
 			if (region.getRegionEntrance() != null) owners.put(region.getRegionEntrance(), region);
 		}
 		return Collections.unmodifiableMap(owners);
+	}
+
+	// ---- Bosses and raids ----
+
+	/** Every boss and raid, by name, as the side panel lists them. */
+	public static final List<RegionDefinition> ENCOUNTERS = Arrays.stream(RegionDefinition.values())
+		.filter(RegionDefinition::isEncounter).sorted(Comparator.comparing(RegionDefinition::getRegionName))
+		.collect(Collectors.toUnmodifiableList());
+
+	/** The boss or raid an entrance belongs to, or null for another entry's entrance or one outside the table. */
+	public static RegionDefinition encounterOf(EntranceDefinition entrance)
+	{
+		RegionDefinition owner = owner(entrance);
+		return owner != null && owner.isEncounter() ? owner : null;
 	}
 
 	// ---- Regions ----

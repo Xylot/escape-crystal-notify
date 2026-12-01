@@ -265,10 +265,8 @@ public enum RegionDefinition
 	@Getter
 	private final Quest questNotCompleted;
 	/** The side panel icon, or -1 for none. */
-	@Getter
 	private final int icon;
 	/** The default maximum crystal setting of a boss or raid, or -1 for the usual default. */
-	@Getter
 	private final int warnThreshold;
 	/** The floor the player must be on, or -1 for any. */
 	private final int plane;
@@ -374,5 +372,37 @@ public enum RegionDefinition
 	public Set<Integer> getEncounterRegionIdSet()
 	{
 		return Arrays.stream(encounterRegionIds).boxed().collect(Collectors.toUnmodifiableSet());
+	}
+
+	// ---- Bosses and raids, which the side panel lists with a maximum crystal setting each ----
+
+	/** The maximum crystal setting of a boss or raid whose entry sets none, in seconds. */
+	public static final int DEFAULT_MAXIMUM_SECONDS = 4;
+
+	/** True for a boss or raid. */
+	public boolean isEncounter()
+	{
+		return regionType == RegionType.BOSSES || regionType == RegionType.RAIDS;
+	}
+
+	/** The item shown for this boss or raid in the side panel, or the crystal when it has none. */
+	public int getPanelIcon()
+	{
+		return isEncounter() && icon != -1 ? icon : ItemID.TOB_TELEPORT;
+	}
+
+	/** The maximum crystal setting in seconds, used until the player chooses their own. */
+	public int getDefaultMaximumSeconds()
+	{
+		return warnThreshold != -1 ? warnThreshold : DEFAULT_MAXIMUM_SECONDS;
+	}
+
+	/**
+	 * True when the player can choose this boss or raid's maximum: it has an entrance and the crystal works
+	 * there. Others are listed without one.
+	 */
+	public boolean hasMaximumSetting()
+	{
+		return isEncounter() && regionEntrance != null && !regionEntrance.isEscapeCrystalDisabled();
 	}
 }

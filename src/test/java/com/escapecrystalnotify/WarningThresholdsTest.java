@@ -7,7 +7,7 @@ import com.escapecrystalnotify.entrance.overlays.EntranceOverlay;
 import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
 import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdInput;
 import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdPanel;
-import com.escapecrystalnotify.location.regions.Encounters;
+import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.EntranceDefinition;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardBoss;
@@ -107,25 +107,25 @@ public class WarningThresholdsTest
 		profile = new HashMap<>();
 		assertTrue(PluginTestSupport.thresholdInput(plugin).saveThresholdInput(BOSS_ARAXXOR, "9", oldProfile));
 		assertTrue(profile.isEmpty());
-		assertEquals(Encounters.defaultSeconds(BOSS_ARAXXOR), thresholds.get(BOSS_ARAXXOR));
+		assertEquals(BOSS_ARAXXOR.getDefaultMaximumSeconds(), thresholds.get(BOSS_ARAXXOR));
 	}
 
 	@Test public void profilesPersistIndependentlyAndRejectStaleEdits()
 	{
-		assertEquals(Encounters.defaultSeconds(BOSS_ARAXXOR), thresholds.get(BOSS_ARAXXOR));
+		assertEquals(BOSS_ARAXXOR.getDefaultMaximumSeconds(), thresholds.get(BOSS_ARAXXOR));
 		for (String invalid : Arrays.asList("", "-1", "0", "1", "2.5", "bad", "999999999999"))
 		{
 			profile.put("maximumSeconds_BOSS_ARAXXOR", invalid);
-			assertEquals(Encounters.defaultSeconds(BOSS_ARAXXOR), thresholds.get(BOSS_ARAXXOR));
+			assertEquals(BOSS_ARAXXOR.getDefaultMaximumSeconds(), thresholds.get(BOSS_ARAXXOR));
 		}
 		Map<String, String> first = profile;
 		thresholds.set(BOSS_ARAXXOR, 8, first);
 		assertEquals(8, thresholds.get(BOSS_ARAXXOR));
-		assertEquals(Encounters.defaultSeconds(BOSS_AMOXLIATL), thresholds.get(BOSS_AMOXLIATL));
+		assertEquals(BOSS_AMOXLIATL.getDefaultMaximumSeconds(), thresholds.get(BOSS_AMOXLIATL));
 		profile = new HashMap<>();
 		thresholds.set(BOSS_ARAXXOR, 9, first);
 		assertTrue(profile.isEmpty());
-		assertEquals(Encounters.defaultSeconds(BOSS_ARAXXOR), thresholds.get(BOSS_ARAXXOR));
+		assertEquals(BOSS_ARAXXOR.getDefaultMaximumSeconds(), thresholds.get(BOSS_ARAXXOR));
 		thresholds.set(BOSS_ARAXXOR, 3, profile);
 		assertEquals(3, thresholds.get(BOSS_ARAXXOR));
 		profile = first;
@@ -136,17 +136,17 @@ public class WarningThresholdsTest
 	{
 		for (RegionDefinition region : RegionDefinition.values())
 		{
-			if (!Encounters.supported(region)) continue;
-			assertTrue(Encounters.all().contains(region));
-			assertNotEquals(net.runelite.api.gameval.ItemID.TOB_TELEPORT, Encounters.icon(region));
+			if (!region.isEncounter()) continue;
+			assertTrue(RegionIndex.ENCOUNTERS.contains(region));
+			assertNotEquals(net.runelite.api.gameval.ItemID.TOB_TELEPORT, region.getPanelIcon());
 			if (region.getRegionEntrance() != null)
 			{
-				assertSame(region, Encounters.forEntrance(region.getRegionEntrance()));
+				assertSame(region, RegionIndex.encounterOf(region.getRegionEntrance()));
 			}
 		}
-		assertFalse(Encounters.hasEntrance(BOSS_BARROWS));
-		assertFalse(Encounters.hasEntrance(BOSS_MYSTERIOUS_FIGURE));
-		assertNull(Encounters.forEntrance(EntranceDefinition.debug(123)));
+		assertFalse(BOSS_BARROWS.hasMaximumSetting());
+		assertFalse(BOSS_MYSTERIOUS_FIGURE.hasMaximumSetting());
+		assertNull(RegionIndex.encounterOf(EntranceDefinition.debug(123)));
 	}
 
 	@Test public void panelCommitsIntegersAndRefreshesWithoutWriting() throws Exception
@@ -155,7 +155,7 @@ public class WarningThresholdsTest
 		{
 			List<Integer> icons = new ArrayList<>();
 			WarningThresholdPanel panel = new WarningThresholdPanel(thresholds, (id, label) -> icons.add(id));
-			assertEquals(Encounters.all().size(), icons.size());
+			assertEquals(RegionIndex.ENCOUNTERS.size(), icons.size());
 			JSpinner spinner = findSpinner(panel);
 			int defaultSeconds = (Integer) spinner.getValue();
 			JFormattedTextField input = ((JSpinner.NumberEditor) spinner.getEditor()).getTextField();
@@ -245,7 +245,7 @@ public class WarningThresholdsTest
 				.filter(button -> "Reset".equals(button.getText())).findFirst().get();
 			reset.doClick();
 			assertEquals(firstDefault, first.getValue());
-			assertEquals(Encounters.defaultSeconds(BOSS_ABYSSAL_SIRE), thresholds.get(BOSS_ABYSSAL_SIRE));
+			assertEquals(BOSS_ABYSSAL_SIRE.getDefaultMaximumSeconds(), thresholds.get(BOSS_ABYSSAL_SIRE));
 			assertEquals("12", draft.getText());
 
 			profile = new HashMap<>();
@@ -312,7 +312,7 @@ public class WarningThresholdsTest
 			assertEquals(2, bossRow.getParent().getComponentCount());
 			assertSame(boss, findSpinner(panel));
 			assertEquals(originalSpinners.size(), components(panel, JSpinner.class).size());
-			assertEquals(Encounters.all().size(), loadedIcons.size());
+			assertEquals(RegionIndex.ENCOUNTERS.size(), loadedIcons.size());
 			assertEquals("12", draft.getText());
 			assertTrue(profile.isEmpty());
 
@@ -352,10 +352,10 @@ public class WarningThresholdsTest
 					assertTrue(components(row, JButton.class).isEmpty());
 				}
 			}
-			long editable = Encounters.all().stream()
-				.filter(Encounters::hasEntrance).count();
+			long editable = RegionIndex.ENCOUNTERS.stream()
+				.filter(RegionDefinition::hasMaximumSetting).count();
 			assertEquals(editable, components(panel, JSpinner.class).size());
-			assertEquals(Encounters.all().size() - editable, unavailable.size());
+			assertEquals(RegionIndex.ENCOUNTERS.size() - editable, unavailable.size());
 			panel.refresh(WarningThresholds.key(BOSS_BARROWS));
 			panel.refresh();
 			assertEquals(9, thresholds.get(BOSS_BARROWS));
@@ -620,7 +620,7 @@ public class WarningThresholdsTest
 		assertFalse(PluginTestSupport.location(plugin).isAtNotifyRegionId());
 		assertNotEquals(0, image.getRGB(15, 15));
 		assertNotNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
-		assertEquals(BOSS_SHELLBANE_GRYPHON, Encounters.forEntrance(
+		assertEquals(BOSS_SHELLBANE_GRYPHON, RegionIndex.encounterOf(
 			PluginTestSupport.entrance(plugin).getValidEntrances().get(0).getDefinition()));
 
 		CrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", true);

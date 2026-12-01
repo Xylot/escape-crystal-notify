@@ -9,7 +9,6 @@ import com.escapecrystalnotify.location.regions.EntranceTargetType;
 import com.escapecrystalnotify.entrance.VarbitConstraints;
 import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
-import com.escapecrystalnotify.location.regions.Encounters;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.util.RealMap;
@@ -257,7 +256,7 @@ public class EntranceMonitor
 		Set<RegionDefinition> nearby = EnumSet.noneOf(RegionDefinition.class);
 		for (LocatedEntrance entrance : this.validEntrances)
 		{
-			RegionDefinition encounter = Encounters.forEntrance(entrance.getDefinition());
+			RegionDefinition encounter = RegionIndex.encounterOf(entrance.getDefinition());
 			if (encounter != null) nearby.add(encounter);
 		}
 		updateNearbyBosses(nearby);

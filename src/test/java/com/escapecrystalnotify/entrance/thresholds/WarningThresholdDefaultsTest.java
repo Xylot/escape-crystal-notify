@@ -1,7 +1,7 @@
 package com.escapecrystalnotify.entrance.thresholds;
 
 import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdPanel;
-import com.escapecrystalnotify.location.regions.Encounters;
+import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import java.awt.Container;
 import java.lang.reflect.Field;
@@ -16,10 +16,10 @@ public class WarningThresholdDefaultsTest
 	/** Bosses with no entrance keep the defaults they had before the table held thresholds. */
 	@Test public void bossesWithoutAnEntranceKeepTheirOwnDefault()
 	{
-		assertEquals(5, Encounters.defaultSeconds(RegionDefinition.BOSS_BARROWS));
-		assertEquals(2, Encounters.defaultSeconds(RegionDefinition.BOSS_CRAZY_ARCHAEOLOGIST));
-		assertEquals(2, Encounters.defaultSeconds(RegionDefinition.BOSS_SKOTIZO));
-		assertEquals(Encounters.DEFAULT_SECONDS, Encounters.defaultSeconds(RegionDefinition.BOSS_GIANT_MOLE));
+		assertEquals(5, RegionDefinition.BOSS_BARROWS.getDefaultMaximumSeconds());
+		assertEquals(2, RegionDefinition.BOSS_CRAZY_ARCHAEOLOGIST.getDefaultMaximumSeconds());
+		assertEquals(2, RegionDefinition.BOSS_SKOTIZO.getDefaultMaximumSeconds());
+		assertEquals(RegionDefinition.DEFAULT_MAXIMUM_SECONDS, RegionDefinition.BOSS_GIANT_MOLE.getDefaultMaximumSeconds());
 	}
 
 	@Test public void everyBossAndRaidUsesItsDefaultUnlessOverridden()
@@ -29,8 +29,8 @@ public class WarningThresholdDefaultsTest
 			saved::get, (key, value) -> saved.put(key, value.toString()), () -> saved);
 		for (RegionDefinition region : RegionDefinition.values())
 		{
-			if (!Encounters.supported(region)) continue;
-			int expected = Encounters.defaultSeconds(region);
+			if (!region.isEncounter()) continue;
+			int expected = region.getDefaultMaximumSeconds();
 			assertTrue(region.name(), expected >= WarningThresholds.MIN_SECONDS);
 			saved.clear();
 			assertEquals(expected, thresholds.get(region));
@@ -42,10 +42,10 @@ public class WarningThresholdDefaultsTest
 			int override = expected == 9 ? 10 : 9;
 			thresholds.set(region, override, saved);
 			assertEquals(override, thresholds.get(region));
-			for (RegionDefinition other : Encounters.all())
+			for (RegionDefinition other : RegionIndex.ENCOUNTERS)
 			{
 				if (other == region) continue;
-				assertEquals(Encounters.defaultSeconds(other), thresholds.get(other));
+				assertEquals(other.getDefaultMaximumSeconds(), thresholds.get(other));
 			}
 		}
 	}
@@ -63,13 +63,13 @@ public class WarningThresholdDefaultsTest
 				Field field = WarningThresholdPanel.class.getDeclaredField("rows");
 				field.setAccessible(true);
 				Map<?, ?> rows = (Map<?, ?>) field.get(panel);
-				for (RegionDefinition region : Encounters.all())
+				for (RegionDefinition region : RegionIndex.ENCOUNTERS)
 				{
-					if (!Encounters.hasEntrance(region)) continue;
+					if (!region.hasMaximumSetting()) continue;
 					Container row = (Container) rows.get(WarningThresholds.key(region));
 					JSpinner spinner = find(row, JSpinner.class);
 					JButton reset = findReset(row);
-					int expected = Encounters.defaultSeconds(region);
+					int expected = region.getDefaultMaximumSeconds();
 					assertEquals(expected, spinner.getValue());
 					JFormattedTextField input = ((JSpinner.NumberEditor) spinner.getEditor()).getTextField();
 					assertTrue(input.getToolTipText().contains("default: " + expected + ")"));

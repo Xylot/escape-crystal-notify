@@ -86,19 +86,37 @@ final class Tables
 			"com.escapecrystalnotify.EscapeCrystalNotifyThresholdDefaults");
 		Class<?> thresholds = version.loadAny("com.escapecrystalnotify.entrance.thresholds.WarningThresholds",
 			"com.escapecrystalnotify.EscapeCrystalNotifyThresholds");
+		// Later versions keep the list in the region index and ask each table entry the rest.
+		Class<?> regionIndex = version.loadAny("com.escapecrystalnotify.location.regions.RegionIndex");
 		Map<String, String> values = new LinkedHashMap<>();
-		Object all = staticCall(encounters, "all");
+		Object all = encounters != null ? staticCall(encounters, "all") : staticField(regionIndex, "ENCOUNTERS");
 		int index = 0;
 		for (Object encounter : (List<?>) all)
 		{
 			String name = String.valueOf(Snapshots.call(encounter, "getRegionName"));
-			values.put("encounter." + name, "order " + index++
-				+ " | icon " + staticCall(encounters, "icon", encounter)
-				+ " | default " + firstNonNull(staticCall(defaults, "defaultSeconds", encounter), staticCall(defaults, "seconds", encounter))
-				+ " | entrance " + staticCall(encounters, "hasEntrance", encounter)
-				+ " | key " + staticCall(thresholds, "key", encounter));
+			Object icon = encounters != null ? staticCall(encounters, "icon", encounter) : Snapshots.call(encounter, "getPanelIcon");
+			Object seconds = firstNonNull(staticCall(defaults, "defaultSeconds", encounter), staticCall(defaults, "seconds", encounter));
+			if (seconds == null) seconds = Snapshots.call(encounter, "getDefaultMaximumSeconds");
+			Object entrance = encounters != null ? staticCall(encounters, "hasEntrance", encounter) : Snapshots.call(encounter, "hasMaximumSetting");
+			values.put("encounter." + name, "order " + index++ + " | icon " + icon + " | default " + seconds
+				+ " | entrance " + entrance + " | key " + staticCall(thresholds, "key", encounter));
 		}
 		return values;
+	}
+
+	private static Object staticField(Class<?> type, String name)
+	{
+		if (type == null) return null;
+		try
+		{
+			java.lang.reflect.Field field = type.getDeclaredField(name);
+			field.setAccessible(true);
+			return field.get(null);
+		}
+		catch (ReflectiveOperationException e)
+		{
+			return null;
+		}
 	}
 
 	private static Object firstNonNull(Object a, Object b)

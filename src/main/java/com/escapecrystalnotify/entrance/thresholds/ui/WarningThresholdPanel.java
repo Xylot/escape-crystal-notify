@@ -1,7 +1,7 @@
 package com.escapecrystalnotify.entrance.thresholds.ui;
 
 import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
-import com.escapecrystalnotify.location.regions.Encounters;
+import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionType;
 import java.awt.BorderLayout;
@@ -93,7 +93,7 @@ public final class WarningThresholdPanel extends PluginPanel
 		JPanel section = createRowContainer();
 		sections.put(type, section);
 		add(section);
-		for (RegionDefinition encounter : Encounters.all())
+		for (RegionDefinition encounter : RegionIndex.ENCOUNTERS)
 		{
 			if (encounter.getRegionType() != type) continue;
 			EncounterRow row = new EncounterRow(encounter, loadIcon);
@@ -227,7 +227,7 @@ public final class WarningThresholdPanel extends PluginPanel
 			searchName = encounter.getRegionName().toLowerCase(Locale.ROOT);
 			setBackground(ColorScheme.DARKER_GRAY_COLOR);
 			setBorder(new EmptyBorder(8, 6, 8, 8));
-			spinner = Encounters.hasEntrance(encounter) ? createSpinner() : null;
+			spinner = encounter.hasMaximumSetting() ? createSpinner() : null;
 			input = spinner == null ? null : ((JSpinner.NumberEditor) spinner.getEditor()).getTextField();
 			if (input != null) configureInput();
 			add(createIcon(loadIcon), BorderLayout.WEST);
@@ -238,7 +238,7 @@ public final class WarningThresholdPanel extends PluginPanel
 		{
 			JLabel icon = new JLabel();
 			icon.setPreferredSize(new Dimension(36, 32));
-			loadIcon.accept(Encounters.icon(encounter), icon);
+			loadIcon.accept(encounter.getPanelIcon(), icon);
 			return icon;
 		}
 
@@ -267,7 +267,7 @@ public final class WarningThresholdPanel extends PluginPanel
 
 		private JSpinner createSpinner()
 		{
-			JSpinner spinner = new JSpinner(new SpinnerNumberModel(Encounters.defaultSeconds(encounter),
+			JSpinner spinner = new JSpinner(new SpinnerNumberModel(encounter.getDefaultMaximumSeconds(),
 				WarningThresholds.MIN_SECONDS, Integer.MAX_VALUE, 1));
 			spinner.setEditor(new JSpinner.NumberEditor(spinner, "0"));
 			spinner.setPreferredSize(new Dimension(68, 24));
@@ -293,7 +293,7 @@ public final class WarningThresholdPanel extends PluginPanel
 			((DefaultFormatter) input.getFormatter()).setOverwriteMode(false);
 			input.setFocusLostBehavior(JFormattedTextField.PERSIST);
 			input.setToolTipText("Maximum inactivity setting in seconds (minimum: " + WarningThresholds.MIN_SECONDS
-				+ ", default: " + Encounters.defaultSeconds(encounter) + ")");
+				+ ", default: " + encounter.getDefaultMaximumSeconds() + ")");
 			input.addActionListener(e -> commit());
 			input.addFocusListener(new FocusAdapter()
 			{
@@ -312,7 +312,7 @@ public final class WarningThresholdPanel extends PluginPanel
 			reset.setBorderPainted(false);
 			reset.setContentAreaFilled(false);
 			reset.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
-			reset.setToolTipText("Reset to " + Encounters.defaultSeconds(encounter) + " seconds");
+			reset.setToolTipText("Reset to " + encounter.getDefaultMaximumSeconds() + " seconds");
 			reset.addActionListener(e -> resetToDefault());
 			editor.add(reset, BorderLayout.EAST);
 			return editor;
@@ -329,7 +329,7 @@ public final class WarningThresholdPanel extends PluginPanel
 		private void resetToDefault()
 		{
 			if (!ensureCurrentProfile()) return;
-			spinner.setValue(Encounters.defaultSeconds(encounter));
+			spinner.setValue(encounter.getDefaultMaximumSeconds());
 			input.setValue(spinner.getValue());
 		}
 
