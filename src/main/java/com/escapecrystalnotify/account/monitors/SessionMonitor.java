@@ -20,12 +20,23 @@ public class SessionMonitor
 	@com.google.inject.Inject(optional = true)
 	private Clock clock = Clock.systemUTC();
 	/**
-	 * When this login started, or null when that is not known: before the first login, or for the rest of a
-	 * login the plugin started part way through.
+	 * When this login started, as far as the plugin can tell, or null before the plugin starts. RuneLite gives no
+	 * way to read the real login time, so a plugin started part way through a login counts from its own start,
+	 * until the next login or hop.
 	 */
 	@Getter
 	private Instant loginTime;
 	private boolean ready;
+
+	/**
+	 * Called when the plugin starts. With no login seen yet, the session is counted from now: a login already
+	 * under way began earlier, so the six-hour warning comes late by that much for the rest of it. A login time
+	 * already known, such as when the plugin is switched off and on again, is kept.
+	 */
+	public void startUp()
+	{
+		if (loginTime == null) loginTime = clock.instant();
+	}
 
 	/** Returns true when this state change starts a new login session. */
 	public boolean onGameStateChanged(GameState state)
@@ -46,13 +57,13 @@ public class SessionMonitor
 		}
 	}
 
-	/** How long this login has lasted, or null when its start is not known. */
+	/** How long this login has lasted, or null before the plugin starts. */
 	public Duration getTimeSinceLogin()
 	{
 		return loginTime == null ? null : Duration.between(loginTime, clock.instant());
 	}
 
-	/** {@link #getTimeSinceLogin()} in whole game ticks, for the debug report, or -1 when it is not known. */
+	/** {@link #getTimeSinceLogin()} in whole game ticks, for the debug report, or -1 before the plugin starts. */
 	public int getTicksSinceLogin()
 	{
 		Duration time = getTimeSinceLogin();

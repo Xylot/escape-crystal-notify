@@ -127,11 +127,14 @@ public class KnownBugTest
 			sixHourShown(play(EdgeCases.sixHourWarningAfterALostConnection()), "tick", 2));
 	}
 
+	/** Started part way through a login, the plugin counts from its own start; RuneLite gives no login time. */
 	@Test
-	public void theSixHourWarningShowsWhenTheLoginTimeIsUnknown() throws Exception
+	public void theSixHourWarningCountsFromPluginStartWhenStartedMidSession() throws Exception
 	{
-		assertTrue("No six-hour warning when the login time is unknown",
-			sixHourShown(play(EdgeCases.sixHourWarningWhenStartedMidSession()), "tick 2/2"));
+		Trace trace = play(EdgeCases.sixHourWarningWhenStartedMidSession());
+		assertFalse("Shown straight after the plugin started", sixHourShown(trace, "tick 2/2"));
+		assertTrue("No six-hour warning once the warning time passed after the plugin started",
+			sixHourShown(trace, "idle past the warning time"));
 	}
 
 	// ---- Reading traces ----

@@ -96,14 +96,14 @@ public class SafeguardMonitor
 	}
 
 	/**
-	 * True once this login has lasted the boss's warning time. When the login's start is not known, because the
-	 * plugin started part way through it, the warning applies: warning early is safer than warning too late.
+	 * True once this login has lasted the boss's warning time, counted from the plugin's start when it started
+	 * part way through the login.
 	 */
 	public boolean isCloseToSixHourLogout(SafeguardBoss boss)
 	{
 		Duration loggedIn = developerMode && config.ticksSinceLoginOverride() >= 0
 			? Ticks.toDuration(config.ticksSinceLoginOverride()) : session.getTimeSinceLogin();
-		return loggedIn == null || loggedIn.compareTo(Ticks.toDuration(boss.sixHourWarningTicks(config))) >= 0;
+		return loggedIn != null && loggedIn.compareTo(Ticks.toDuration(boss.sixHourWarningTicks(config))) >= 0;
 	}
 
 	public boolean isSafeguardEnabled(SafeguardBoss boss)

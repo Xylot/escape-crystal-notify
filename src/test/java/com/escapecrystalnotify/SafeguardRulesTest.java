@@ -121,14 +121,22 @@ public class SafeguardRulesTest
 		assertFalse("Not yet", monitor().isSixHourWarningShown(SafeguardBoss.LEVIATHAN));
 	}
 
-	/** Started part way through a login, its length is not known, so the warning applies rather than coming late. */
+	/**
+	 * RuneLite gives no way to read the login time, so a plugin started part way through a login counts from its
+	 * own start. Before it starts there is no session to count.
+	 */
 	@Test
-	public void anUnknownLoginTimeWarns() throws Exception
+	public void startedPartWayThroughALoginItCountsFromItsOwnStart() throws Exception
 	{
 		PluginTestSupport.set(plugin, "loginTime", null);
-		assertTrue(monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
-		settings.sixHour = SafeguardAccountType.ALWAYS;
-		assertTrue(monitor().isSixHourWarningShown(SafeguardBoss.LEVIATHAN));
+		assertFalse("Before the plugin starts", monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
+
+		TestClock clock = new TestClock();
+		PluginTestSupport.set(plugin, "clock", clock);
+		PluginTestSupport.component(plugin, com.escapecrystalnotify.account.monitors.SessionMonitor.class).startUp();
+		assertFalse("Just started", monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
+		clock.advance(java.time.Duration.ofMillis(100 * 600));
+		assertTrue("The warning time after the plugin started", monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
 	}
 
 	/** The warning follows wall time, so it comes on time even when no ticks arrive, as while disconnected. */

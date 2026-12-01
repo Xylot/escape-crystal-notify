@@ -141,6 +141,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Override
 	protected void startUp() throws Exception
 	{
+		session.startUp();
 		sidePanel.startUp();
 		refreshRegionSettings();
 		notifications.refreshNotificationSettings();

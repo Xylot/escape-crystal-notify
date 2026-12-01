@@ -185,10 +185,18 @@ public class AccountAndLocationRulesTest
 		TestClock clock = new TestClock();
 		PluginTestSupport.set(plugin, "clock", clock);
 		SessionMonitor session = PluginTestSupport.component(plugin, SessionMonitor.class);
-		assertFalse("A load while logged in", session.onGameStateChanged(GameState.LOGGED_IN));
-		assertNull("Started part way through a login", session.getLoginTime());
+		assertNull("Before the plugin starts", session.getLoginTime());
 		assertNull(session.getTimeSinceLogin());
 		assertEquals(-1, session.getTicksSinceLogin());
+
+		// Started part way through a login: counted from the plugin's start, until the next login.
+		session.startUp();
+		assertEquals(clock.instant(), session.getLoginTime());
+		assertFalse("A load while logged in", session.onGameStateChanged(GameState.LOGGED_IN));
+		clock.advance(java.time.Duration.ofSeconds(30));
+		session.startUp();
+		assertEquals("Switched off and on again: the time already known is kept",
+			java.time.Duration.ofSeconds(30), session.getTimeSinceLogin());
 
 		assertFalse(session.onGameStateChanged(GameState.LOGGING_IN));
 		assertFalse(session.onGameStateChanged(GameState.LOADING));

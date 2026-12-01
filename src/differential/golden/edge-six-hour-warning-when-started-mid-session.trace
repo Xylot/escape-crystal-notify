@@ -94,3 +94,16 @@ crystal.expectedTicksUntilTeleport=97
 infobox.text=58s
 pixels.ActiveCrystalOverlay=480x360/2765/f26b4486
 pixels.InventoryOverlay=480x360/771/d7f7117f
+@ idle past the warning time
+session.ticksSinceLogin=103
+crystal.clientInactivityTicks=3090
+crystal.expectedServerInactivityTicks=103
+crystal.expectedTicksUntilTeleport=0
+notify.timeRemaining=true
+notify.inTimeRemainingThreshold=true
+infobox.text=Tele
+infobox.colour=#FFFF0000
+pixels.ActiveCrystalOverlay=480x360/2765/46911cb7
+pixels.InventoryOverlay=480x360/771/cc6d7aa7
+render.SafeguardPanel.text=LineComponent(                     LEVIATHAN BUG FIXED                     , #FFFFFF00, #FFFFFFFF) / LineComponent(The Leviathan logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting., #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(WARNING: You are approaching the 6-hour forced logout timer! You should re-log to avoid a potential forced death, #FFEF5050, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Right-click this panel and select 'Confirm fix' to hide this notice. Enable 'Display Fix Info' in the safeguard settings to show it again., #FFFFFF00, #FFFFFFFF)
+pixels.SafeguardPanel=480x360/34043/3df380b5

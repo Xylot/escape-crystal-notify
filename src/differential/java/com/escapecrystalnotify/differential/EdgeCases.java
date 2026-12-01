@@ -163,7 +163,10 @@ final class EdgeCases
 			.tick();
 	}
 
-	/** The plugin starts while the player has been logged in for an unknown time. */
+	/**
+	 * The plugin starts while the player has been logged in for a time it cannot know, then the warning time
+	 * passes.
+	 */
 	static Scenario sixHourWarningWhenStartedMidSession()
 	{
 		int[] lobby = LEVIATHAN_LOBBY;
@@ -171,7 +174,11 @@ final class EdgeCases
 			.startedWhileLoggedIn()
 			.startAt(lobby[0], lobby[1], 0)
 			.setting("leviathanSixHourWarningTicks", WARNING_TICKS)
-			.ticks(2);
+			.ticks(2)
+			.step("idle past the warning time", d ->
+			{
+				for (int i = 0; i < WARNING_TICKS; i++) d.tick();
+			});
 	}
 
 	/** A normal login: the warning stays hidden until the warning time has passed. */
