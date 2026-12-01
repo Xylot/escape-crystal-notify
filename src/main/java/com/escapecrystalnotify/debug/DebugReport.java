@@ -203,11 +203,12 @@ public class DebugReport
 			boolean moved = entrance.hasMoved();
 			boolean past = entrance.isPlayerPastEntrance(playerPoint);
 			boolean planeMatch = entrance.matchesPlayerPlane(location.getCurrentPlaneId());
+			boolean forAccount = targets.countsForAccount(entrance.getDefinition());
 			Map<Integer, Integer> varbits = entranceMonitor.getVarbitConstraintValues(entrance.getDefinition().getConstraintVarbitIds());
 			RegionDefinition owner = RegionDefinition.owning(entrance.getDefinition());
 
 			String details = possible
-				? " (Valid: " + valid + ", Moved: " + moved + ", Past: " + past + ", Plane Match: " + planeMatch
+				? " (For Account: " + forAccount + ", Valid: " + valid + ", Moved: " + moved + ", Past: " + past + ", Plane Match: " + planeMatch
 					+ ", Varbits: " + varbits + ")"
 				: " (Can Highlight: " + entrance.canHighlight() + ", Can Deprioritize: " + entrance.canDeprioritize()
 					+ ", Prioritized: " + entrance.isPrioritized() + ")";
@@ -218,6 +219,7 @@ public class DebugReport
 			if (entrance.hasChangedTargetId()) lines.group(group).panel().row("Initial ID:", entrance.getInitialTargetId(), WARNING);
 			if (possible)
 			{
+				lines.group(group).panel().flag("For Account:", forAccount);
 				lines.group(group).panel().flag("Valid Chunk:", valid);
 				lines.group(group).panel().row("Moved:", moved);
 				lines.group(group).panel().row("Player Past:", past);

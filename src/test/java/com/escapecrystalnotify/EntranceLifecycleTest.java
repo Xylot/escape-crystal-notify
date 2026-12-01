@@ -112,6 +112,36 @@ public class EntranceLifecycleTest
 		assertEquals(1, count(possible()));
 	}
 
+	/**
+	 * A fresh client loads the login scene before the account type is known. A group-hardcore-only entrance
+	 * spawned then is still recorded, and counts once the account type turns out to be group hardcore.
+	 */
+	@Test
+	public void anEntranceSpawnedBeforeTheAccountTypeIsKnownStillCounts()
+	{
+		RegionTargets targets = PluginTestSupport.component(plugin, RegionTargets.class);
+		targets.refreshEntranceIds(HardcoreType.NON_HARDCORE);
+		WorldPoint point = inChunk(RegionDefinition.BOSS_TZHAAR_FIGHT_CAVES.getRegionEntrance().getChunkIds().get(0));
+		GameObject caves = target(GameObject.class, ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE, point);
+		GameObjectSpawned spawned = new GameObjectSpawned();
+		spawned.setGameObject(caves);
+		plugin.onGameObjectSpawned(spawned);
+		assertEquals(1, count(possible()));
+		LocatedEntrance entrance = possible().values().iterator().next().get(0);
+		assertFalse(targets.countsForAccount(entrance.getDefinition()));
+
+		targets.refreshEntranceIds(HardcoreType.GROUP_HARDCORE);
+		assertTrue(targets.countsForAccount(entrance.getDefinition()));
+		targets.refreshEntranceIds(HardcoreType.STANDARD_HARDCORE);
+		assertFalse(targets.countsForAccount(entrance.getDefinition()));
+
+		// Recorded for every account type, so it is also removed for every account type.
+		GameObjectDespawned despawned = new GameObjectDespawned();
+		despawned.setGameObject(caves);
+		plugin.onGameObjectDespawned(despawned);
+		assertTrue(String.valueOf(possible()), possible().isEmpty());
+	}
+
 	/** The reload recheck hands back NPCs that already sent a spawn event; each is still recorded once. */
 	@Test
 	public void anNpcSeenAgainAfterALoadIsRecordedOnce()

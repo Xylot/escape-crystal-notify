@@ -2,6 +2,7 @@ package com.escapecrystalnotify.location;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
+import com.escapecrystalnotify.entrance.EntranceDefinition;
 import com.escapecrystalnotify.entrance.EntranceTargetType;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionDeathType;
@@ -48,8 +49,16 @@ public class RegionTargets
 	private Map<Integer, List<Integer>> chunkRequirements = Map.of();
 	private Set<Integer> debugGameObjectEntranceIds = Set.of();
 	private Set<Integer> debugNpcEntranceIds = Set.of();
+	/**
+	 * The NPC and object IDs recorded as entrances: every at-risk entrance in the table, whatever the account
+	 * type, so an entrance that spawns before the account type is known (as when a fresh client logs in) is
+	 * still recorded. {@link #countsForAccount} decides whether one is warned about.
+	 */
 	private Set<Integer> npcEntranceIds = Set.of();
 	private Set<Integer> gameObjectEntranceIds = Set.of();
+	/** The death types whose entrances count for the current account type. */
+	@Getter(lombok.AccessLevel.NONE)
+	private List<RegionDeathType> entranceDeathTypes = getTargetDeathTypes(HardcoreType.NON_HARDCORE);
 
 	/** Rebuilds the region sets from the region settings. */
 	public void refreshRegions(HardcoreType accountType)
@@ -86,14 +95,29 @@ public class RegionTargets
 		this.targetRegionIds = Collections.unmodifiableSet(regionIds);
 	}
 
-	/** Rebuilds which NPC and object IDs count as entrances. These only depend on the account type. */
+	/**
+	 * Sets which entrances count for this account type. The recorded IDs are the same for every account
+	 * type; only {@link #countsForAccount} changes.
+	 */
 	public void refreshEntranceIds(HardcoreType accountType)
 	{
-		List<RegionDeathType> deathTypes = getTargetDeathTypes(accountType);
+		List<RegionDeathType> allAtRisk = List.of(RegionDeathType.UNSAFE, RegionDeathType.UNSAFE_HCGIM);
 		this.npcEntranceIds = Set.copyOf(RegionDefinition.getEntranceIdsFromTypes(
-			List.of(EntranceTargetType.NPC, EntranceTargetType.ANY), deathTypes));
+			List.of(EntranceTargetType.NPC, EntranceTargetType.ANY), allAtRisk));
 		this.gameObjectEntranceIds = Set.copyOf(RegionDefinition.getEntranceIdsFromTypes(
-			List.of(EntranceTargetType.GAME_OBJECT, EntranceTargetType.ANY), deathTypes));
+			List.of(EntranceTargetType.GAME_OBJECT, EntranceTargetType.ANY), allAtRisk));
+		this.entranceDeathTypes = getTargetDeathTypes(accountType);
+	}
+
+	/**
+	 * True when the encounter this entrance belongs to is dangerous for the current account type, such as
+	 * the Fight Caves only for group hardcore and Hardcore Main. Entrances with no owner, such as debug
+	 * entrances, always count.
+	 */
+	public boolean countsForAccount(EntranceDefinition entrance)
+	{
+		RegionDefinition owner = RegionDefinition.owning(entrance);
+		return owner == null || entranceDeathTypes.contains(owner.getRegionDeathType());
 	}
 
 	/**

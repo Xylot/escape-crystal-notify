@@ -88,6 +88,11 @@ mysterious figure @ *figure* | entrances.* | The altar is cleared when the fight
 mysterious figure @ tick | entrances.* | The altar is cleared when the fight starts; master never cleared it (9a9a567)
 mysterious figure @ tick | panel.Escape Crystal Notify | The side panel stops listing the Mysterious Figure once its altar is cleared (9a9a567)
 
+* | targets.objectEntrances | Group-hardcore-only entrances are recorded for every account type, so one spawned before the account type is known still counts; only the right account types warn about it
+* | targets.npcEntrances | Group-hardcore-only entrances are recorded for every account type, so one spawned before the account type is known still counts; only the right account types warn about it
+* | entrances.possible | Group-hardcore-only entrances are recorded for every account type, so one spawned before the account type is known still counts; only the right account types warn about it | *owner=Chambers of Xeric*
+* | entrances.possible | Group-hardcore-only entrances are recorded for every account type, so one spawned before the account type is known still counts; only the right account types warn about it | *owner=The Inferno*
+* | entrances.possible | Group-hardcore-only entrances are recorded for every account type, so one spawned before the account type is known still counts; only the right account types warn about it | *owner=Tzhaar Fight Caves*
 * | targets.objectEntrances | Sarachnis also matches its private-instance entrance, 47178 | *47178*
 sweep entrances * @ Sarachnis * 47178 * | entrances.nearbyBosses | Sarachnis also matches its private-instance entrance, 47178 | [Sarachnis]
 sweep entrances * @ Sarachnis * 47178 * | entrances.* | Sarachnis also matches its private-instance entrance, 47178 | *47178*

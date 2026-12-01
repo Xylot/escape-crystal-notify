@@ -277,10 +277,11 @@ public class EntranceMonitor
 		updateNearbyBosses(nearby);
 	}
 
-	/** True when the entrance counts where the player is now: right debug mode, chunk, side, floor and varbits. */
+	/** True when the entrance counts for this account and where the player is now: right debug mode, chunk, side, floor and varbits. */
 	private boolean isValid(LocatedEntrance entrance, WorldPoint playerPoint)
 	{
 		return !(entrance.getDefinition().isDebug() && !debugMode.isEnabled())
+			&& targets.countsForAccount(entrance.getDefinition())
 			&& entrance.isEntranceInValidChunk()
 			&& !entrance.hasMoved()
 			&& !entrance.isPlayerPastEntrance(playerPoint)
