@@ -9,7 +9,7 @@ All under `com.escapecrystalnotify`.
 | Package | What it holds |
 |---|---|
 | (root) | `EscapeCrystalNotifyPlugin`, `EscapeCrystalNotifyConfig`, and `ImageCache`, every image the overlays and info box draw, unscaled or scaled |
-| `account` | `HardcoreType`, plus monitors for the account type, Western elite diary and Zulrah death (`AccountMonitor`) and login duration (`SessionMonitor`) |
+| `account` | `HardcoreType`, plus monitors for the account type, Western elite diary and Zulrah death (`AccountMonitor`) and how long the player has been logged in (`SessionMonitor`, on a clock, counted from the plugin's start when it started part way through a login) |
 | `crystal.monitors` | The Escape Crystal's state: inventory, inactivity and the published `CrystalState` |
 | `crystal.overlays` | What the crystal overlays share: their status text (`CrystalStatusText`) and where they may show (`CrystalVisibility`) |
 | `crystal.overlays.inventory` | The crystal's highlight and text in the inventory and equipment |
@@ -18,12 +18,12 @@ All under `com.escapecrystalnotify`.
 | `crystal.overlays.player` | The player outline and the crystal circle drawn on the ground |
 | `crystal.overlays.model` | The 3D crystal drawn above the player |
 | `crystal.teleport` | The NPC shown when the crystal teleports the player, and the trigger that decides when to show it |
-| `location` | `RegionTargets`: the regions and entrance IDs selected in the settings for this account type |
-| `location.regions` | The region table (`RegionDefinition`, written with `RegionBuilder` and `EntranceDefinition`'s `object`, `npc` and `objectOrNpc` factories), its region type, death rules and chunk and plane rules, and the entrance rules' own types (`EntranceDirection`, `EntrancePlane`, `EntranceTargetType`, `EntranceWarningMode`), plus `Encounters`: the bosses and raids the side panel lists, with each one's icon, default maximum crystal setting and the regions it covers |
+| `location` | `RegionTargets`: the regions selected in the settings for this account type, rebuilt with `refresh` |
+| `location.regions` | The region table (`RegionDefinition`, written with `RegionBuilder` and `EntranceDefinition`'s `object`, `npc` and `objectOrNpc` factories), its region type, death rules and chunk and plane rules, and the entrance rules' own types (`EntranceDirection`, `EntrancePlane`, `EntranceTargetType`, `EntranceWarningMode`). `RegionIndex` builds every lookup from the table: which entrance an object is and who owns it, the entrance ID and rule sets, the floor, teleport and other region sets, and the regions the settings select for an account type. `Encounters` lists the bosses and raids the side panel shows, with each one's icon, default maximum crystal setting and the regions it covers |
 | `location.monitors` | `LocationMonitor`: where the player is and which region rules apply |
 | `location.overlays` | The "teleport does not work here" panel |
 | `entrance` | The spawned objects and NPCs the table's entrance definitions match (`EntranceTarget`), and located entrances |
-| `entrance.monitors` | `EntranceMonitor`: tracks entrance objects and NPCs as they spawn, and picks the valid ones each tick |
+| `entrance.monitors` | `EntranceMonitor`: records entrance objects and NPCs as they spawn and removes each as it despawns, rechecks NPCs still in view after a load, and picks the valid ones each tick |
 | `entrance.overlays` | Entrance highlights |
 | `entrance.thresholds` | Warning thresholds: the maximum crystal setting per encounter, and the check that warns when the crystal is set higher |
 | `entrance.thresholds.ui` | The warning threshold side panel, its toolbar button (`SidePanelController`) and the "Set crystal maximum" chatbox prompt |
@@ -40,18 +40,19 @@ Dependencies point one way. `account` and `util` sit at the bottom. `location` r
 
 The plugin's `onGameTick` updates monitors in this order. Later steps read state that earlier steps set in the same tick:
 
-1. `SessionMonitor`: count the tick.
-2. `AccountMonitor`: account type. If it changed, `RegionTargets` is rebuilt.
-3. `LocationMonitor`: position and region rules.
-4. `EntranceMonitor`: re-checks entrance NPCs after a region load, then picks the valid entrances.
-5. `CrystalMonitor`: publishes the new `CrystalState`.
-6. The 3D crystal's state.
-7. `NotificationMonitor`: decides what to notify.
-8. The info box.
-9. The debug panel takes its snapshot, so notifications about to be sent still show as pending.
-10. Notifications are sent.
+1. `AccountMonitor`: account type. If it changed, `RegionTargets` is rebuilt.
+2. `LocationMonitor`: position and region rules. With no local player, the rest of the tick is skipped.
+3. `EntranceMonitor`: re-checks entrance NPCs after a region load, then picks the valid entrances.
+4. `CrystalMonitor`: publishes the new `CrystalState`.
+5. The 3D crystal's state.
+6. `NotificationMonitor`: drops a time-remaining warning not yet sent if there was input, then decides what to notify.
+7. The info box.
+8. The debug panel takes its snapshot, so notifications about to be sent still show as pending.
+9. Notifications are sent.
 
-Spawn, despawn, item container, menu, settings, profile and game state events go through the plugin too, so their order is visible in one place. No monitor subscribes to RuneLite's event bus itself. For example, a spawned NPC goes to `EntranceMonitor` first and then to `SafeguardMonitor`, and every settings change reaches `CrystalMonitor` before the plugin ignores other plugins' groups, because the crystal watches Menu Entry Swapper's left-click setting.
+`SessionMonitor` needs no step: it notes when a login finishes and measures from then on a clock.
+
+Spawn, despawn, item container, menu, settings, profile and game state events go through the plugin too, so their order is visible in one place. Any change to the plugin's own settings, and any profile switch, rebuilds everything worked out from them; only a maximum crystal setting refreshes just the side panel. No monitor subscribes to RuneLite's event bus itself. For example, a spawned NPC goes to `EntranceMonitor` first and then to `SafeguardMonitor`, and every settings change reaches `CrystalMonitor` before the plugin ignores other plugins' groups, because the crystal watches Menu Entry Swapper's left-click setting.
 
 Every monitor and every class that more than one part injects is a `@Singleton`. `WiringTest` builds the plugin through Guice and fails if any part gets its own copy.
 
