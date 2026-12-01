@@ -92,7 +92,7 @@ crystal.expectedTicksUntilTeleport=98
 render.ActiveCrystalOverlay=42x120
 pixels.ActiveCrystalOverlay=480x360/2765/99161bee
 render.SafeguardPanel=8x8
-render.SafeguardPanel.text=LineComponent() / LineComponent() / LineComponent() / LineComponent()
+render.SafeguardPanel.text=LineComponent(                     LEVIATHAN BUG FIXED                     , #FFFFFF00, #FFFFFFFF) / LineComponent(The Leviathan logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting., #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Right-click this panel and select 'Confirm fix' to hide this notice. Enable 'Display Fix Info' in the safeguard settings to show it again., #FFFFFF00, #FFFFFFFF)
 render.SafeguardPanel.menu=Confirm fix|Leviathan logout bug|RUNELITE_OVERLAY
 pixels.SafeguardPanel=480x360/4682/82436e81
 @ spawn boat GAME_OBJECT 49212 at 2068,6436,0
@@ -180,7 +180,7 @@ infobox.text=55s
 pixels.ActiveCrystalOverlay=480x360/2765/5b0fb87b
 pixels.InventoryOverlay=480x360/771/9f31414
 render.SafeguardPanel=235x136
-render.SafeguardPanel.text=LineComponent() / LineComponent() / LineComponent() / LineComponent()
+render.SafeguardPanel.text=LineComponent(                     LEVIATHAN BUG FIXED                     , #FFFFFF00, #FFFFFFFF) / LineComponent(The Leviathan logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting., #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Right-click this panel and select 'Confirm fix' to hide this notice. Enable 'Display Fix Info' in the safeguard settings to show it again., #FFFFFF00, #FFFFFFFF)
 render.SafeguardPanel.menu=Confirm fix|Leviathan logout bug|RUNELITE_OVERLAY
 pixels.SafeguardPanel=480x360/31960/c2bc2d0f
 @ mouse over the safeguard panel and right-click

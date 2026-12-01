@@ -564,20 +564,48 @@ final class Snapshots
 		}
 	}
 
+	/**
+	 * A panel component's property, through its getter or, when it has none, its field. RuneLite's
+	 * {@code LineComponent} has setters but no getters, so reading getters alone saw no text at all.
+	 */
+	static Object property(Object owner, String name)
+	{
+		Object value = call(owner, "get" + Character.toUpperCase(name.charAt(0)) + name.substring(1));
+		if (value != null) return value;
+		for (Class<?> c = owner.getClass(); c != null && c != Object.class; c = c.getSuperclass())
+		{
+			try
+			{
+				java.lang.reflect.Field field = c.getDeclaredField(name);
+				field.setAccessible(true);
+				return field.get(owner);
+			}
+			catch (NoSuchFieldException ignored)
+			{
+				// Try the superclass.
+			}
+			catch (IllegalAccessException e)
+			{
+				return null;
+			}
+		}
+		return null;
+	}
+
 	private static String panelText(OverlayPanel panel)
 	{
 		List<String> lines = new ArrayList<>();
 		for (Object child : panel.getPanelComponent().getChildren())
 		{
 			List<String> parts = new ArrayList<>();
-			for (String getter : List.of("getText", "getLeft", "getRight"))
+			for (String name : List.of("text", "left", "right"))
 			{
-				Object text = call(child, getter);
+				Object text = property(child, name);
 				if (text != null && !String.valueOf(text).isEmpty()) parts.add(String.valueOf(text));
 			}
-			for (String getter : List.of("getColor", "getLeftColor", "getRightColor"))
+			for (String name : List.of("color", "leftColor", "rightColor"))
 			{
-				Object colour = call(child, getter);
+				Object colour = property(child, name);
 				if (colour instanceof Color) parts.add(describe(colour));
 			}
 			lines.add(child.getClass().getSimpleName() + "(" + String.join(", ", parts) + ")");

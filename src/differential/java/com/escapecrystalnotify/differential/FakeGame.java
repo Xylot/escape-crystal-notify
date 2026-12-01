@@ -105,6 +105,7 @@ public final class FakeGame
 	/** What each object the plugin placed in the scene was last set to, by object. */
 	private final Map<String, Map<String, Object>> sceneObjects = new java.util.TreeMap<>();
 
+	private final FakeClock clock = new FakeClock();
 	private final Client client;
 	private final WorldView topView;
 	private final WorldView otherView;
@@ -234,10 +235,27 @@ public final class FakeGame
 		this.mouse = new net.runelite.api.Point(x, y);
 	}
 
+	FakeClock clock()
+	{
+		return clock;
+	}
+
 	public void advanceTick()
 	{
 		tickCount++;
 		gameCycle += 30;
+		clock.advance(java.time.Duration.ofMillis(600));
+	}
+
+	/**
+	 * Server ticks that pass while the client hears nothing, as while the connection is lost: wall time and client
+	 * cycles move on, idle time grows, but the client counts no ticks.
+	 */
+	public void advanceWithoutTicks(int ticks)
+	{
+		gameCycle += 30 * ticks;
+		addIdleTicks(30 * ticks);
+		clock.advance(java.time.Duration.ofMillis(600L * ticks));
 	}
 
 	/** One client frame: the game cycle and both idle counters move on together, as in the client. */
@@ -246,6 +264,7 @@ public final class FakeGame
 		gameCycle++;
 		keyboardIdleTicks++;
 		mouseIdleTicks++;
+		clock.advance(java.time.Duration.ofMillis(20));
 	}
 
 	public Entity spawn(Kind kind, int id, WorldPoint real, int view)
@@ -316,6 +335,21 @@ public final class FakeGame
 		entryProperties.put(entry, properties);
 		entry.setOption(option).setTarget(target).setType(type).setIdentifier(identifier);
 		return entry;
+	}
+
+	/** Links a menu entry to an interface component, as the client does for entries on its interfaces. */
+	void linkWidget(MenuEntry entry, int componentId)
+	{
+		entryProperties.get(entry).put("widget", Stubs.proxy(net.runelite.api.widgets.Widget.class, "widget" + componentId,
+			(proxy, method, args) ->
+			{
+				switch (method.getName())
+				{
+					case "getId": return componentId;
+					case "getIndex": return -1;
+					default: return Stubs.UNHANDLED;
+				}
+			}));
 	}
 
 	private MenuEntry createMenuEntry(int idx)

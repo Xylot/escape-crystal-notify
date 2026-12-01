@@ -230,6 +230,39 @@ public final class Catalog
 		return catalog;
 	}
 
+	/**
+	 * One line per fact, such as "region 12345" or "entrance GAME_OBJECT [1, 2] chunk 678", so two catalogs can
+	 * be compared line by line and a difference names exactly what was added or lost.
+	 */
+	Set<String> facts()
+	{
+		Set<String> facts = new TreeSet<>();
+		for (int region : regions) facts.add("region " + region);
+		for (int chunk : chunks) facts.add("chunk " + chunk);
+		planes.forEach((region, floors) -> floors.forEach(floor -> facts.add("plane " + region + " floor " + floor)));
+		for (Entrance entrance : entrances.values())
+		{
+			String name = "entrance " + entrance.key();
+			facts.add(name + " owner " + entrance.owner);
+			facts.add(name + " plane " + entrance.plane);
+			for (int chunk : entrance.chunks) facts.add(name + " chunk " + chunk);
+			for (int region : entrance.regions) facts.add(name + " region " + region);
+		}
+		return facts;
+	}
+
+	/**
+	 * The facts this catalog has that the other lacks, leaving out which encounter owns an entrance: a renamed
+	 * owner changes no sample.
+	 */
+	Set<String> missingFrom(Catalog other)
+	{
+		Set<String> missing = new TreeSet<>(facts());
+		missing.removeAll(other.facts());
+		missing.removeIf(fact -> fact.contains(" owner "));
+		return missing;
+	}
+
 	private static String join(Collection<Integer> values)
 	{
 		return values.stream().map(String::valueOf).collect(Collectors.joining(","));

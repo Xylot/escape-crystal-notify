@@ -1,0 +1,295 @@
+package com.escapecrystalnotify;
+
+import com.escapecrystalnotify.crystal.monitors.CrystalState;
+import com.escapecrystalnotify.notification.NotificationMonitor;
+import java.lang.reflect.Proxy;
+import java.util.function.UnaryOperator;
+import net.runelite.api.Client;
+import net.runelite.api.Player;
+import net.runelite.client.Notifier;
+import org.junit.Test;
+import org.mockito.InOrder;
+import static org.junit.Assert.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+
+/**
+ * When each notification is raised and sent: on entering a warning region, on reaching the time-remaining
+ * threshold, only for enabled accounts, only around combat when required, and each once.
+ */
+public class NotificationTest
+{
+	private static final String MISSING = "You are missing an escape crystal!";
+	private static final String INACTIVE = "Your escape crystal is inactive!";
+	private static final String NOT_LEFT_CLICK = "Your escape crystal is not set to left click teleport!";
+
+	private final EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
+	private final Notifier notifier = mock(Notifier.class);
+	private final Settings settings = new Settings();
+	private int healthScale = 30;
+
+	/** The settings these tests change; everything else keeps its default. */
+	private static final class Settings implements EscapeCrystalNotifyConfig
+	{
+		boolean requireCombat = true;
+		boolean notifyMissing = true;
+		boolean notifyInactive = true;
+		boolean notifyNonLeftClick = true;
+		int threshold = 0;
+		InactivityTimeFormat format = InactivityTimeFormat.SECONDS;
+
+		@Override public boolean requireCombatForNotifications() { return requireCombat; }
+		@Override public boolean notifyMissing() { return notifyMissing; }
+		@Override public boolean notifyInactive() { return notifyInactive; }
+		@Override public boolean notifyNonLeftClickTeleport() { return notifyNonLeftClick; }
+		@Override public int notifyTimeUntilTeleportThreshold() { return threshold; }
+		@Override public InactivityTimeFormat notificationInactivityTimeFormat() { return format; }
+	}
+
+	public NotificationTest() throws Exception
+	{
+		CrystalTestSupport.installDefault(plugin);
+		PluginTestSupport.set(plugin, "config", settings);
+		PluginTestSupport.set(plugin, "developerMode", false);
+		PluginTestSupport.set(plugin, "notifier", notifier);
+		PluginTestSupport.set(plugin, "hardcoreAccountType", true);
+		Player player = (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class},
+			(proxy, method, args) -> method.getName().equals("getHealthScale") ? healthScale : null);
+		PluginTestSupport.set(plugin, "client", Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class},
+			(proxy, method, args) -> method.getName().equals("getLocalPlayer") ? player : null));
+		crystal(s -> s.withPlayer(true).active(true).leftClickTeleportEnabled(true).inactivityTicks(100)
+			.expectedTicksUntilTeleport(100));
+		monitor().refreshNotificationSettings();
+	}
+
+	@Test
+	public void enteringWithoutACrystalNotifiesOnce() throws Exception
+	{
+		crystal(s -> s.withPlayer(false));
+		enter();
+		assertTrue(monitor().isNotifyMissing());
+		assertFalse("The crystal is switched on", monitor().isNotifyInactive());
+		monitor().sendRequestedNotifications();
+		verify(notifier).notify(MISSING);
+		assertFalse("Sent once", monitor().isNotifyMissing());
+
+		stay();
+		monitor().sendRequestedNotifications();
+		verify(notifier).notify(MISSING);
+	}
+
+	@Test
+	public void enteringWithTheCrystalOffNotifiesInactive() throws Exception
+	{
+		crystal(s -> s.active(false));
+		enter();
+		assertTrue(monitor().isNotifyInactive());
+		assertFalse(monitor().isNotifyMissing());
+		monitor().sendRequestedNotifications();
+		verify(notifier).notify(INACTIVE);
+	}
+
+	@Test
+	public void leftClickIsOnlyCheckedWhenTheCrystalIsCarried() throws Exception
+	{
+		crystal(s -> s.leftClickTeleportEnabled(false));
+		enter();
+		assertTrue(monitor().isNotifyNonLeftClickTeleport());
+		monitor().sendRequestedNotifications();
+		verify(notifier).notify(NOT_LEFT_CLICK);
+
+		leave();
+		crystal(s -> s.withPlayer(false));
+		enter();
+		assertFalse(monitor().isNotifyNonLeftClickTeleport());
+	}
+
+	/** Missing comes before inactive, one per tick; the left-click warning goes out alongside either. */
+	@Test
+	public void oneCrystalNotificationGoesOutPerTickInOrder() throws Exception
+	{
+		crystal(s -> s.withPlayer(false).active(false).leftClickTeleportEnabled(false));
+		enter();
+		assertFalse("Not carried, so left-click is not checked", monitor().isNotifyNonLeftClickTeleport());
+		monitor().sendRequestedNotifications();
+		monitor().sendRequestedNotifications();
+		InOrder order = inOrder(notifier);
+		order.verify(notifier).notify(MISSING);
+		order.verify(notifier).notify(INACTIVE);
+	}
+
+	@Test
+	public void aSwitchedOffNotificationIsNotSent() throws Exception
+	{
+		settings.notifyMissing = false;
+		settings.notifyInactive = false;
+		crystal(s -> s.withPlayer(false).active(false));
+		enter();
+		monitor().sendRequestedNotifications();
+		verifyNoInteractions(notifier);
+	}
+
+	@Test
+	public void nothingIsRaisedOutsideAWarningRegionOrForAnAccountTypeThatIsOff() throws Exception
+	{
+		crystal(s -> s.withPlayer(false));
+		PluginTestSupport.set(plugin, "atNotifyRegionId", false);
+		PluginTestSupport.set(plugin, "enteredNotifyRegionId", true);
+		monitor().computeNotificationMetrics();
+		assertFalse(monitor().isNotifyMissing());
+
+		PluginTestSupport.set(plugin, "hardcoreAccountType", false);
+		enter();
+		assertFalse(monitor().isNotifyMissing());
+	}
+
+	@Test
+	public void leavingClearsWhatWasNotSent() throws Exception
+	{
+		settings.requireCombat = true;
+		healthScale = -1;
+		crystal(s -> s.withPlayer(false));
+		enter();
+		assertTrue(monitor().isNotifyMissing());
+		leave();
+		assertFalse(monitor().isNotifyMissing());
+	}
+
+	/** With combat required, nothing is sent until the player has been in combat within the grace period. */
+	@Test
+	public void combatIsRequiredByDefault() throws Exception
+	{
+		healthScale = -1;
+		crystal(s -> s.withPlayer(false));
+		enter();
+		assertEquals(NotificationMonitor.NO_COMBAT_SECONDS, monitor().getSecondsSinceLastCombat());
+		monitor().sendRequestedNotifications();
+		verify(notifier, never()).notify(anyString());
+		assertTrue("Kept until it can be sent", monitor().isNotifyMissing());
+
+		healthScale = 30;
+		stay();
+		assertEquals(0, monitor().getSecondsSinceLastCombat());
+		monitor().sendRequestedNotifications();
+		verify(notifier).notify(MISSING);
+
+		monitor().resetCombatTime();
+		assertEquals(NotificationMonitor.NO_COMBAT_SECONDS, monitor().getSecondsSinceLastCombat());
+	}
+
+	@Test
+	public void withoutTheCombatRuleNotificationsGoOutAnyway() throws Exception
+	{
+		settings.requireCombat = false;
+		healthScale = -1;
+		crystal(s -> s.withPlayer(false));
+		enter();
+		monitor().sendRequestedNotifications();
+		verify(notifier).notify(MISSING);
+	}
+
+	@Test
+	public void theThresholdIsReadInTheChosenUnit()
+	{
+		settings.threshold = 6;
+		monitor().refreshNotificationSettings();
+		assertEquals("6 seconds", 10, monitor().getTimeRemainingThresholdTicks());
+
+		settings.format = EscapeCrystalNotifyConfig.InactivityTimeFormat.GAME_TICKS;
+		monitor().refreshNotificationSettings();
+		assertEquals(6, monitor().getTimeRemainingThresholdTicks());
+	}
+
+	/** Reaching the threshold notifies once, only with the inactivity teleport on, and not again while still in it. */
+	@Test
+	public void reachingTheThresholdNotifiesOnce() throws Exception
+	{
+		settings.threshold = 5;
+		settings.format = EscapeCrystalNotifyConfig.InactivityTimeFormat.GAME_TICKS;
+		monitor().refreshNotificationSettings();
+		enter();
+		crystal(s -> s.expectedTicksUntilTeleport(6));
+		stay();
+		assertFalse(monitor().isInTimeRemainingThreshold());
+		assertFalse(monitor().isNotifyTimeRemainingThreshold());
+
+		crystal(s -> s.expectedTicksUntilTeleport(5));
+		stay();
+		assertTrue("At the threshold counts", monitor().isInTimeRemainingThreshold());
+		assertTrue(monitor().isNotifyTimeRemainingThreshold());
+		monitor().sendRequestedNotifications();
+		verify(notifier).notify("Your escape crystal will teleport you in 5 ticks!");
+
+		crystal(s -> s.expectedTicksUntilTeleport(4));
+		stay();
+		assertFalse("Still inside: not raised again", monitor().isNotifyTimeRemainingThreshold());
+	}
+
+	@Test
+	public void theThresholdIsIgnoredWhileTheTeleportIsOff() throws Exception
+	{
+		settings.threshold = 5;
+		monitor().refreshNotificationSettings();
+		crystal(s -> s.active(false).expectedTicksUntilTeleport(1));
+		enter();
+		assertTrue(monitor().isInTimeRemainingThreshold());
+		assertFalse(monitor().isNotifyTimeRemainingThreshold());
+	}
+
+	@Test
+	public void inputClearsAThresholdNotificationNotYetSent() throws Exception
+	{
+		settings.threshold = 5;
+		monitor().refreshNotificationSettings();
+		PluginTestSupport.set(plugin, "notifyTimeRemainingThreshold", true);
+		crystal(s -> s.expectedServerInactivityTicks(3));
+		monitor().onCrystalUpdated();
+		assertTrue(monitor().isNotifyTimeRemainingThreshold());
+		crystal(s -> s.expectedServerInactivityTicks(0));
+		monitor().onCrystalUpdated();
+		assertFalse(monitor().isNotifyTimeRemainingThreshold());
+	}
+
+	@Test
+	public void aZeroThresholdSendsNothing() throws Exception
+	{
+		PluginTestSupport.set(plugin, "notifyTimeRemainingThreshold", true);
+		monitor().sendRequestedNotifications();
+		verifyNoInteractions(notifier);
+	}
+
+	private NotificationMonitor monitor()
+	{
+		return PluginTestSupport.component(plugin, NotificationMonitor.class);
+	}
+
+	private void crystal(UnaryOperator<CrystalState.CrystalStateBuilder> change) throws ReflectiveOperationException
+	{
+		CrystalTestSupport.updateState(plugin, change);
+	}
+
+	private void enter() throws ReflectiveOperationException
+	{
+		PluginTestSupport.set(plugin, "atNotifyRegionId", true);
+		PluginTestSupport.set(plugin, "enteredNotifyRegionId", true);
+		monitor().computeNotificationMetrics();
+	}
+
+	private void stay() throws ReflectiveOperationException
+	{
+		PluginTestSupport.set(plugin, "atNotifyRegionId", true);
+		PluginTestSupport.set(plugin, "enteredNotifyRegionId", false);
+		monitor().computeNotificationMetrics();
+	}
+
+	private void leave() throws ReflectiveOperationException
+	{
+		PluginTestSupport.set(plugin, "atNotifyRegionId", false);
+		PluginTestSupport.set(plugin, "enteredNotifyRegionId", false);
+		monitor().computeNotificationMetrics();
+	}
+}

@@ -90,7 +90,7 @@ crystal.clientInactivityTicks=60
 crystal.expectedServerInactivityTicks=2
 crystal.expectedTicksUntilTeleport=18
 render.ActiveCrystalOverlay=42x120
-pixels.ActiveCrystalOverlay=480x360/2754/deeec9a1
+pixels.ActiveCrystalOverlay=480x360/2757/7635c9bf
 @ tick 1/24
 session.ticksSinceLogin=3
 location.enteredNotifyRegion=false
@@ -105,13 +105,14 @@ session.ticksSinceLogin=4
 crystal.clientInactivityTicks=120
 crystal.expectedServerInactivityTicks=4
 crystal.expectedTicksUntilTeleport=16
+pixels.ActiveCrystalOverlay=480x360/2754/e8be894f
 @ tick 3/24
 session.ticksSinceLogin=5
 crystal.clientInactivityTicks=150
 crystal.expectedServerInactivityTicks=5
 crystal.expectedTicksUntilTeleport=15
 infobox.text=9s
-pixels.ActiveCrystalOverlay=480x360/2754/4796af95
+pixels.ActiveCrystalOverlay=480x360/2754/59bd9f05
 pixels.InventoryOverlay=480x360/771/2a86d855
 @ tick 4/24
 session.ticksSinceLogin=6
@@ -119,13 +120,14 @@ crystal.clientInactivityTicks=180
 crystal.expectedServerInactivityTicks=6
 crystal.expectedTicksUntilTeleport=14
 infobox.text=8s
-pixels.ActiveCrystalOverlay=480x360/2754/5d5d3293
+pixels.ActiveCrystalOverlay=480x360/2754/aa988125
 pixels.InventoryOverlay=480x360/771/8ada69db
 @ tick 5/24
 session.ticksSinceLogin=7
 crystal.clientInactivityTicks=210
 crystal.expectedServerInactivityTicks=7
 crystal.expectedTicksUntilTeleport=13
+pixels.ActiveCrystalOverlay=480x360/2754/3ba16de6
 @ tick 6/24
 session.ticksSinceLogin=8
 crystal.clientInactivityTicks=240
@@ -146,7 +148,7 @@ crystal.clientInactivityTicks=300
 crystal.expectedServerInactivityTicks=10
 crystal.expectedTicksUntilTeleport=10
 infobox.text=6s
-pixels.ActiveCrystalOverlay=480x360/2754/52c5e290
+pixels.ActiveCrystalOverlay=480x360/2754/67b66915
 pixels.InventoryOverlay=480x360/771/32890fda
 @ tick 9/24
 session.ticksSinceLogin=11
@@ -154,7 +156,7 @@ crystal.clientInactivityTicks=330
 crystal.expectedServerInactivityTicks=11
 crystal.expectedTicksUntilTeleport=9
 infobox.text=5s
-pixels.ActiveCrystalOverlay=480x360/2754/fb907b37
+pixels.ActiveCrystalOverlay=480x360/2754/173500c6
 pixels.InventoryOverlay=480x360/771/3abfd6da
 @ tick 10/24
 session.ticksSinceLogin=12
@@ -171,20 +173,21 @@ crystal.expectedServerInactivityTicks=13
 crystal.expectedTicksUntilTeleport=7
 out=
 infobox.text=4s
-pixels.ActiveCrystalOverlay=480x360/2754/a7a47123
+pixels.ActiveCrystalOverlay=480x360/2754/26fdbe9d
 pixels.InventoryOverlay=480x360/771/398b8ec4
 @ tick 12/24
 session.ticksSinceLogin=14
 crystal.clientInactivityTicks=420
 crystal.expectedServerInactivityTicks=14
 crystal.expectedTicksUntilTeleport=6
+pixels.ActiveCrystalOverlay=480x360/2754/c65f8b19
 @ tick 13/24
 session.ticksSinceLogin=15
 crystal.clientInactivityTicks=450
 crystal.expectedServerInactivityTicks=15
 crystal.expectedTicksUntilTeleport=5
 infobox.text=3s
-pixels.ActiveCrystalOverlay=480x360/2754/4a4db410
+pixels.ActiveCrystalOverlay=480x360/2754/d92e9d53
 pixels.InventoryOverlay=480x360/771/263750fe
 @ tick 14/24
 session.ticksSinceLogin=16
@@ -192,13 +195,14 @@ crystal.clientInactivityTicks=480
 crystal.expectedServerInactivityTicks=16
 crystal.expectedTicksUntilTeleport=4
 infobox.text=2s
-pixels.ActiveCrystalOverlay=480x360/2754/2546c8df
+pixels.ActiveCrystalOverlay=480x360/2754/e57bf7c7
 pixels.InventoryOverlay=480x360/771/7b16a5f7
 @ tick 15/24
 session.ticksSinceLogin=17
 crystal.clientInactivityTicks=510
 crystal.expectedServerInactivityTicks=17
 crystal.expectedTicksUntilTeleport=3
+pixels.ActiveCrystalOverlay=480x360/2754/e25c3b3e
 @ tick 16/24
 session.ticksSinceLogin=18
 crystal.clientInactivityTicks=540
@@ -212,7 +216,6 @@ session.ticksSinceLogin=19
 crystal.clientInactivityTicks=570
 crystal.expectedServerInactivityTicks=19
 crystal.expectedTicksUntilTeleport=1
-pixels.ActiveCrystalOverlay=480x360/2754/788706c5
 @ tick 18/24
 session.ticksSinceLogin=20
 crystal.clientInactivityTicks=600
@@ -339,6 +342,7 @@ crystal.expectedServerInactivityTicks=12
 crystal.expectedTicksUntilTeleport=8
 notify.inTimeRemainingThreshold=true
 out=notify Your escape crystal will teleport you in 8 ticks!
+pixels.ActiveCrystalOverlay=480x360/2754/708a295e
 @ tick 13/18
 session.ticksSinceLogin=40
 crystal.clientInactivityTicks=390
@@ -359,7 +363,7 @@ crystal.clientInactivityTicks=450
 crystal.expectedServerInactivityTicks=15
 crystal.expectedTicksUntilTeleport=5
 infobox.text=3s
-pixels.ActiveCrystalOverlay=480x360/2754/4a4db410
+pixels.ActiveCrystalOverlay=480x360/2754/d92e9d53
 pixels.InventoryOverlay=480x360/771/263750fe
 @ tick 16/18
 session.ticksSinceLogin=43
@@ -367,13 +371,14 @@ crystal.clientInactivityTicks=480
 crystal.expectedServerInactivityTicks=16
 crystal.expectedTicksUntilTeleport=4
 infobox.text=2s
-pixels.ActiveCrystalOverlay=480x360/2754/2546c8df
+pixels.ActiveCrystalOverlay=480x360/2754/e57bf7c7
 pixels.InventoryOverlay=480x360/771/7b16a5f7
 @ tick 17/18
 session.ticksSinceLogin=44
 crystal.clientInactivityTicks=510
 crystal.expectedServerInactivityTicks=17
 crystal.expectedTicksUntilTeleport=3
+pixels.ActiveCrystalOverlay=480x360/2754/e25c3b3e
 @ tick 18/18
 session.ticksSinceLogin=45
 crystal.clientInactivityTicks=540
@@ -390,6 +395,7 @@ session.ticksSinceLogin=46
 crystal.clientInactivityTicks=570
 crystal.expectedServerInactivityTicks=19
 crystal.expectedTicksUntilTeleport=1
+pixels.ActiveCrystalOverlay=480x360/2754/788706c5
 @ tick 2/4
 session.ticksSinceLogin=47
 crystal.clientInactivityTicks=600

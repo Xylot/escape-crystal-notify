@@ -1,0 +1,849 @@
+chunk 285100
+chunk 318700
+chunk 318701
+chunk 320748
+chunk 320749
+chunk 329884
+chunk 333982
+chunk 335018
+chunk 337066
+chunk 340124
+chunk 361652
+chunk 367851
+chunk 367852
+chunk 369847
+chunk 369899
+chunk 369900
+chunk 375988
+chunk 383384
+chunk 383385
+chunk 383386
+chunk 383387
+chunk 383388
+chunk 384237
+chunk 385432
+chunk 385433
+chunk 385434
+chunk 385435
+chunk 385436
+chunk 387480
+chunk 387481
+chunk 387482
+chunk 387483
+chunk 387484
+chunk 389528
+chunk 389529
+chunk 389530
+chunk 389531
+chunk 389532
+chunk 391576
+chunk 391577
+chunk 391578
+chunk 391579
+chunk 391580
+chunk 410803
+chunk 410804
+chunk 416239
+chunk 418287
+chunk 420286
+chunk 464036
+chunk 472279
+chunk 487969
+chunk 529188
+chunk 561533
+chunk 561534
+chunk 563581
+chunk 563582
+chunk 565630
+chunk 567678
+chunk 580011
+chunk 582138
+chunk 584932
+chunk 609437
+chunk 623237
+chunk 637567
+chunk 637568
+chunk 637569
+chunk 639615
+chunk 639616
+chunk 639617
+chunk 649492
+chunk 649493
+chunk 685013
+chunk 725653
+chunk 731805
+chunk 744074
+chunk 744082
+chunk 744713
+chunk 748186
+chunk 754860
+chunk 760339
+chunk 760340
+chunk 774740
+chunk 774742
+chunk 776949
+chunk 776958
+chunk 776996
+chunk 780884
+chunk 780886
+chunk 785665
+chunk 785666
+chunk 791757
+chunk 797131
+chunk 812245
+chunk 813516
+chunk 815572
+chunk 829849
+chunk 829850
+chunk 829851
+chunk 829852
+chunk 831894
+chunk 831895
+chunk 831896
+chunk 831897
+chunk 831898
+chunk 831899
+chunk 831900
+chunk 833942
+chunk 833943
+chunk 833944
+chunk 833945
+chunk 833946
+chunk 833947
+chunk 833948
+chunk 835990
+chunk 835991
+chunk 835992
+chunk 835993
+chunk 835994
+chunk 835995
+chunk 835996
+chunk 840913
+chunk 859251
+chunk 861299
+chunk 876986
+chunk 876987
+chunk 898211
+chunk 935114
+chunk 935115
+chunk 937162
+chunk 937163
+chunk 940434
+chunk 942544
+chunk 974019
+chunk 974020
+chunk 974022
+chunk 976067
+chunk 976068
+chunk 976070
+entrance ANY [9460, 9461, 9462, 9463, 9464, 29710] chunk 974019
+entrance ANY [9460, 9461, 9462, 9463, 9464, 29710] chunk 974020
+entrance ANY [9460, 9461, 9462, 9463, 9464, 29710] chunk 974022
+entrance ANY [9460, 9461, 9462, 9463, 9464, 29710] chunk 976067
+entrance ANY [9460, 9461, 9462, 9463, 9464, 29710] chunk 976068
+entrance ANY [9460, 9461, 9462, 9463, 9464, 29710] chunk 976070
+entrance ANY [9460, 9461, 9462, 9463, 9464, 29710] owner Nightmare of Ashihama
+entrance ANY [9460, 9461, 9462, 9463, 9464, 29710] plane -1
+entrance ANY [9460, 9461, 9462, 9463, 9464, 29710] region 15256
+entrance ANY [9460, 9461, 9462, 9463, 9464, 29710] region 15515
+entrance GAME_OBJECT [10068, 46242] chunk 561533
+entrance GAME_OBJECT [10068, 46242] chunk 561534
+entrance GAME_OBJECT [10068, 46242] chunk 563581
+entrance GAME_OBJECT [10068, 46242] chunk 563582
+entrance GAME_OBJECT [10068, 46242] chunk 565630
+entrance GAME_OBJECT [10068, 46242] chunk 567678
+entrance GAME_OBJECT [10068, 46242] owner Zulrah
+entrance GAME_OBJECT [10068, 46242] plane -1
+entrance GAME_OBJECT [10068, 46242] region 8751
+entrance GAME_OBJECT [10068, 46242] region 9007
+entrance GAME_OBJECT [10068, 46242] region 9008
+entrance GAME_OBJECT [11833] chunk 623237
+entrance GAME_OBJECT [11833] owner Tzhaar Fight Caves
+entrance GAME_OBJECT [11833] plane -1
+entrance GAME_OBJECT [11833] region 9551
+entrance GAME_OBJECT [11833] region 9808
+entrance GAME_OBJECT [14203] chunk 840913
+entrance GAME_OBJECT [14203] owner Scurrius
+entrance GAME_OBJECT [14203] plane -1
+entrance GAME_OBJECT [14203] region 12954
+entrance GAME_OBJECT [14203] region 13210
+entrance GAME_OBJECT [1816] chunk 785665
+entrance GAME_OBJECT [1816] chunk 785666
+entrance GAME_OBJECT [1816] owner King Black Dragon
+entrance GAME_OBJECT [1816] plane -1
+entrance GAME_OBJECT [1816] region 12192
+entrance GAME_OBJECT [1816] region 12448
+entrance GAME_OBJECT [1816] region 9033
+entrance GAME_OBJECT [23104] chunk 329884
+entrance GAME_OBJECT [23104] chunk 333982
+entrance GAME_OBJECT [23104] chunk 340124
+entrance GAME_OBJECT [23104] owner Cerberus
+entrance GAME_OBJECT [23104] plane -1
+entrance GAME_OBJECT [23104] region 4883
+entrance GAME_OBJECT [23104] region 5139
+entrance GAME_OBJECT [23104] region 5140
+entrance GAME_OBJECT [23104] region 5395
+entrance GAME_OBJECT [23609, 40421] chunk 898211
+entrance GAME_OBJECT [23609, 40421] owner Kalphite Queen
+entrance GAME_OBJECT [23609, 40421] plane -1
+entrance GAME_OBJECT [23609, 40421] region 13972
+entrance GAME_OBJECT [26502] chunk 725653
+entrance GAME_OBJECT [26502] owner Kree'arra
+entrance GAME_OBJECT [26502] plane -1
+entrance GAME_OBJECT [26502] region 11346
+entrance GAME_OBJECT [26503] chunk 731805
+entrance GAME_OBJECT [26503] owner General Graardor
+entrance GAME_OBJECT [26503] plane -1
+entrance GAME_OBJECT [26503] region 11347
+entrance GAME_OBJECT [26504] chunk 744082
+entrance GAME_OBJECT [26504] owner Commander Zilyana
+entrance GAME_OBJECT [26504] plane 0
+entrance GAME_OBJECT [26504] region 11601
+entrance GAME_OBJECT [26504] region 11602
+entrance GAME_OBJECT [26504] region 11858
+entrance GAME_OBJECT [26505] chunk 748186
+entrance GAME_OBJECT [26505] owner K'ril Tsutsaroth
+entrance GAME_OBJECT [26505] plane -1
+entrance GAME_OBJECT [26505] region 11603
+entrance GAME_OBJECT [27048, 27049, 27050, 27051, 27052, 27053] chunk 774740
+entrance GAME_OBJECT [27048, 27049, 27050, 27051, 27052, 27053] chunk 774742
+entrance GAME_OBJECT [27048, 27049, 27050, 27051, 27052, 27053] chunk 780884
+entrance GAME_OBJECT [27048, 27049, 27050, 27051, 27052, 27053] chunk 780886
+entrance GAME_OBJECT [27048, 27049, 27050, 27051, 27052, 27053] owner Abyssal Sire
+entrance GAME_OBJECT [27048, 27049, 27050, 27051, 27052, 27053] plane -1
+entrance GAME_OBJECT [27048, 27049, 27050, 27051, 27052, 27053] region 11850
+entrance GAME_OBJECT [27048, 27049, 27050, 27051, 27052, 27053] region 11851
+entrance GAME_OBJECT [27048, 27049, 27050, 27051, 27052, 27053] region 12106
+entrance GAME_OBJECT [27048, 27049, 27050, 27051, 27052, 27053] region 12362
+entrance GAME_OBJECT [27048, 27049, 27050, 27051, 27052, 27053] region 12363
+entrance GAME_OBJECT [29322] chunk 416239
+entrance GAME_OBJECT [29322] chunk 418287
+entrance GAME_OBJECT [29322] owner Wintertodt
+entrance GAME_OBJECT [29322] plane -1
+entrance GAME_OBJECT [29322] region 6461
+entrance GAME_OBJECT [29322] region 6462
+entrance GAME_OBJECT [29486, 29487] chunk 791757
+entrance GAME_OBJECT [29486, 29487] owner Obor
+entrance GAME_OBJECT [29486, 29487] plane -1
+entrance GAME_OBJECT [29486, 29487] region 12441
+entrance GAME_OBJECT [29789] owner Chambers of Xeric
+entrance GAME_OBJECT [29789] plane -1
+entrance GAME_OBJECT [29789] region 12889
+entrance GAME_OBJECT [29789] region 13136
+entrance GAME_OBJECT [29789] region 13137
+entrance GAME_OBJECT [29789] region 13138
+entrance GAME_OBJECT [29789] region 13139
+entrance GAME_OBJECT [29789] region 13140
+entrance GAME_OBJECT [29789] region 13141
+entrance GAME_OBJECT [29789] region 13145
+entrance GAME_OBJECT [29789] region 13393
+entrance GAME_OBJECT [29789] region 13394
+entrance GAME_OBJECT [29789] region 13395
+entrance GAME_OBJECT [29789] region 13396
+entrance GAME_OBJECT [29789] region 13397
+entrance GAME_OBJECT [29789] region 13401
+entrance GAME_OBJECT [30282, 30352] chunk 637567
+entrance GAME_OBJECT [30282, 30352] chunk 637568
+entrance GAME_OBJECT [30282, 30352] chunk 637569
+entrance GAME_OBJECT [30282, 30352] chunk 639615
+entrance GAME_OBJECT [30282, 30352] chunk 639616
+entrance GAME_OBJECT [30282, 30352] chunk 639617
+entrance GAME_OBJECT [30282, 30352] owner The Inferno
+entrance GAME_OBJECT [30282, 30352] plane -1
+entrance GAME_OBJECT [30282, 30352] region 10063
+entrance GAME_OBJECT [30282, 30352] region 10064
+entrance GAME_OBJECT [30282, 30352] region 9043
+entrance GAME_OBJECT [30282, 30352] region 9807
+entrance GAME_OBJECT [30282, 30352] region 9808
+entrance GAME_OBJECT [31673, 31681] chunk 876986
+entrance GAME_OBJECT [31673, 31681] chunk 876987
+entrance GAME_OBJECT [31673, 31681] owner Grotesque Guardians
+entrance GAME_OBJECT [31673, 31681] plane 1
+entrance GAME_OBJECT [31673, 31681] region 13623
+entrance GAME_OBJECT [31673, 31681] region 6727
+entrance GAME_OBJECT [31842] chunk 942544
+entrance GAME_OBJECT [31842] owner Deranged Archaeologist
+entrance GAME_OBJECT [31842] plane -1
+entrance GAME_OBJECT [31842] region 14649
+entrance GAME_OBJECT [31842] region 14650
+entrance GAME_OBJECT [31990] chunk 582138
+entrance GAME_OBJECT [31990] owner Vorkath
+entrance GAME_OBJECT [31990] plane -1
+entrance GAME_OBJECT [31990] region 9023
+entrance GAME_OBJECT [32534] chunk 812245
+entrance GAME_OBJECT [32534] owner Bryophyta
+entrance GAME_OBJECT [32534] plane -1
+entrance GAME_OBJECT [32534] region 12698
+entrance GAME_OBJECT [32534] region 12955
+entrance GAME_OBJECT [32653] chunk 940434
+entrance GAME_OBJECT [32653] owner Theatre of Blood
+entrance GAME_OBJECT [32653] plane -1
+entrance GAME_OBJECT [32653] region 12611
+entrance GAME_OBJECT [32653] region 12612
+entrance GAME_OBJECT [32653] region 12613
+entrance GAME_OBJECT [32653] region 12867
+entrance GAME_OBJECT [32653] region 12869
+entrance GAME_OBJECT [32653] region 13122
+entrance GAME_OBJECT [32653] region 13123
+entrance GAME_OBJECT [32653] region 13125
+entrance GAME_OBJECT [32653] region 13379
+entrance GAME_OBJECT [32653] region 14642
+entrance GAME_OBJECT [33729, 34630] chunk 318700
+entrance GAME_OBJECT [33729, 34630] chunk 318701
+entrance GAME_OBJECT [33729, 34630] chunk 320748
+entrance GAME_OBJECT [33729, 34630] chunk 320749
+entrance GAME_OBJECT [33729, 34630] owner Hespori
+entrance GAME_OBJECT [33729, 34630] plane -1
+entrance GAME_OBJECT [33729, 34630] region 5021
+entrance GAME_OBJECT [34553, 34554] owner Alchemical Hydra
+entrance GAME_OBJECT [34553, 34554] plane -1
+entrance GAME_OBJECT [34553, 34554] region 5536
+entrance GAME_OBJECT [34733] chunk 420286
+entrance GAME_OBJECT [34733] owner The Mimic
+entrance GAME_OBJECT [34733] plane 0
+entrance GAME_OBJECT [34733] region 10819
+entrance GAME_OBJECT [34733] region 6455
+entrance GAME_OBJECT [34858, 47178] chunk 472279
+entrance GAME_OBJECT [34858, 47178] owner Sarachnis
+entrance GAME_OBJECT [34858, 47178] plane -1
+entrance GAME_OBJECT [34858, 47178] region 7322
+entrance GAME_OBJECT [36084, 37340] chunk 776958
+entrance GAME_OBJECT [36084, 37340] owner The Gauntlet
+entrance GAME_OBJECT [36084, 37340] plane -1
+entrance GAME_OBJECT [36084, 37340] region 12127
+entrance GAME_OBJECT [36084, 37340] region 7512
+entrance GAME_OBJECT [36084, 37340] region 7768
+entrance GAME_OBJECT [36201] chunk 776949
+entrance GAME_OBJECT [36201] owner Zalcano
+entrance GAME_OBJECT [36201] plane -1
+entrance GAME_OBJECT [36201] region 12126
+entrance GAME_OBJECT [36598] chunk 580011
+entrance GAME_OBJECT [36598] owner Prifddinas Rabbit
+entrance GAME_OBJECT [36598] plane -1
+entrance GAME_OBJECT [36598] region 13252
+entrance GAME_OBJECT [36598] region 9013
+entrance GAME_OBJECT [3831] chunk 487969
+entrance GAME_OBJECT [3831] owner Dagannoth Kings
+entrance GAME_OBJECT [3831] plane -1
+entrance GAME_OBJECT [3831] region 11588
+entrance GAME_OBJECT [3831] region 11589
+entrance GAME_OBJECT [3831] region 7492
+entrance GAME_OBJECT [42967, 42968] chunk 744074
+entrance GAME_OBJECT [42967, 42968] owner Nex
+entrance GAME_OBJECT [42967, 42968] plane -1
+entrance GAME_OBJECT [42967, 42968] region 11344
+entrance GAME_OBJECT [42967, 42968] region 11345
+entrance GAME_OBJECT [42967, 42968] region 11600
+entrance GAME_OBJECT [42967, 42968] region 11601
+entrance GAME_OBJECT [46089] chunk 859251
+entrance GAME_OBJECT [46089] chunk 861299
+entrance GAME_OBJECT [46089] owner Tombs of Amascut
+entrance GAME_OBJECT [46089] plane -1
+entrance GAME_OBJECT [46089] region 13454
+entrance GAME_OBJECT [46089] region 14160
+entrance GAME_OBJECT [46089] region 14162
+entrance GAME_OBJECT [46089] region 14164
+entrance GAME_OBJECT [46089] region 14672
+entrance GAME_OBJECT [46089] region 14674
+entrance GAME_OBJECT [46089] region 14676
+entrance GAME_OBJECT [46089] region 15184
+entrance GAME_OBJECT [46089] region 15186
+entrance GAME_OBJECT [46089] region 15188
+entrance GAME_OBJECT [46089] region 15696
+entrance GAME_OBJECT [46089] region 15698
+entrance GAME_OBJECT [46089] region 15700
+entrance GAME_OBJECT [46597] chunk 744713
+entrance GAME_OBJECT [46597] owner Phantom Muspah
+entrance GAME_OBJECT [46597] plane -1
+entrance GAME_OBJECT [46597] region 11330
+entrance GAME_OBJECT [46597] region 11681
+entrance GAME_OBJECT [46996] chunk 813516
+entrance GAME_OBJECT [46996] owner Calvar'ion
+entrance GAME_OBJECT [46996] plane -1
+entrance GAME_OBJECT [46996] region 12601
+entrance GAME_OBJECT [46996] region 7604
+entrance GAME_OBJECT [47078] chunk 815572
+entrance GAME_OBJECT [47078] owner Spindel
+entrance GAME_OBJECT [47078] plane -1
+entrance GAME_OBJECT [47078] region 12602
+entrance GAME_OBJECT [47078] region 6580
+entrance GAME_OBJECT [47141] chunk 797131
+entrance GAME_OBJECT [47141] owner Artio
+entrance GAME_OBJECT [47141] plane -1
+entrance GAME_OBJECT [47141] region 12345
+entrance GAME_OBJECT [47141] region 7092
+entrance GAME_OBJECT [48740, 49495] chunk 285100
+entrance GAME_OBJECT [48740, 49495] owner Vardorvis
+entrance GAME_OBJECT [48740, 49495] plane -1
+entrance GAME_OBJECT [48740, 49495] region 4405
+entrance GAME_OBJECT [48740, 49495] region 4661
+entrance GAME_OBJECT [48779] owner Mysterious Figure
+entrance GAME_OBJECT [48779] plane -1
+entrance GAME_OBJECT [48779] region 12432
+entrance GAME_OBJECT [49138] chunk 776996
+entrance GAME_OBJECT [49138] owner Duke Sucellus
+entrance GAME_OBJECT [49138] plane -1
+entrance GAME_OBJECT [49138] region 12132
+entrance GAME_OBJECT [49212] chunk 529188
+entrance GAME_OBJECT [49212] owner The Leviathan
+entrance GAME_OBJECT [49212] plane -1
+entrance GAME_OBJECT [49212] region 8291
+entrance GAME_OBJECT [49212] region 8292
+entrance GAME_OBJECT [50751] chunk 464036
+entrance GAME_OBJECT [50751] owner Fortis Colosseum
+entrance GAME_OBJECT [50751] plane -1
+entrance GAME_OBJECT [50751] region 7216
+entrance GAME_OBJECT [50751] region 7316
+entrance GAME_OBJECT [51372, 51373, 51374] chunk 361652
+entrance GAME_OBJECT [51372, 51373, 51374] chunk 369847
+entrance GAME_OBJECT [51372, 51373, 51374] chunk 375988
+entrance GAME_OBJECT [51372, 51373, 51374] owner Perilous Moons
+entrance GAME_OBJECT [51372, 51373, 51374] plane 0
+entrance GAME_OBJECT [51372, 51373, 51374] region 5525
+entrance GAME_OBJECT [51372, 51373, 51374] region 5526
+entrance GAME_OBJECT [51372, 51373, 51374] region 5527
+entrance GAME_OBJECT [51372, 51373, 51374] region 5528
+entrance GAME_OBJECT [51372, 51373, 51374] region 5782
+entrance GAME_OBJECT [51372, 51373, 51374] region 5783
+entrance GAME_OBJECT [51372, 51373, 51374] region 6037
+entrance GAME_OBJECT [51372, 51373, 51374] region 6038
+entrance GAME_OBJECT [51372, 51373, 51374] region 6039
+entrance GAME_OBJECT [535] chunk 609437
+entrance GAME_OBJECT [535] owner Thermonuclear smoke devil
+entrance GAME_OBJECT [535] plane -1
+entrance GAME_OBJECT [535] region 9363
+entrance GAME_OBJECT [535] region 9619
+entrance GAME_OBJECT [537] chunk 584932
+entrance GAME_OBJECT [537] owner Kraken
+entrance GAME_OBJECT [537] plane -1
+entrance GAME_OBJECT [537] region 9116
+entrance GAME_OBJECT [54161] chunk 935114
+entrance GAME_OBJECT [54161] chunk 935115
+entrance GAME_OBJECT [54161] chunk 937162
+entrance GAME_OBJECT [54161] chunk 937163
+entrance GAME_OBJECT [54161] owner Araxxor
+entrance GAME_OBJECT [54161] plane -1
+entrance GAME_OBJECT [54161] region 14489
+entrance GAME_OBJECT [54161] region 14745
+entrance GAME_OBJECT [55202, 55401] chunk 389530
+entrance GAME_OBJECT [55202, 55401] chunk 391578
+entrance GAME_OBJECT [55202, 55401] owner The Hueycoatl
+entrance GAME_OBJECT [55202, 55401] plane -1
+entrance GAME_OBJECT [55202, 55401] region 5939
+entrance GAME_OBJECT [55355] chunk 410803
+entrance GAME_OBJECT [55355] chunk 410804
+entrance GAME_OBJECT [55355] owner Amoxliatl
+entrance GAME_OBJECT [55355] plane -1
+entrance GAME_OBJECT [55355] region 5446
+entrance GAME_OBJECT [55355] region 6294
+entrance GAME_OBJECT [55355] region 6550
+entrance GAME_OBJECT [55986] chunk 754860
+entrance GAME_OBJECT [55986] owner Royal Titans
+entrance GAME_OBJECT [55986] plane -1
+entrance GAME_OBJECT [55986] region 11669
+entrance GAME_OBJECT [55986] region 11925
+entrance GAME_OBJECT [57289] chunk 335018
+entrance GAME_OBJECT [57289] chunk 337066
+entrance GAME_OBJECT [57289] owner Doom of Mokhaiotl
+entrance GAME_OBJECT [57289] plane -1
+entrance GAME_OBJECT [57289] region 13668
+entrance GAME_OBJECT [57289] region 14180
+entrance GAME_OBJECT [57289] region 5268
+entrance GAME_OBJECT [57289] region 5269
+entrance GAME_OBJECT [58439] owner Shellbane Gryphon
+entrance GAME_OBJECT [58439] plane -1
+entrance GAME_OBJECT [58439] region 12582
+entrance GAME_OBJECT [58439] region 12682
+entrance GAME_OBJECT [60760, 60763] chunk 833947
+entrance GAME_OBJECT [60760, 60763] owner Brutus
+entrance GAME_OBJECT [60760, 60763] plane -1
+entrance GAME_OBJECT [60760, 60763] region 12850
+entrance GAME_OBJECT [60760, 60763] region 12851
+entrance GAME_OBJECT [60760, 60763] region 13106
+entrance GAME_OBJECT [60760, 60763] region 13107
+entrance GAME_OBJECT [61048] chunk 685013
+entrance GAME_OBJECT [61048] owner Maggot King
+entrance GAME_OBJECT [61048] plane -1
+entrance GAME_OBJECT [61048] region 10618
+entrance GAME_OBJECT [61048] region 11645
+entrance GAME_OBJECT [62250] chunk 649492
+entrance GAME_OBJECT [62250] chunk 649493
+entrance GAME_OBJECT [62250] owner Mad Angel
+entrance GAME_OBJECT [62250] plane -1
+entrance GAME_OBJECT [62250] region 10018
+entrance GAME_OBJECT [677] chunk 760339
+entrance GAME_OBJECT [677] chunk 760340
+entrance GAME_OBJECT [677] owner Corporeal Beast
+entrance GAME_OBJECT [677] plane -1
+entrance GAME_OBJECT [677] region 11842
+entrance GAME_OBJECT [677] region 11844
+entrance NPC [12203] owner The Whisperer
+entrance NPC [12203] plane -1
+entrance NPC [12203] region 10595
+entrance NPC [124, 14185] chunk 367851
+entrance NPC [124, 14185] chunk 367852
+entrance NPC [124, 14185] chunk 369899
+entrance NPC [124, 14185] chunk 369900
+entrance NPC [124, 14185] chunk 384237
+entrance NPC [124, 14185] owner Yama
+entrance NPC [124, 14185] plane -1
+entrance NPC [124, 14185] region 5789
+entrance NPC [124, 14185] region 6045
+plane 5525 floor 0
+plane 5526 floor 0
+plane 5527 floor 0
+plane 5528 floor 0
+plane 5783 floor 0
+plane 6037 floor 0
+plane 6038 floor 0
+plane 6039 floor 0
+region 10018
+region 10063
+region 10064
+region 10125
+region 10126
+region 10127
+region 10128
+region 10137
+region 10140
+region 10142
+region 10322
+region 10381
+region 10382
+region 10383
+region 10384
+region 10387
+region 10388
+region 10394
+region 10536
+region 10575
+region 10595
+region 10618
+region 10637
+region 10638
+region 10639
+region 10640
+region 10643
+region 10644
+region 10645
+region 10649
+region 10650
+region 10819
+region 10831
+region 10833
+region 10894
+region 10899
+region 10900
+region 10901
+region 10903
+region 10904
+region 10905
+region 10906
+region 10907
+region 10908
+region 10910
+region 11150
+region 11151
+region 11153
+region 11164
+region 11330
+region 11344
+region 11345
+region 11346
+region 11347
+region 11412
+region 11413
+region 11414
+region 11416
+region 11417
+region 11418
+region 11419
+region 11425
+region 11578
+region 11588
+region 11589
+region 11600
+region 11601
+region 11602
+region 11603
+region 11645
+region 11668
+region 11669
+region 11671
+region 11672
+region 11673
+region 11674
+region 11675
+region 11681
+region 11833
+region 11842
+region 11844
+region 11850
+region 11851
+region 11858
+region 11925
+region 11928
+region 11929
+region 12106
+region 12119
+region 12126
+region 12127
+region 12132
+region 12181
+region 12192
+region 12345
+region 12362
+region 12363
+region 12432
+region 12441
+region 12442
+region 12443
+region 12448
+region 12582
+region 12601
+region 12602
+region 12611
+region 12612
+region 12613
+region 12615
+region 12616
+region 12682
+region 12690
+region 12693
+region 12695
+region 12696
+region 12698
+region 12737
+region 12738
+region 12850
+region 12851
+region 12867
+region 12869
+region 12889
+region 12946
+region 12949
+region 12950
+region 12954
+region 12955
+region 12993
+region 12994
+region 13106
+region 13107
+region 13122
+region 13123
+region 13125
+region 13136
+region 13137
+region 13138
+region 13139
+region 13140
+region 13141
+region 13145
+region 13200
+region 13202
+region 13206
+region 13209
+region 13210
+region 13252
+region 13379
+region 13393
+region 13394
+region 13395
+region 13396
+region 13397
+region 13401
+region 13454
+region 13623
+region 13668
+region 13723
+region 13972
+region 13975
+region 13979
+region 14131
+region 14151
+region 14160
+region 14162
+region 14164
+region 14180
+region 14231
+region 14232
+region 14233
+region 14235
+region 14388
+region 14407
+region 14487
+region 14488
+region 14489
+region 14495
+region 14496
+region 14642
+region 14649
+region 14650
+region 14672
+region 14674
+region 14676
+region 14745
+region 14994
+region 14995
+region 14999
+region 15000
+region 15001
+region 15184
+region 15186
+region 15188
+region 15251
+region 15255
+region 15256
+region 15257
+region 15262
+region 15263
+region 15511
+region 15512
+region 15513
+region 15515
+region 15696
+region 15698
+region 15700
+region 15943
+region 16196
+region 16197
+region 16199
+region 16452
+region 16453
+region 16455
+region 16461
+region 16717
+region 4405
+region 4510
+region 4511
+region 4512
+region 4661
+region 4766
+region 4767
+region 4768
+region 4883
+region 5021
+region 5022
+region 5023
+region 5139
+region 5140
+region 5268
+region 5269
+region 5275
+region 5277
+region 5278
+region 5279
+region 5280
+region 5395
+region 5446
+region 5525
+region 5526
+region 5527
+region 5528
+region 5535
+region 5536
+region 5782
+region 5783
+region 5785
+region 5789
+region 5939
+region 6037
+region 6038
+region 6039
+region 6043
+region 6045
+region 6223
+region 6294
+region 6298
+region 6455
+region 6461
+region 6462
+region 6483
+region 6550
+region 6556
+region 6557
+region 6580
+region 6727
+region 6807
+region 6812
+region 6813
+region 6992
+region 6993
+region 6995
+region 7092
+region 7216
+region 7247
+region 7248
+region 7316
+region 7322
+region 7323
+region 7492
+region 7496
+region 7505
+region 7508
+region 7509
+region 7512
+region 7564
+region 7604
+region 7748
+region 7749
+region 7752
+region 7760
+region 7768
+region 7820
+region 7821
+region 8008
+region 8014
+region 8017
+region 8076
+region 8256
+region 8270
+region 8280
+region 8291
+region 8292
+region 8332
+region 8530
+region 8536
+region 8593
+region 8751
+region 8782
+region 9007
+region 9008
+region 9013
+region 9023
+region 9033
+region 9038
+region 9043
+region 9048
+region 9116
+region 9276
+region 9294
+region 9297
+region 9358
+region 9359
+region 9360
+region 9362
+region 9363
+region 9369
+region 9370
+region 9377
+region 9532
+region 9545
+region 9550
+region 9551
+region 9615
+region 9616
+region 9619
+region 9624
+region 9625
+region 9631
+region 9796
+region 9806
+region 9807
+region 9808
+region 9871
+region 9874
+region 9875
+region 9880
+region 9881
+region 9886

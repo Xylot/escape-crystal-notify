@@ -92,7 +92,7 @@ crystal.expectedTicksUntilTeleport=98
 render.ActiveCrystalOverlay=42x120
 pixels.ActiveCrystalOverlay=480x360/2765/99161bee
 render.SafeguardPanel=8x8
-render.SafeguardPanel.text=LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent()
+render.SafeguardPanel.text=LineComponent(                 WARNING: LEVIATHAN BUG                  , #FFFFFF00, #FFFFFFFF) / LineComponent(Attempting to logout during the encounter can/will DISABLE ALL PLAYER ACTIONS (teleports, prayers, food, etc...) and cause an UNAVOIDABLE DEATH, #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(The Leviathan logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting., #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Current Logout Setting:, Right-Click Required, #FFFF981F, #FF00FF00) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(WARNING: You are approaching the 6-hour forced logout timer! You should re-log to avoid a potential forced death, #FFEF5050, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Right-click this panel and select 'Confirm fix' to hide this notice. Enable 'Display Fix Info' in the safeguard settings to show it again., #FFFFFF00, #FFFFFFFF)
 render.SafeguardPanel.menu=Confirm fix|Leviathan logout bug|RUNELITE_OVERLAY
 pixels.SafeguardPanel=480x360/9999/ce8f6268
 @ spawn boat GAME_OBJECT 49212 at 2068,6436,0
@@ -183,7 +183,7 @@ infobox.text=55s
 pixels.ActiveCrystalOverlay=480x360/2765/5b0fb87b
 pixels.InventoryOverlay=480x360/771/9f31414
 render.SafeguardPanel=235x308
-render.SafeguardPanel.text=LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent()
+render.SafeguardPanel.text=LineComponent(                 WARNING: LEVIATHAN BUG                  , #FFFFFF00, #FFFFFFFF) / LineComponent(Attempting to logout during the encounter can/will DISABLE ALL PLAYER ACTIONS (teleports, prayers, food, etc...) and cause an UNAVOIDABLE DEATH, #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(The Leviathan logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting., #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Current Logout Setting:, Right-Click Required, #FFFF981F, #FF00FF00) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Right-click this panel and select 'Confirm fix' to hide this notice. Enable 'Display Fix Info' in the safeguard settings to show it again., #FFFFFF00, #FFFFFFFF)
 render.SafeguardPanel.menu=Confirm fix|Leviathan logout bug|RUNELITE_OVERLAY
 pixels.SafeguardPanel=480x360/72380/345ffd8a
 @ mouse over the safeguard panel and right-click
@@ -192,7 +192,7 @@ render.SafeguardPanel=235x244
 pixels.SafeguardPanel=480x360/57340/e18ad14a
 @ confirm the fix from the panel's own menu
 out=config.set escapecrystalnotify.displayLeviathanFixInfo=false
-render.SafeguardPanel.text=LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent()
+render.SafeguardPanel.text=LineComponent(                 WARNING: LEVIATHAN BUG                  , #FFFFFF00, #FFFFFFFF) / LineComponent(Attempting to logout during the encounter can/will DISABLE ALL PLAYER ACTIONS (teleports, prayers, food, etc...) and cause an UNAVOIDABLE DEATH, #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Current Logout Setting:, Right-Click Required, #FFFF981F, #FF00FF00) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Navigate to the 'Leviathan Safeguards' section in the 'Escape Crystal Notify' settings to enable left-click logout prevention and/or hide this panel, #FFFFFF00, #FFFFFFFF)
 pixels.SafeguardPanel=480x360/57340/bb2ed165
 render.SafeguardPanel.menu=∅
 @ tick

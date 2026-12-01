@@ -92,7 +92,7 @@ crystal.expectedTicksUntilTeleport=98
 render.ActiveCrystalOverlay=42x120
 pixels.ActiveCrystalOverlay=480x360/2765/99161bee
 render.SafeguardPanel=8x8
-render.SafeguardPanel.text=LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent()
+render.SafeguardPanel.text=LineComponent(                     WARNING: DOOM BUG                      , #FFFFFF00, #FFFFFFFF) / LineComponent(Attempting to logout during the encounter can/will DISABLE ALL PLAYER ACTIONS (teleports, prayers, food, etc...) and cause an UNAVOIDABLE DEATH, #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(The Doom of Mokhaiotl logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting., #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Current Logout Setting:, Right-Click Required, #FFFF981F, #FF00FF00) / LineComponent(Left-Click enabled between floors, #FFFFFFFF, #FF00FF00) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(WARNING: You are approaching the 6-hour forced logout timer! You should re-log to avoid a potential forced death, #FFEF5050, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Right-click this panel and select 'Confirm fix' to hide this notice. Enable 'Display Fix Info' in the safeguard settings to show it again., #FFFFFF00, #FFFFFFFF)
 render.SafeguardPanel.menu=Confirm fix|Doom logout bug|RUNELITE_OVERLAY
 pixels.SafeguardPanel=480x360/10596/563f8e68
 @ hover logout in lobby
@@ -103,7 +103,7 @@ pixels.SafeguardPanel=480x360/79900/a248b0f8
 menu=Cancel||CANCEL|0 / Confirm fix|<col=ffc800>Doom logout bug</col>|RUNELITE_OVERLAY|0 / Walk here||WALK|0
 @ click the added confirm entry
 out=config.set escapecrystalnotify.displayDoomFixInfo=false
-render.SafeguardPanel.text=LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent() / LineComponent()
+render.SafeguardPanel.text=LineComponent(                     WARNING: DOOM BUG                      , #FFFFFF00, #FFFFFFFF) / LineComponent(Attempting to logout during the encounter can/will DISABLE ALL PLAYER ACTIONS (teleports, prayers, food, etc...) and cause an UNAVOIDABLE DEATH, #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Current Logout Setting:, Right-Click Required, #FFFF981F, #FF00FF00) / LineComponent(Left-Click enabled between floors, #FFFFFFFF, #FF00FF00) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(WARNING: You are approaching the 6-hour forced logout timer! You should re-log to avoid a potential forced death, #FFEF5050, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Navigate to the 'Doom Safeguards' section in the 'Escape Crystal Notify' settings to enable left-click logout prevention and/or hide this panel, #FFFFFF00, #FFFFFFFF)
 pixels.SafeguardPanel=480x360/79900/d2c239d3
 render.SafeguardPanel.menu=∅
 @ tick

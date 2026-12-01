@@ -43,13 +43,23 @@ final class Suite
 		return live() ? BASELINE.name() : "golden traces in " + GOLDEN;
 	}
 
+	/**
+	 * The sample space the sweeps and fuzz runs draw from. Both modes use the catalog saved with the golden
+	 * traces, so a fuzz seed plays the same steps live and against golden traces, and editing the region table
+	 * never changes what is played until the traces are recorded again. Only a full recording builds a new
+	 * one, from both versions' tables; a recording limited with -Ponly or -PskipSweeps keeps the saved one, so
+	 * the traces it leaves alone still match it.
+	 */
 	private static Catalog catalog()
 	{
 		try
 		{
+			Path saved = GOLDEN.resolve("catalog.txt");
+			boolean partial = !System.getProperty("differential.only", "").isEmpty() || Boolean.getBoolean("differential.skipSweeps");
 			Catalog catalog;
-			if (live()) catalog = Catalog.union(Catalog.of(BASELINE), Catalog.of(CANDIDATE));
-			else if (Files.exists(GOLDEN.resolve("catalog.txt"))) catalog = Catalog.read(GOLDEN.resolve("catalog.txt"));
+			if (RECORD != null && !(partial && Files.exists(saved))) catalog = Catalog.union(Catalog.of(BASELINE), Catalog.of(CANDIDATE));
+			else if (Files.exists(saved)) catalog = Catalog.read(saved);
+			else if (live()) catalog = Catalog.union(Catalog.of(BASELINE), Catalog.of(CANDIDATE));
 			else catalog = Catalog.of(CANDIDATE);
 			if (RECORD != null) catalog.write(RECORD.resolve("catalog.txt"));
 			return catalog;
@@ -66,6 +76,7 @@ final class Suite
 		List<Scenario> all = new ArrayList<>();
 		all.addAll(Tables.all());
 		all.addAll(Scenarios.all());
+		all.addAll(EdgeCases.all());
 		if (!Boolean.getBoolean("differential.skipSweeps"))
 		{
 			all.addAll(Sweeps.all(CATALOG));

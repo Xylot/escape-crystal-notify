@@ -126,6 +126,31 @@ public class HarnessSelfTest
 		}
 	}
 
+	/**
+	 * Panel text is read from components that may have no getters. An empty reading such as "LineComponent()"
+	 * would hide every text change, as it once did, so every drawn panel line must carry its text.
+	 */
+	@Test
+	public void panelTextIsReadForEveryLine() throws Exception
+	{
+		Scenario scenario = Scenarios.leviathan().stream().filter(s -> s.name.contains("ALWAYS HARDCORE")).findFirst().orElseThrow();
+		for (PluginVersion version : versions())
+		{
+			boolean sawText = false;
+			for (Trace.Record record : Runner.run(version, scenario).records)
+			{
+				for (Map.Entry<String, String> value : record.values.entrySet())
+				{
+					if (!value.getKey().startsWith("render.") || !value.getKey().endsWith(".text") || value.getValue().isEmpty()) continue;
+					assertFalse(version + " read a panel line without its text at " + record.label + ": " + value.getValue(),
+						value.getValue().matches(".*\\w+Component\\(\\).*"));
+					sawText = true;
+				}
+			}
+			assertTrue(version + " drew no panel text in " + scenario.name, sawText);
+		}
+	}
+
 	private static List<PluginVersion> versions()
 	{
 		List<PluginVersion> versions = new ArrayList<>();

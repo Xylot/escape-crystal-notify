@@ -1,0 +1,73 @@
+package com.escapecrystalnotify.location;
+
+import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
+import com.escapecrystalnotify.account.HardcoreType;
+import java.lang.reflect.Field;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+/** Each "display" setting adds exactly its own kind of region to the warning regions. */
+public class RegionTypeSettingsTest
+{
+	private static final int BOSS = 4883;          // Cerberus
+	private static final int RAID = 12611;         // Theatre of Blood
+	private static final int DUNGEON = 6483;       // Ancient Cavern
+	private static final int MINIGAME = 10536;     // Pest Control, group hardcore only
+	private static final int TELEPORT_DISABLED = 7247; // Lunar Dreams
+	private static final BooleanSupplier NO_ZULRAH_DEATH = () -> false;
+
+	private final Settings settings = new Settings();
+	private final RegionTargets targets = new RegionTargets();
+
+	private static final class Settings implements EscapeCrystalNotifyConfig
+	{
+		boolean bosses = true, raids = true, dungeons = true, minigames = true, teleportDisabled = true;
+
+		@Override public boolean displayBosses() { return bosses; }
+		@Override public boolean displayRaids() { return raids; }
+		@Override public boolean displayDungeons() { return dungeons; }
+		@Override public boolean displayMinigames() { return minigames; }
+		@Override public boolean displayTeleportDisabled() { return teleportDisabled; }
+	}
+
+	public RegionTypeSettingsTest() throws ReflectiveOperationException
+	{
+		Field config = RegionTargets.class.getDeclaredField("config");
+		config.setAccessible(true);
+		config.set(targets, settings);
+	}
+
+	@Test
+	public void everyTypeIsIncludedByDefault()
+	{
+		assertTargets(Map.of(BOSS, true, RAID, true, DUNGEON, true, MINIGAME, true, TELEPORT_DISABLED, true));
+	}
+
+	@Test
+	public void eachSettingRemovesOnlyItsOwnType()
+	{
+		settings.bosses = false;
+		assertTargets(Map.of(BOSS, false, RAID, true, DUNGEON, true, MINIGAME, true, TELEPORT_DISABLED, true));
+		settings.bosses = true;
+		settings.raids = false;
+		assertTargets(Map.of(BOSS, true, RAID, false, DUNGEON, true, MINIGAME, true, TELEPORT_DISABLED, true));
+		settings.raids = true;
+		settings.dungeons = false;
+		assertTargets(Map.of(BOSS, true, RAID, true, DUNGEON, false, MINIGAME, true, TELEPORT_DISABLED, true));
+		settings.dungeons = true;
+		settings.minigames = false;
+		assertTargets(Map.of(BOSS, true, RAID, true, DUNGEON, true, MINIGAME, false, TELEPORT_DISABLED, true));
+		settings.minigames = true;
+		settings.teleportDisabled = false;
+		assertTargets(Map.of(BOSS, true, RAID, true, DUNGEON, true, MINIGAME, true, TELEPORT_DISABLED, false));
+	}
+
+	private void assertTargets(Map<Integer, Boolean> expected)
+	{
+		targets.refreshRegions(HardcoreType.GROUP_HARDCORE);
+		expected.forEach((region, included) ->
+			assertEquals("Region " + region, included, targets.isTargetRegion(region, false, NO_ZULRAH_DEATH)));
+	}
+}

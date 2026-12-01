@@ -59,4 +59,6 @@ Every monitor and every class that more than one part injects is a `@Singleton`.
 
 `PluginTestSupport` wires a plain `new EscapeCrystalNotifyPlugin()` with real monitors. Tests can then call the plugin's event handlers and read or set any monitor field by name.
 
-The differential suite in `src/differential` plays the same scenarios through `master` (or saved golden traces) and this working tree and compares everything each version knows and does. See [differential-tests.md](differential-tests.md).
+The differential suite in `src/differential` plays the same scenarios through `master` (or saved golden traces) and this working tree and compares everything each version knows and does. Its `KnownBugTest` also checks what the working tree should do in known edge cases, including bugs not fixed yet. See [differential-tests.md](differential-tests.md).
+
+`./gradlew pitest` runs mutation testing on the plugin's logic: it makes small changes to the code, one at a time, and reports each change the unit tests don't notice. The report is in `build/reports/pitest/index.html`.

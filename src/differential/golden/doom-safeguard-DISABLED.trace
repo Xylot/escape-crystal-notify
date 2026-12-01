@@ -92,7 +92,7 @@ crystal.expectedTicksUntilTeleport=98
 render.ActiveCrystalOverlay=42x120
 pixels.ActiveCrystalOverlay=480x360/2765/99161bee
 render.SafeguardPanel=8x8
-render.SafeguardPanel.text=LineComponent() / LineComponent() / LineComponent() / LineComponent()
+render.SafeguardPanel.text=LineComponent(                         DOOM BUG FIXED                         , #FFFFFF00, #FFFFFFFF) / LineComponent(The Doom of Mokhaiotl logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting., #FFFFFF00, #FFFFFFFF) / LineComponent(\n, #FFFFFFFF, #FFFFFFFF) / LineComponent(Right-click this panel and select 'Confirm fix' to hide this notice. Enable 'Display Fix Info' in the safeguard settings to show it again., #FFFFFF00, #FFFFFFFF)
 render.SafeguardPanel.menu=Confirm fix|Doom logout bug|RUNELITE_OVERLAY
 pixels.SafeguardPanel=480x360/4717/9a0a3d81
 @ hover logout in lobby

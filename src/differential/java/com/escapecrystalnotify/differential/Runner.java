@@ -33,7 +33,7 @@ public final class Runner
 			Snapshots snapshots = new Snapshots(session);
 
 			// Start-up output is kept so the first record shows what the plugin registered.
-			driver.login();
+			if (!scenario.startedWhileLoggedIn) driver.login();
 			driver.tick();
 			if (scenario.mutation != null) scenario.mutation.accept(session);
 			trace.add("login", snapshots.take(scenario.detail));

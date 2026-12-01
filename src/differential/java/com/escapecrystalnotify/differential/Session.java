@@ -108,6 +108,7 @@ public final class Session implements AutoCloseable
 		services.eventBus = eventBus();
 		services.modelOutlineRenderer = outlineRenderer();
 		services.developerMode = developerMode;
+		services.clock = game.clock();
 
 		// The config interface is loaded per version, so it cannot be a typed @Bind field.
 		Injector injector = Guice.createInjector(BoundFieldModule.of(services), binder -> bindConfig(binder, configType, config));
@@ -145,6 +146,8 @@ public final class Session implements AutoCloseable
 		@Bind RuneLiteConfig runeLiteConfig = Stubs.deep(RuneLiteConfig.class, "runeliteConfig");
 		@Bind ScheduledExecutorService executor = mock(ScheduledExecutorService.class);
 		@Bind @Named("developerMode") boolean developerMode;
+		/** The fake game's clock, for a version that injects one instead of reading the system time. */
+		@Bind java.time.Clock clock;
 	}
 
 	// ---- Driving the plugin ----

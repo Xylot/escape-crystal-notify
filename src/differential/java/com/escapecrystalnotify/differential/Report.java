@@ -80,6 +80,14 @@ final class Report
 		md.append("- Baseline: ").append(Suite.baselineName()).append('\n');
 		md.append("- Candidate: ").append(Suite.CANDIDATE.name()).append('\n');
 		md.append("- Sample space: ").append(Suite.CATALOG.summary()).append('\n');
+		java.util.Set<String> unsampled = Catalog.of(Suite.CANDIDATE).missingFrom(Suite.CATALOG);
+		if (!unsampled.isEmpty())
+		{
+			md.append("- Not sampled yet: ").append(unsampled.size())
+				.append(" facts in the working tree's table are outside the saved sample space until the golden traces are recorded again: ")
+				.append(String.join("; ", unsampled.stream().limit(10).collect(java.util.stream.Collectors.toList())))
+				.append(unsampled.size() > 10 ? "; ..." : "").append('\n');
+		}
 		md.append("- Scenarios: ").append(RESULTS.size()).append(", with unexpected differences: ").append(failing).append("\n\n");
 
 		md.append("Activity counts the candidate's recorded steps: in a warning region, with a valid entrance, "

@@ -149,6 +149,35 @@ public final class Driver
 		gameState(GameState.LOGGED_IN);
 	}
 
+	/**
+	 * Walks to a point near the edge of the loaded scene, which makes the client load a new scene centred on
+	 * the player, as walking across the map does. The player may now be in a different region from the one the
+	 * plugin saw on the last tick. Objects spawn again while LOADING; NPCs still in view stay and send nothing.
+	 */
+	public void reloadAround(WorldPoint point)
+	{
+		game.walkPlayer(point);
+		gameState(GameState.LOADING);
+		game.recentre();
+		for (FakeGame.Entity entity : game.entities())
+		{
+			if (entity.kind != FakeGame.Kind.NPC) session.post(spawnedEvent(entity));
+		}
+		session.flush();
+		gameState(GameState.LOGGED_IN);
+	}
+
+	/**
+	 * The connection drops and comes back: CONNECTION_LOST, then LOGGED_IN with no login in between. The
+	 * server's clock keeps running for these ticks, but the client receives none of them.
+	 */
+	public void connectionLost(int missedTicks)
+	{
+		gameState(GameState.CONNECTION_LOST);
+		game.advanceWithoutTicks(missedTicks);
+		gameState(GameState.LOGGED_IN);
+	}
+
 	/** Moves within the loaded scene; nothing reloads. */
 	public void walk(WorldPoint point)
 	{
