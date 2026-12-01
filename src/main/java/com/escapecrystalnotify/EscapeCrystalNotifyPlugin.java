@@ -12,6 +12,7 @@ import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import com.escapecrystalnotify.crystal.teleport.TeleportNpc;
 import com.escapecrystalnotify.crystal.teleport.TeleportNpcOverlay;
 import com.escapecrystalnotify.crystal.teleport.TeleportNpcTrigger;
+import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.debug.DebugOverlay;
 import com.escapecrystalnotify.debug.panel.DebugPanelController;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
@@ -29,7 +30,6 @@ import com.escapecrystalnotify.entrance.thresholds.ui.SidePanelController;
 import com.google.inject.Provides;
 import java.util.List;
 import javax.inject.Inject;
-import javax.inject.Named;
 import net.runelite.api.GameState;
 import net.runelite.api.NPC;
 import net.runelite.api.events.AnimationChanged;
@@ -73,8 +73,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Inject
 	private EscapeCrystalNotifyConfig config;
 	@Inject
-	@Named("developerMode")
-	private boolean developerMode;
+	private DebugMode debugMode;
 	@Inject
 	private ClientThread clientThread;
 	@Inject
@@ -149,7 +148,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 
 		refreshOnScreenWidgetSettings();
 		overlays().forEach(overlayManager::add);
-		if (developerMode) overlayManager.add(debugOverlay);
+		if (debugMode.isDeveloperMode()) overlayManager.add(debugOverlay);
 		debugPanel.startUp();
 		crystal.startUp();
 	}
@@ -379,6 +378,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	private void refreshRegionSettings()
 	{
 		refreshRegionTargets();
+		debugMode.refresh();
 		entrance.refreshDebugEntrances();
 	}
 

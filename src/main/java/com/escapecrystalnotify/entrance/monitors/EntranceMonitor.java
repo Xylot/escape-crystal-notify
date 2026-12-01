@@ -149,7 +149,7 @@ public class EntranceMonitor
 		int id = target.getId();
 		boolean npc = target.getNpc() != null;
 		boolean listed = (npc ? targets.getNpcEntranceIds() : targets.getGameObjectEntranceIds()).contains(id);
-		boolean debug = !listed && (npc ? isDebugEntranceNpcId(id) : isDebugEntranceObjectId(id));
+		boolean debug = !listed && debugMode.isDebugEntrance(id, npc);
 		if (!listed && !debug) return null;
 		WorldPoint point = RealMap.location(target.getWorldView(), worldPoint, localPoint);
 		EntranceDefinition definition = debug ? EntranceDefinition.debug(id)
@@ -217,7 +217,7 @@ public class EntranceMonitor
 		{
 			if (npc == null) continue;
 			int id = npc.getId();
-			if (targets.getNpcEntranceIds().contains(id) || isDebugEntranceNpcId(id) || RegionIndex.ENDING_NPCS.containsKey(id))
+			if (targets.getNpcEntranceIds().contains(id) || debugMode.isDebugEntrance(id, true) || RegionIndex.ENDING_NPCS.containsKey(id))
 			{
 				npcs.add(npc);
 			}
@@ -334,9 +334,8 @@ public class EntranceMonitor
 	public void refreshDebugEntrances()
 	{
 		Predicate<LocatedEntrance> inactiveDebugEntrance = entrance ->
-			entrance.getDefinition().isDebug() && !(entrance.getTarget().getNpc() == null
-				? isDebugEntranceObjectId(entrance.getInitialTargetId())
-				: isDebugEntranceNpcId(entrance.getInitialTargetId()));
+			entrance.getDefinition().isDebug()
+				&& !debugMode.isDebugEntrance(entrance.getInitialTargetId(), entrance.getTarget().getNpc() != null);
 		this.possibleEntrances.removeIf(inactiveDebugEntrance);
 		this.validEntrances.removeIf(inactiveDebugEntrance.or(entrance -> entrance.getDefinition().isDebug() && !debugMode.isEnabled()));
 	}
@@ -370,17 +369,7 @@ public class EntranceMonitor
 
 	private boolean isEntranceObjectId(int id)
 	{
-		return targets.getGameObjectEntranceIds().contains(id) || isDebugEntranceObjectId(id);
-	}
-
-	private boolean isDebugEntranceNpcId(int id)
-	{
-		return debugMode.isDeveloperMode() && targets.getDebugNpcEntranceIds().contains(id);
-	}
-
-	private boolean isDebugEntranceObjectId(int id)
-	{
-		return debugMode.isDeveloperMode() && targets.getDebugGameObjectEntranceIds().contains(id);
+		return targets.getGameObjectEntranceIds().contains(id) || debugMode.isDebugEntrance(id, false);
 	}
 
 	private void updateNearbyBosses(Set<RegionDefinition> nearby)

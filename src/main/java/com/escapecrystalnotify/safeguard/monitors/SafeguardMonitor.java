@@ -3,13 +3,13 @@ package com.escapecrystalnotify.safeguard.monitors;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.account.monitors.SessionMonitor;
+import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardBoss;
 import com.escapecrystalnotify.util.Ticks;
 import java.time.Duration;
 import java.util.Set;
 import javax.inject.Inject;
-import javax.inject.Named;
 import javax.inject.Singleton;
 import lombok.Getter;
 import net.runelite.api.GameObject;
@@ -30,8 +30,7 @@ public class SafeguardMonitor
 	@Inject
 	private EscapeCrystalNotifyConfig config;
 	@Inject
-	@Named("developerMode")
-	private boolean developerMode;
+	private DebugMode debugMode;
 	@Inject
 	private AccountMonitor account;
 	@Inject
@@ -101,8 +100,8 @@ public class SafeguardMonitor
 	 */
 	public boolean isCloseToSixHourLogout(SafeguardBoss boss)
 	{
-		Duration loggedIn = developerMode && config.ticksSinceLoginOverride() >= 0
-			? Ticks.toDuration(config.ticksSinceLoginOverride()) : session.getTimeSinceLogin();
+		Duration override = debugMode.timeSinceLoginOverride();
+		Duration loggedIn = override != null ? override : session.getTimeSinceLogin();
 		return loggedIn != null && loggedIn.compareTo(Ticks.toDuration(boss.sixHourWarningTicks(config))) >= 0;
 	}
 

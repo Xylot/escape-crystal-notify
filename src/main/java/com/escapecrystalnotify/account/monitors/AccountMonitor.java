@@ -2,8 +2,8 @@ package com.escapecrystalnotify.account.monitors;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
+import com.escapecrystalnotify.debug.DebugMode;
 import javax.inject.Inject;
-import javax.inject.Named;
 import javax.inject.Singleton;
 import lombok.Getter;
 import net.runelite.api.Client;
@@ -26,8 +26,7 @@ public class AccountMonitor
 	private EscapeCrystalNotifyConfig config;
 
 	@Inject
-	@Named("developerMode")
-	private boolean developerMode;
+	private DebugMode debugMode;
 
 	@Getter
 	private HardcoreType accountType = HardcoreType.NON_HARDCORE;
@@ -39,7 +38,7 @@ public class AccountMonitor
 	{
 		HardcoreType previousAccountType = this.accountType;
 		this.accountType = determineAccountType();
-		Boolean diaryOverride = developerMode ? config.testingZulrahDiaryOverride().getDiaryCompleted() : null;
+		Boolean diaryOverride = debugMode.diaryCompletedOverride();
 		this.completedWesternEliteDiary = diaryOverride != null ? diaryOverride
 			: client.getVarbitValue(VarbitID.WESTERN_DIARY_ELITE_COMPLETE) == 1;
 		return this.accountType != previousAccountType;
@@ -47,11 +46,8 @@ public class AccountMonitor
 
 	private HardcoreType determineAccountType()
 	{
-		HardcoreType override = config.testingAccountTypeOverride().getAccountType();
-		if (developerMode && override != null)
-		{
-			return override;
-		}
+		HardcoreType override = debugMode.accountTypeOverride();
+		if (override != null) return override;
 
 		// Hardcore Main uses the same death rules as HCGIM, but is identified by world type.
 		if (client.getWorldType().contains(WorldType.HARDCORE_MAIN))
@@ -99,7 +95,7 @@ public class AccountMonitor
 
 	public boolean hasDiedAtZulrah()
 	{
-		Boolean override = developerMode ? config.testingZulrahDiaryOverride().getReviveUsed() : null;
+		Boolean override = debugMode.zulrahReviveUsedOverride();
 		if (override != null) return override;
 		return client.getVarbitValue(VarbitID.ZULRAH_REVIVE) == 1;
 	}

@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import javax.inject.Inject;
-import javax.inject.Named;
 import javax.inject.Singleton;
 import lombok.Getter;
 
@@ -29,11 +28,6 @@ public class RegionTargets
 	@Inject
 	private EscapeCrystalNotifyConfig config;
 
-	@Getter(lombok.AccessLevel.NONE)
-	@Inject
-	@Named("developerMode")
-	private boolean developerMode;
-
 	// Read-only once built; a refresh replaces each set rather than editing it.
 	private Set<Integer> targetRegionIds = Set.of();
 	private Set<Integer> entranceOnlyRegionIds = Set.of();
@@ -41,8 +35,6 @@ public class RegionTargets
 	private Set<Integer> manuallyExcludedRegionIds = Set.of();
 	/** The chunks each selected region is limited to, for regions with a chunk rule. */
 	private Map<Integer, List<Integer>> chunkRequirements = Map.of();
-	private Set<Integer> debugGameObjectEntranceIds = Set.of();
-	private Set<Integer> debugNpcEntranceIds = Set.of();
 	/** The NPC IDs recorded as entrances; see {@link RegionIndex#NPC_ENTRANCE_IDS}. */
 	public Set<Integer> getNpcEntranceIds()
 	{
@@ -85,10 +77,6 @@ public class RegionTargets
 		this.entranceOnlyRegionIds = Collections.unmodifiableSet(entranceOnly);
 		this.instancedOnlyRegionIds = Collections.unmodifiableSet(instancedOnly);
 		this.chunkRequirements = Map.copyOf(chunks);
-		this.debugGameObjectEntranceIds = developerMode
-			? Collections.unmodifiableSet(IdParser.parseIds(config.debugEntranceObjects())) : Set.of();
-		this.debugNpcEntranceIds = developerMode
-			? Collections.unmodifiableSet(IdParser.parseIds(config.debugEntranceNpcs())) : Set.of();
 		this.targetRegionIds = Collections.unmodifiableSet(regionIds);
 	}
 

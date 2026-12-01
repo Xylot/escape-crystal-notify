@@ -31,7 +31,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
-import javax.inject.Named;
 import javax.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
@@ -53,9 +52,6 @@ public class DebugReport
 	private Client client;
 	@Inject
 	private EscapeCrystalNotifyConfig config;
-	@Inject
-	@Named("developerMode")
-	private boolean developerMode;
 	@Inject
 	private DebugMode debugMode;
 	@Inject
@@ -146,14 +142,14 @@ public class DebugReport
 
 	private String accountInfo(Lines lines)
 	{
-		boolean overridden = config.testingAccountTypeOverride() != EscapeCrystalNotifyConfig.TestingAccountType.DEFAULT;
+		boolean overridden = debugMode.accountTypeOverride() != null;
 		lines.row("Account Type:", account.getAccountType() + (overridden ? " (OVERRIDDEN)" : ""), overridden ? WARNING : Color.WHITE);
 		lines.flag("Hardcore:", account.isHardcoreAccountType());
 		lines.panel().flag("Account Type Enabled:", account.isAccountTypeEnabled());
 		int ticks = session.getTicksSinceLogin();
 		lines.untracked().row("Ticks Since Login:", ticks < 0 ? "unknown" : String.valueOf(ticks));
 		int override = config.ticksSinceLoginOverride();
-		if (override >= 0) lines.panel().row("Ticks Since Login Override:", override, WARNING);
+		if (debugMode.timeSinceLoginOverride() != null) lines.panel().row("Ticks Since Login Override:", override, WARNING);
 		Instant login = session.getLoginTime();
 		lines.row("Login Time:", login == null ? "unknown"
 			: LocalDateTime.ofInstant(login, ZoneId.systemDefault()).format(TIME_FORMATTER));
@@ -358,8 +354,8 @@ public class DebugReport
 		lines.row("Chunk-Limited Regions:", targets.getChunkRequirements().size());
 		lines.row("Object Entrance IDs:", targets.getGameObjectEntranceIds().size());
 		lines.row("NPC Entrance IDs:", targets.getNpcEntranceIds().size());
-		lines.row("Debug Object IDs:", sorted(targets.getDebugGameObjectEntranceIds()));
-		lines.row("Debug NPC IDs:", sorted(targets.getDebugNpcEntranceIds()));
+		lines.row("Debug Object IDs:", sorted(debugMode.getDebugGameObjectEntranceIds()));
+		lines.row("Debug NPC IDs:", sorted(debugMode.getDebugNpcEntranceIds()));
 		return "Region Targets";
 	}
 
@@ -368,7 +364,7 @@ public class DebugReport
 		lines.row("Game State:", client.getGameState());
 		lines.row("World:", client.getWorld());
 		lines.untracked().row("Game Tick:", client.getTickCount());
-		lines.row("Developer Mode:", developerMode);
+		lines.row("Developer Mode:", debugMode.isDeveloperMode());
 		lines.flag("Debug Mode:", debugMode.isEnabled());
 		lines.row("Teleport NPC On Any Teleport:", config.debugTeleportNpcOnAnyTeleport());
 		return "Client";
