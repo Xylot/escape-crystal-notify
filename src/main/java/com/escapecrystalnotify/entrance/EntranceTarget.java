@@ -5,6 +5,7 @@ import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.util.EnumSet;
 import java.util.Set;
+import lombok.Getter;
 import net.runelite.api.DecorativeObject;
 import net.runelite.api.GameObject;
 import net.runelite.api.MenuAction;
@@ -27,6 +28,7 @@ public class EntranceTarget
 
 	/** A game, wall or decorative object. */
 	private final TileObject object;
+	@Getter
 	private final NPC npc;
 
 	public EntranceTarget(TileObject object)
@@ -51,11 +53,6 @@ public class EntranceTarget
 	public boolean sameAs(EntranceTarget other)
 	{
 		return other != null && (refersTo(other.object) || refersTo(other.npc));
-	}
-
-	public NPC getNpc()
-	{
-		return npc;
 	}
 
 	/**

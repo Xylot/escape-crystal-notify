@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import lombok.AccessLevel;
 import lombok.Getter;
 import net.runelite.api.Quest;
 import net.runelite.api.gameval.ItemID;
@@ -261,6 +262,7 @@ public enum RegionDefinition
 	/** The chunks each region is limited to, for regions with a chunk rule. */
 	private final Map<Integer, List<Integer>> chunkRules;
 	/** The regions where simply being there warns, rather than only at the entrance. */
+	@Getter(AccessLevel.PACKAGE)
 	private final Set<Integer> warningRegionIds;
 	@Getter
 	private final RegionDeathType regionDeathType;
@@ -276,7 +278,10 @@ public enum RegionDefinition
 	/** The default maximum crystal setting of a boss or raid, or -1 for the usual default. */
 	private final int warnThreshold;
 	/** The floor the player must be on, or -1 for any. */
+	@Getter(AccessLevel.PACKAGE)
 	private final int plane;
+	/** The regions the floor rule covers. */
+	@Getter(AccessLevel.PACKAGE)
 	private final int[] planeRegionIds;
 
 	/** IDs that more than one rule needs. A nested class, since enum entries cannot read the enum's own constants. */
@@ -342,12 +347,6 @@ public enum RegionDefinition
 		}
 	}
 
-	/** The regions where simply being there warns, rather than only at the entrance. */
-	Set<Integer> getWarningRegionIds()
-	{
-		return warningRegionIds;
-	}
-
 	/** True when simply being in this region of the entry warns, rather than only at its entrance. */
 	boolean warnsIn(int regionId)
 	{
@@ -358,18 +357,6 @@ public enum RegionDefinition
 	List<Integer> chunkRule(int regionId)
 	{
 		return chunkRules.get(regionId);
-	}
-
-	/** The floor the player must be on, or -1 for any. */
-	int getPlane()
-	{
-		return plane;
-	}
-
-	/** The regions the floor rule covers. */
-	int[] getPlaneRegionIds()
-	{
-		return planeRegionIds;
 	}
 
 	/** The encounter's regions and its entrance's. */

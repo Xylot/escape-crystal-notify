@@ -4,6 +4,8 @@ import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.util.SceneBounds;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import lombok.AccessLevel;
+import lombok.Getter;
 import net.runelite.api.Animation;
 import net.runelite.api.AnimationController;
 import net.runelite.api.Client;
@@ -22,8 +24,11 @@ public class TeleportNpc
 	private final Client client;
 	private final EscapeCrystalNotifyConfig config;
 	private RuneLiteObject npc;
-	private int plane, endCycle;
+	@Getter(AccessLevel.PACKAGE)
+	private int plane;
+	private int endCycle;
 	private boolean visible;
+	@Getter(AccessLevel.PACKAGE)
 	private int overheadHeight;
 	private Model cachedModel;
 	private TeleportNpcType cachedType;
@@ -135,9 +140,6 @@ public class TeleportNpc
 	{
 		return visible && npc != null && config.enableTeleportNpc() ? npc.getLocation() : null;
 	}
-
-	int getPlane() { return plane; }
-	int getOverheadHeight() { return overheadHeight; }
 
 	public void reset()
 	{

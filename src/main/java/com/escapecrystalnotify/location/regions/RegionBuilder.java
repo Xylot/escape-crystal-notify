@@ -1,6 +1,8 @@
 package com.escapecrystalnotify.location.regions;
 
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import net.runelite.api.Quest;
 
 /**
@@ -8,6 +10,7 @@ import net.runelite.api.Quest;
  * only what differs from the defaults: dangerous for every hardcore account, no entrance, and no chunk,
  * floor or quest rules. An entrance brings its own regions and chunk rule for the area around it.
  */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 final class RegionBuilder
 {
 	final String name;
@@ -26,12 +29,6 @@ final class RegionBuilder
 	int icon = -1;
 	/** The default maximum crystal setting of a boss or raid, or -1 for the usual default. */
 	int warnThreshold = -1;
-
-	private RegionBuilder(String name, RegionType type)
-	{
-		this.name = name;
-		this.type = type;
-	}
 
 	static RegionBuilder boss(String name) { return new RegionBuilder(name, RegionType.BOSSES); }
 	static RegionBuilder raid(String name) { return new RegionBuilder(name, RegionType.RAIDS); }

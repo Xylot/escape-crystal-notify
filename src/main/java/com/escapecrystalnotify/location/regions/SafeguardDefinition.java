@@ -4,6 +4,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 /**
  * A boss with a logout safeguard and six-hour warning, written on its region table entry with
@@ -12,6 +15,7 @@ import java.util.stream.Collectors;
  * Its notices are the same for every boss apart from the name, which {@link #fill} puts in, and its settings
  * are read by {@code SafeguardSettings} under keys from its name.
  */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SafeguardDefinition
 {
 	// ---- The notices, filled in with the boss's name by fill() ----
@@ -23,21 +27,21 @@ public final class SafeguardDefinition
 	private static final String BETWEEN_FLOORS_NOTE = "Left-Click enabled between floors";
 
 	/** The name used in menus, notices and the settings section, such as "Doom". */
+	@Getter
 	private final String shortName;
 	/** The region table entry this safeguard is written on; set while the table is built. */
+	@Getter
 	private RegionDefinition region;
 	/** The regions of the encounter itself, without its entrance's. */
 	private Set<Integer> encounterRegionIds = Set.of();
+	@Getter
 	private Set<Integer> lobbyChunkIds = Set.of();
 	/** NPCs whose spawn starts a floor, for bosses whose logout is safe again once a floor is cleared. */
+	@Getter
 	private Set<Integer> floorBossNpcIds = Set.of();
 	/** Objects whose spawn means the current floor is cleared. */
+	@Getter
 	private Set<Integer> floorClearedObjectIds = Set.of();
-
-	private SafeguardDefinition(String shortName)
-	{
-		this.shortName = shortName;
-	}
 
 	/**
 	 * A safeguard whose settings section and notices use this name. It becomes part of the settings' keys and the
@@ -89,15 +93,10 @@ public final class SafeguardDefinition
 		return RegionIndex.SAFEGUARDS;
 	}
 
-	public RegionDefinition getRegion() { return region; }
-	public String getShortName() { return shortName; }
-	public Set<Integer> getLobbyChunkIds() { return lobbyChunkIds; }
 	public boolean isLobbyChunk(int chunkId) { return lobbyChunkIds.contains(chunkId); }
 	/** True for a region of the encounter, lobby included, but not the entrance's own regions. */
 	public boolean isRegion(int regionId) { return encounterRegionIds.contains(regionId); }
 	public boolean hasFloors() { return !floorBossNpcIds.isEmpty(); }
-	public Set<Integer> getFloorBossNpcIds() { return floorBossNpcIds; }
-	public Set<Integer> getFloorClearedObjectIds() { return floorClearedObjectIds; }
 	public boolean isFloorBoss(int npcId) { return floorBossNpcIds.contains(npcId); }
 	public boolean clearsFloor(int objectId) { return floorClearedObjectIds.contains(objectId); }
 

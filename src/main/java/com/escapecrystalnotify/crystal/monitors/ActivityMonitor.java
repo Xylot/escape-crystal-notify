@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import net.runelite.api.Client;
 import net.runelite.api.Constants;
 import net.runelite.api.gameval.VarClientID;
@@ -14,6 +15,7 @@ import net.runelite.client.input.KeyListener;
 /**
  * Estimates how many game ticks the server has counted as inactive.
  */
+@RequiredArgsConstructor
 final class ActivityMonitor implements KeyListener
 {
 	private static final int CLIENT_CYCLES_PER_GAME_TICK = Constants.GAME_TICK_LENGTH / Constants.CLIENT_TICK_LENGTH;
@@ -31,11 +33,6 @@ final class ActivityMonitor implements KeyListener
 	private int clientInactivityTicks;
 	@Getter
 	private int expectedServerInactivityTicks;
-
-	ActivityMonitor(Client client)
-	{
-		this.client = client;
-	}
 
 	/**
 	 * Samples input once per game tick and updates the expected server inactivity in game ticks.

@@ -1,6 +1,7 @@
 package com.escapecrystalnotify.crystal.monitors;
 
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import net.runelite.api.Client;
 import net.runelite.api.InventoryID;
 import net.runelite.api.ItemContainer;
@@ -11,6 +12,7 @@ import net.runelite.api.gameval.VarbitID;
 /**
  * Tracks whether the player carries an Escape Crystal and whether one was just used up.
  */
+@RequiredArgsConstructor
 final class InventoryMonitor
 {
 	private final Client client;
@@ -18,11 +20,6 @@ final class InventoryMonitor
 	private boolean withPlayer = true;
 	private int previousCount = -1;
 	private boolean crystalCountDecreased;
-
-	InventoryMonitor(Client client)
-	{
-		this.client = client;
-	}
 
 	void update()
 	{

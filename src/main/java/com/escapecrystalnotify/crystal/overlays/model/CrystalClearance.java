@@ -3,6 +3,7 @@ package com.escapecrystalnotify.crystal.overlays.model;
 import java.awt.Shape;
 import static com.escapecrystalnotify.crystal.overlays.model.CrystalDefaults.*;
 import java.util.function.IntFunction;
+import lombok.RequiredArgsConstructor;
 import net.runelite.api.Client;
 import net.runelite.api.Perspective;
 import net.runelite.api.Player;
@@ -180,16 +181,10 @@ class CrystalClearance
 		return new Bounds(left, top, right, bottom);
 	}
 
+	@RequiredArgsConstructor
 	static class Bounds
 	{
 		final int left, top, right, bottom;
 
-		Bounds(int left, int top, int right, int bottom)
-		{
-			this.left = left;
-			this.top = top;
-			this.right = right;
-			this.bottom = bottom;
-		}
 	}
 }

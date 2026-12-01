@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import lombok.RequiredArgsConstructor;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.util.AsyncBufferedImage;
@@ -131,17 +132,12 @@ public class ImageCache
 		return result;
 	}
 
+	@RequiredArgsConstructor
 	private static final class Scaled
 	{
 		final BufferedImage source;
 		final double scale;
 		final BufferedImage image;
 
-		Scaled(BufferedImage source, double scale, BufferedImage image)
-		{
-			this.source = source;
-			this.scale = scale;
-			this.image = image;
-		}
 	}
 }

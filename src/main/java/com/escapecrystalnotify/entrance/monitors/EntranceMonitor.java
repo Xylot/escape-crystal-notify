@@ -23,6 +23,7 @@ import java.util.function.Predicate;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
@@ -166,6 +167,7 @@ public class EntranceMonitor
 	}
 
 	/** A spawned entrance object or NPC, located on the real map. */
+	@RequiredArgsConstructor
 	private static final class Spawn
 	{
 		final EntranceTarget target;
@@ -173,13 +175,6 @@ public class EntranceMonitor
 		final WorldPoint point;
 		final EntranceDefinition definition;
 
-		Spawn(EntranceTarget target, int id, WorldPoint point, EntranceDefinition definition)
-		{
-			this.target = target;
-			this.id = id;
-			this.point = point;
-			this.definition = definition;
-		}
 	}
 
 	/**
@@ -291,18 +286,13 @@ public class EntranceMonitor
 	 * For entrances marked closest, keeps only the nearest copy of each ID on the player's floor and world
 	 * view. A nearer copy takes the place of the first one in the list; on a tie the first copy stays.
 	 */
+	@RequiredArgsConstructor
 	private final class ClosestChoice
 	{
 		private final WorldPoint playerPoint;
 		private final WorldView playerView;
 		private final Map<Integer, Integer> distances = new HashMap<>();
 		private final Map<Integer, Integer> indices = new HashMap<>();
-
-		ClosestChoice(WorldPoint playerPoint, WorldView playerView)
-		{
-			this.playerPoint = playerPoint;
-			this.playerView = playerView;
-		}
 
 		void offer(LocatedEntrance entrance)
 		{

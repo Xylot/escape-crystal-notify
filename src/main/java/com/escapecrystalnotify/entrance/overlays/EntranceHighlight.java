@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Supplier;
+import lombok.RequiredArgsConstructor;
 import net.runelite.api.Point;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.ui.overlay.OverlayUtil;
@@ -102,6 +103,7 @@ public final class EntranceHighlight
 		groups.clear();
 	}
 
+	@RequiredArgsConstructor
 	private static final class TextGroup
 	{
 		private final EntranceDefinition definition;
@@ -109,13 +111,6 @@ public final class EntranceHighlight
 		private final String[] lines;
 		private final List<WorldPoint> tiles = new ArrayList<>();
 		private final List<Point> labels = new ArrayList<>();
-
-		TextGroup(EntranceDefinition definition, Color color, String[] lines)
-		{
-			this.definition = definition;
-			this.color = color;
-			this.lines = lines;
-		}
 
 		boolean accepts(EntranceDefinition definition, WorldPoint tile, Color color, String[] lines)
 		{

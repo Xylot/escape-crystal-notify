@@ -6,6 +6,8 @@ import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import java.awt.Color;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import net.runelite.client.config.ConfigManager;
 
 /**
@@ -18,6 +20,7 @@ import net.runelite.client.config.ConfigManager;
 public class SafeguardSettings
 {
 	/** Each boss's settings: the key template, filled in by {@link SafeguardDefinition#fill}, its type and its default. */
+	@RequiredArgsConstructor
 	public enum Setting
 	{
 		LOGOUT_MODE("{name}LogoutSafeguardMode", SafeguardAccountType.class, SafeguardDefaults.LOGOUT_MODE),
@@ -30,19 +33,12 @@ public class SafeguardSettings
 		SIX_HOUR_WARNING_TICKS("{name}SixHourWarningTicks", Integer.class, SafeguardDefaults.WARNING_TICKS);
 
 		private final String keyTemplate;
+		@Getter
 		private final Class<?> type;
+		@Getter
 		private final Object defaultValue;
 
-		Setting(String keyTemplate, Class<?> type, Object defaultValue)
-		{
-			this.keyTemplate = keyTemplate;
-			this.type = type;
-			this.defaultValue = defaultValue;
-		}
-
 		public String key(SafeguardDefinition boss) { return boss.fill(keyTemplate); }
-		public Class<?> getType() { return type; }
-		public Object getDefaultValue() { return defaultValue; }
 	}
 
 	@Inject

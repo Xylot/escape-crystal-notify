@@ -4,10 +4,12 @@ import com.escapecrystalnotify.location.regions.EntranceDefinition;
 import com.escapecrystalnotify.location.regions.EntranceDirection;
 import com.escapecrystalnotify.util.Chunks;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import net.runelite.api.coords.WorldPoint;
 
 /** An entrance definition matched to the object or NPC that spawned, with where and as what it first appeared. */
 @Getter
+@RequiredArgsConstructor
 public class LocatedEntrance
 {
 	private final EntranceTarget target;
@@ -15,14 +17,6 @@ public class LocatedEntrance
 	private final WorldPoint initialWorldPoint;
 	private final int initialTargetId;
 
-
-	public LocatedEntrance(EntranceTarget target, EntranceDefinition definition, WorldPoint initialWorldPoint, int initialTargetId)
-	{
-		this.target = target;
-		this.definition = definition;
-		this.initialWorldPoint = initialWorldPoint;
-		this.initialTargetId = initialTargetId;
-	}
 
 	public boolean hasMoved()
 	{

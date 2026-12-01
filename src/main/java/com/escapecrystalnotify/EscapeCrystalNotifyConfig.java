@@ -5,6 +5,7 @@ import com.escapecrystalnotify.crystal.teleport.TeleportNpcType;
 import com.escapecrystalnotify.safeguard.SafeguardDefaults;
 import java.awt.Color;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import net.runelite.client.config.Alpha;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
@@ -22,6 +23,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 {
 	String GROUP = "escapecrystalnotify";
 
+	@RequiredArgsConstructor
 	enum InactivityTimeFormat {
 		SECONDS ("Seconds"),
 		SECONDS_MMSS ("Seconds (MM:SS)"),
@@ -29,15 +31,12 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 		private final String formatName;
 
-		InactivityTimeFormat(String formatName) {
-			this.formatName = formatName;
-		}
-
 		public String toString() {
 			return this.formatName;
 		}
 	}
 
+	@RequiredArgsConstructor
 	enum OverlayDisplayType {
 		REMAINING_TIME ("Remaining Time"),
 		CURRENT_SETTING ("Current Setting"),
@@ -45,15 +44,12 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 		private final String formatName;
 
-		OverlayDisplayType(String formatName) {
-			this.formatName = formatName;
-		}
-
 		public String toString() {
 			return this.formatName;
 		}
 	}
 
+	@RequiredArgsConstructor
 	enum ModelOverlayType {
 		ITEM_FILL ("Item Fill"),
 		BACKGROUND_FILL ("Background Fill"),
@@ -61,15 +57,12 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 		private final String formatName;
 
-		ModelOverlayType(String formatName) {
-			this.formatName = formatName;
-		}
-
 		public String toString() {
 			return this.formatName;
 		}
 	}
 
+	@RequiredArgsConstructor
 	enum WidgetPriority {
 		LOW("Low", Overlay.PRIORITY_LOW),
 		NORMAL("Normal", Overlay.PRIORITY_MED),
@@ -80,17 +73,13 @@ public interface EscapeCrystalNotifyConfig extends Config
 		@Getter
 		private final float priority;
 
-		WidgetPriority(String displayName, float priority) {
-			this.displayName = displayName;
-			this.priority = priority;
-		}
-
 		@Override
 		public String toString() {
 			return displayName;
 		}
 	}
 
+	@RequiredArgsConstructor
 	enum WidgetLayer {
 		ABOVE_SCENE("Above Scene", OverlayLayer.ABOVE_SCENE),
 		UNDER_WIDGETS("Under Widgets", OverlayLayer.UNDER_WIDGETS),
@@ -100,11 +89,6 @@ public interface EscapeCrystalNotifyConfig extends Config
 		private final String displayName;
 		@Getter
 		private final OverlayLayer layer;
-
-		WidgetLayer(String displayName, OverlayLayer layer) {
-			this.displayName = displayName;
-			this.layer = layer;
-		}
 
 		@Override
 		public String toString() {
@@ -883,16 +867,17 @@ public interface EscapeCrystalNotifyConfig extends Config
 	)
 	default int crystal3dLeftHeight() { return DEFAULT_SIDE_HEIGHT; }
 
+	@RequiredArgsConstructor
 	enum Crystal3dDisplayStyle {
 		ABOVE_HEAD("Above head"),
 		LEFT_OF_HEAD("Left of head"),
 		RIGHT_OF_HEAD("Right of head");
 
 		private final String displayName;
-		Crystal3dDisplayStyle(String displayName) { this.displayName = displayName; }
 		@Override public String toString() { return displayName; }
 	}
 
+	@RequiredArgsConstructor
 	enum Crystal3dFillMode {
 		INACTIVITY_TIME("Inactivity time remaining"),
 		HITPOINTS("Hitpoints"),
@@ -900,7 +885,6 @@ public interface EscapeCrystalNotifyConfig extends Config
 		DISABLED("Solid color");
 
 		private final String displayName;
-		Crystal3dFillMode(String displayName) { this.displayName = displayName; }
 		@Override public String toString() { return displayName; }
 	}
 
@@ -979,12 +963,12 @@ public interface EscapeCrystalNotifyConfig extends Config
 	)
 	default PlayerCircleDisplay playerCircleDisplay() { return PlayerCircleDisplay.CIRCLE_AND_CRYSTAL; }
 
+	@RequiredArgsConstructor
 	enum PlayerCircleDisplay {
 		CIRCLE_AND_CRYSTAL("Circle & Crystal"),
 		CIRCLE_ONLY("Circle Only"),
 		CRYSTAL_ONLY("Crystal Only");
 		private final String displayName;
-		PlayerCircleDisplay(String displayName) { this.displayName = displayName; }
 		@Override public String toString() { return displayName; }
 	}
 
@@ -1500,6 +1484,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	)
 	default boolean debugTeleportNpcOnAnyTeleport() { return false; }
 
+	@RequiredArgsConstructor
 	enum TestingZulrahDiary {
 		DEFAULT ("Default (Actual Values)", null, null),
 		NOT_COMPLETED ("Diary Not Completed", false, false),
@@ -1508,27 +1493,15 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 		private final String displayName;
 		/** The values to act as, or null to use the real ones. */
+		@Getter
 		private final Boolean diaryCompleted, reviveUsed;
-
-		TestingZulrahDiary(String displayName, Boolean diaryCompleted, Boolean reviveUsed) {
-			this.displayName = displayName;
-			this.diaryCompleted = diaryCompleted;
-			this.reviveUsed = reviveUsed;
-		}
-
-		public Boolean getDiaryCompleted() {
-			return this.diaryCompleted;
-		}
-
-		public Boolean getReviveUsed() {
-			return this.reviveUsed;
-		}
 
 		public String toString() {
 			return this.displayName;
 		}
 	}
 
+	@RequiredArgsConstructor
 	enum TestingAccountType {
 		DEFAULT ("Default (Actual Account Type)", null),
 		NON_HARDCORE ("Non-Hardcore", HardcoreType.NON_HARDCORE),
@@ -1538,32 +1511,21 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 		private final String displayName;
 		/** The account type to act as, or null to use the real one. */
+		@Getter
 		private final HardcoreType accountType;
-
-		TestingAccountType(String displayName, HardcoreType accountType) {
-			this.displayName = displayName;
-			this.accountType = accountType;
-		}
-
-		public HardcoreType getAccountType() {
-			return this.accountType;
-		}
 
 		public String toString() {
 			return this.displayName;
 		}
 	}
 
+	@RequiredArgsConstructor
 	enum SafeguardAccountType {
 		ALWAYS ("All Account Types"),
 		HC_ONLY ("Hardcore Only"),
 		DISABLED ("Disabled");
 
 		private final String displayName;
-
-		SafeguardAccountType(String displayName) {
-			this.displayName = displayName;
-		}
 
 		public String toString() {
 			return this.displayName;

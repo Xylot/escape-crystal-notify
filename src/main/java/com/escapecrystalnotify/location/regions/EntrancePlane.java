@@ -1,8 +1,10 @@
 package com.escapecrystalnotify.location.regions;
 
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 @Getter
+@RequiredArgsConstructor
 public enum EntrancePlane
 {
 	ANY(null),
@@ -12,11 +14,6 @@ public enum EntrancePlane
 	THIRD_FLOOR(3);
 
 	private final Integer planeLevel;
-
-	EntrancePlane(Integer planeLevel)
-	{
-		this.planeLevel = planeLevel;
-	}
 
 	public boolean matchesPlane(int playerPlane)
 	{
