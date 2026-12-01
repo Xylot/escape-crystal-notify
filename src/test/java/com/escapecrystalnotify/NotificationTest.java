@@ -137,9 +137,7 @@ public class NotificationTest
 	public void nothingIsRaisedOutsideAWarningRegionOrForAnAccountTypeThatIsOff() throws Exception
 	{
 		crystal(s -> s.withPlayer(false));
-		PluginTestSupport.set(plugin, "atNotifyRegionId", false);
-		PluginTestSupport.set(plugin, "enteredNotifyRegionId", true);
-		monitor().computeNotificationMetrics();
+		leave();
 		assertFalse(monitor().isNotifyMissing());
 
 		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.NON_HARDCORE);
@@ -298,6 +296,55 @@ public class NotificationTest
 		assertFalse(monitor().isNotifyTimeRemainingThreshold());
 	}
 
+	/** Logging out inside a warning region and back in there, such as on another account with no crystal. */
+	@Test
+	public void loggingInInsideAWarningRegionCountsAsEnteringIt() throws Exception
+	{
+		settings.requireCombat = false;
+		enter();
+		stay();
+		crystal(s -> s.withPlayer(false));
+		plugin.onGameStateChanged(gameState(net.runelite.api.GameState.LOGIN_SCREEN));
+		plugin.onGameStateChanged(gameState(net.runelite.api.GameState.LOGGING_IN));
+		plugin.onGameStateChanged(gameState(net.runelite.api.GameState.LOGGED_IN));
+		stay();
+		assertTrue(monitor().isNotifyMissing());
+	}
+
+	/** A world hop keeps the account and its crystal, so staying in the region raises nothing new. */
+	@Test
+	public void hoppingInsideAWarningRegionIsNotEnteringIt() throws Exception
+	{
+		enter();
+		crystal(s -> s.withPlayer(false));
+		plugin.onGameStateChanged(gameState(net.runelite.api.GameState.HOPPING));
+		plugin.onGameStateChanged(gameState(net.runelite.api.GameState.LOGGED_IN));
+		stay();
+		assertFalse(monitor().isNotifyMissing());
+	}
+
+	/** The account type can read as not hardcore for a tick after login; the player is still entering. */
+	@Test
+	public void theAccountTypeTurningOnInsideAWarningRegionCountsAsEnteringIt() throws Exception
+	{
+		crystal(s -> s.withPlayer(false));
+		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.NON_HARDCORE);
+		enter();
+		assertFalse("Not yet a hardcore account", monitor().isNotifyMissing());
+		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
+		stay();
+		assertTrue(monitor().isNotifyMissing());
+	}
+
+	private net.runelite.api.events.GameStateChanged gameState(net.runelite.api.GameState state) throws ReflectiveOperationException
+	{
+		PluginTestSupport.set(plugin, "teleportNpc", mock(com.escapecrystalnotify.crystal.teleport.TeleportNpc.class));
+		PluginTestSupport.set(plugin, "crystal3d", mock(com.escapecrystalnotify.crystal.overlays.model.Crystal3d.class));
+		net.runelite.api.events.GameStateChanged event = new net.runelite.api.events.GameStateChanged();
+		event.setGameState(state);
+		return event;
+	}
+
 	@Test
 	public void aZeroThresholdSendsNothing() throws Exception
 	{
@@ -316,24 +363,22 @@ public class NotificationTest
 		CrystalTestSupport.updateState(plugin, change);
 	}
 
+	/** A tick outside a warning region, then one inside it. */
 	private void enter() throws ReflectiveOperationException
 	{
-		PluginTestSupport.set(plugin, "atNotifyRegionId", true);
-		PluginTestSupport.set(plugin, "enteredNotifyRegionId", true);
-		monitor().computeNotificationMetrics();
+		leave();
+		stay();
 	}
 
 	private void stay() throws ReflectiveOperationException
 	{
 		PluginTestSupport.set(plugin, "atNotifyRegionId", true);
-		PluginTestSupport.set(plugin, "enteredNotifyRegionId", false);
 		monitor().computeNotificationMetrics();
 	}
 
 	private void leave() throws ReflectiveOperationException
 	{
 		PluginTestSupport.set(plugin, "atNotifyRegionId", false);
-		PluginTestSupport.set(plugin, "enteredNotifyRegionId", false);
 		monitor().computeNotificationMetrics();
 	}
 }

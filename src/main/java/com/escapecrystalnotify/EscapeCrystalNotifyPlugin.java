@@ -158,16 +158,17 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	protected void shutDown() throws Exception
 	{
 		crystal.shutDown();
+		overlays().forEach(overlayManager::remove);
+		overlayManager.remove(debugOverlay);
+		// The overlays and the tick walk the entrance lists on the client thread, so they are cleared there too.
 		clientThread.invoke(() ->
 		{
 			crystal3d.reset();
 			teleportNpc.shutDown();
+			entrance.reset();
 		});
 		sidePanel.shutDown();
 		debugPanel.shutDown();
-		entrance.reset();
-		overlays().forEach(overlayManager::remove);
-		overlayManager.remove(debugOverlay);
 		infoBoxes.removeInfoBoxes();
 	}
 
@@ -243,6 +244,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		{
 			notifications.resetCombatTime();
 		}
+		if (state == GameState.LOGGING_IN) notifications.onLoggingIn();
 
 		entrance.onGameStateChanged(state);
 	}

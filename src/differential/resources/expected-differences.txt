@@ -156,3 +156,25 @@ debug mode and debug entrances | navigation | New debug side panel button (e26bb
 debug mode and debug entrances | out | New debug side panel button (e26bb9c) | *nav* Escape Crystal Notify Debug*
 tick without a local player @ tick | error.onGameTick | A tick with no local player is skipped instead of throwing (1e3140a)
 edge switch entries @ hover switch on an object | error.onPostMenuSort | A "Switch" option with no widget, such as one on an object, no longer throws while logout is blocked (fix 1d)
+
+# ---- Starting to watch a warning region ----
+# Logging in inside a warning region, or the account becoming one the plugin warns for while there, counts as
+# entering it, so the missing and inactive notifications are raised. A world hop does not.
+login hop logout @ tick 1/2 | notify.inactive | Logging in inside a warning region counts as entering it | true
+login hop logout @ tick 1/2 | out | Logging in inside a warning region counts as entering it | *notify You are missing an escape crystal!*
+login hop logout @ tick 2/2 | out | Logging in inside a warning region counts as entering it | *notify Your escape crystal is inactive!*
+hardcore requirement on a regular account @ tick 1/2 | notify.inactive | Turning off the hardcore requirement inside a warning region counts as entering it | true
+hardcore requirement on a regular account @ tick 1/2 | out | Turning off the hardcore requirement inside a warning region counts as entering it | *notify You are missing an escape crystal!*
+hardcore requirement on a regular account @ tick 2/2 | out | Turning off the hardcore requirement inside a warning region counts as entering it | *notify Your escape crystal is inactive!*
+
+account type changes mid-session @ tick 1/2 | notify.inactive | The account becoming one the plugin warns for inside a warning region counts as entering it | true
+account type changes mid-session @ tick 1/2 | out | The account becoming one the plugin warns for inside a warning region counts as entering it | *notify You are missing an escape crystal!*
+account type changes mid-session @ tick 2/2 | out | The account becoming one the plugin warns for inside a warning region counts as entering it | *notify Your escape crystal is inactive!*
+# Random sequences log in, and switch the hardcore requirement, inside regions. Only the two entry notifications
+# may be added; "inactive" waits behind "missing", so it can go out on any later step.
+fuzz seed * | notify.inactive | Logging in, or the account becoming one the plugin warns for, inside a warning region counts as entering it | true
+fuzz seed * | out | Logging in, or the account becoming one the plugin warns for, inside a warning region counts as entering it | *notify You are missing an escape crystal!
+fuzz seed * | out | Logging in, or the account becoming one the plugin warns for, inside a warning region counts as entering it | *notify Your escape crystal is inactive!
+
+# ---- Stopping the plugin ----
+plugin turned off and on @ turn off | out | Overlays are removed first, so nothing draws entrances being cleared on the client thread | overlay- *nav- Escape Crystal Notify*

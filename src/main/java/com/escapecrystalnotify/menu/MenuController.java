@@ -73,7 +73,8 @@ public class MenuController
 		for (LocatedEntrance located : entrance.getValidEntrances())
 		{
 			RegionDefinition encounter = Encounters.forEntrance(located.getDefinition());
-			if (encounter == null || added.contains(encounter)) continue;
+			// Offered only where the side panel has a spinner, so never where the crystal does not work.
+			if (encounter == null || !Encounters.hasEntrance(encounter) || added.contains(encounter)) continue;
 			for (MenuEntry entry : event.getMenuEntries())
 			{
 				if (!located.getTarget().matches(entry)) continue;

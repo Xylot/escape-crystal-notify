@@ -55,6 +55,12 @@ public class NotificationMonitor
 	@Getter
 	private boolean inTimeRemainingThreshold = false;
 	private Instant lastCombatTime;
+	/**
+	 * True when the previous tick was in a warning region for an enabled account. The missing, inactive and
+	 * left-click notifications are raised when this starts, which is entering a region, logging in inside one, or
+	 * the account type becoming enabled there, such as when it is first read after login.
+	 */
+	private boolean watching = false;
 
 	public void refreshNotificationSettings()
 	{
@@ -72,6 +78,15 @@ public class NotificationMonitor
 		this.lastCombatTime = null;
 	}
 
+	/**
+	 * Logging in, possibly as another account, counts as entering wherever the player is. A world hop does not:
+	 * it is the same account, with the same crystal.
+	 */
+	public void onLoggingIn()
+	{
+		this.watching = false;
+	}
+
 	/** Runs each tick after the crystal and location monitors have updated. */
 	public void computeNotificationMetrics()
 	{
@@ -84,8 +99,11 @@ public class NotificationMonitor
 		if (!location.isAtNotifyRegionId() || !account.isAccountTypeEnabled())
 		{
 			resetNotificationFlags();
+			this.watching = false;
 			return;
 		}
+		boolean entered = !this.watching;
+		this.watching = true;
 
 		if (client.getLocalPlayer().getHealthScale() != -1)
 		{
@@ -93,7 +111,6 @@ public class NotificationMonitor
 		}
 
 		CrystalState state = crystal.getState();
-		boolean entered = location.isEnteredNotifyRegionId();
 
 		if (!state.isWithPlayer() && entered)
 		{

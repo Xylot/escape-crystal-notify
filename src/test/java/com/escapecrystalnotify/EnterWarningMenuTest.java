@@ -154,6 +154,20 @@ public class EnterWarningMenuTest
 		assertTrue("Account type off", menu.stream().noneMatch(e -> "Set crystal maximum".equals(e.getOption())));
 	}
 
+	/** The Mysterious Figure's altar is where the crystal does not work, so a maximum there would do nothing. */
+	@Test
+	public void setCrystalMaximumIsNotOfferedWhereTheCrystalDoesNotWork()
+	{
+		List<LocatedEntrance> valid = PluginTestSupport.entrance(plugin).getValidEntrances();
+		LocatedEntrance inferno = valid.get(0);
+		EntranceDefinition altar = RegionDefinition.BOSS_MYSTERIOUS_FIGURE.getRegionEntrance();
+		assertTrue(altar.isEscapeCrystalDisabled());
+		valid.set(0, new LocatedEntrance(inferno.getTarget(), altar, inferno.getInitialWorldPoint(), INFERNO));
+
+		open(entry("Cancel", MenuAction.CANCEL, 0, null), onTile(entry("Search", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null)));
+		assertTrue(menu.stream().noneMatch(e -> "Set crystal maximum".equals(e.getOption())));
+	}
+
 	/** Puts an object option on the entrance's tile, as the client does for options on the object there. */
 	private static MenuEntry onTile(MenuEntry entry)
 	{
