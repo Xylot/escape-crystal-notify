@@ -6,7 +6,6 @@ import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.ImageCache;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.entrance.overlays.EntranceHighlight;
-import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardBoss;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import net.runelite.client.plugins.PluginInstantiationException;
@@ -20,13 +19,12 @@ import java.util.List;
 public class SixHourEntranceOverlay extends Overlay {
     private final EscapeCrystalNotifyConfig config;
     private final ImageCache images;
-    private final LocationMonitor location;
     private final EntranceMonitor entrance;
     private final SafeguardMonitor safeguard;
 
     @Inject
     SixHourEntranceOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config, ImageCache images,
-        LocationMonitor location, EntranceMonitor entrance, SafeguardMonitor safeguard) throws PluginInstantiationException {
+        EntranceMonitor entrance, SafeguardMonitor safeguard) throws PluginInstantiationException {
         super(plugin);
 
         setPosition(OverlayPosition.DYNAMIC);
@@ -34,7 +32,6 @@ public class SixHourEntranceOverlay extends Overlay {
 
         this.config = config;
         this.images = images;
-        this.location = location;
         this.entrance = entrance;
         this.safeguard = safeguard;
     }
@@ -49,7 +46,8 @@ public class SixHourEntranceOverlay extends Overlay {
 
         EntranceHighlight highlights = new EntranceHighlight();
         for (LocatedEntrance entrance : validEntrances) {
-            if (!entrance.canHighlight() || entrance.isPlayerPastEntrance(location.getCurrentWorldPoint())) {
+            // Valid entrances are only those the player is not already past.
+            if (!entrance.canHighlight()) {
                 continue;
             }
 

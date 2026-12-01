@@ -7,7 +7,6 @@ import com.escapecrystalnotify.ImageCache;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
-import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.entrance.thresholds.WarningThresholdCheck;
 import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.overlay.*;
@@ -22,14 +21,13 @@ public class EntranceOverlay extends Overlay {
     private final ImageCache images;
     private final CrystalMonitor crystal;
     private final AccountMonitor account;
-    private final LocationMonitor location;
     private final EntranceMonitor entrance;
     private final WarningThresholdCheck thresholdCheck;
     private static final String[] DISABLED_TEXT_LINES = {"ESCAPE CRYSTAL", "DOES NOT WORK HERE"};
 
     @Inject
     public EntranceOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config, ImageCache images,
-        CrystalMonitor crystal, AccountMonitor account, LocationMonitor location,
+        CrystalMonitor crystal, AccountMonitor account,
         EntranceMonitor entrance, WarningThresholdCheck thresholdCheck) throws PluginInstantiationException {
         super(plugin);
 
@@ -40,7 +38,6 @@ public class EntranceOverlay extends Overlay {
         this.images = images;
         this.crystal = crystal;
         this.account = account;
-        this.location = location;
         this.entrance = entrance;
         this.thresholdCheck = thresholdCheck;
     }
@@ -61,7 +58,8 @@ public class EntranceOverlay extends Overlay {
 
         EntranceHighlight highlights = new EntranceHighlight();
         for (LocatedEntrance entrance : validEntrances) {
-            if (!entrance.canHighlight() || entrance.isPlayerPastEntrance(location.getCurrentWorldPoint())) {
+            // Valid entrances are only those the player is not already past.
+            if (!entrance.canHighlight()) {
                 continue;
             }
             int maximum = thresholdCheck.getExceededMaximumSeconds(entrance);

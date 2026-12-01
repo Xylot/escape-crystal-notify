@@ -192,10 +192,13 @@ public class MenuController
 		client.setMenuEntries(newEntries);
 	}
 
-	/** The text of the warning entry placed above an entrance's "Enter" option, or null for none. */
+	/**
+	 * The text of the warning entry placed above a valid entrance's "Enter" option, or null for none. Valid
+	 * entrances are only those the player is not already past.
+	 */
 	public String getEntranceMenuWarning(LocatedEntrance located)
 	{
-		if (!located.canDeprioritize() || located.isPlayerPastEntrance(location.getCurrentWorldPoint())) return null;
+		if (!located.canDeprioritize()) return null;
 
 		// Logout safeguards take priority and do not depend on the crystal reminder toggle.
 		if (located.shouldDeprioritizeForLogoutBug())

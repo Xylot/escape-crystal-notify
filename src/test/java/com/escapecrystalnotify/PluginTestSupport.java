@@ -244,7 +244,7 @@ public final class PluginTestSupport
 		throws PluginInstantiationException
 	{
 		return new EntranceOverlay(plugin, config, images(plugin), crystal(plugin), account(plugin),
-			location(plugin), entrance(plugin), thresholdCheck(plugin));
+			entrance(plugin), thresholdCheck(plugin));
 	}
 
 	public static SafeguardPanel safeguardPanel(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config)
