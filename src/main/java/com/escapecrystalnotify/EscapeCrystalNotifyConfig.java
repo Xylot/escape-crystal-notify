@@ -2,13 +2,19 @@ package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.crystal.teleport.TeleportNpcType;
+import java.awt.Color;
 import lombok.Getter;
-import net.runelite.client.config.*;
+import net.runelite.client.config.Alpha;
+import net.runelite.client.config.Config;
+import net.runelite.client.config.ConfigGroup;
+import net.runelite.client.config.ConfigItem;
+import net.runelite.client.config.ConfigSection;
+import net.runelite.client.config.Range;
+import net.runelite.client.config.Units;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import static com.escapecrystalnotify.crystal.overlays.model.CrystalDefaults.*;
 
-import java.awt.*;
 
 @ConfigGroup(EscapeCrystalNotifyConfig.GROUP)
 public interface EscapeCrystalNotifyConfig extends Config

@@ -1,12 +1,18 @@
 package com.escapecrystalnotify.crystal.overlays.inventory;
 
+import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.overlays.CrystalStatusText;
 import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
-import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
+import java.awt.Color;
+import java.awt.FontMetrics;
+import java.awt.Graphics2D;
+import java.awt.Image;
+import java.awt.Rectangle;
+import javax.inject.Inject;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.widgets.WidgetItem;
 import net.runelite.client.game.ItemManager;
@@ -15,126 +21,139 @@ import net.runelite.client.ui.overlay.WidgetItemOverlay;
 import net.runelite.client.ui.overlay.components.TextComponent;
 import net.runelite.client.util.ImageUtil;
 
-import javax.inject.Inject;
-import java.awt.*;
+public class InventoryOverlay extends WidgetItemOverlay
+{
+	private final EscapeCrystalNotifyConfig config;
+	private final CrystalMonitor crystal;
+	private final AccountMonitor account;
+	private final CrystalVisibility visibility;
+	private final CrystalStatusText statusText;
+	private final ItemManager itemManager;
+	private final Cache<Integer, Image> fillCache;
+	private final TextComponent textComponent = new TextComponent();
 
-public class InventoryOverlay extends WidgetItemOverlay {
-    private final EscapeCrystalNotifyConfig config;
-    private final CrystalMonitor crystal;
-    private final AccountMonitor account;
-    private final CrystalVisibility visibility;
-    private final CrystalStatusText statusText;
-    private final ItemManager itemManager;
-    private final Cache<Integer, Image> fillCache;
-    private final TextComponent textComponent = new TextComponent();
+	@Inject
+	public InventoryOverlay(ItemManager itemManager, EscapeCrystalNotifyConfig config, CrystalMonitor crystal,
+		AccountMonitor account, CrystalVisibility visibility, CrystalStatusText statusText)
+	{
+		this.itemManager = itemManager;
+		this.config = config;
+		this.crystal = crystal;
+		this.account = account;
+		this.visibility = visibility;
+		this.statusText = statusText;
 
-    @Inject
-    public InventoryOverlay(ItemManager itemManager, EscapeCrystalNotifyConfig config, CrystalMonitor crystal,
-        AccountMonitor account, CrystalVisibility visibility, CrystalStatusText statusText) {
-        this.itemManager = itemManager;
-        this.config = config;
-        this.crystal = crystal;
-        this.account = account;
-        this.visibility = visibility;
-        this.statusText = statusText;
+		showOnInventory();
+		showOnEquipment();
 
-        showOnInventory();
-        showOnEquipment();
+		fillCache = CacheBuilder.newBuilder().concurrencyLevel(1).maximumSize(32).build();
+	}
 
-        fillCache = CacheBuilder.newBuilder().concurrencyLevel(1).maximumSize(32).build();
-    }
+	@Override
+	public void renderItemOverlay(Graphics2D graphics, int itemId, WidgetItem widgetItem)
+	{
+		if (itemId != ItemID.TOB_TELEPORT)
+		{
+			return;
+		}
 
-    @Override
-    public void renderItemOverlay(Graphics2D graphics, int itemId, WidgetItem widgetItem) {
-        if (itemId != ItemID.TOB_TELEPORT) {
-            return;
-        }
+		if (!visibility.isInDisplayArea(CrystalVisibility.Category.ALWAYS_WHEN_EVERYWHERE, config.alwaysDisplayInventory())) return;
 
-        if (!visibility.isInDisplayArea(CrystalVisibility.Category.ALWAYS_WHEN_EVERYWHERE, config.alwaysDisplayInventory())) return;
+		boolean shouldRenderMainDisplay = visibility.isShown(CrystalVisibility.Category.ALWAYS_WHEN_EVERYWHERE, config.enableInventoryDisplay(), true);
 
-        boolean shouldRenderMainDisplay = visibility.isShown(CrystalVisibility.Category.ALWAYS_WHEN_EVERYWHERE, config.enableInventoryDisplay(), true);
-        
-        boolean shouldRenderNonHardcoreHighlight = !shouldRenderMainDisplay &&
-            config.enableNonHardcoreInventoryHighlight() && !account.isHardcoreAccountType();
+		boolean shouldRenderNonHardcoreHighlight = !shouldRenderMainDisplay &&
+			config.enableNonHardcoreInventoryHighlight() && !account.isHardcoreAccountType();
 
-        if (!shouldRenderMainDisplay && !shouldRenderNonHardcoreHighlight) {
-            return;
-        }
+		if (!shouldRenderMainDisplay && !shouldRenderNonHardcoreHighlight)
+		{
+			return;
+		}
 
-        final Rectangle bounds = widgetItem.getCanvasBounds();
-        
-        if (shouldRenderMainDisplay) {
-            graphics.setFont(FontManager.getRunescapeSmallFont());
-            renderHighlight(graphics, bounds, config.inventoryOverlayType(), crystal.getState().isActive()
-                ? config.inventoryActiveFillColor() : config.inventoryInactiveFillColor());
-            renderCrystalModelSubtext(graphics, bounds);
-            renderCrystalModelInfoText(graphics, bounds);
-        } else if (shouldRenderNonHardcoreHighlight) {
-            renderHighlight(graphics, bounds, config.nonHardcoreInventoryOverlayType(), crystal.getState().isActive()
-                ? config.nonHardcoreInventoryActiveFillColor() : config.nonHardcoreInventoryInactiveFillColor());
-        }
-    }
+		final Rectangle bounds = widgetItem.getCanvasBounds();
 
-    private void renderCrystalModelSubtext(Graphics2D graphics, Rectangle modelBounds) {
-        boolean active = crystal.getState().isActive();
-        String text = active ? config.inventoryActiveText() : config.inventoryInactiveText();
-        if (text.isEmpty()) return;
-        renderText(graphics, text, active ? config.inventoryActiveTextColor() : config.inventoryInactiveTextColor(),
-            modelBounds.x - 1, modelBounds.y + 35);
-    }
+		if (shouldRenderMainDisplay)
+		{
+			graphics.setFont(FontManager.getRunescapeSmallFont());
+			renderHighlight(graphics, bounds, config.inventoryOverlayType(), crystal.getState().isActive()
+				? config.inventoryActiveFillColor() : config.inventoryInactiveFillColor());
+			renderCrystalModelSubtext(graphics, bounds);
+			renderCrystalModelInfoText(graphics, bounds);
+		}
+		else if (shouldRenderNonHardcoreHighlight)
+		{
+			renderHighlight(graphics, bounds, config.nonHardcoreInventoryOverlayType(), crystal.getState().isActive()
+				? config.nonHardcoreInventoryActiveFillColor() : config.nonHardcoreInventoryInactiveFillColor());
+		}
+	}
 
-    private void renderHighlight(Graphics2D graphics, Rectangle modelBounds,
-        EscapeCrystalNotifyConfig.ModelOverlayType type, Color color) {
-        if (type == EscapeCrystalNotifyConfig.ModelOverlayType.DISABLED || color.getAlpha() == 0) return;
-        switch (type) {
-            case ITEM_FILL: {
-                Image image = getCrystalFillImage(color);
-                graphics.drawImage(image, modelBounds.x, modelBounds.y, null);
-                break;
-            }
-            case BACKGROUND_FILL: {
-                graphics.setColor(color);
-                graphics.fill(modelBounds);
-                break;
-            }
-            default:
-        }
-    }
+	private void renderCrystalModelSubtext(Graphics2D graphics, Rectangle modelBounds)
+	{
+		boolean active = crystal.getState().isActive();
+		String text = active ? config.inventoryActiveText() : config.inventoryInactiveText();
+		if (text.isEmpty()) return;
+		renderText(graphics, text, active ? config.inventoryActiveTextColor() : config.inventoryInactiveTextColor(),
+			modelBounds.x - 1, modelBounds.y + 35);
+	}
 
-    Image getCrystalFillImage(Color color) {
-        int key = color.getRGB();
-        Image image = fillCache.getIfPresent(key);
-        if (image == null)
-        {
-            image = ImageUtil.fillImage(itemManager.getImage(ItemID.TOB_TELEPORT, 1, false), color);
-            fillCache.put(key, image);
-        }
-        return image;
-    }
+	private void renderHighlight(Graphics2D graphics, Rectangle modelBounds,
+		EscapeCrystalNotifyConfig.ModelOverlayType type, Color color)
+	{
+		if (type == EscapeCrystalNotifyConfig.ModelOverlayType.DISABLED || color.getAlpha() == 0) return;
+		switch (type)
+		{
+			case ITEM_FILL:
+			{
+				Image image = getCrystalFillImage(color);
+				graphics.drawImage(image, modelBounds.x, modelBounds.y, null);
+				break;
+			}
+			case BACKGROUND_FILL:
+			{
+				graphics.setColor(color);
+				graphics.fill(modelBounds);
+				break;
+			}
+			default:
+		}
+	}
 
-    private void renderCrystalModelInfoText(Graphics2D graphics, Rectangle modelBounds) {
-        EscapeCrystalNotifyConfig.OverlayDisplayType format = config.inventoryDisplayFormat();
-        String infoText = statusText.getItemModelDisplayText(format, config.inventoryInactivityTimeFormat(), config.inventoryTimeExpiredText());
-        if (infoText.isEmpty()) return;
-        Color color = statusText.getItemModelDisplayTextColor(format);
-        if (color.getAlpha() == 0) return;
+	Image getCrystalFillImage(Color color)
+	{
+		int key = color.getRGB();
+		Image image = fillCache.getIfPresent(key);
+		if (image == null)
+		{
+			image = ImageUtil.fillImage(itemManager.getImage(ItemID.TOB_TELEPORT, 1, false), color);
+			fillCache.put(key, image);
+		}
+		return image;
+	}
 
-        FontMetrics metrics = graphics.getFontMetrics(graphics.getFont());
+	private void renderCrystalModelInfoText(Graphics2D graphics, Rectangle modelBounds)
+	{
+		EscapeCrystalNotifyConfig.OverlayDisplayType format = config.inventoryDisplayFormat();
+		String infoText = statusText.getItemModelDisplayText(format, config.inventoryInactivityTimeFormat(), config.inventoryTimeExpiredText());
+		if (infoText.isEmpty()) return;
+		Color color = statusText.getItemModelDisplayTextColor(format);
+		if (color.getAlpha() == 0) return;
 
-        int textWidth = metrics.stringWidth(infoText);
-        int textAscent = metrics.getAscent();
-        int textDescent = metrics.getDescent();
+		FontMetrics metrics = graphics.getFontMetrics(graphics.getFont());
 
-        int xDrawLocation = modelBounds.x + (int) (modelBounds.getWidth() - textWidth) / 2 - 2;
-        int yDrawLocation = modelBounds.y +  (int) (modelBounds.getHeight() - (textAscent + (modelBounds.getHeight() - (textAscent + textDescent))) / 3);
-        renderText(graphics, infoText, color, xDrawLocation, yDrawLocation);
-    }
+		int textWidth = metrics.stringWidth(infoText);
+		int textAscent = metrics.getAscent();
+		int textDescent = metrics.getDescent();
 
-    private void renderText(Graphics2D graphics, String text, Color color, int x, int y) {
-        if (color.getAlpha() == 0) return;
-        textComponent.setPosition(x, y);
-        textComponent.setText(text);
-        textComponent.setColor(color);
-        textComponent.render(graphics);
-    }
+		int xDrawLocation = modelBounds.x + (int) (modelBounds.getWidth() - textWidth) / 2 - 2;
+		int yDrawLocation = modelBounds.y +  (int) (modelBounds.getHeight() - (textAscent + (modelBounds.getHeight() - (textAscent + textDescent))) / 3);
+		renderText(graphics, infoText, color, xDrawLocation, yDrawLocation);
+	}
+
+	private void renderText(Graphics2D graphics, String text, Color color, int x, int y)
+	{
+		if (color.getAlpha() == 0) return;
+		textComponent.setPosition(x, y);
+		textComponent.setText(text);
+		textComponent.setColor(color);
+		textComponent.render(graphics);
+	}
 }
