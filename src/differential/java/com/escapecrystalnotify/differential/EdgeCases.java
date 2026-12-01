@@ -1,7 +1,11 @@
 package com.escapecrystalnotify.differential;
 
+import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import net.runelite.api.WorldType;
 import net.runelite.api.coords.WorldPoint;
+import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
 import net.runelite.api.widgets.InterfaceID;
@@ -43,10 +47,21 @@ final class EdgeCases
 
 	static List<Scenario> all()
 	{
-		return List.of(nightmareEntryKeptThroughALoadFromNextDoor(), whispererKeptThroughAReload(),
+		List<Scenario> all = new ArrayList<>(List.of(nightmareEntryKeptThroughALoadFromNextDoor(), whispererKeptThroughAReload(),
 			oneDoorwayDespawns(), groundItemWithAnEntrancesId(), anotherLadderWithTheEntrancesId(),
 			switchEntries(), sixHourWarningAfterALostConnection(), sixHourWarningWhenStartedMidSession(),
-			sixHourWarningEarlyInASession());
+			sixHourWarningEarlyInASession(), tzhaarEntranceOutsideTheSelectedRegions(), notificationsHeldWhileSwitchedOff(),
+			notificationsHeldUntilCombat(), missingAndInactiveOnTheSameTick()));
+		for (Safeguards.Boss boss : Safeguards.all())
+		{
+			for (Scenario.Account account : new Scenario.Account[]{Scenario.Account.REGULAR, Scenario.Account.HARDCORE})
+			{
+				all.add(stackedEntranceWarnings(boss, account, Scenarios.Crystal.INACTIVE));
+				all.add(stackedEntranceWarnings(boss, account, Scenarios.Crystal.ACTIVE));
+			}
+			if (!boss.floorBossNpcs.isEmpty()) all.add(reloadBetweenFloors(boss));
+		}
+		return all;
 	}
 
 	private static Scenario base(String name, Scenario.Account account, Scenarios.Crystal crystal)
@@ -193,5 +208,126 @@ final class EdgeCases
 			{
 				for (int i = 0; i < WARNING_TICKS; i++) d.tick();
 			});
+	}
+
+	// ---- Found before consolidating the warnings, gates and notifications ----
+
+	/** Six hours, in ticks. */
+	private static final int SIX_HOURS_TICKS = 6 * 60 * 100;
+
+	/**
+	 * At a safeguarded boss's entrance with the six-hour warning showing, the crystal warning applies too: the
+	 * crystal is inactive, or active with a delay above the boss's maximum. Each warning keeps its own switches:
+	 * the six-hour one ignores the entrance overlay and Enter settings, PvP worlds and the hardcore-only setting.
+	 */
+	static Scenario stackedEntranceWarnings(Safeguards.Boss boss, Scenario.Account account, Scenarios.Crystal crystal)
+	{
+		int[] door = Catalog.chunkCentre(boss.entranceChunk);
+		FakeGame.Kind doorKind = boss.entranceIsNpc ? NPC : GAME_OBJECT;
+		Scenario.MenuSpec enter = boss.entranceIsNpc ? npc("Enter", boss.name, boss.entranceId) : object("Enter", boss.entranceId);
+		return base("stacked warnings " + boss.key + " " + account + " crystal " + crystal, account, crystal)
+			.developerMode()
+			.before(g -> g.setVarbit(VarbitID.TELEPORT_CRYSTAL_AFK_DELAY, 16))
+			.setting(boss.key + "SixHourMode", "ALWAYS")
+			.setting("ticksSinceLoginOverride", SIX_HOURS_TICKS)
+			.arrive(door[0] + 1, door[1], 0)
+			.spawn("entrance", doorKind, boss.entranceId, door[0], door[1], 0)
+			.tick()
+			.hover("entrance", cancel(), walkHere(), enter)
+			.change("displayEntranceOverlay", false)
+			.tick()
+			.hover("entrance without the entrance overlay", cancel(), walkHere(), enter)
+			.change("deprioritizeEntranceEnterOption", false)
+			.tick()
+			.hover("entrance without deprioritizing", cancel(), walkHere(), enter)
+			.change("displayEntranceOverlay", true)
+			.change("deprioritizeEntranceEnterOption", true)
+			.step("pvp world", d -> d.worldTypes(EnumSet.of(WorldType.MEMBERS, WorldType.PVP)))
+			.tick()
+			.hover("entrance in a pvp world", cancel(), walkHere(), enter)
+			.step("back to a normal world", d -> d.worldTypes(EnumSet.of(WorldType.MEMBERS)))
+			.change(boss.key + "SixHourMode", "DISABLED")
+			.tick()
+			.hover("entrance without the six-hour warning", cancel(), walkHere(), enter);
+	}
+
+	/**
+	 * Entrances stay valid in the TzHaar entrance regions even where no warning applies, so "Set crystal maximum"
+	 * and the side panel's nearby bosses still find the Inferno with bosses switched off.
+	 */
+	static Scenario tzhaarEntranceOutsideTheSelectedRegions()
+	{
+		int[] inferno = INFERNO;
+		Scenario.MenuSpec jump = object("Jump-in", ObjectID.INFERNO_ENTRANCE);
+		return base("inferno entrance with bosses switched off", Scenario.Account.GROUP_HARDCORE, Scenarios.Crystal.INACTIVE)
+			.setting("displayBosses", false)
+			.arrive(inferno[0] + 1, inferno[1], 0)
+			.spawn("inferno", GAME_OBJECT, ObjectID.INFERNO_ENTRANCE, inferno[0], inferno[1], 0)
+			.tick()
+			.hover("the entrance", cancel(), walkHere(), jump)
+			.rightClick("the entrance", cancel(), walkHere(), jump)
+			.change("displayBosses", true)
+			.tick()
+			.hover("the entrance with bosses on", cancel(), walkHere(), jump)
+			.rightClick("the entrance with bosses on", cancel(), walkHere(), jump);
+	}
+
+	/** A notification raised while its setting is off waits, and is sent if the setting is switched on in the region. */
+	static Scenario notificationsHeldWhileSwitchedOff()
+	{
+		int[] lair = Catalog.regionCentre(4883);
+		return base("notification held while switched off", Scenario.Account.HARDCORE, Scenarios.Crystal.MISSING)
+			.setting("notifyMissing", false)
+			.arrive(lair[0], lair[1], 0)
+			.ticks(2)
+			.change("notifyMissing", true)
+			.ticks(2)
+			.arrive(Sweeps.NEUTRAL.getX(), Sweeps.NEUTRAL.getY(), 0)
+			.ticks(2);
+	}
+
+	/** Out of combat, raised notifications wait; they are sent once combat starts. */
+	static Scenario notificationsHeldUntilCombat()
+	{
+		int[] lair = Catalog.regionCentre(4883);
+		return base("notifications held until combat", Scenario.Account.HARDCORE, Scenarios.Crystal.MISSING)
+			.before(g -> g.setHealthScale(-1))
+			.arrive(lair[0], lair[1], 0)
+			.ticks(2)
+			.step("combat starts", d -> d.healthBar(true))
+			.ticks(3);
+	}
+
+	/** Missing and inactive are raised on the same tick; one is sent per tick, missing first. */
+	static Scenario missingAndInactiveOnTheSameTick()
+	{
+		int[] lair = Catalog.regionCentre(4883);
+		return base("missing and inactive on the same tick", Scenario.Account.HARDCORE, Scenarios.Crystal.MISSING)
+			.before(g -> g.setVarbit(VarbitID.TELEPORT_CRYSTAL_AFK_MODE, 0))
+			.arrive(lair[0], lair[1], 0)
+			.ticks(3);
+	}
+
+	/** A boss with floors: the scene reloads between floors and again with the next floor's boss up. */
+	static Scenario reloadBetweenFloors(Safeguards.Boss boss)
+	{
+		int[] fight = boss.fight;
+		return base("reload between floors " + boss.key, Scenario.Account.HARDCORE, Scenarios.Crystal.ACTIVE)
+			.setting(boss.key + "LogoutSafeguardMode", "ALWAYS")
+			.arrive(fight[0], fight[1], 0)
+			.spawn("floor boss", NPC, boss.floorBossNpcs.get(0), fight[0] + 3, fight[1], 0)
+			.tick()
+			.spawn("floor cleared", GAME_OBJECT, boss.floorClearedObjects.get(0), fight[0], fight[1] + 2, 0)
+			.tick()
+			.hover("logout between floors", cancel(), widget("Logout"))
+			.step("scene reloads between floors", Driver::reloadKeepingScene)
+			.tick()
+			.hover("logout after the reload", cancel(), widget("Logout"))
+			.spawn("next floor boss", NPC, boss.floorBossNpcs.get(boss.floorBossNpcs.size() - 1), fight[0] + 3, fight[1], 0)
+			.tick()
+			.hover("logout with the next floor's boss up", cancel(), widget("Logout"))
+			.step("scene reloads with the boss up", Driver::reloadKeepingScene)
+			.tick()
+			.hover("logout after the reload with the boss up", cancel(), widget("Logout"));
 	}
 }
