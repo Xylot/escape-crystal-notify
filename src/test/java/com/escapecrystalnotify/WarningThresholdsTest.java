@@ -53,6 +53,9 @@ public class WarningThresholdsTest {
         assertEquals(3, menu[0].length); // Possible entrances alone must not expose the editor.
         PluginTestSupport.entrance(plugin).getValidEntrances().addAll(Arrays.asList(entrance, entrance));
         plugin.onMenuOpened(event);
+        assertEquals(3, menu[0].length); // Nor a non-hardcore account while the plugin requires a hardcore one.
+        set(plugin, "hardcoreAccountType", true);
+        plugin.onMenuOpened(event);
         assertEquals(4, menu[0].length);
         assertSame(enter, menu[0][3]);
         assertEquals("Set crystal maximum", menu[0][1].getOption());

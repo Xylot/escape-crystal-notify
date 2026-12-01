@@ -67,7 +67,8 @@ public class MenuController
 	public void onMenuOpened(MenuOpened event)
 	{
 		addFixConfirmationMenuEntry(event);
-		if (!config.showSetCrystalMaximumOption() || entrance.getValidEntrances().isEmpty()) return;
+		if (!config.showSetCrystalMaximumOption() || !account.isAccountTypeEnabled()
+			|| entrance.getValidEntrances().isEmpty()) return;
 		Set<RegionDefinition> added = new HashSet<>();
 		for (LocatedEntrance located : entrance.getValidEntrances())
 		{
