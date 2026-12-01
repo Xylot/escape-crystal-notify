@@ -115,7 +115,7 @@ public class DisplayAndRegionFixesTest
 			@Override public String excludeRegionIds() { return excluded; }
 		});
 		RegionTargets targets = PluginTestSupport.component(plugin, RegionTargets.class);
-		targets.refreshRegions(HardcoreType.STANDARD_HARDCORE);
+		targets.refresh(HardcoreType.STANDARD_HARDCORE);
 		return targets;
 	}
 }

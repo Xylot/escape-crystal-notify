@@ -1,6 +1,7 @@
 package com.escapecrystalnotify.location.regions;
 
 import com.escapecrystalnotify.location.regions.EntranceDefinition;
+import com.escapecrystalnotify.account.HardcoreType;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -12,7 +13,8 @@ import static org.junit.Assert.*;
 public class EntranceAreaTest
 {
 	private static final List<RegionType> BOSSES = List.of(RegionType.BOSSES);
-	private static final List<RegionDeathType> UNSAFE = List.of(RegionDeathType.UNSAFE);
+	/** A regular hardcore account, for which only the regions dangerous to every hardcore account count. */
+	private static final HardcoreType UNSAFE = HardcoreType.STANDARD_HARDCORE;
 
 	@Test
 	public void aChunkRuleCoversOnlyItsOwnArea()

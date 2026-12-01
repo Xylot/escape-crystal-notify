@@ -79,8 +79,8 @@ final class Snapshots
 		probe("targets.entranceOnlyRegions", "entranceOnlyRegionIds");
 		probe("targets.instancedOnlyRegions", "instancedOnlyRegionIds");
 		probe("targets.excludedRegions", "manuallyExcludedRegionIds");
-		probe("targets.npcEntrances", "npcEntranceIds");
-		probe("targets.objectEntrances", "gameObjectEntranceIds");
+		probe("targets.npcEntrances", "npcEntranceIds", "getNpcEntranceIds()");
+		probe("targets.objectEntrances", "gameObjectEntranceIds", "getGameObjectEntranceIds()");
 		probe("targets.debugObjectEntrances", "debugGameObjectEntranceIds");
 		probe("targets.debugNpcEntrances", "debugNpcEntranceIds");
 		probe("entrances.possible", "possibleEntrances");

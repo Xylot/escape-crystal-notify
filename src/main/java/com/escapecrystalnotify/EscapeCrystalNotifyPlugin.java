@@ -143,7 +143,6 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	{
 		sidePanel.startUp();
 		refreshRegionSettings();
-		targets.refreshEntranceIds(account.getAccountType());
 		notifications.refreshNotificationSettings();
 		entrance.reset();
 
@@ -201,7 +200,6 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		if (account.computeAccountTypeMetrics())
 		{
 			refreshRegionTargets();
-			targets.refreshEntranceIds(account.getAccountType());
 		}
 	}
 
@@ -411,7 +409,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 
 	private void refreshRegionTargets()
 	{
-		targets.refreshRegions(account.getAccountType());
+		targets.refresh(account.getAccountType());
 	}
 
 	private synchronized void refreshOnScreenWidgetSettings()

@@ -23,8 +23,6 @@ public class DebugSpawnTest {
         EscapeCrystalNotifyPlugin plugin = plugin(false);
         int objectId = RegionDefinition.BOSS_ARAXXOR.getRegionEntrance().getEntranceIds()[0];
         int npcId = RegionDefinition.BOSS_NIGHTMARE.getRegionEntrance().getEntranceIds()[0];
-        set(plugin, "gameObjectEntranceIds", java.util.Set.of(objectId));
-        set(plugin, "npcEntranceIds", java.util.Set.of(npcId));
         plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, objectId)));
         plugin.onDecorativeObjectSpawned(event(DecorativeObjectSpawned.class, target(DecorativeObject.class, objectId)));
         plugin.onWallObjectSpawned(event(WallObjectSpawned.class, target(WallObject.class, objectId)));
@@ -43,7 +41,6 @@ public class DebugSpawnTest {
         WorldPoint location = new WorldPoint(3176, 2477, 0);
         assertEquals(12582, location.getRegionID());
         assertTrue(region.getRegionIdSet().contains(location.getRegionID()));
-        set(plugin, "gameObjectEntranceIds", java.util.Set.of(id));
         plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
         assertEquals(1, PluginTestSupport.entrance(plugin).getPossibleEntrances().size());
         computeEntrances(plugin, location, false);
@@ -77,7 +74,6 @@ public class DebugSpawnTest {
         WorldPoint location = new WorldPoint((chunkId >> 11) * 8, (chunkId & 2047) * 8, 0);
         int id = definition.getEntranceIds()[0];
         int otherId = RegionDefinition.BOSS_AMOXLIATL.getRegionEntrance().getEntranceIds()[0];
-        set(plugin, "gameObjectEntranceIds", java.util.Set.of(id, otherId));
         plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, otherId, location)));
         assertTrue(PluginTestSupport.entrance(plugin).getPossibleEntrances().isEmpty());
         assertNull(RegionDefinition.findEntrance(id, location, EntranceTargetType.NPC));
@@ -135,15 +131,12 @@ public class DebugSpawnTest {
     @Test
     public void entranceOnlyRegionsKeepDestinationDeathTypeFiltering() {
         java.util.List<RegionType> bosses = java.util.List.of(RegionType.BOSSES);
-        java.util.List<RegionDeathType> unsafe = java.util.List.of(RegionDeathType.UNSAFE);
+        com.escapecrystalnotify.account.HardcoreType unsafe = com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE;
         assertFalse(RegionDefinition.getRegionIdsFromTypes(bosses, unsafe).contains(12582));
         assertTrue(RegionDefinition.getRegionIdsFromTypes(bosses, unsafe).contains(12682));
         assertTrue(RegionDefinition.getEntranceOnlyRegionIdsFromTypes(bosses, unsafe).contains(12582));
-        assertTrue(RegionDefinition.getEntranceOnlyRegionIdsFromTypes(bosses, java.util.List.of()).isEmpty());
         assertTrue(RegionDefinition.getEntranceIdsFromTypes(
-            java.util.List.of(EntranceTargetType.GAME_OBJECT), unsafe).contains(58439));
-        assertFalse(RegionDefinition.getEntranceIdsFromTypes(
-            java.util.List.of(EntranceTargetType.GAME_OBJECT), java.util.List.of()).contains(58439));
+            java.util.List.of(EntranceTargetType.GAME_OBJECT)).contains(58439));
     }
 
     @Test
@@ -154,7 +147,6 @@ public class DebugSpawnTest {
         int chunk = definition.getChunkIds().get(0);
         WorldPoint location = new WorldPoint((chunk >> 11) * 8, (chunk & 2047) * 8, 0);
         int id = definition.getEntranceIds()[0];
-        set(plugin, "gameObjectEntranceIds", java.util.Set.of(id));
         plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
         plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
         computeEntrances(plugin, location);
@@ -330,8 +322,6 @@ public class DebugSpawnTest {
         set(plugin, "client", client);
         set(plugin, "crystal3d", new Crystal3d(client, config, PluginTestSupport.visibility(plugin)));
         set(plugin, "teleportNpc", new com.escapecrystalnotify.crystal.teleport.TeleportNpc(client, config));
-        set(plugin, "gameObjectEntranceIds", new HashSet<Integer>());
-        set(plugin, "npcEntranceIds", new HashSet<Integer>());
         set(plugin, "accountType", HardcoreType.NON_HARDCORE);
         plugin.onConfigChanged(null);
         return plugin;

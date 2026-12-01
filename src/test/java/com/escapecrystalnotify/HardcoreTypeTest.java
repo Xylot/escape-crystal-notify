@@ -29,7 +29,7 @@ public class HardcoreTypeTest {
         assertEquals(HardcoreType.HARDCORE_MAIN, PluginTestSupport.account(main.plugin).getAccountType());
         assertTrue(PluginTestSupport.account(main.plugin).isHardcoreAccountType());
         assertTrue(PluginTestSupport.account(main.plugin).isAccountTypeEnabled());
-        for (String cache : new String[]{"targetRegionIds", "npcEntranceIds", "gameObjectEntranceIds",
+        for (String cache : new String[]{"targetRegionIds",
             "entranceOnlyRegionIds", "instancedOnlyRegionIds", "chunkRequirements"}) {
             assertEquals(cache, get(group.plugin, cache), get(main.plugin, cache));
         }
@@ -122,7 +122,7 @@ public class HardcoreTypeTest {
                     set(f.plugin, "completedWesternEliteDiary", diary);
                     f.plugin.onConfigChanged(null);
                 }
-                for (String cache : new String[]{"targetRegionIds", "npcEntranceIds", "gameObjectEntranceIds",
+                for (String cache : new String[]{"targetRegionIds",
                     "entranceOnlyRegionIds", "instancedOnlyRegionIds", "chunkRequirements", "manuallyExcludedRegionIds"}) {
                     assertEquals("options=" + mask + ", diary=" + diary + ", " + cache,
                         get(group.plugin, cache), get(main.plugin, cache));

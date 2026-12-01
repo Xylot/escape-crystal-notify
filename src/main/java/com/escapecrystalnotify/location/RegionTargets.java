@@ -4,7 +4,6 @@ import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.regions.EntranceTargetType;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.location.regions.RegionDeathType;
 import com.escapecrystalnotify.location.regions.RegionType;
 import com.escapecrystalnotify.util.IdParser;
 import java.util.ArrayList;
@@ -49,18 +48,30 @@ public class RegionTargets
 	private Set<Integer> debugGameObjectEntranceIds = Set.of();
 	private Set<Integer> debugNpcEntranceIds = Set.of();
 	/**
-	 * The NPC and object IDs recorded as entrances: every at-risk entrance in the table, whatever the account
-	 * type, so an entrance that spawns before the account type is known (as when a fresh client logs in) is
-	 * still recorded. Whether one is warned about depends on {@link #countsDeathType}.
+	 * The NPC and object IDs recorded as entrances: every entrance in the table, whatever the account type, so
+	 * an entrance that spawns before the account type is known (as when a fresh client logs in) is still
+	 * recorded. Whether one counts for the account is decided when entrances are checked.
 	 */
-	private Set<Integer> npcEntranceIds = Set.of();
-	private Set<Integer> gameObjectEntranceIds = Set.of();
-	/** The death types whose entrances count for the current account type. */
-	@Getter(lombok.AccessLevel.NONE)
-	private List<RegionDeathType> entranceDeathTypes = getTargetDeathTypes(HardcoreType.NON_HARDCORE);
+	private static final Set<Integer> NPC_ENTRANCE_IDS = Set.copyOf(RegionDefinition.getEntranceIdsFromTypes(
+		List.of(EntranceTargetType.NPC, EntranceTargetType.ANY)));
+	private static final Set<Integer> GAME_OBJECT_ENTRANCE_IDS = Set.copyOf(RegionDefinition.getEntranceIdsFromTypes(
+		List.of(EntranceTargetType.GAME_OBJECT, EntranceTargetType.ANY)));
 
-	/** Rebuilds the region sets from the region settings. */
-	public void refreshRegions(HardcoreType accountType)
+	public Set<Integer> getNpcEntranceIds()
+	{
+		return NPC_ENTRANCE_IDS;
+	}
+
+	public Set<Integer> getGameObjectEntranceIds()
+	{
+		return GAME_OBJECT_ENTRANCE_IDS;
+	}
+
+	/**
+	 * Rebuilds the region sets from the region settings and the account type, whose deaths decide which
+	 * regions are dangerous. Called when either changes.
+	 */
+	public void refresh(HardcoreType accountType)
 	{
 		ArrayList<RegionType> targetRegions = new ArrayList<>();
 
@@ -70,15 +81,14 @@ public class RegionTargets
 		if (config.displayMinigames()) targetRegions.add(RegionType.MINIGAMES);
 		if (config.displayTeleportDisabled()) targetRegions.add(RegionType.TELEPORT_DISABLED);
 
-		List<RegionDeathType> deathTypes = getTargetDeathTypes(accountType);
-		Set<Integer> regionIds = new HashSet<>(RegionDefinition.getRegionIdsFromTypes(targetRegions, deathTypes));
+		Set<Integer> regionIds = new HashSet<>(RegionDefinition.getRegionIdsFromTypes(targetRegions, accountType));
 		List<Integer> includeRegionIds = parseAdditionalConfigRegionIds(config.includeRegionIds());
 		List<Integer> excludeRegionIds = parseAdditionalConfigRegionIds(config.excludeRegionIds());
-		Set<Integer> entranceOnly = RegionDefinition.getEntranceOnlyRegionIdsFromTypes(targetRegions, deathTypes);
+		Set<Integer> entranceOnly = RegionDefinition.getEntranceOnlyRegionIdsFromTypes(targetRegions, accountType);
 		entranceOnly.removeAll(excludeRegionIds);
-		Set<Integer> instancedOnly = RegionDefinition.getInstancedOnlyRegionIdsFromTypes(targetRegions, deathTypes);
+		Set<Integer> instancedOnly = RegionDefinition.getInstancedOnlyRegionIdsFromTypes(targetRegions, accountType);
 		instancedOnly.removeAll(includeRegionIds);
-		Map<Integer, List<Integer>> chunks = RegionDefinition.getChunkRequirementsFromTypes(targetRegions, deathTypes);
+		Map<Integer, List<Integer>> chunks = RegionDefinition.getChunkRequirementsFromTypes(targetRegions, accountType);
 		chunks.keySet().removeAll(includeRegionIds);
 		regionIds.addAll(includeRegionIds);
 		regionIds.removeAll(excludeRegionIds);
@@ -95,29 +105,9 @@ public class RegionTargets
 	}
 
 	/**
-	 * Sets which entrances count for this account type. The recorded IDs are the same for every account
-	 * type; only {@link #countsDeathType} changes.
-	 */
-	public void refreshEntranceIds(HardcoreType accountType)
-	{
-		List<RegionDeathType> allAtRisk = List.of(RegionDeathType.UNSAFE, RegionDeathType.UNSAFE_HCGIM);
-		this.npcEntranceIds = Set.copyOf(RegionDefinition.getEntranceIdsFromTypes(
-			List.of(EntranceTargetType.NPC, EntranceTargetType.ANY), allAtRisk));
-		this.gameObjectEntranceIds = Set.copyOf(RegionDefinition.getEntranceIdsFromTypes(
-			List.of(EntranceTargetType.GAME_OBJECT, EntranceTargetType.ANY), allAtRisk));
-		this.entranceDeathTypes = getTargetDeathTypes(accountType);
-	}
-
-	/** True when deaths in regions of this type cost the current account type its status. */
-	public boolean countsDeathType(RegionDeathType deathType)
-	{
-		return entranceDeathTypes.contains(deathType);
-	}
-
-	/**
 	 * True when the settings select this region. With the elite diary setting on, Zulrah and its
 	 * entrance are skipped while the diary's free revive is still unused. Diary and death are read
-	 * live, so the target sets never change outside {@link #refreshRegions}.
+	 * live, so the target sets never change outside {@link #refresh}.
 	 */
 	public boolean isTargetRegion(int regionId, boolean completedWesternEliteDiary, BooleanSupplier diedAtZulrah)
 	{
@@ -129,12 +119,5 @@ public class RegionTargets
 	private static List<Integer> parseAdditionalConfigRegionIds(String regionIds)
 	{
 		return new ArrayList<>(IdParser.parseIds(regionIds));
-	}
-
-	private static List<RegionDeathType> getTargetDeathTypes(HardcoreType accountType)
-	{
-		return accountType.isAtRiskInGroupHardcoreRegions()
-			? List.of(RegionDeathType.UNSAFE, RegionDeathType.UNSAFE_HCGIM)
-			: List.of(RegionDeathType.UNSAFE);
 	}
 }

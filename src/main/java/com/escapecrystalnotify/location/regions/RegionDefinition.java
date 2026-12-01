@@ -1,6 +1,7 @@
 package com.escapecrystalnotify.location.regions;
 
 import com.escapecrystalnotify.util.Chunks;
+import com.escapecrystalnotify.account.HardcoreType;
 import lombok.Getter;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.NpcID;
@@ -332,14 +333,10 @@ public enum RegionDefinition {
         return Map.copyOf(planes);
     }
 
-    /** Entries whose deaths matter to the account, given the death types its account type counts. */
-    private static Stream<RegionDefinition> withDeathTypes(List<RegionDeathType> deathTypes) {
-        return Arrays.stream(values()).filter(region -> deathTypes.contains(region.regionDeathType));
-    }
-
-    /** Entries of the selected region types whose deaths matter to the account. */
-    private static Stream<RegionDefinition> selected(List<RegionType> types, List<RegionDeathType> deathTypes) {
-        return withDeathTypes(deathTypes).filter(region -> types.contains(region.regionType));
+    /** Entries of the selected region types whose deaths cost this account type its status. */
+    private static Stream<RegionDefinition> selected(List<RegionType> types, HardcoreType accountType) {
+        return Arrays.stream(values())
+                .filter(region -> region.regionDeathType.countsFor(accountType) && types.contains(region.regionType));
     }
 
     private static Stream<Integer> regionIdsOf(RegionDefinition region) {
@@ -351,8 +348,9 @@ public enum RegionDefinition {
         return warningRegionIds.contains(regionId);
     }
 
-    public static List<Integer> getEntranceIdsFromTypes(List<EntranceTargetType> selectedEntranceTypes, List<RegionDeathType> selectedRegionDeathTypes) {
-        return withDeathTypes(selectedRegionDeathTypes)
+    /** The IDs of every entrance in the table of these kinds, whichever accounts it is dangerous for. */
+    public static List<Integer> getEntranceIdsFromTypes(List<EntranceTargetType> selectedEntranceTypes) {
+        return Arrays.stream(values())
                 .map(RegionDefinition::getRegionEntrance)
                 .filter(Objects::nonNull)
                 .filter(entrance -> selectedEntranceTypes.contains(entrance.getObjectType()))
@@ -360,24 +358,24 @@ public enum RegionDefinition {
                 .collect(Collectors.toList());
     }
 
-    public static List<Integer> getRegionIdsFromTypes(List<RegionType> selectedRegionTypes, List<RegionDeathType> selectedRegionDeathTypes) {
-        return selected(selectedRegionTypes, selectedRegionDeathTypes)
+    public static List<Integer> getRegionIdsFromTypes(List<RegionType> selectedRegionTypes, HardcoreType accountType) {
+        return selected(selectedRegionTypes, accountType)
                 .flatMap(region -> region.warningRegionIds.stream())
                 .collect(Collectors.toList());
     }
 
-    public static Set<Integer> getEntranceOnlyRegionIdsFromTypes(List<RegionType> selectedRegionTypes, List<RegionDeathType> selectedRegionDeathTypes) {
-        return selected(selectedRegionTypes, selectedRegionDeathTypes)
+    public static Set<Integer> getEntranceOnlyRegionIdsFromTypes(List<RegionType> selectedRegionTypes, HardcoreType accountType) {
+        return selected(selectedRegionTypes, accountType)
                 .filter(region -> region.regionEntrance != null)
                 .flatMap(region -> regionIdsOf(region)
                     .filter(regionId -> !region.warnsIn(regionId) || region.regionEntrance.isBossInstanced()))
                 .collect(Collectors.toSet());
     }
 
-    public static Set<Integer> getInstancedOnlyRegionIdsFromTypes(List<RegionType> types, List<RegionDeathType> deaths) {
+    public static Set<Integer> getInstancedOnlyRegionIdsFromTypes(List<RegionType> types, HardcoreType accountType) {
         Set<Integer> instanced = new HashSet<>();
         Set<Integer> unrestricted = new HashSet<>();
-        selected(types, deaths).forEach(region -> {
+        selected(types, accountType).forEach(region -> {
             Set<Integer> destination = region.regionEntrance != null && region.regionEntrance.isBossInstanced()
                 ? instanced : unrestricted;
             destination.addAll(region.warningRegionIds);
@@ -393,10 +391,10 @@ public enum RegionDefinition {
      * across the whole region, as Edgeville Dungeon does around the Bryophyta entrance's chunk.
      * No region may have two chunk rules.
      */
-    public static Map<Integer, List<Integer>> getChunkRequirementsFromTypes(List<RegionType> types, List<RegionDeathType> deaths) {
+    public static Map<Integer, List<Integer>> getChunkRequirementsFromTypes(List<RegionType> types, HardcoreType accountType) {
         Map<Integer, List<Integer>> requirements = new HashMap<>();
         Set<Integer> unrestricted = new HashSet<>();
-        selected(types, deaths).forEach(region -> {
+        selected(types, accountType).forEach(region -> {
             for (int regionId : region.regionIds) {
                 List<Integer> chunks = region.chunkRules.get(regionId);
                 if (chunks == null) {
@@ -484,7 +482,8 @@ public enum RegionDefinition {
     }
 
     public static Set<Integer> getSafeForRegularHardcoreRegionIds() {
-        return withDeathTypes(List.of(RegionDeathType.UNSAFE_HCGIM))
+        return Arrays.stream(values())
+                .filter(region -> region.regionDeathType == RegionDeathType.UNSAFE_HCGIM)
                 .flatMap(RegionDefinition::regionIdsOf)
                 .collect(Collectors.toUnmodifiableSet());
     }

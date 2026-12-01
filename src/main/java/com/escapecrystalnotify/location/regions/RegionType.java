@@ -5,6 +5,5 @@ public enum RegionType {
     RAIDS,
     DUNGEONS,
     MINIGAMES,
-    GLOBAL,
     TELEPORT_DISABLED,
 }

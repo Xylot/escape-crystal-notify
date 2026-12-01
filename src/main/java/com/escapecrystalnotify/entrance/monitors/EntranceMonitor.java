@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.entrance.monitors;
 
+import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.location.regions.EntranceDefinition;
@@ -53,6 +54,8 @@ public class EntranceMonitor
 	private Client client;
 	@Inject
 	private DebugMode debugMode;
+	@Inject
+	private AccountMonitor account;
 	@Inject
 	private LocationMonitor location;
 	@Inject
@@ -288,7 +291,7 @@ public class EntranceMonitor
 	public boolean countsForAccount(EntranceDefinition entrance)
 	{
 		RegionDefinition owner = RegionDefinition.owning(entrance);
-		return owner == null || targets.countsDeathType(owner.getRegionDeathType());
+		return owner == null || owner.getRegionDeathType().countsFor(account.getAccountType());
 	}
 
 	/**

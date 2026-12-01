@@ -46,8 +46,8 @@ public class EntranceRemovalTest
 		PluginTestSupport.set(plugin, "developerMode", false);
 		PluginTestSupport.set(plugin, "client", client());
 		RegionTargets targets = PluginTestSupport.component(plugin, RegionTargets.class);
-		targets.refreshRegions(HardcoreType.GROUP_HARDCORE);
-		targets.refreshEntranceIds(HardcoreType.GROUP_HARDCORE);
+		targets.refresh(HardcoreType.GROUP_HARDCORE);
+		PluginTestSupport.set(plugin, "accountType", HardcoreType.GROUP_HARDCORE);
 	}
 
 	@Test

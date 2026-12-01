@@ -18,8 +18,7 @@ public class CleanupBehaviourTest
 		EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
 		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig() {});
 		RegionTargets targets = PluginTestSupport.component(plugin, RegionTargets.class);
-		targets.refreshRegions(HardcoreType.STANDARD_HARDCORE);
-		targets.refreshEntranceIds(HardcoreType.STANDARD_HARDCORE);
+		targets.refresh(HardcoreType.STANDARD_HARDCORE);
 		assertThrows(UnsupportedOperationException.class, () -> targets.getTargetRegionIds().add(1));
 		assertThrows(UnsupportedOperationException.class, () -> targets.getEntranceOnlyRegionIds().clear());
 		assertThrows(UnsupportedOperationException.class, () -> targets.getGameObjectEntranceIds().add(1));

@@ -36,8 +36,7 @@ public class EntranceLifecycleTest
 		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig() {});
 		PluginTestSupport.set(plugin, "developerMode", false);
 		RegionTargets targets = PluginTestSupport.component(plugin, RegionTargets.class);
-		targets.refreshRegions(HardcoreType.STANDARD_HARDCORE);
-		targets.refreshEntranceIds(HardcoreType.STANDARD_HARDCORE);
+		targets.refresh(HardcoreType.STANDARD_HARDCORE);
 	}
 
 	@Test
@@ -86,11 +85,11 @@ public class EntranceLifecycleTest
 	}
 
 	@Test
-	public void aRespawnReplacesTheOldCopyAndANpcChangeEndsTheWhisperer()
+	public void aRespawnReplacesTheOldCopyAndANpcChangeEndsTheWhisperer() throws Exception
 	{
 		int fightCaves = ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE;
 		WorldPoint entrance = inChunk(RegionDefinition.BOSS_TZHAAR_FIGHT_CAVES.getRegionEntrance().getChunkIds().get(0));
-		PluginTestSupport.component(plugin, RegionTargets.class).refreshEntranceIds(HardcoreType.GROUP_HARDCORE);
+		PluginTestSupport.set(plugin, "accountType", HardcoreType.GROUP_HARDCORE);
 		for (int i = 0; i < 2; i++)
 		{
 			GameObjectSpawned spawned = new GameObjectSpawned();
@@ -115,10 +114,8 @@ public class EntranceLifecycleTest
 	 * spawned then is still recorded, and counts once the account type turns out to be group hardcore.
 	 */
 	@Test
-	public void anEntranceSpawnedBeforeTheAccountTypeIsKnownStillCounts()
+	public void anEntranceSpawnedBeforeTheAccountTypeIsKnownStillCounts() throws Exception
 	{
-		RegionTargets targets = PluginTestSupport.component(plugin, RegionTargets.class);
-		targets.refreshEntranceIds(HardcoreType.NON_HARDCORE);
 		WorldPoint point = inChunk(RegionDefinition.BOSS_TZHAAR_FIGHT_CAVES.getRegionEntrance().getChunkIds().get(0));
 		GameObject caves = target(GameObject.class, ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE, point);
 		GameObjectSpawned spawned = new GameObjectSpawned();
@@ -126,11 +123,11 @@ public class EntranceLifecycleTest
 		plugin.onGameObjectSpawned(spawned);
 		assertEquals(1, count(possible()));
 		LocatedEntrance entrance = possible().get(0);
-		assertFalse(PluginTestSupport.entrance(plugin).countsForAccount(entrance.getDefinition()));
+		assertFalse("Not yet known", PluginTestSupport.entrance(plugin).countsForAccount(entrance.getDefinition()));
 
-		targets.refreshEntranceIds(HardcoreType.GROUP_HARDCORE);
+		PluginTestSupport.set(plugin, "accountType", HardcoreType.GROUP_HARDCORE);
 		assertTrue(PluginTestSupport.entrance(plugin).countsForAccount(entrance.getDefinition()));
-		targets.refreshEntranceIds(HardcoreType.STANDARD_HARDCORE);
+		PluginTestSupport.set(plugin, "accountType", HardcoreType.STANDARD_HARDCORE);
 		assertFalse(PluginTestSupport.entrance(plugin).countsForAccount(entrance.getDefinition()));
 
 		// Recorded for every account type, so it is also removed for every account type.

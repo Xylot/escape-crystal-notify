@@ -66,7 +66,7 @@ public class RegionTypeSettingsTest
 
 	private void assertTargets(Map<Integer, Boolean> expected)
 	{
-		targets.refreshRegions(HardcoreType.GROUP_HARDCORE);
+		targets.refresh(HardcoreType.GROUP_HARDCORE);
 		expected.forEach((region, included) ->
 			assertEquals("Region " + region, included, targets.isTargetRegion(region, false, NO_ZULRAH_DEATH)));
 	}
