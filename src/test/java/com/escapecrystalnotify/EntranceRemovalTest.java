@@ -140,7 +140,7 @@ public class EntranceRemovalTest
 	@Test
 	public void aClearedOnDespawnIdRemovesEveryCopy()
 	{
-		int[] chunks = RegionDefinition.BOSS_NIGHTMARE.getRegionEntrance().getChunkIds().stream().mapToInt(Integer::intValue).toArray();
+		int[] chunks = RegionDefinition.BOSS_NIGHTMARE.getRegionEntrance().getFoundInChunkIds().stream().mapToInt(Integer::intValue).toArray();
 		NPC one = npc(NpcID.NIGHTMARE_ENTRY_READY, inChunk(chunks[0]));
 		NPC two = npc(NpcID.NIGHTMARE_ENTRY_READY, inChunk(chunks[1]));
 		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(RegionDefinition.BOSS_INFERNO))));
@@ -210,7 +210,7 @@ public class EntranceRemovalTest
 	@Test
 	public void npcsStandingAfterALoadAreRecheckedOnce() throws Exception
 	{
-		int chunk = RegionDefinition.BOSS_NIGHTMARE.getRegionEntrance().getChunkIds().get(0);
+		int chunk = RegionDefinition.BOSS_NIGHTMARE.getRegionEntrance().getFoundInChunkIds().get(0);
 		NPC entry = npc(NpcID.NIGHTMARE_ENTRY_READY, inChunk(chunk));
 		NPC whisperer = npc(NpcID.WHISPERER_SPAWN, inRegion(10595));
 		NPC fight = npc(NpcID.DT2_PURSUER_HIDEOUT_COMBAT, inRegion(12432));
@@ -314,7 +314,7 @@ public class EntranceRemovalTest
 
 	private static int first(RegionDefinition region)
 	{
-		return region.getRegionEntrance().getChunkIds().get(0);
+		return region.getRegionEntrance().getFoundInChunkIds().get(0);
 	}
 
 	private static GameObject object(int id, WorldPoint at)

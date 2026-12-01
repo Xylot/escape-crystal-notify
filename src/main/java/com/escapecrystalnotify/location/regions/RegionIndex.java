@@ -67,9 +67,9 @@ public final class RegionIndex
 			EntranceDefinition entrance = region.getRegionEntrance();
 			if (entrance.getObjectType() != type && entrance.getObjectType() != EntranceTargetType.ANY) continue;
 			if (entrance.isFromAnyRegion()) return entrance;
-			if (entrance.getChunkIds() != null)
+			if (entrance.getFoundInChunkIds() != null)
 			{
-				if (entrance.getChunkIds().contains(chunkId)) return entrance;
+				if (entrance.getFoundInChunkIds().contains(chunkId)) return entrance;
 			}
 			else
 			{

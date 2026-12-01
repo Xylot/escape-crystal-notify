@@ -1,6 +1,7 @@
 package com.escapecrystalnotify.entrance;
 
 import com.escapecrystalnotify.location.regions.EntranceDefinition;
+import com.escapecrystalnotify.location.regions.EntranceDirection;
 import com.escapecrystalnotify.util.Chunks;
 import lombok.Getter;
 import net.runelite.api.coords.WorldPoint;
@@ -35,13 +36,13 @@ public class LocatedEntrance
 
 	public boolean isChunkless()
 	{
-		return this.definition.getChunkIds() == null;
+		return this.definition.getFoundInChunkIds() == null;
 	}
 
 	public boolean isEntranceInValidChunk()
 	{
 		if (this.isChunkless()) return true;
-		return this.definition.getChunkIds().contains(Chunks.id(this.target.getWorldLocation()));
+		return this.definition.getFoundInChunkIds().contains(Chunks.id(this.target.getWorldLocation()));
 	}
 
 	public boolean canDeprioritize()
@@ -66,33 +67,7 @@ public class LocatedEntrance
 
 	public boolean isPlayerPastEntrance(WorldPoint playerWorldPoint)
 	{
-		if (this.definition.getEntranceDirection() == null) return false;
-
-		int entranceTileX = this.target.getWorldLocation().getX();
-		int entranceTileY = this.target.getWorldLocation().getY();
-		int playerTileX = playerWorldPoint.getX();
-		int playerTileY = playerWorldPoint.getY();
-
-		switch (this.definition.getEntranceDirection())
-		{
-			case NORTHWARD:
-				return playerTileY > entranceTileY;
-			case NORTHWARD_INCLUSIVE:
-				return playerTileY >= entranceTileY;
-			case SOUTHWARD:
-				return playerTileY < entranceTileY;
-			case SOUTHWARD_INCLUSIVE:
-				return playerTileY <= entranceTileY;
-			case EASTWARD:
-				return playerTileX > entranceTileX;
-			case EASTWARD_INCLUSIVE:
-				return playerTileX >= entranceTileX;
-			case WESTWARD:
-				return playerTileX < entranceTileX;
-			case WESTWARD_INCLUSIVE:
-				return playerTileX <= entranceTileX;
-			default:
-				return false;
-		}
+		EntranceDirection direction = this.definition.getEntranceDirection();
+		return direction != null && direction.isPast(this.target.getWorldLocation(), playerWorldPoint);
 	}
 }

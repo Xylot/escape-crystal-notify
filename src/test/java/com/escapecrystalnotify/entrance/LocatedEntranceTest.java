@@ -110,8 +110,8 @@ public class LocatedEntranceTest
 		int chunk = Chunks.id(DOOR);
 		assertEquals(((3200 >> 3) << 11) | (3200 >> 3), chunk);
 		assertTrue(located(EntranceDefinition.object(1), DOOR, 1).isEntranceInValidChunk());
-		assertTrue(located(EntranceDefinition.object(1).chunks(chunk), DOOR, 1).isEntranceInValidChunk());
-		assertFalse(located(EntranceDefinition.object(1).chunks(chunk + 1), DOOR, 1).isEntranceInValidChunk());
+		assertTrue(located(EntranceDefinition.object(1).foundInChunks(chunk), DOOR, 1).isEntranceInValidChunk());
+		assertFalse(located(EntranceDefinition.object(1).foundInChunks(chunk + 1), DOOR, 1).isEntranceInValidChunk());
 	}
 
 	@Test

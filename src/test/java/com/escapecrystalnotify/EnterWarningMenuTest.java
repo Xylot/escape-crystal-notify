@@ -57,7 +57,7 @@ public class EnterWarningMenuTest
 		PluginTestSupport.set(plugin, "client", MenuEntries.client(menu,
 			(name, args) -> name.equals("getWorldType") ? EnumSet.copyOf(worldTypes) : null));
 		EntranceDefinition inferno = RegionDefinition.BOSS_INFERNO.getRegionEntrance();
-		WorldPoint at = EntranceLifecycleTest.inChunk(inferno.getChunkIds().get(0));
+		WorldPoint at = EntranceLifecycleTest.inChunk(inferno.getFoundInChunkIds().get(0));
 		PluginTestSupport.set(plugin, "currentWorldPoint", at.dx(1));
 		GameObject object = (GameObject) java.lang.reflect.Proxy.newProxyInstance(GameObject.class.getClassLoader(),
 			new Class<?>[]{GameObject.class}, (proxy, method, args) ->

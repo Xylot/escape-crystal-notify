@@ -9,12 +9,11 @@ import java.util.stream.Collectors;
 import net.runelite.api.gameval.ItemID;
 
 /**
- * The bosses and raids the side panel lists. Each one's icon is on its table entry and its default
- * warning threshold on its entrance, or on the entry itself when it has no entrance.
+ * The bosses and raids the side panel lists. Each one's icon and default warning threshold are on its table entry.
  */
 public final class Encounters
 {
-	/** The usual default, and the fallback for anything without an entrance threshold, such as a debug entrance. */
+	/** The default for a boss or raid whose table entry sets none. */
 	public static final int DEFAULT_SECONDS = 4;
 
 	private static final Set<RegionDefinition> WITH_ENTRANCE = EnumSet.noneOf(RegionDefinition.class);
@@ -68,8 +67,6 @@ public final class Encounters
 	/** The default maximum crystal setting in seconds, used until the player chooses their own. */
 	public static int defaultSeconds(RegionDefinition region)
 	{
-		EntranceDefinition entrance = region.getRegionEntrance();
-		if (entrance != null && entrance.getDefaultWarnThreshold() != -1) return entrance.getDefaultWarnThreshold();
 		return region.getWarnThreshold() != -1 ? region.getWarnThreshold() : DEFAULT_SECONDS;
 	}
 }

@@ -14,7 +14,7 @@ final class RegionBuilder
 	final RegionType type;
 	RegionDeathType deathType = RegionDeathType.UNSAFE;
 	int[] regionIds = new int[0];
-	List<Integer> chunkIds;
+	List<Integer> warnChunkIds;
 	Quest questNotCompleted;
 	EntranceDefinition entrance;
 	/** The floor the player must be on to count, or -1 for any floor. */
@@ -23,7 +23,7 @@ final class RegionBuilder
 	int[] planeRegionIds;
 	/** The side panel icon, or -1 for none. */
 	int icon = -1;
-	/** The default warn threshold for a boss with no entrance, or -1 for the usual default. */
+	/** The default maximum crystal setting of a boss or raid, or -1 for the usual default. */
 	int warnThreshold = -1;
 
 	private RegionBuilder(String name, RegionType type)
@@ -44,10 +44,10 @@ final class RegionBuilder
 		return this;
 	}
 
-	/** Only these chunks of the regions count. Not to be confused with an entrance's own chunks. */
-	RegionBuilder chunks(Integer... chunkIds)
+	/** Being in the regions only counts in these chunks of them. */
+	RegionBuilder warnsInChunks(Integer... chunkIds)
 	{
-		this.chunkIds = List.of(chunkIds);
+		this.warnChunkIds = List.of(chunkIds);
 		return this;
 	}
 
@@ -80,10 +80,7 @@ final class RegionBuilder
 		return this;
 	}
 
-	/**
-	 * The default maximum crystal setting for a boss or raid with no entrance. One with an entrance sets it on
-	 * the entrance instead.
-	 */
+	/** The maximum crystal setting in seconds to warn above at this boss or raid, until the player chooses their own. */
 	RegionBuilder warnThreshold(int seconds)
 	{
 		this.warnThreshold = seconds;

@@ -75,7 +75,7 @@ public class DebugSpawnTest
 	{
 		EscapeCrystalNotifyPlugin plugin = plugin(false);
 		EntranceDefinition definition = RegionDefinition.BOSS_ARAXXOR.getRegionEntrance();
-		int chunkId = definition.getChunkIds().get(0);
+		int chunkId = definition.getFoundInChunkIds().get(0);
 		WorldPoint location = new WorldPoint((chunkId >> 11) * 8, (chunkId & 2047) * 8, 0);
 		int id = definition.getEntranceIds()[0];
 		int otherId = RegionDefinition.BOSS_AMOXLIATL.getRegionEntrance().getEntranceIds()[0];
@@ -157,7 +157,7 @@ public class DebugSpawnTest
 		EscapeCrystalNotifyPlugin plugin = plugin(false);
 		RegionDefinition region = RegionDefinition.RAIDS_TOMBS_OF_AMASCUT;
 		EntranceDefinition definition = region.getRegionEntrance();
-		int chunk = definition.getChunkIds().get(0);
+		int chunk = definition.getFoundInChunkIds().get(0);
 		WorldPoint location = new WorldPoint((chunk >> 11) * 8, (chunk & 2047) * 8, 0);
 		int id = definition.getEntranceIds()[0];
 		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
@@ -185,9 +185,9 @@ public class DebugSpawnTest
 			EntranceDefinition definition = region.getRegionEntrance();
 			if (definition == null) continue;
 			java.util.List<WorldPoint> locations = new java.util.ArrayList<>();
-			if (definition.getChunkIds() != null)
+			if (definition.getFoundInChunkIds() != null)
 			{
-				for (int chunk : definition.getChunkIds())
+				for (int chunk : definition.getFoundInChunkIds())
 				{
 					locations.add(new WorldPoint((chunk >> 11) * 8, (chunk & 2047) * 8, 0));
 				}

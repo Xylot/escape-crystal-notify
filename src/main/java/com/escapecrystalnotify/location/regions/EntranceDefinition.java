@@ -23,16 +23,14 @@ public class EntranceDefinition
 	private final int[] entranceIds;
 	/** Highlighted like any entrance, but its "Enter" option keeps its place instead of being moved down. */
 	private boolean prioritized;
-	/** The chunks the entrance must be in, or null to accept anywhere in its regions. */
-	private List<Integer> chunkIds;
+	/** The chunks the entrance itself must be found in, or null to accept anywhere in its regions. */
+	private List<Integer> foundInChunkIds;
 	/** The regions outside the encounter that count as being at its entrance, such as a lobby, or none. */
 	private int[] regionIds = new int[0];
 	/** Only these chunks of the entrance's regions warn, or null for all of them. */
 	private List<Integer> warnChunkIds;
 	/** Being in the entrance's regions is safe: only the entrance itself is warned about there. */
 	private boolean safe;
-	/** The default maximum crystal setting in seconds to warn above, or -1 when unset, as for a debug entrance. */
-	private int defaultWarnThreshold = -1;
 	/** The side of the entrance that counts as already inside, or null when there is none. */
 	private EntranceDirection entranceDirection;
 	private EntrancePlane planeLevel = EntrancePlane.ANY;
@@ -104,20 +102,10 @@ public class EntranceDefinition
 		return this;
 	}
 
-	/**
-	 * Only these chunks of the entrance's regions warn. Not to be confused with {@link #chunks},
-	 * which says where the entrance itself must be.
-	 */
-	public EntranceDefinition warnChunks(Integer... chunkIds)
+	/** Being in the entrance's regions only warns in these chunks of them. */
+	public EntranceDefinition warnsInChunks(Integer... chunkIds)
 	{
 		this.warnChunkIds = List.of(chunkIds);
-		return this;
-	}
-
-	/** The maximum crystal setting in seconds to warn above, until the player chooses their own. Every table entrance sets one. */
-	public EntranceDefinition defaultWarnThreshold(int seconds)
-	{
-		this.defaultWarnThreshold = seconds;
 		return this;
 	}
 
@@ -128,10 +116,10 @@ public class EntranceDefinition
 		return this;
 	}
 
-	/** The entrance itself only counts in these chunks, rather than anywhere in its regions. */
-	public EntranceDefinition chunks(Integer... chunkIds)
+	/** The entrance itself is only found in these chunks, rather than anywhere in its regions. */
+	public EntranceDefinition foundInChunks(Integer... chunkIds)
 	{
-		this.chunkIds = List.of(chunkIds);
+		this.foundInChunkIds = List.of(chunkIds);
 		return this;
 	}
 

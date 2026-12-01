@@ -110,7 +110,7 @@ public class ClosestEntranceTest
 	private EntranceDefinition definition(List<Integer> chunkIds, int id)
 	{
 		EntranceDefinition definition = EntranceDefinition.objectOrNpc(id);
-		return chunkIds == null ? definition : definition.chunks(chunkIds.toArray(new Integer[0]));
+		return chunkIds == null ? definition : definition.foundInChunks(chunkIds.toArray(new Integer[0]));
 	}
 
 	private LocatedEntrance entrance(EntranceDefinition definition, int x, int y, int plane, WorldView targetView)

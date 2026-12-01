@@ -89,7 +89,7 @@ public class EntranceLifecycleTest
 	public void aRespawnReplacesTheOldCopyAndANpcChangeEndsTheWhisperer() throws Exception
 	{
 		int fightCaves = ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE;
-		WorldPoint entrance = inChunk(RegionDefinition.BOSS_TZHAAR_FIGHT_CAVES.getRegionEntrance().getChunkIds().get(0));
+		WorldPoint entrance = inChunk(RegionDefinition.BOSS_TZHAAR_FIGHT_CAVES.getRegionEntrance().getFoundInChunkIds().get(0));
 		PluginTestSupport.set(plugin, "accountType", HardcoreType.GROUP_HARDCORE);
 		for (int i = 0; i < 2; i++)
 		{
@@ -117,7 +117,7 @@ public class EntranceLifecycleTest
 	@Test
 	public void anEntranceSpawnedBeforeTheAccountTypeIsKnownStillCounts() throws Exception
 	{
-		WorldPoint point = inChunk(RegionDefinition.BOSS_TZHAAR_FIGHT_CAVES.getRegionEntrance().getChunkIds().get(0));
+		WorldPoint point = inChunk(RegionDefinition.BOSS_TZHAAR_FIGHT_CAVES.getRegionEntrance().getFoundInChunkIds().get(0));
 		GameObject caves = target(GameObject.class, ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE, point);
 		GameObjectSpawned spawned = new GameObjectSpawned();
 		spawned.setGameObject(caves);
@@ -142,7 +142,7 @@ public class EntranceLifecycleTest
 	@Test
 	public void anNpcSeenAgainAfterALoadIsRecordedOnce()
 	{
-		for (int chunkId : RegionDefinition.BOSS_YAMA.getRegionEntrance().getChunkIds())
+		for (int chunkId : RegionDefinition.BOSS_YAMA.getRegionEntrance().getFoundInChunkIds())
 		{
 			NPC throne = target(NPC.class, NpcID.YAMA_THRONE_OCCUPIED, inChunk(chunkId));
 			plugin.onNpcSpawned(new NpcSpawned(throne));
@@ -156,7 +156,7 @@ public class EntranceLifecycleTest
 	@Test
 	public void theLeviathanBoatIsRemovedWhenItDespawnsUnderItsOtherId()
 	{
-		WorldPoint boat = inChunk(RegionDefinition.BOSS_THE_LEVIATHAN.getRegionEntrance().getChunkIds().get(0));
+		WorldPoint boat = inChunk(RegionDefinition.BOSS_THE_LEVIATHAN.getRegionEntrance().getFoundInChunkIds().get(0));
 		GameObjectSpawned spawned = new GameObjectSpawned();
 		spawned.setGameObject(target(GameObject.class, ObjectID.DT2_SCAR_BOAT_CAMP, boat));
 		plugin.onGameObjectSpawned(spawned);
