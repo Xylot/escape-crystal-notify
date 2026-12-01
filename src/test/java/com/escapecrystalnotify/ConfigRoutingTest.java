@@ -41,6 +41,31 @@ public class ConfigRoutingTest
 			get(f.plugin, "notifyTimeRemainingThresholdMessage"));
 	}
 
+	/**
+	 * Settings change on the thread that changed them, but the region and notification settings are read on the
+	 * client thread, so they are rebuilt there, not straight away.
+	 */
+	@Test
+	public void theRegionAndNotificationRefreshWaitsForTheClientThread() throws Exception
+	{
+		Fixture f = new Fixture();
+		java.util.List<Runnable> queued = new java.util.ArrayList<>();
+		net.runelite.client.callback.ClientThread thread = org.mockito.Mockito.mock(net.runelite.client.callback.ClientThread.class);
+		org.mockito.Mockito.doAnswer(call -> queued.add(call.getArgument(0))).when(thread)
+			.invoke(org.mockito.ArgumentMatchers.any(Runnable.class));
+		set(f.plugin, "clientThread", thread);
+
+		f.change("includeRegionIds");
+		assertEquals("Not on the settings thread", 0, f.settings.regionReads);
+		assertEquals(0, f.settings.notificationReads);
+		assertEquals(1, queued.size());
+
+		queued.get(0).run();
+		assertTrue(f.settings.regionReads > 0);
+		assertTrue(f.settings.notificationReads > 0);
+		assertTrue(((java.util.Set<?>) get(f.plugin, "targetRegionIds")).contains(12345));
+	}
+
 	/** A maximum crystal setting changes with every spinner step; only the side panel needs it. */
 	@Test
 	public void aMaximumCrystalSettingOnlyRefreshesTheSidePanel() throws Exception

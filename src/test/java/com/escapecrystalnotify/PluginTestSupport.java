@@ -88,7 +88,22 @@ public final class PluginTestSupport
 			}
 		}
 		if (get(plugin, "crystal") == null) CrystalTestSupport.installDefault(plugin);
+		Field clientThread = EscapeCrystalNotifyPlugin.class.getDeclaredField("clientThread");
+		clientThread.setAccessible(true);
+		if (clientThread.get(plugin) == null) clientThread.set(plugin, immediateClientThread());
 		return graph;
+	}
+
+	/** A client thread that runs each task at once, as the real one does when already on the client thread. */
+	public static net.runelite.client.callback.ClientThread immediateClientThread()
+	{
+		net.runelite.client.callback.ClientThread thread = org.mockito.Mockito.mock(net.runelite.client.callback.ClientThread.class);
+		org.mockito.Mockito.doAnswer(call ->
+		{
+			((Runnable) call.getArgument(0)).run();
+			return null;
+		}).when(thread).invoke(org.mockito.ArgumentMatchers.any(Runnable.class));
+		return thread;
 	}
 
 	public static <T> T component(EscapeCrystalNotifyPlugin plugin, Class<T> type)

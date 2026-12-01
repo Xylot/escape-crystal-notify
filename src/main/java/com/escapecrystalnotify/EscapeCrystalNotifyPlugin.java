@@ -347,14 +347,22 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	 * Rebuilds everything the plugin works out from its settings. Each step is cheap and does nothing when its
 	 * settings are unchanged, so any change to the plugin's settings runs them all, and a new setting cannot be
 	 * missed. Settings read where they are used need nothing here.
+	 *
+	 * Settings change on whichever thread changed them, such as the settings panel's. The region sets and the
+	 * notification settings are read on the client thread each tick, and refreshing debug entrances edits the
+	 * entrance lists the tick walks, so those are rebuilt on the client thread. The toolbar buttons hand their
+	 * changes to the Swing thread themselves, and the widget overlays are updated under the overlay manager's lock.
 	 */
 	private void refreshSettings()
 	{
 		sidePanel.refreshNavigation();
 		debugPanel.refreshNavigation();
-		refreshRegionSettings();
-		notifications.refreshNotificationSettings();
 		refreshOnScreenWidgetSettings();
+		clientThread.invoke(() ->
+		{
+			refreshRegionSettings();
+			notifications.refreshNotificationSettings();
+		});
 	}
 
 	@Subscribe
