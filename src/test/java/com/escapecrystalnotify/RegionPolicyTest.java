@@ -258,7 +258,6 @@ public class RegionPolicyTest {
         EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
         set(plugin, "config", new EscapeCrystalNotifyConfig() {});
         set(plugin, "accountType", account);
-        set(plugin, "hardcoreAccountType", account != HardcoreType.NON_HARDCORE);
         Player player = (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class},
             (p, m, a) -> m.getName().equals("getHealthScale") ? -1 : null);
         set(plugin, "client", Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class},

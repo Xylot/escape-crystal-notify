@@ -7,6 +7,12 @@ public enum HardcoreType
 	HARDCORE_MAIN,
 	NON_HARDCORE;
 
+	/** True for every hardcore account: standard, group and Hardcore Main. */
+	public boolean isHardcore()
+	{
+		return this != NON_HARDCORE;
+	}
+
 	/**
 	 * True for accounts that also lose their status in the regions that are safe for a regular hardcore
 	 * account, such as the Fight Caves, because a group hardcore or Hardcore Main death there still counts.

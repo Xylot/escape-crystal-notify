@@ -57,7 +57,7 @@ final class Snapshots
 	static
 	{
 		probe("account.type", "accountType");
-		probe("account.hardcore", "hardcoreAccountType");
+		probe("account.hardcore", "hardcoreAccountType", "isHardcoreAccountType()");
 		probe("account.westernEliteDiary", "completedWesternEliteDiary");
 		probe("account.typeEnabled", "isAccountTypeEnabled()");
 		// Master counts ticks; the working tree measures the login on the clock (fix 1e).

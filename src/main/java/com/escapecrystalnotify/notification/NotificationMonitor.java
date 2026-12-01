@@ -54,8 +54,6 @@ public class NotificationMonitor
 	private int timeRemainingThresholdTicks;
 	@Getter
 	private boolean inTimeRemainingThreshold = false;
-	private boolean previouslyInTimeRemainingThreshold = false;
-	private boolean enteredTimeRemainingThreshold = false;
 	private Instant lastCombatTime;
 
 	public void refreshNotificationSettings()
@@ -74,17 +72,15 @@ public class NotificationMonitor
 		this.lastCombatTime = null;
 	}
 
-	/** Runs right after the crystal monitor updates. */
-	public void onCrystalUpdated()
+	/** Runs each tick after the crystal and location monitors have updated. */
+	public void computeNotificationMetrics()
 	{
+		// Input since the last tick restarts the countdown, so a time-remaining warning not yet sent is dropped.
 		if (crystal.getState().getExpectedServerInactivityTicks() == 0)
 		{
 			this.notifyTimeRemainingThreshold = false;
 		}
-	}
 
-	public void computeNotificationMetrics()
-	{
 		if (!location.isAtNotifyRegionId() || !account.isAccountTypeEnabled())
 		{
 			resetNotificationFlags();
@@ -109,11 +105,10 @@ public class NotificationMonitor
 			this.notifyInactive = true;
 		}
 
-		this.previouslyInTimeRemainingThreshold = this.inTimeRemainingThreshold;
+		boolean wasInTimeRemainingThreshold = this.inTimeRemainingThreshold;
 		this.inTimeRemainingThreshold = state.getExpectedTicksUntilTeleport() <= this.timeRemainingThresholdTicks;
-		this.enteredTimeRemainingThreshold = !this.previouslyInTimeRemainingThreshold && this.inTimeRemainingThreshold;
 
-		if (this.inTimeRemainingThreshold && this.enteredTimeRemainingThreshold && state.isInactivityTeleportActive())
+		if (this.inTimeRemainingThreshold && !wasInTimeRemainingThreshold && state.isInactivityTeleportActive())
 		{
 			this.notifyTimeRemainingThreshold = true;
 		}

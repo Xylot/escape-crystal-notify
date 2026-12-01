@@ -146,7 +146,7 @@ public class HardcoreTypeTest {
         String[] inputs = {"atNotifyRegionId", "enteredNotifyRegionId", "escapeCrystalWithPlayer",
             "escapeCrystalActive", "escapeCrystalLeftClickTeleportEnabled", "inTimeRemainingThreshold"};
         String[] outputs = {"notifyMissing", "notifyInactive", "notifyTimeRemainingThreshold",
-            "notifyNonLeftClickTeleport", "inTimeRemainingThreshold", "enteredTimeRemainingThreshold"};
+            "notifyNonLeftClickTeleport", "inTimeRemainingThreshold"};
         for (int mask = 0; mask < 256; mask++) {
             final int options = mask;
             for (Fixture f : new Fixture[]{main, group}) {

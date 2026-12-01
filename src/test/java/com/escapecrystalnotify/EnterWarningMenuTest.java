@@ -51,7 +51,7 @@ public class EnterWarningMenuTest
 		CrystalTestSupport.installDefault(plugin);
 		PluginTestSupport.set(plugin, "config", settings);
 		PluginTestSupport.set(plugin, "developerMode", false);
-		PluginTestSupport.set(plugin, "hardcoreAccountType", true);
+		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
 		PluginTestSupport.set(plugin, "atNotifyRegionId", true);
 		PluginTestSupport.set(plugin, "thresholds", new WarningThresholds(key -> null, (key, value) -> { }, () -> null));
 		PluginTestSupport.set(plugin, "client", MenuEntries.client(menu,
@@ -121,9 +121,9 @@ public class EnterWarningMenuTest
 		assertEquals("In a PvP world", 2, sortEntrance());
 		worldTypes.remove(WorldType.PVP);
 
-		PluginTestSupport.set(plugin, "hardcoreAccountType", false);
+		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.NON_HARDCORE);
 		assertEquals("Account type off", 2, sortEntrance());
-		PluginTestSupport.set(plugin, "hardcoreAccountType", true);
+		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
 
 		PluginTestSupport.set(plugin, "atNotifyRegionId", false);
 		assertEquals("Not at the entrance's location", 2, sortEntrance());
@@ -149,7 +149,7 @@ public class EnterWarningMenuTest
 		assertTrue("Setting off", menu.stream().noneMatch(e -> "Set crystal maximum".equals(e.getOption())));
 		settings.setMaximumOption = true;
 
-		PluginTestSupport.set(plugin, "hardcoreAccountType", false);
+		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.NON_HARDCORE);
 		open(entry("Cancel", MenuAction.CANCEL, 0, null), onTile(entry("Jump-in", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null)));
 		assertTrue("Account type off", menu.stream().noneMatch(e -> "Set crystal maximum".equals(e.getOption())));
 	}

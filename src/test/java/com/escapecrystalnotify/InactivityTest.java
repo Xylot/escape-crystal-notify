@@ -437,7 +437,7 @@ public class InactivityTest
 			gameCycle += 30;
 			this.keyboardIdleTicks = keyboardIdleTicks;
 			this.mouseIdleTicks = mouseIdleTicks;
-			plugin.computeEscapeCrystalMetrics();
+			PluginTestSupport.crystal(plugin).update();
 		}
 
 		int ticksUntilTeleport()

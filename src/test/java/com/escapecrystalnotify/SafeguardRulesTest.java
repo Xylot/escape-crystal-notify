@@ -44,7 +44,7 @@ public class SafeguardRulesTest
 		CrystalTestSupport.installDefault(plugin);
 		PluginTestSupport.set(plugin, "config", settings);
 		PluginTestSupport.set(plugin, "developerMode", false);
-		PluginTestSupport.set(plugin, "hardcoreAccountType", true);
+		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
 	}
 
 	@Test
@@ -114,9 +114,9 @@ public class SafeguardRulesTest
 		assertFalse("Mode off", monitor().isSixHourWarningShown(SafeguardBoss.LEVIATHAN));
 		settings.sixHour = SafeguardAccountType.HC_ONLY;
 		assertTrue(monitor().isSixHourWarningShown(SafeguardBoss.LEVIATHAN));
-		PluginTestSupport.set(plugin, "hardcoreAccountType", false);
+		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.NON_HARDCORE);
 		assertFalse("Hardcore only", monitor().isSixHourWarningShown(SafeguardBoss.LEVIATHAN));
-		PluginTestSupport.set(plugin, "hardcoreAccountType", true);
+		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
 		PluginTestSupport.loggedInForTicks(plugin, 99);
 		assertFalse("Not yet", monitor().isSixHourWarningShown(SafeguardBoss.LEVIATHAN));
 	}

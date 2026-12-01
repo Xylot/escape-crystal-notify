@@ -60,7 +60,6 @@ public class SafeguardTest {
         set("config", config);
         set("configManager", manager);
         set("accountType", HardcoreType.STANDARD_HARDCORE);
-        set("hardcoreAccountType", true);
         // A login that has only just started, so no six-hour warning applies until a test says otherwise.
         PluginTestSupport.loggedInForTicks(plugin, 0);
         overlay = PluginTestSupport.safeguardPanel(plugin, config);
@@ -81,7 +80,6 @@ public class SafeguardTest {
         assertTrue(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(SafeguardBoss.LEVIATHAN));
         assertTrue(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(SafeguardBoss.DOOM));
         set("accountType", HardcoreType.NON_HARDCORE);
-        set("hardcoreAccountType", false);
         assertTrue(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(SafeguardBoss.LEVIATHAN));
         assertFalse(PluginTestSupport.safeguard(plugin).isSafeguardEnabled(SafeguardBoss.DOOM));
     }
@@ -173,7 +171,7 @@ public class SafeguardTest {
         assertEquals(HC_ONLY, config.leviathanSixHourMode());
         assertEquals(HC_ONLY, config.doomSixHourMode());
         for (boolean hardcore : new boolean[]{false, true}) {
-            set("hardcoreAccountType", hardcore);
+            set("accountType", hardcore ? com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE : com.escapecrystalnotify.account.HardcoreType.NON_HARDCORE);
             for (EscapeCrystalNotifyConfig.SafeguardAccountType leviathanMode : values()) {
                 manager.setConfiguration(GROUP, "leviathanSixHourMode", leviathanMode);
                 for (EscapeCrystalNotifyConfig.SafeguardAccountType doomMode : values()) {
@@ -227,7 +225,6 @@ public class SafeguardTest {
             // HC_ONLY is still a non-disabled mode on a non-hardcore account.
             for (EscapeCrystalNotifyConfig.SafeguardAccountType mode : Arrays.asList(ALWAYS, HC_ONLY)) {
                 set("accountType", HardcoreType.NON_HARDCORE);
-                set("hardcoreAccountType", false);
                 manager.setConfiguration(GROUP, boss.toLowerCase() + "LogoutSafeguardMode", mode);
                 manager.setConfiguration(GROUP, "display" + boss + "FixInfo", true);
                 assertNotNull(render());

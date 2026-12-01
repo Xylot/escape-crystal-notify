@@ -188,7 +188,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 			onNpcSpawned(new NpcSpawned(npc));
 		}
 		entrance.computeEntranceObjectMetrics();
-		computeEscapeCrystalMetrics();
+		crystal.update();
 		updateCrystal3dState();
 		notifications.computeNotificationMetrics();
 		infoBoxes.update();
@@ -202,12 +202,6 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		{
 			refreshRegionTargets();
 		}
-	}
-
-	void computeEscapeCrystalMetrics()
-	{
-		crystal.update();
-		notifications.onCrystalUpdated();
 	}
 
 	void updateCrystal3dState()

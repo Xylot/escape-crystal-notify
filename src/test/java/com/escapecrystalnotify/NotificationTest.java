@@ -56,7 +56,7 @@ public class NotificationTest
 		PluginTestSupport.set(plugin, "config", settings);
 		PluginTestSupport.set(plugin, "developerMode", false);
 		PluginTestSupport.set(plugin, "notifier", notifier);
-		PluginTestSupport.set(plugin, "hardcoreAccountType", true);
+		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
 		Player player = (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class},
 			(proxy, method, args) -> method.getName().equals("getHealthScale") ? healthScale : null);
 		PluginTestSupport.set(plugin, "client", Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class},
@@ -142,7 +142,7 @@ public class NotificationTest
 		monitor().computeNotificationMetrics();
 		assertFalse(monitor().isNotifyMissing());
 
-		PluginTestSupport.set(plugin, "hardcoreAccountType", false);
+		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.NON_HARDCORE);
 		enter();
 		assertFalse(monitor().isNotifyMissing());
 	}
@@ -290,11 +290,11 @@ public class NotificationTest
 		settings.threshold = 5;
 		monitor().refreshNotificationSettings();
 		PluginTestSupport.set(plugin, "notifyTimeRemainingThreshold", true);
-		crystal(s -> s.expectedServerInactivityTicks(3));
-		monitor().onCrystalUpdated();
+		crystal(s -> s.expectedServerInactivityTicks(3).expectedTicksUntilTeleport(100));
+		stay();
 		assertTrue(monitor().isNotifyTimeRemainingThreshold());
 		crystal(s -> s.expectedServerInactivityTicks(0));
-		monitor().onCrystalUpdated();
+		stay();
 		assertFalse(monitor().isNotifyTimeRemainingThreshold());
 	}
 

@@ -54,7 +54,7 @@ public class WarningThresholdsTest {
         PluginTestSupport.entrance(plugin).getValidEntrances().addAll(Arrays.asList(entrance, entrance));
         plugin.onMenuOpened(event);
         assertEquals(3, menu[0].length); // Nor a non-hardcore account while the plugin requires a hardcore one.
-        set(plugin, "hardcoreAccountType", true);
+        set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
         plugin.onMenuOpened(event);
         assertEquals(4, menu[0].length);
         assertSame(enter, menu[0][3]);
@@ -504,9 +504,9 @@ public class WarningThresholdsTest {
         installClient(plugin, new MenuEntry[][]{new MenuEntry[0]}, EnumSet.of(WorldType.PVP));
         assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
         installClient(plugin, new MenuEntry[][]{new MenuEntry[0]}, EnumSet.noneOf(WorldType.class));
-        set(plugin, "hardcoreAccountType", false);
+        set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.NON_HARDCORE);
         assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
-        set(plugin, "hardcoreAccountType", true);
+        set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
         set(plugin, "atNotifyRegionId", false);
         assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
     }
@@ -589,7 +589,7 @@ public class WarningThresholdsTest {
         EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
         set(plugin, "config", new EscapeCrystalNotifyConfig() {});
         set(plugin, "thresholds", thresholds);
-        set(plugin, "hardcoreAccountType", true);
+        set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
         set(plugin, "atNotifyRegionId", true);
         CrystalTestSupport.set(plugin, "escapeCrystalInactivityTicks", 10);
         set(plugin, "currentWorldPoint", new WorldPoint(3200, 3200, 0));

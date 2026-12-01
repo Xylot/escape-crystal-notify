@@ -211,7 +211,7 @@ public class PlayerOutlineTest
 		assertEquals(Color.CYAN, f.color());
 		f.settings.hardcoreOnly = true;
 		assertNull(f.color());
-		set(f.plugin, "hardcoreAccountType", true);
+		set(f.plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
 		assertEquals(Color.CYAN, f.color());
 		set(f.plugin, "atNotifyRegionId", false);
 		f.settings.everywhere = true;

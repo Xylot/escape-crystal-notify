@@ -32,8 +32,6 @@ public class AccountMonitor
 	@Getter
 	private HardcoreType accountType = HardcoreType.NON_HARDCORE;
 	@Getter
-	private boolean hardcoreAccountType = false;
-	@Getter
 	private boolean completedWesternEliteDiary = false;
 
 	/** Runs once per game tick. Returns true when the account type changed. */
@@ -41,7 +39,6 @@ public class AccountMonitor
 	{
 		HardcoreType previousAccountType = this.accountType;
 		this.accountType = determineAccountType();
-		this.hardcoreAccountType = this.accountType != HardcoreType.NON_HARDCORE;
 		Boolean diaryOverride = developerMode ? config.testingZulrahDiaryOverride().getDiaryCompleted() : null;
 		this.completedWesternEliteDiary = diaryOverride != null ? diaryOverride
 			: client.getVarbitValue(VarbitID.WESTERN_DIARY_ELITE_COMPLETE) == 1;
@@ -70,12 +67,17 @@ public class AccountMonitor
 		}
 	}
 
+	public boolean isHardcoreAccountType()
+	{
+		return accountType.isHardcore();
+	}
+
 	/** False when the plugin is limited to hardcore accounts and this one is not hardcore. */
 	public boolean isAccountTypeEnabled()
 	{
 		if (config.requireHardcoreAccountType())
 		{
-			return hardcoreAccountType;
+			return isHardcoreAccountType();
 		}
 		return true;
 	}
@@ -88,7 +90,7 @@ public class AccountMonitor
 			case ALWAYS:
 				return true;
 			case HC_ONLY:
-				return hardcoreAccountType;
+				return isHardcoreAccountType();
 			case DISABLED:
 			default:
 				return false;
