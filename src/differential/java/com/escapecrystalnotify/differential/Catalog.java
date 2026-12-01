@@ -89,7 +89,9 @@ public final class Catalog
 			Object plane = Snapshots.call(entrance, "getPlaneLevel");
 			if (plane instanceof Enum) spec.plane = floor(((Enum<?>) plane).name());
 		}
-		Class<?> planeSource = version.loadAny("com.escapecrystalnotify.location.regions.RegionDefinition",
+		// The plane map moved from the table to its index; the first of these a version has is where it is.
+		Class<?> planeSource = version.loadAny("com.escapecrystalnotify.location.regions.RegionIndex",
+			"com.escapecrystalnotify.location.regions.RegionDefinition",
 			"com.escapecrystalnotify.EscapeCrystalNotifyRegionPlaneRequirements");
 		Object planeMap = staticCall(planeSource, "getRegionPlaneMap");
 		if (planeMap instanceof Map)

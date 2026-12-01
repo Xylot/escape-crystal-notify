@@ -5,6 +5,7 @@ import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.location.regions.RegionIndex;
 import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.Map;
@@ -78,10 +79,10 @@ public class EntranceLifecycleTest
 	@Test
 	public void theTableRulesCoverTheSameIdsTheMonitorUsedToList() throws Exception
 	{
-		assertEquals(Set.of(ObjectID.INFERNO_ENTRANCE, ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE), rule("RESPAWN_IDS"));
+		assertEquals(Set.of(ObjectID.INFERNO_ENTRANCE, ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE), RegionIndex.RESPAWN_IDS);
 		Set<Integer> nightmare = Set.of(NpcID.NIGHTMARE_ENTRY_READY, NpcID.NIGHTMARE_ENTRY_OPEN,
 			NpcID.NIGHTMARE_ENTRY_CLOSED_01, NpcID.NIGHTMARE_ENTRY_CLOSED_02, NpcID.NIGHTMARE_ENTRY_CLOSED_03);
-		assertEquals(union(nightmare, Set.of(NpcID.VOICE_OF_YAMA_3OP)), rule("DESPAWN_CLEAR_IDS"));
+		assertEquals(union(nightmare, Set.of(NpcID.VOICE_OF_YAMA_3OP)), RegionIndex.DESPAWN_CLEAR_IDS);
 	}
 
 	@Test
@@ -164,14 +165,6 @@ public class EntranceLifecycleTest
 		despawned.setGameObject(target(GameObject.class, ObjectID.DT2_SCAR_BOAT_ISLAND, boat));
 		plugin.onGameObjectDespawned(despawned);
 		assertEquals(0, count(possible()));
-	}
-
-	@SuppressWarnings("unchecked")
-	private static Set<Integer> rule(String name) throws Exception
-	{
-		java.lang.reflect.Field field = EntranceMonitor.class.getDeclaredField(name);
-		field.setAccessible(true);
-		return (Set<Integer>) field.get(null);
 	}
 
 	private static Set<Integer> union(Set<Integer> a, Set<Integer> b)

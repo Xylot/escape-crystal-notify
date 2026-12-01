@@ -3,23 +3,19 @@ package com.escapecrystalnotify.location.regions;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.runelite.api.gameval.ItemID;
 
 /**
  * The bosses and raids the side panel lists. Each one's icon is on its table entry and its default
- * warning threshold on its entrance, or on the entry itself when it has no entrance; this only indexes
- * the table's encounters and their entrances.
+ * warning threshold on its entrance, or on the entry itself when it has no entrance.
  */
 public final class Encounters {
     /** The usual default, and the fallback for anything without an entrance threshold, such as a debug entrance. */
     public static final int DEFAULT_SECONDS = 4;
 
-    private static final Map<EntranceDefinition, RegionDefinition> ENTRANCES = new IdentityHashMap<>();
     private static final Set<RegionDefinition> WITH_ENTRANCE = EnumSet.noneOf(RegionDefinition.class);
     private static final List<RegionDefinition> ALL = Arrays.stream(RegionDefinition.values())
         .filter(Encounters::supported).sorted(Comparator.comparing(RegionDefinition::getRegionName))
@@ -27,7 +23,6 @@ public final class Encounters {
     static {
         for (RegionDefinition region : RegionDefinition.values()) {
             if (supported(region) && region.getRegionEntrance() != null) {
-                ENTRANCES.put(region.getRegionEntrance(), region);
                 if (!region.getRegionEntrance().isEscapeCrystalDisabled() && region.getRegionEntrance().getOverlayType().canHighlight()) {
                     WITH_ENTRANCE.add(region);
                 }
@@ -46,8 +41,10 @@ public final class Encounters {
         return ALL;
     }
 
+    /** The boss or raid an entrance belongs to, or null for another entry's entrance or one outside the table. */
     public static RegionDefinition forEntrance(EntranceDefinition entrance) {
-        return ENTRANCES.get(entrance);
+        RegionDefinition owner = RegionIndex.owner(entrance);
+        return owner != null && supported(owner) ? owner : null;
     }
 
     public static boolean hasEntrance(RegionDefinition region) {

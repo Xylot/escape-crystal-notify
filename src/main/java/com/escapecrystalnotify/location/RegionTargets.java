@@ -2,8 +2,7 @@ package com.escapecrystalnotify.location;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
-import com.escapecrystalnotify.location.regions.EntranceTargetType;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.RegionType;
 import com.escapecrystalnotify.util.IdParser;
 import java.util.ArrayList;
@@ -26,9 +25,6 @@ import lombok.Getter;
 @Getter
 public class RegionTargets
 {
-	/** Zulrah's regions and its entrance's. */
-	private static final Set<Integer> ZULRAH_REGION_IDS = RegionDefinition.BOSS_ZULRAH.getRegionIdSet();
-
 	@Getter(lombok.AccessLevel.NONE)
 	@Inject
 	private EscapeCrystalNotifyConfig config;
@@ -47,24 +43,16 @@ public class RegionTargets
 	private Map<Integer, List<Integer>> chunkRequirements = Map.of();
 	private Set<Integer> debugGameObjectEntranceIds = Set.of();
 	private Set<Integer> debugNpcEntranceIds = Set.of();
-	/**
-	 * The NPC and object IDs recorded as entrances: every entrance in the table, whatever the account type, so
-	 * an entrance that spawns before the account type is known (as when a fresh client logs in) is still
-	 * recorded. Whether one counts for the account is decided when entrances are checked.
-	 */
-	private static final Set<Integer> NPC_ENTRANCE_IDS = Set.copyOf(RegionDefinition.getEntranceIdsFromTypes(
-		List.of(EntranceTargetType.NPC, EntranceTargetType.ANY)));
-	private static final Set<Integer> GAME_OBJECT_ENTRANCE_IDS = Set.copyOf(RegionDefinition.getEntranceIdsFromTypes(
-		List.of(EntranceTargetType.GAME_OBJECT, EntranceTargetType.ANY)));
-
+	/** The NPC IDs recorded as entrances; see {@link RegionIndex#NPC_ENTRANCE_IDS}. */
 	public Set<Integer> getNpcEntranceIds()
 	{
-		return NPC_ENTRANCE_IDS;
+		return RegionIndex.NPC_ENTRANCE_IDS;
 	}
 
+	/** The object IDs recorded as entrances; see {@link RegionIndex#OBJECT_ENTRANCE_IDS}. */
 	public Set<Integer> getGameObjectEntranceIds()
 	{
-		return GAME_OBJECT_ENTRANCE_IDS;
+		return RegionIndex.OBJECT_ENTRANCE_IDS;
 	}
 
 	/**
@@ -81,14 +69,14 @@ public class RegionTargets
 		if (config.displayMinigames()) targetRegions.add(RegionType.MINIGAMES);
 		if (config.displayTeleportDisabled()) targetRegions.add(RegionType.TELEPORT_DISABLED);
 
-		Set<Integer> regionIds = new HashSet<>(RegionDefinition.getRegionIdsFromTypes(targetRegions, accountType));
+		Set<Integer> regionIds = new HashSet<>(RegionIndex.regionIds(targetRegions, accountType));
 		List<Integer> includeRegionIds = parseAdditionalConfigRegionIds(config.includeRegionIds());
 		List<Integer> excludeRegionIds = parseAdditionalConfigRegionIds(config.excludeRegionIds());
-		Set<Integer> entranceOnly = RegionDefinition.getEntranceOnlyRegionIdsFromTypes(targetRegions, accountType);
+		Set<Integer> entranceOnly = RegionIndex.entranceOnlyRegionIds(targetRegions, accountType);
 		entranceOnly.removeAll(excludeRegionIds);
-		Set<Integer> instancedOnly = RegionDefinition.getInstancedOnlyRegionIdsFromTypes(targetRegions, accountType);
+		Set<Integer> instancedOnly = RegionIndex.instancedOnlyRegionIds(targetRegions, accountType);
 		instancedOnly.removeAll(includeRegionIds);
-		Map<Integer, List<Integer>> chunks = RegionDefinition.getChunkRequirementsFromTypes(targetRegions, accountType);
+		Map<Integer, List<Integer>> chunks = RegionIndex.chunkRequirements(targetRegions, accountType);
 		chunks.keySet().removeAll(includeRegionIds);
 		regionIds.addAll(includeRegionIds);
 		regionIds.removeAll(excludeRegionIds);
@@ -112,7 +100,7 @@ public class RegionTargets
 	public boolean isTargetRegion(int regionId, boolean completedWesternEliteDiary, BooleanSupplier diedAtZulrah)
 	{
 		if (!targetRegionIds.contains(regionId)) return false;
-		if (!ZULRAH_REGION_IDS.contains(regionId)) return true;
+		if (!RegionIndex.ZULRAH_REGION_IDS.contains(regionId)) return true;
 		return !config.excludeZulrahWithEliteDiary() || !completedWesternEliteDiary || diedAtZulrah.getAsBoolean();
 	}
 

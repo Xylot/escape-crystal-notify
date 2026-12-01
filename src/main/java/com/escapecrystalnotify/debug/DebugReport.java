@@ -13,6 +13,7 @@ import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.Encounters;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.notification.NotificationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardBoss;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
@@ -213,7 +214,7 @@ public class DebugReport
 			boolean planeMatch = entrance.matchesPlayerPlane(location.getCurrentPlaneId());
 			boolean forAccount = entranceMonitor.countsForAccount(entrance.getDefinition());
 			Map<Integer, Integer> varbits = entranceMonitor.getVarbitConstraintValues(entrance.getDefinition().getConstraintVarbitIds());
-			RegionDefinition owner = RegionDefinition.owning(entrance.getDefinition());
+			RegionDefinition owner = RegionIndex.owner(entrance.getDefinition());
 
 			String details = possible
 				? " (For Account: " + forAccount + ", Valid: " + valid + ", Moved: " + moved + ", Past: " + past + ", Plane Match: " + planeMatch

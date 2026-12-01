@@ -1,25 +1,25 @@
 package com.escapecrystalnotify.location.regions;
 
-import com.escapecrystalnotify.util.Chunks;
-import com.escapecrystalnotify.account.HardcoreType;
 import lombok.Getter;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
 import net.runelite.api.Quest;
-import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.gameval.VarbitID;
 
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import static com.escapecrystalnotify.location.regions.EntranceDefinition.npc;
 import static com.escapecrystalnotify.location.regions.EntranceDefinition.object;
 import static com.escapecrystalnotify.location.regions.EntranceDefinition.objectOrNpc;
 import static com.escapecrystalnotify.location.regions.RegionBuilder.*;
 
+/**
+ * The region table: every boss, raid, dungeon, minigame and teleport-disabled area the plugin knows, with its
+ * regions, death rule, entrance and side-panel details. Lookups built from it are in {@link RegionIndex}.
+ */
 public enum RegionDefinition {
 
     /*
@@ -278,9 +278,6 @@ public enum RegionDefinition {
             Arrays.stream(NIGHTMARE_ENTRY_NPCS), IntStream.of(ObjectID.NIGHTMARE_CHALLENGE_PORTAL)).toArray();
     }
 
-    private static final Map<Integer, RegionDefinition[]> ENTRANCES_BY_ID = buildEntranceIndex();
-    private static final Map<EntranceDefinition, RegionDefinition> ENTRANCE_OWNERS = buildEntranceOwners();
-
     RegionDefinition(RegionBuilder region) {
         this.regionName = region.name;
         this.regionType = region.type;
@@ -323,94 +320,34 @@ public enum RegionDefinition {
         }
     }
 
-    /** The floor each region requires, for regions with a floor rule. */
-    public static Map<Integer, Integer> getRegionPlaneMap() {
-        Map<Integer, Integer> planes = new HashMap<>();
-        for (RegionDefinition region : values()) {
-            if (region.plane < 0) continue;
-            for (int regionId : region.planeRegionIds) planes.put(regionId, region.plane);
-        }
-        return Map.copyOf(planes);
-    }
-
-    /** Entries of the selected region types whose deaths cost this account type its status. */
-    private static Stream<RegionDefinition> selected(List<RegionType> types, HardcoreType accountType) {
-        return Arrays.stream(values())
-                .filter(region -> region.regionDeathType.countsFor(accountType) && types.contains(region.regionType));
-    }
-
-    private static Stream<Integer> regionIdsOf(RegionDefinition region) {
-        return Arrays.stream(region.regionIds).boxed();
+    /** The regions where simply being there warns, rather than only at the entrance. */
+    Set<Integer> getWarningRegionIds() {
+        return warningRegionIds;
     }
 
     /** True when simply being in this region of the entry warns, rather than only at its entrance. */
-    private boolean warnsIn(int regionId) {
+    boolean warnsIn(int regionId) {
         return warningRegionIds.contains(regionId);
     }
 
-    /** The IDs of every entrance in the table of these kinds, whichever accounts it is dangerous for. */
-    public static List<Integer> getEntranceIdsFromTypes(List<EntranceTargetType> selectedEntranceTypes) {
-        return Arrays.stream(values())
-                .map(RegionDefinition::getRegionEntrance)
-                .filter(Objects::nonNull)
-                .filter(entrance -> selectedEntranceTypes.contains(entrance.getObjectType()))
-                .flatMap(entrance -> Arrays.stream(entrance.getEntranceIds()).boxed())
-                .collect(Collectors.toList());
+    /** The chunks this region of the entry is limited to, or null when it has no chunk rule. */
+    List<Integer> chunkRule(int regionId) {
+        return chunkRules.get(regionId);
     }
 
-    public static List<Integer> getRegionIdsFromTypes(List<RegionType> selectedRegionTypes, HardcoreType accountType) {
-        return selected(selectedRegionTypes, accountType)
-                .flatMap(region -> region.warningRegionIds.stream())
-                .collect(Collectors.toList());
+    /** The floor the player must be on, or -1 for any. */
+    int getPlane() {
+        return plane;
     }
 
-    public static Set<Integer> getEntranceOnlyRegionIdsFromTypes(List<RegionType> selectedRegionTypes, HardcoreType accountType) {
-        return selected(selectedRegionTypes, accountType)
-                .filter(region -> region.regionEntrance != null)
-                .flatMap(region -> regionIdsOf(region)
-                    .filter(regionId -> !region.warnsIn(regionId) || region.regionEntrance.isBossInstanced()))
-                .collect(Collectors.toSet());
-    }
-
-    public static Set<Integer> getInstancedOnlyRegionIdsFromTypes(List<RegionType> types, HardcoreType accountType) {
-        Set<Integer> instanced = new HashSet<>();
-        Set<Integer> unrestricted = new HashSet<>();
-        selected(types, accountType).forEach(region -> {
-            Set<Integer> destination = region.regionEntrance != null && region.regionEntrance.isBossInstanced()
-                ? instanced : unrestricted;
-            destination.addAll(region.warningRegionIds);
-        });
-        // Another enabled encounter may still make the ordinary region dangerous.
-        instanced.removeAll(unrestricted);
-        return instanced;
-    }
-
-    /**
-     * The chunks each selected region is limited to. An encounter's chunk rule covers only its own regions,
-     * and its entrance's only the entrance's. A chunk rule is dropped where another selected entry warns
-     * across the whole region, as Edgeville Dungeon does around the Bryophyta entrance's chunk.
-     * No region may have two chunk rules.
-     */
-    public static Map<Integer, List<Integer>> getChunkRequirementsFromTypes(List<RegionType> types, HardcoreType accountType) {
-        Map<Integer, List<Integer>> requirements = new HashMap<>();
-        Set<Integer> unrestricted = new HashSet<>();
-        selected(types, accountType).forEach(region -> {
-            for (int regionId : region.regionIds) {
-                List<Integer> chunks = region.chunkRules.get(regionId);
-                if (chunks == null) {
-                    if (region.warnsIn(regionId)) unrestricted.add(regionId);
-                } else if (requirements.put(regionId, chunks) != null) {
-                    throw new IllegalStateException("Region " + regionId + " has two chunk rules");
-                }
-            }
-        });
-        requirements.keySet().removeAll(unrestricted);
-        return requirements;
+    /** The regions the floor rule covers. */
+    int[] getPlaneRegionIds() {
+        return planeRegionIds;
     }
 
     /** The encounter's regions and its entrance's. */
     public Set<Integer> getRegionIdSet() {
-        return regionIdsOf(this).collect(Collectors.toUnmodifiableSet());
+        return Arrays.stream(regionIds).boxed().collect(Collectors.toUnmodifiableSet());
     }
 
     /** Where the entrance is looked for: its own regions when it has them, otherwise the whole entry's. */
@@ -421,70 +358,5 @@ public enum RegionDefinition {
     /** The regions of the encounter itself, without its entrance's. */
     public Set<Integer> getEncounterRegionIdSet() {
         return Arrays.stream(encounterRegionIds).boxed().collect(Collectors.toUnmodifiableSet());
-    }
-
-    public static EntranceDefinition findEntrance(int id, WorldPoint location, EntranceTargetType type) {
-        RegionDefinition[] candidates = ENTRANCES_BY_ID.get(id);
-        if (candidates == null) return null;
-        int chunkId = Chunks.id(location);
-        int regionId = location.getRegionID();
-        for (RegionDefinition region : candidates) {
-            EntranceDefinition entrance = region.regionEntrance;
-            if (entrance.getObjectType() != type
-                && entrance.getObjectType() != EntranceTargetType.ANY) continue;
-
-            if (entrance.isFromAnyRegion()) return entrance;
-            if (entrance.getChunkIds() != null) {
-                if (entrance.getChunkIds().contains(chunkId)) return entrance;
-            } else {
-                for (int allowedRegionId : region.getEntranceSearchRegionIds()) {
-                    if (allowedRegionId == regionId) return entrance;
-                }
-            }
-        }
-        return null;
-    }
-
-    /** The table entry an entrance belongs to, or null for one made outside the table, such as a debug entrance. */
-    public static RegionDefinition owning(EntranceDefinition entrance) {
-        return ENTRANCE_OWNERS.get(entrance);
-    }
-
-    private static Map<EntranceDefinition, RegionDefinition> buildEntranceOwners() {
-        Map<EntranceDefinition, RegionDefinition> owners = new IdentityHashMap<>();
-        for (RegionDefinition region : values()) {
-            if (region.regionEntrance != null) owners.put(region.regionEntrance, region);
-        }
-        return Collections.unmodifiableMap(owners);
-    }
-
-    /** Every ID that one of the table's entrance rules lists. */
-    public static Set<Integer> entranceIds(java.util.function.Function<EntranceDefinition, Set<Integer>> rule) {
-        return Arrays.stream(values())
-                .map(RegionDefinition::getRegionEntrance)
-                .filter(Objects::nonNull)
-                .flatMap(entrance -> rule.apply(entrance).stream())
-                .collect(Collectors.toUnmodifiableSet());
-    }
-
-    private static Map<Integer, RegionDefinition[]> buildEntranceIndex() {
-        Map<Integer, List<RegionDefinition>> candidates = new HashMap<>();
-        for (RegionDefinition region : values()) {
-            if (region.regionEntrance == null) continue;
-            for (int id : region.regionEntrance.getEntranceIds()) {
-                candidates.computeIfAbsent(id, key -> new ArrayList<>()).add(region);
-            }
-        }
-        // Keep every candidate in declaration order, including entrances which share an ID.
-        Map<Integer, RegionDefinition[]> index = new HashMap<>();
-        candidates.forEach((id, regions) -> index.put(id, regions.toArray(new RegionDefinition[0])));
-        return Collections.unmodifiableMap(index);
-    }
-
-    public static Set<Integer> getSafeForRegularHardcoreRegionIds() {
-        return Arrays.stream(values())
-                .filter(region -> region.regionDeathType == RegionDeathType.UNSAFE_HCGIM)
-                .flatMap(RegionDefinition::regionIdsOf)
-                .collect(Collectors.toUnmodifiableSet());
     }
 }

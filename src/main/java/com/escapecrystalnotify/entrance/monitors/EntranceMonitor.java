@@ -11,6 +11,7 @@ import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.Encounters;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.util.RealMap;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,7 +22,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import java.util.function.ToIntFunction;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
@@ -42,14 +42,6 @@ import net.runelite.api.coords.WorldPoint;
 @Singleton
 public class EntranceMonitor
 {
-	// The entrance rules from the region table, gathered once by ID.
-	private static final Set<Integer> RESPAWN_IDS = RegionDefinition.entranceIds(EntranceDefinition::getRespawnIds);
-	private static final Set<Integer> DESPAWN_CLEAR_IDS = RegionDefinition.entranceIds(EntranceDefinition::getDespawnClearIds);
-	/** Entrances that despawn as a different object ID, by that ID. */
-	private static final Map<Integer, EntranceDefinition> DESPAWN_ALIASES = entrancesBy(EntranceDefinition::getDespawnId);
-	/** Entrances that end when an NPC spawns, by that NPC's ID. */
-	private static final Map<Integer, EntranceDefinition> ENDING_NPCS = entrancesBy(EntranceDefinition::getEndingNpcId);
-
 	@Inject
 	private Client client;
 	@Inject
@@ -86,7 +78,7 @@ public class EntranceMonitor
 	public void onObjectDespawned(TileObject despawnedObject)
 	{
 		int id = despawnedObject.getId();
-		EntranceDefinition alias = DESPAWN_ALIASES.get(id);
+		EntranceDefinition alias = RegionIndex.DESPAWN_ALIASES.get(id);
 		if (alias != null && !isEntranceObjectId(id))
 		{
 			removeEntrancesIf(entrance -> entrance.getDefinition() == alias);
@@ -98,7 +90,7 @@ public class EntranceMonitor
 
 	public void onNpcSpawned(NPC spawnedNpc)
 	{
-		EntranceDefinition ended = ENDING_NPCS.get(spawnedNpc.getId());
+		EntranceDefinition ended = RegionIndex.ENDING_NPCS.get(spawnedNpc.getId());
 		if (ended != null)
 		{
 			// Such as a fight starting. The NPC is not an entrance itself.
@@ -122,12 +114,12 @@ public class EntranceMonitor
 	 */
 	private void removeDespawned(Object despawned, int id, WorldPoint located)
 	{
-		if (DESPAWN_CLEAR_IDS.contains(id))
+		if (RegionIndex.DESPAWN_CLEAR_IDS.contains(id))
 		{
 			clearPossibleEntranceId(id);
 			return;
 		}
-		if (RESPAWN_IDS.contains(id) && located != null)
+		if (RegionIndex.RESPAWN_IDS.contains(id) && located != null)
 		{
 			int regionId = located.getRegionID();
 			removeEntrancesIf(entrance -> entrance.getTarget().getId() == id
@@ -161,7 +153,7 @@ public class EntranceMonitor
 		if (!listed && !debug) return null;
 		WorldPoint point = RealMap.location(target.getWorldView(), worldPoint, localPoint);
 		EntranceDefinition definition = debug ? EntranceDefinition.debug(id)
-			: RegionDefinition.findEntrance(id, point, npc ? EntranceTargetType.NPC : EntranceTargetType.GAME_OBJECT);
+			: RegionIndex.findEntrance(id, point, npc ? EntranceTargetType.NPC : EntranceTargetType.GAME_OBJECT);
 		return new Spawn(target, id, point, definition);
 	}
 
@@ -190,7 +182,7 @@ public class EntranceMonitor
 	private void add(Spawn spawn)
 	{
 		if (spawn == null) return;
-		if (RESPAWN_IDS.contains(spawn.id)) clearPossibleEntranceId(spawn.id);
+		if (RegionIndex.RESPAWN_IDS.contains(spawn.id)) clearPossibleEntranceId(spawn.id);
 		if (spawn.definition == null) return;
 		if (possibleEntrances.stream().anyMatch(entrance -> entrance.getTarget().sameAs(spawn.target))) return;
 		possibleEntrances.add(new LocatedEntrance(spawn.target, spawn.definition, spawn.point, spawn.id));
@@ -225,7 +217,7 @@ public class EntranceMonitor
 		{
 			if (npc == null) continue;
 			int id = npc.getId();
-			if (targets.getNpcEntranceIds().contains(id) || isDebugEntranceNpcId(id) || ENDING_NPCS.containsKey(id))
+			if (targets.getNpcEntranceIds().contains(id) || isDebugEntranceNpcId(id) || RegionIndex.ENDING_NPCS.containsKey(id))
 			{
 				npcs.add(npc);
 			}
@@ -290,7 +282,7 @@ public class EntranceMonitor
 	 */
 	public boolean countsForAccount(EntranceDefinition entrance)
 	{
-		RegionDefinition owner = RegionDefinition.owning(entrance);
+		RegionDefinition owner = RegionIndex.owner(entrance);
 		return owner == null || owner.getRegionDeathType().countsFor(account.getAccountType());
 	}
 
@@ -389,17 +381,6 @@ public class EntranceMonitor
 	private boolean isDebugEntranceObjectId(int id)
 	{
 		return debugMode.isDeveloperMode() && targets.getDebugGameObjectEntranceIds().contains(id);
-	}
-
-	private static Map<Integer, EntranceDefinition> entrancesBy(ToIntFunction<EntranceDefinition> id)
-	{
-		Map<Integer, EntranceDefinition> entrances = new HashMap<>();
-		for (RegionDefinition region : RegionDefinition.values())
-		{
-			EntranceDefinition entrance = region.getRegionEntrance();
-			if (entrance != null && id.applyAsInt(entrance) != -1) entrances.put(id.applyAsInt(entrance), entrance);
-		}
-		return Map.copyOf(entrances);
 	}
 
 	private void updateNearbyBosses(Set<RegionDefinition> nearby)

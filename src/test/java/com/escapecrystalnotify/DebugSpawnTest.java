@@ -1,5 +1,6 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.util.Chunks;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
@@ -76,7 +77,7 @@ public class DebugSpawnTest {
         int otherId = RegionDefinition.BOSS_AMOXLIATL.getRegionEntrance().getEntranceIds()[0];
         plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, otherId, location)));
         assertTrue(PluginTestSupport.entrance(plugin).getPossibleEntrances().isEmpty());
-        assertNull(RegionDefinition.findEntrance(id, location, EntranceTargetType.NPC));
+        assertNull(RegionIndex.findEntrance(id, location, EntranceTargetType.NPC));
         plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
         computeEntrances(plugin, location);
         assertEquals(1, PluginTestSupport.entrance(plugin).getValidEntrances().size());
@@ -132,10 +133,10 @@ public class DebugSpawnTest {
     public void entranceOnlyRegionsKeepDestinationDeathTypeFiltering() {
         java.util.List<RegionType> bosses = java.util.List.of(RegionType.BOSSES);
         com.escapecrystalnotify.account.HardcoreType unsafe = com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE;
-        assertFalse(RegionDefinition.getRegionIdsFromTypes(bosses, unsafe).contains(12582));
-        assertTrue(RegionDefinition.getRegionIdsFromTypes(bosses, unsafe).contains(12682));
-        assertTrue(RegionDefinition.getEntranceOnlyRegionIdsFromTypes(bosses, unsafe).contains(12582));
-        assertTrue(RegionDefinition.getEntranceIdsFromTypes(
+        assertFalse(RegionIndex.regionIds(bosses, unsafe).contains(12582));
+        assertTrue(RegionIndex.regionIds(bosses, unsafe).contains(12682));
+        assertTrue(RegionIndex.entranceOnlyRegionIds(bosses, unsafe).contains(12582));
+        assertTrue(RegionIndex.entranceIds(
             java.util.List.of(EntranceTargetType.GAME_OBJECT)).contains(58439));
     }
 
@@ -182,15 +183,15 @@ public class DebugSpawnTest {
             for (int id : definition.getEntranceIds()) {
                 for (WorldPoint location : locations) {
                     assertSame(region.name() + " ID " + id + " at " + location, definition,
-                        RegionDefinition.findEntrance(id, location, definition.getObjectType()));
+                        RegionIndex.findEntrance(id, location, definition.getObjectType()));
                 }
                 // Entrances matched from any region are found wherever they are seen.
                 WorldPoint elsewhere = new WorldPoint(0, 0, 0);
-                if (definition.isFromAnyRegion()) assertSame(definition, RegionDefinition.findEntrance(id, elsewhere, definition.getObjectType()));
-                else assertNull(RegionDefinition.findEntrance(id, elsewhere, definition.getObjectType()));
+                if (definition.isFromAnyRegion()) assertSame(definition, RegionIndex.findEntrance(id, elsewhere, definition.getObjectType()));
+                else assertNull(RegionIndex.findEntrance(id, elsewhere, definition.getObjectType()));
             }
         }
-        assertNull(RegionDefinition.findEntrance(-1, new WorldPoint(3200, 3200, 0), EntranceTargetType.GAME_OBJECT));
+        assertNull(RegionIndex.findEntrance(-1, new WorldPoint(3200, 3200, 0), EntranceTargetType.GAME_OBJECT));
     }
 
     @Test
