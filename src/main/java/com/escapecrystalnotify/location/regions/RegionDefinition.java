@@ -304,6 +304,7 @@ public enum RegionDefinition
 			// The six-hour warning is shown at the entrance, so a safeguarded boss needs one.
 			if (region.entrance == null) throw new IllegalStateException(region.name + " has a safeguard but no entrance");
 			region.entrance.logoutBug();
+			region.safeguard.attach(this, region.regionIds);
 		}
 		this.encounterRegionIds = region.regionIds;
 		this.plane = region.plane;

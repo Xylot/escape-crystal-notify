@@ -2,7 +2,7 @@ package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.safeguard.SafeguardBoss;
+import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;
 import java.awt.Dimension;
@@ -42,8 +42,8 @@ import static org.junit.Assert.*;
 
 public class SafeguardTest
 {
-	private static final SafeguardBoss LEVIATHAN = SafeguardBoss.of(RegionDefinition.BOSS_THE_LEVIATHAN);
-	private static final SafeguardBoss DOOM = SafeguardBoss.of(RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL);
+	private static final SafeguardDefinition LEVIATHAN = RegionDefinition.BOSS_THE_LEVIATHAN.getSafeguard();
+	private static final SafeguardDefinition DOOM = RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL.getSafeguard();
 	@Rule public TemporaryFolder temporaryFolder = new TemporaryFolder();
 	private ConfigManager manager;
 	private EscapeCrystalNotifyConfig config;
@@ -121,16 +121,16 @@ public class SafeguardTest
 	 */
 	@Test public void everyBossBlocksLogoutInItsFightButNotItsLobby() throws Exception
 	{
-		for (SafeguardBoss boss : SafeguardBoss.all())
+		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
 			int fight = SafeguardRulesTest.fightChunk(boss);
 			int lobby = lobbyChunk(boss);
-			for (SafeguardBoss other : SafeguardBoss.all()) manager.setConfiguration(GROUP, Setting.LOGOUT_MODE.key(other), DISABLED);
+			for (SafeguardDefinition other : SafeguardDefinition.all()) manager.setConfiguration(GROUP, Setting.LOGOUT_MODE.key(other), DISABLED);
 			set("currentRegionId", SafeguardRulesTest.regionOf(fight));
 			set("currentChunkId", fight);
 			set("floorCleared", false);
 			assertFalse(boss + " with its safeguard off", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
-			for (SafeguardBoss other : SafeguardBoss.all())
+			for (SafeguardDefinition other : SafeguardDefinition.all())
 			{
 				if (other != boss) manager.setConfiguration(GROUP, Setting.LOGOUT_MODE.key(other), ALWAYS);
 			}
@@ -146,7 +146,7 @@ public class SafeguardTest
 			set("currentRegionId", SafeguardRulesTest.regionOf(lobby));
 			set("currentChunkId", lobby);
 			assertFalse("In the " + boss + " lobby", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
-			assertSame(boss, SafeguardBoss.atLobby(PluginTestSupport.location(plugin)));
+			assertSame(boss, PluginTestSupport.safeguard(plugin).getLobbyBoss());
 		}
 	}
 
@@ -191,18 +191,18 @@ public class SafeguardTest
 	@Test public void eachLobbyWarningIsIndependentOfLogoutModeAndInfoCheckboxes() throws Exception
 	{
 		// A different threshold for each boss, so one boss's setting cannot stand in for another's.
-		for (int i = 0; i < SafeguardBoss.all().size(); i++)
+		for (int i = 0; i < SafeguardDefinition.all().size(); i++)
 		{
-			manager.setConfiguration(GROUP, Setting.SIX_HOUR_WARNING_TICKS.key(SafeguardBoss.all().get(i)), 32000 + 1000 * i);
+			manager.setConfiguration(GROUP, Setting.SIX_HOUR_WARNING_TICKS.key(SafeguardDefinition.all().get(i)), 32000 + 1000 * i);
 		}
-		for (SafeguardBoss boss : SafeguardBoss.all())
+		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
 			lobby(boss);
 			assertEquals(DISABLED, settings().logoutMode(boss));
 			manager.setConfiguration(GROUP, Setting.DISPLAY_BUG_INFO.key(boss), false);
 			manager.setConfiguration(GROUP, Setting.DISPLAY_FIX_INFO.key(boss), false);
 			manager.setConfiguration(GROUP, Setting.DISPLAY_LOGOUT_SETTING.key(boss), false);
-			int threshold = 32000 + 1000 * SafeguardBoss.all().indexOf(boss);
+			int threshold = 32000 + 1000 * SafeguardDefinition.all().indexOf(boss);
 			PluginTestSupport.loggedInForTicks(plugin, threshold - 1);
 			assertNull(render());
 			PluginTestSupport.loggedInForTicks(plugin, threshold);
@@ -250,7 +250,7 @@ public class SafeguardTest
 
 	@Test public void disabledModesShowOnlyFixAndConfirmationHidesOnlyThatBoss() throws Exception
 	{
-		for (SafeguardBoss boss : SafeguardBoss.all())
+		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
 			lobby(boss);
 			assertNotNull(render());
@@ -267,7 +267,7 @@ public class SafeguardTest
 			assertEquals("false", manager.getConfiguration(GROUP, Setting.DISPLAY_FIX_INFO.key(boss)));
 			assertNull(render());
 			assertTrue(overlay.getMenuEntries().isEmpty());
-			for (SafeguardBoss other : SafeguardBoss.all())
+			for (SafeguardDefinition other : SafeguardDefinition.all())
 			{
 				if (other != boss) assertTrue("Only " + boss + "'s notice is hidden", settings().displayFixInfo(other));
 			}
@@ -279,7 +279,7 @@ public class SafeguardTest
 
 	@Test public void enabledModesAppendFixAndKeepBugAfterConfirmation() throws Exception
 	{
-		for (SafeguardBoss boss : SafeguardBoss.all())
+		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
 			lobby(boss);
 			// HC_ONLY is still a non-disabled mode on a non-hardcore account.
@@ -306,7 +306,7 @@ public class SafeguardTest
 
 	@Test public void fixCanDisplayIndependentlyOfBugAndLogoutCheckboxes() throws Exception
 	{
-		for (SafeguardBoss boss : SafeguardBoss.all())
+		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
 			lobby(boss);
 			manager.setConfiguration(GROUP, Setting.DISPLAY_BUG_INFO.key(boss), false);
@@ -388,7 +388,7 @@ public class SafeguardTest
 	{
 		File directory = new File("build/reports/safeguard-previews");
 		assertTrue(directory.isDirectory() || directory.mkdirs());
-		for (SafeguardBoss boss : SafeguardBoss.all())
+		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
 			lobby(boss);
 			for (EscapeCrystalNotifyConfig.SafeguardAccountType mode : Arrays.asList(DISABLED, ALWAYS))
@@ -407,7 +407,7 @@ public class SafeguardTest
 		}
 	}
 
-	private void lobby(SafeguardBoss boss) throws Exception
+	private void lobby(SafeguardDefinition boss) throws Exception
 	{
 		set("currentChunkId", lobbyChunk(boss));
 	}
@@ -418,7 +418,7 @@ public class SafeguardTest
 	}
 
 	/** Puts the player in a safeguarded boss's lobby, or in neither lobby when null. */
-	private static int lobbyChunk(SafeguardBoss boss)
+	private static int lobbyChunk(SafeguardDefinition boss)
 	{
 		return boss == null ? 0 : boss.getLobbyChunkIds().iterator().next();
 	}

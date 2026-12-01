@@ -1,6 +1,6 @@
 package com.escapecrystalnotify;
 
-import com.escapecrystalnotify.safeguard.SafeguardBoss;
+import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -25,8 +25,8 @@ public class SafeguardConfigTest
 	@Test
 	public void aNewBossIsAppendedAfterTheLastSection()
 	{
-		SafeguardBoss leviathan = SafeguardBoss.of(com.escapecrystalnotify.location.regions.RegionDefinition.BOSS_THE_LEVIATHAN);
-		SafeguardBoss doom = SafeguardBoss.of(com.escapecrystalnotify.location.regions.RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL);
+		SafeguardDefinition leviathan = com.escapecrystalnotify.location.regions.RegionDefinition.BOSS_THE_LEVIATHAN.getSafeguard();
+		SafeguardDefinition doom = com.escapecrystalnotify.location.regions.RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL.getSafeguard();
 		assertEquals(List.of(leviathan, doom), SafeguardConfigGenerator.inSettingsOrder(
 			"name = \"Leviathan Safeguards\" ... name = \"Doom Safeguards\""));
 		assertEquals("Only Doom committed, so Leviathan is new", List.of(doom, leviathan),
@@ -49,7 +49,7 @@ public class SafeguardConfigTest
 		{
 			assertEquals("Section positions " + positions, first + i, (int) positions.get(i));
 		}
-		assertEquals(SafeguardConfigGenerator.FIRST_POSITION + SafeguardBoss.all().size(),
+		assertEquals(SafeguardConfigGenerator.FIRST_POSITION + SafeguardDefinition.all().size(),
 			EscapeCrystalNotifyConfig.AFTER_SAFEGUARD_SECTIONS);
 	}
 }

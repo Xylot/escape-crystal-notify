@@ -1,7 +1,7 @@
 package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
-import com.escapecrystalnotify.safeguard.SafeguardBoss;
+import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.google.common.primitives.Primitives;
 import java.lang.reflect.Method;
@@ -14,7 +14,6 @@ import java.util.Map;
 import net.runelite.client.config.ConfigItem;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import java.lang.reflect.Proxy;
 import net.runelite.api.GameObject;
 import net.runelite.api.NPC;
@@ -29,8 +28,8 @@ import static org.junit.Assert.*;
  */
 public class SafeguardRulesTest
 {
-	private static final SafeguardBoss LEVIATHAN = SafeguardBoss.of(RegionDefinition.BOSS_THE_LEVIATHAN);
-	private static final SafeguardBoss DOOM = SafeguardBoss.of(RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL);
+	private static final SafeguardDefinition LEVIATHAN = RegionDefinition.BOSS_THE_LEVIATHAN.getSafeguard();
+	private static final SafeguardDefinition DOOM = RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL.getSafeguard();
 	private static final int DOOM_REGION = 5269;
 	private final EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
 	private final Settings settings = new Settings();
@@ -207,7 +206,7 @@ public class SafeguardRulesTest
 			if (item != null) declared.put(item.keyName(), method);
 		}
 		EscapeCrystalNotifyConfig defaults = new EscapeCrystalNotifyConfig() {};
-		for (SafeguardBoss boss : SafeguardBoss.all())
+		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
 			for (SafeguardSettings.Setting setting : SafeguardSettings.Setting.values())
 			{
@@ -230,7 +229,7 @@ public class SafeguardRulesTest
 	public void theExistingBossesKeepTheirSavedSettingKeys()
 	{
 		List<String> keys = new ArrayList<>();
-		for (SafeguardBoss boss : List.of(LEVIATHAN, DOOM))
+		for (SafeguardDefinition boss : List.of(LEVIATHAN, DOOM))
 		{
 			for (SafeguardSettings.Setting setting : SafeguardSettings.Setting.values()) keys.add(setting.key(boss));
 		}
@@ -245,21 +244,13 @@ public class SafeguardRulesTest
 	@Test
 	public void eachSafeguardedRegionIsABossWithALogoutBugEntrance()
 	{
-		assertFalse(SafeguardBoss.all().isEmpty());
-		for (SafeguardBoss boss : SafeguardBoss.all())
+		assertFalse(SafeguardDefinition.all().isEmpty());
+		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
-			assertSame(boss, SafeguardBoss.of(boss.getRegion()));
+			assertSame(boss, boss.getRegion().getSafeguard());
 			assertTrue(boss.toString(), boss.getRegion().getRegionEntrance().isLogoutBugPossible());
 		}
-		try
-		{
-			SafeguardBoss.of(RegionDefinition.BOSS_ZULRAH);
-			fail("Zulrah has no safeguard");
-		}
-		catch (IllegalArgumentException expected)
-		{
-			// As intended.
-		}
+		assertNull("Zulrah has no safeguard", RegionDefinition.BOSS_ZULRAH.getSafeguard());
 	}
 
 	/** Short names become settings keys, so no two bosses may share one. */
@@ -267,7 +258,7 @@ public class SafeguardRulesTest
 	public void eachBossHasItsOwnShortName()
 	{
 		Set<String> names = new HashSet<>();
-		for (SafeguardBoss boss : SafeguardBoss.all()) assertTrue("Two bosses are called " + boss, names.add(boss.getShortName()));
+		for (SafeguardDefinition boss : SafeguardDefinition.all()) assertTrue("Two bosses are called " + boss, names.add(boss.getShortName()));
 	}
 
 	@Test
@@ -296,7 +287,7 @@ public class SafeguardRulesTest
 	@Test
 	public void eachLobbyIsInItsBossesOwnRegions()
 	{
-		for (SafeguardBoss boss : SafeguardBoss.all())
+		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
 			Set<Integer> ownRegions = boss.getRegion().getRegionIdSet();
 			assertFalse(boss + " has no lobby", boss.getLobbyChunkIds().isEmpty());
@@ -314,7 +305,7 @@ public class SafeguardRulesTest
 	{
 		Set<Integer> lobbies = new HashSet<>();
 		Set<Integer> encounters = new HashSet<>();
-		for (SafeguardBoss boss : SafeguardBoss.all())
+		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
 			for (int chunk : boss.getLobbyChunkIds()) assertTrue(boss + " shares lobby chunk " + chunk, lobbies.add(chunk));
 			for (int region : boss.getRegion().getEncounterRegionIdSet())
@@ -333,7 +324,7 @@ public class SafeguardRulesTest
 	}
 
 	/** A chunk of one of the boss's encounter regions that is not in its lobby, or null if there is none. */
-	static Integer fightChunk(SafeguardBoss boss)
+	static Integer fightChunk(SafeguardDefinition boss)
 	{
 		for (int region : new java.util.TreeSet<>(boss.getRegion().getEncounterRegionIdSet()))
 		{

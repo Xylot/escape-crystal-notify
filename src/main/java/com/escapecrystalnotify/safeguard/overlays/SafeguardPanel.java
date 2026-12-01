@@ -1,7 +1,7 @@
 package com.escapecrystalnotify.safeguard.overlays;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
-import com.escapecrystalnotify.safeguard.SafeguardBoss;
+import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import com.escapecrystalnotify.util.PanelText;
@@ -55,7 +55,7 @@ public class SafeguardPanel extends OverlayPanel
 	{
 		getMenuEntries().clear();
 		panelComponent.getChildren().clear();
-		SafeguardBoss boss = safeguard.getPanelBoss();
+		SafeguardDefinition boss = safeguard.getPanelBoss();
 		if (boss == null) return null;
 		SafeguardSettings settings = safeguard.getSettings();
 

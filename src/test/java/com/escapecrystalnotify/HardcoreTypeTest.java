@@ -2,7 +2,7 @@ package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.safeguard.SafeguardBoss;
+import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.EnumSet;
@@ -15,8 +15,8 @@ import static org.junit.Assert.*;
 
 public class HardcoreTypeTest
 {
-	private static final SafeguardBoss LEVIATHAN = SafeguardBoss.of(RegionDefinition.BOSS_THE_LEVIATHAN);
-	private static final SafeguardBoss DOOM = SafeguardBoss.of(RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL);
+	private static final SafeguardDefinition LEVIATHAN = RegionDefinition.BOSS_THE_LEVIATHAN.getSafeguard();
+	private static final SafeguardDefinition DOOM = RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL.getSafeguard();
 	@Test
 	public void hardcoreMainUsesGroupHardcorePolicyWithoutReadingAccountVarbit() throws Exception
 	{

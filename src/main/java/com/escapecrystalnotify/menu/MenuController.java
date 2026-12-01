@@ -8,7 +8,7 @@ import com.escapecrystalnotify.entrance.warnings.EntranceWarnings;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.safeguard.SafeguardBoss;
+import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;
 import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdInput;
@@ -110,7 +110,7 @@ public class MenuController
 			|| !SafeguardPanel.CONFIRM_FIX_OPTION.equals(event.getEntry().getOption())) return;
 
 		// Only the boss whose lobby the player is in can be confirmed, and only while its notice shows.
-		SafeguardBoss boss = SafeguardBoss.atLobby(location);
+		SafeguardDefinition boss = safeguard.getLobbyBoss();
 		if (boss != null && boss.getFixTarget().equals(event.getEntry().getTarget()) && safeguard.getSettings().displayFixInfo(boss))
 		{
 			safeguard.getSettings().hideFixInfo(boss);
@@ -195,7 +195,7 @@ public class MenuController
 		if (!located.canDeprioritize()) return null;
 
 		// Logout safeguards take priority and do not depend on the crystal reminder toggle.
-		SafeguardBoss boss = safeguard.getLogoutBugWarning(located);
+		SafeguardDefinition boss = safeguard.getLogoutBugWarning(located);
 		if (boss != null)
 		{
 			return ColorUtil.wrapWithColorTag(safeguard.getSettings().logoutBugMessage(boss), safeguard.getSettings().highlightColor(boss).brighter());

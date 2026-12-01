@@ -2,6 +2,7 @@ package com.escapecrystalnotify.safeguard;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
+import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import java.awt.Color;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -16,7 +17,7 @@ import net.runelite.client.config.ConfigManager;
 @Singleton
 public class SafeguardSettings
 {
-	/** Each boss's settings: the key template, filled in by {@link SafeguardBoss#fill}, its type and its default. */
+	/** Each boss's settings: the key template, filled in by {@link SafeguardDefinition#fill}, its type and its default. */
 	public enum Setting
 	{
 		LOGOUT_MODE("{name}LogoutSafeguardMode", SafeguardAccountType.class, SafeguardDefaults.LOGOUT_MODE),
@@ -39,7 +40,7 @@ public class SafeguardSettings
 			this.defaultValue = defaultValue;
 		}
 
-		public String key(SafeguardBoss boss) { return boss.fill(keyTemplate); }
+		public String key(SafeguardDefinition boss) { return boss.fill(keyTemplate); }
 		public Class<?> getType() { return type; }
 		public Object getDefaultValue() { return defaultValue; }
 	}
@@ -47,29 +48,29 @@ public class SafeguardSettings
 	@Inject
 	private ConfigManager configManager;
 
-	public SafeguardAccountType logoutMode(SafeguardBoss boss) { return read(boss, Setting.LOGOUT_MODE); }
-	public SafeguardAccountType sixHourMode(SafeguardBoss boss) { return read(boss, Setting.SIX_HOUR_MODE); }
-	public int sixHourWarningTicks(SafeguardBoss boss) { return read(boss, Setting.SIX_HOUR_WARNING_TICKS); }
-	public boolean displayBugInfo(SafeguardBoss boss) { return read(boss, Setting.DISPLAY_BUG_INFO); }
-	public boolean displayFixInfo(SafeguardBoss boss) { return read(boss, Setting.DISPLAY_FIX_INFO); }
-	public boolean displayLogoutSetting(SafeguardBoss boss) { return read(boss, Setting.DISPLAY_LOGOUT_SETTING); }
-	public Color highlightColor(SafeguardBoss boss) { return read(boss, Setting.HIGHLIGHT_COLOR); }
-	public String logoutBugMessage(SafeguardBoss boss) { return read(boss, Setting.MESSAGE); }
+	public SafeguardAccountType logoutMode(SafeguardDefinition boss) { return read(boss, Setting.LOGOUT_MODE); }
+	public SafeguardAccountType sixHourMode(SafeguardDefinition boss) { return read(boss, Setting.SIX_HOUR_MODE); }
+	public int sixHourWarningTicks(SafeguardDefinition boss) { return read(boss, Setting.SIX_HOUR_WARNING_TICKS); }
+	public boolean displayBugInfo(SafeguardDefinition boss) { return read(boss, Setting.DISPLAY_BUG_INFO); }
+	public boolean displayFixInfo(SafeguardDefinition boss) { return read(boss, Setting.DISPLAY_FIX_INFO); }
+	public boolean displayLogoutSetting(SafeguardDefinition boss) { return read(boss, Setting.DISPLAY_LOGOUT_SETTING); }
+	public Color highlightColor(SafeguardDefinition boss) { return read(boss, Setting.HIGHLIGHT_COLOR); }
+	public String logoutBugMessage(SafeguardDefinition boss) { return read(boss, Setting.MESSAGE); }
 
 	/** True when the logout safeguard is set to anything but disabled, whatever the account type. */
-	public boolean isLogoutModeSelected(SafeguardBoss boss)
+	public boolean isLogoutModeSelected(SafeguardDefinition boss)
 	{
 		return logoutMode(boss) != SafeguardAccountType.DISABLED;
 	}
 
 	/** Hides the boss's "has been fixed" notice, as unticking 'Display Fix Info' does. */
-	public void hideFixInfo(SafeguardBoss boss)
+	public void hideFixInfo(SafeguardDefinition boss)
 	{
 		configManager.setConfiguration(EscapeCrystalNotifyConfig.GROUP, Setting.DISPLAY_FIX_INFO.key(boss), false);
 	}
 
 	@SuppressWarnings("unchecked")
-	private <T> T read(SafeguardBoss boss, Setting setting)
+	private <T> T read(SafeguardDefinition boss, Setting setting)
 	{
 		Object saved = configManager.getConfiguration(EscapeCrystalNotifyConfig.GROUP, setting.key(boss), setting.type);
 		return (T) (saved != null ? saved : setting.defaultValue);

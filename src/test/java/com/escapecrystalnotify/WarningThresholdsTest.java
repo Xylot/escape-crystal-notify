@@ -10,7 +10,7 @@ import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdPanel;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.EntranceDefinition;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.safeguard.SafeguardBoss;
+import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import java.awt.Container;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
@@ -29,8 +29,8 @@ import static org.junit.Assert.*;
 
 public class WarningThresholdsTest
 {
-	private static final SafeguardBoss LEVIATHAN = SafeguardBoss.of(RegionDefinition.BOSS_THE_LEVIATHAN);
-	private static final SafeguardBoss DOOM = SafeguardBoss.of(RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL);
+	private static final SafeguardDefinition LEVIATHAN = RegionDefinition.BOSS_THE_LEVIATHAN.getSafeguard();
+	private static final SafeguardDefinition DOOM = RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL.getSafeguard();
 	private Map<String, String> profile = new HashMap<>();
 	private final WarningThresholds thresholds = new WarningThresholds(
 		key -> profile.get(key), (key, value) -> profile.put(key, value.toString()), () -> profile);
@@ -650,7 +650,7 @@ public class WarningThresholdsTest
 	}
 
 	/** Puts the player in a safeguarded boss's lobby, or in neither lobby when null. */
-	private static int lobbyChunk(SafeguardBoss boss)
+	private static int lobbyChunk(SafeguardDefinition boss)
 	{
 		return boss == null ? 0 : boss.getLobbyChunkIds().iterator().next();
 	}

@@ -15,7 +15,7 @@ import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.notification.NotificationMonitor;
-import com.escapecrystalnotify.safeguard.SafeguardBoss;
+import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import java.awt.Color;
 import java.time.Duration;
@@ -252,10 +252,10 @@ public class DebugReport
 
 	private String specialRegions(Lines lines)
 	{
-		for (SafeguardBoss boss : SafeguardBoss.all())
+		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
-			lines.flag("At " + boss.getShortName() + " Region:", boss.isAtRegion(location));
-			lines.flag("At " + boss.getShortName() + " Lobby:", boss.isAtLobby(location));
+			lines.flag("At " + boss.getShortName() + " Region:", safeguard.isAtRegion(boss));
+			lines.flag("At " + boss.getShortName() + " Lobby:", safeguard.isAtLobby(boss));
 		}
 		lines.flag("Floor Cleared:", safeguard.isFloorCleared());
 		lines.flag("In Safe Region:", location.isInSafeRegion());
@@ -330,7 +330,7 @@ public class DebugReport
 		lines.row("Logout Blocked:", safeguard.isLogoutBlocked(), safeguard.isLogoutBlocked() ? Color.RED : Color.WHITE);
 		lines.row("Lobby Panel:", name(safeguard.getPanelBoss()));
 		lines.row("Lobby Six-Hour Warning:", name(safeguard.getLobbySixHourWarning()));
-		for (SafeguardBoss boss : SafeguardBoss.all())
+		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
 			String group = boss.getShortName().toUpperCase();
 			lines.group(group).note(boss.getFixTarget(), JagexColors.DARK_ORANGE_INTERFACE_TEXT);
@@ -383,7 +383,7 @@ public class DebugReport
 		return value ? WARNING : Color.WHITE;
 	}
 
-	private static String name(SafeguardBoss boss)
+	private static String name(SafeguardDefinition boss)
 	{
 		return boss == null ? "None" : boss.getFixTarget();
 	}

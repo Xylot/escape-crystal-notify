@@ -1,6 +1,6 @@
 package com.escapecrystalnotify;
 
-import com.escapecrystalnotify.safeguard.SafeguardBoss;
+import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -20,7 +20,7 @@ import java.util.List;
  * last one. Run {@code ./gradlew generateSafeguardConfig} after adding a safeguarded boss
  * or editing the template; {@code SafeguardConfigTest} fails while the committed sections are out of date.
  *
- * <p>The template is filled in by {@link SafeguardBoss#fill}, plus {@code {position}}: the sections take the
+ * <p>The template is filled in by {@link SafeguardDefinition#fill}, plus {@code {position}}: the sections take the
  * positions from {@link #FIRST_POSITION} on, and {@code AFTER_SAFEGUARD_SECTIONS} holds the next free one for the
  * sections that follow.
  */
@@ -48,7 +48,7 @@ public final class SafeguardConfigGenerator
 			return;
 		}
 		Files.writeString(config, updated, StandardCharsets.UTF_8);
-		System.out.println("Rewrote the safeguard sections of " + config + " for " + SafeguardBoss.all() + ".");
+		System.out.println("Rewrote the safeguard sections of " + config + " for " + SafeguardDefinition.all() + ".");
 	}
 
 	/** The config source with its generated block replaced by a fresh one, keeping the file's line endings. */
@@ -62,7 +62,7 @@ public final class SafeguardConfigGenerator
 		}
 		int end = endMarker + END.length();
 		String lineEnding = source.contains("\r\n") ? "\r\n" : "\n";
-		List<SafeguardBoss> bosses = inSettingsOrder(source.substring(start, end));
+		List<SafeguardDefinition> bosses = inSettingsOrder(source.substring(start, end));
 		return source.substring(0, start) + block(bosses).replace("\n", lineEnding) + source.substring(end);
 	}
 
@@ -71,9 +71,9 @@ public final class SafeguardConfigGenerator
 	 * boss without a section yet, appended after the last one in region table order. A boss no longer marked
 	 * .safeguard(...) is dropped.
 	 */
-	static List<SafeguardBoss> inSettingsOrder(String currentBlock)
+	static List<SafeguardDefinition> inSettingsOrder(String currentBlock)
 	{
-		List<SafeguardBoss> ordered = new ArrayList<>(SafeguardBoss.all());
+		List<SafeguardDefinition> ordered = new ArrayList<>(SafeguardDefinition.all());
 		ordered.sort(Comparator.comparingInt(boss ->
 		{
 			int at = currentBlock.indexOf("name = \"" + boss.getShortName() + " Safeguards\"");
@@ -83,7 +83,7 @@ public final class SafeguardConfigGenerator
 	}
 
 	/** The generated block, with "\n" line endings, from its first marker line to the end of its last. */
-	static String block(List<SafeguardBoss> bosses) throws IOException
+	static String block(List<SafeguardDefinition> bosses) throws IOException
 	{
 		String template = template();
 		StringBuilder block = new StringBuilder()

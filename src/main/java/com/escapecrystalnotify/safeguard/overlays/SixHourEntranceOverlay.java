@@ -6,7 +6,7 @@ import com.escapecrystalnotify.ImageCache;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.entrance.overlays.EntranceHighlight;
-import com.escapecrystalnotify.safeguard.SafeguardBoss;
+import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -47,7 +47,7 @@ public class SixHourEntranceOverlay extends Overlay
 		// Valid entrances are only those the player is not already past.
 		for (LocatedEntrance located : entrance.getValidEntrances())
 		{
-			SafeguardBoss boss = safeguard.getLogoutBugWarning(located);
+			SafeguardDefinition boss = safeguard.getLogoutBugWarning(located);
 			if (boss == null) continue;
 			Color fillColor = safeguard.getSettings().highlightColor(boss);
 			highlights.add(graphics, located, fillColor, this::generateSixHourOverlayImage,

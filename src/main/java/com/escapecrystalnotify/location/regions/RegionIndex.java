@@ -157,6 +157,12 @@ public final class RegionIndex
 		return owner != null && owner.isEncounter() ? owner : null;
 	}
 
+	// ---- Safeguards ----
+
+	/** Every boss written with .safeguard(...), in table order. Built here, after the table, not by the safeguard class. */
+	static final List<SafeguardDefinition> SAFEGUARDS = Arrays.stream(RegionDefinition.values())
+		.map(RegionDefinition::getSafeguard).filter(Objects::nonNull).collect(Collectors.toUnmodifiableList());
+
 	// ---- Regions ----
 
 	/** The floor each region requires, for regions with a floor rule. */
