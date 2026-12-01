@@ -112,28 +112,20 @@ public class NotificationMonitor
 		}
 
 		CrystalState state = crystal.getState();
-
-		if (!state.isWithPlayer() && entered)
+		if (entered)
 		{
-			this.notifyMissing = true;
+			// Raised once on entering; each stays raised until it is sent or the player leaves.
+			if (!state.isWithPlayer()) this.notifyMissing = true;
+			if (!state.isActive()) this.notifyInactive = true;
+			if (!state.isLeftClickTeleportEnabled() && state.isWithPlayer()) this.notifyNonLeftClickTeleport = true;
 		}
 
-		if (!state.isActive() && entered)
-		{
-			this.notifyInactive = true;
-		}
-
+		// Raised on crossing into the threshold, so coming back in after input warns again.
 		boolean wasInTimeRemainingThreshold = this.inTimeRemainingThreshold;
 		this.inTimeRemainingThreshold = state.getExpectedTicksUntilTeleport() <= this.timeRemainingThresholdTicks;
-
 		if (this.inTimeRemainingThreshold && !wasInTimeRemainingThreshold && state.isInactivityTeleportActive())
 		{
 			this.notifyTimeRemainingThreshold = true;
-		}
-
-		if (!state.isLeftClickTeleportEnabled() && entered && state.isWithPlayer())
-		{
-			this.notifyNonLeftClickTeleport = true;
 		}
 	}
 
