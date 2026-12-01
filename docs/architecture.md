@@ -19,10 +19,10 @@ All under `com.escapecrystalnotify`.
 | `crystal.overlays.model` | The 3D crystal drawn above the player |
 | `crystal.teleport` | The NPC shown when the crystal teleports the player, and the trigger that decides when to show it |
 | `location` | `RegionTargets`: the regions and entrance IDs selected in the settings for this account type |
-| `location.regions` | The region table (`RegionDefinition`, written with `RegionBuilder` and `EntranceDefinition`'s `object`, `npc` and `objectOrNpc` factories) and its region type, death rules and chunk and plane rules, plus `Encounters`: the bosses and raids the side panel lists, with each one's icon, default maximum crystal setting and the regions it covers |
+| `location.regions` | The region table (`RegionDefinition`, written with `RegionBuilder` and `EntranceDefinition`'s `object`, `npc` and `objectOrNpc` factories), its region type, death rules and chunk and plane rules, and the entrance rules' own types (`EntranceDirection`, `EntrancePlane`, `EntranceTargetType`, `EntranceWarningMode`), plus `Encounters`: the bosses and raids the side panel lists, with each one's icon, default maximum crystal setting and the regions it covers |
 | `location.monitors` | `LocationMonitor`: where the player is and which region rules apply |
 | `location.overlays` | The "teleport does not work here" panel |
-| `entrance` | Entrance definitions (`EntranceDefinition`), the spawned objects they match (`EntranceTarget`) and located entrances |
+| `entrance` | The spawned objects and NPCs the table's entrance definitions match (`EntranceTarget`), and located entrances |
 | `entrance.monitors` | `EntranceMonitor`: tracks entrance objects and NPCs as they spawn, and picks the valid ones each tick |
 | `entrance.overlays` | Entrance highlights |
 | `entrance.thresholds` | Warning thresholds: the maximum crystal setting per encounter, and the check that warns when the crystal is set higher |
@@ -32,9 +32,9 @@ All under `com.escapecrystalnotify`.
 | `menu` | All menu changes: entrance warnings, blocked logout, "Set crystal maximum" and the fix confirmation |
 | `debug` | The developer-mode debug switch and `DebugReport`, which reads every monitor into sections that both the overlay (`DebugOverlay`) and the debug panel draw, plus `DebugChangeLog`, which records what changed between ticks |
 | `debug.panel` | The developer-mode side panel and its toolbar button (`DebugPanelController`): every overlay section and the panel-only ones, searchable and collapsible, with a change log and a copy-to-clipboard report |
-| `util` | Tick and second conversion, ID parsing, scene bounds, centred panel text (`PanelText`), and `RealMap`, which converts entrance locations inside instances back to the real map |
+| `util` | Tick and second conversion, chunk IDs (`Chunks`), ID parsing, scene bounds, centred panel text (`PanelText`), and `RealMap`, which converts entrance locations inside instances back to the real map |
 
-Dependencies point one way. `account` sits at the bottom. `location` reads `account`, and `entrance` reads `location`. `entrance.thresholds` reads `entrance` and the crystal. `safeguard`, `notification` and `menu` read the monitors below them. Overlays read monitors and never the plugin, except for passing it to RuneLite's `Overlay(Plugin)` constructor.
+Dependencies point one way. `account` and `util` sit at the bottom. `location` reads `account`, and `entrance` reads `location`; nothing in `location` reads `entrance`. `entrance.thresholds` reads `entrance` and the crystal. `safeguard`, `notification` and `menu` read the monitors below them. Overlays read monitors and never the plugin, except for passing it to RuneLite's `Overlay(Plugin)` constructor.
 
 ## Order within a game tick
 

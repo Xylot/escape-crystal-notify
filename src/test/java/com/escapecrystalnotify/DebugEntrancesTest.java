@@ -1,9 +1,9 @@
 package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.util.IdParser;
-import com.escapecrystalnotify.entrance.EntranceDefinition;
-import com.escapecrystalnotify.entrance.EntranceTargetType;
-import com.escapecrystalnotify.entrance.EntranceWarningMode;
+import com.escapecrystalnotify.location.regions.EntranceDefinition;
+import com.escapecrystalnotify.location.regions.EntranceTargetType;
+import com.escapecrystalnotify.location.regions.EntranceWarningMode;
 import java.util.Set;
 import org.junit.Test;
 import static org.junit.Assert.*;

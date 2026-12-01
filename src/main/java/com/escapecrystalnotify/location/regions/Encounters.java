@@ -1,6 +1,5 @@
 package com.escapecrystalnotify.location.regions;
 
-import com.escapecrystalnotify.entrance.EntranceDefinition;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;

@@ -1,6 +1,6 @@
 package com.escapecrystalnotify.location.regions;
 
-import com.escapecrystalnotify.entrance.EntranceDefinition;
+import com.escapecrystalnotify.location.regions.EntranceDefinition;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;

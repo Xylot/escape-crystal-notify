@@ -1,6 +1,5 @@
 package com.escapecrystalnotify.location.regions;
 
-import com.escapecrystalnotify.entrance.EntranceDefinition;
 import java.util.List;
 import net.runelite.api.Quest;
 

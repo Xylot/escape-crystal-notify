@@ -5,7 +5,7 @@ import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.regions.Encounters;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.entrance.EntranceDefinition;
+import com.escapecrystalnotify.location.regions.EntranceDefinition;
 import com.escapecrystalnotify.entrance.EntranceTarget;
 import com.escapecrystalnotify.entrance.overlays.EntranceOverlay;
 import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdPanel;

@@ -211,7 +211,7 @@ public class DebugReport
 			boolean moved = entrance.hasMoved();
 			boolean past = entrance.isPlayerPastEntrance(playerPoint);
 			boolean planeMatch = entrance.matchesPlayerPlane(location.getCurrentPlaneId());
-			boolean forAccount = targets.countsForAccount(entrance.getDefinition());
+			boolean forAccount = entranceMonitor.countsForAccount(entrance.getDefinition());
 			Map<Integer, Integer> varbits = entranceMonitor.getVarbitConstraintValues(entrance.getDefinition().getConstraintVarbitIds());
 			RegionDefinition owner = RegionDefinition.owning(entrance.getDefinition());
 

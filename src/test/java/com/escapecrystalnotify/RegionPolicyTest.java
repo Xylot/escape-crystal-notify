@@ -1,11 +1,12 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.util.Chunks;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.entrance.EntranceDefinition;
+import com.escapecrystalnotify.location.regions.EntranceDefinition;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import net.runelite.api.Client;
@@ -271,7 +272,7 @@ public class RegionPolicyTest {
         boolean previous = PluginTestSupport.location(plugin).isAtNotifyRegionId();
         set(plugin, "currentWorldPoint", point);
         set(plugin, "currentRegionId", point.getRegionID());
-        set(plugin, "currentChunkId", LocatedEntrance.computeChunkIdFromWorldPoint(point));
+        set(plugin, "currentChunkId", Chunks.id(point));
         set(plugin, "currentPlaneId", point.getPlane());
         set(plugin, "regionLocationRequirementsMet", invoke(plugin, "meetsRegionLocationRequirements"));
         set(plugin, "atSafeRegionId", PluginTestSupport.location(plugin).isRegionSafe(point.getRegionID()));

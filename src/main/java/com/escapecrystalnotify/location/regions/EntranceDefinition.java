@@ -1,4 +1,4 @@
-package com.escapecrystalnotify.entrance;
+package com.escapecrystalnotify.location.regions;
 
 import java.util.Arrays;
 import java.util.Collections;

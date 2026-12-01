@@ -1,4 +1,4 @@
-package com.escapecrystalnotify.entrance;
+package com.escapecrystalnotify.location.regions;
 
 public enum EntranceWarningMode {
     NONE(false, false),

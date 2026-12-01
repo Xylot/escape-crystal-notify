@@ -126,12 +126,12 @@ public class EntranceLifecycleTest
 		plugin.onGameObjectSpawned(spawned);
 		assertEquals(1, count(possible()));
 		LocatedEntrance entrance = possible().get(0);
-		assertFalse(targets.countsForAccount(entrance.getDefinition()));
+		assertFalse(PluginTestSupport.entrance(plugin).countsForAccount(entrance.getDefinition()));
 
 		targets.refreshEntranceIds(HardcoreType.GROUP_HARDCORE);
-		assertTrue(targets.countsForAccount(entrance.getDefinition()));
+		assertTrue(PluginTestSupport.entrance(plugin).countsForAccount(entrance.getDefinition()));
 		targets.refreshEntranceIds(HardcoreType.STANDARD_HARDCORE);
-		assertFalse(targets.countsForAccount(entrance.getDefinition()));
+		assertFalse(PluginTestSupport.entrance(plugin).countsForAccount(entrance.getDefinition()));
 
 		// Recorded for every account type, so it is also removed for every account type.
 		GameObjectDespawned despawned = new GameObjectDespawned();

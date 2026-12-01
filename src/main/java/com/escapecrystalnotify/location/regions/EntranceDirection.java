@@ -1,4 +1,4 @@
-package com.escapecrystalnotify.entrance;
+package com.escapecrystalnotify.location.regions;
 
 // Inclusive directions will include the tile the object is on as past the player
 // This is useful for entrances that the player steps in to (i.e. GodWars entrances)

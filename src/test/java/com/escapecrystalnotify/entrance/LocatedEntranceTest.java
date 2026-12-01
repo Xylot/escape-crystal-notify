@@ -1,5 +1,10 @@
 package com.escapecrystalnotify.entrance;
 
+import com.escapecrystalnotify.location.regions.EntranceDefinition;
+import com.escapecrystalnotify.location.regions.EntranceDirection;
+import com.escapecrystalnotify.location.regions.EntrancePlane;
+import com.escapecrystalnotify.location.regions.EntranceWarningMode;
+import com.escapecrystalnotify.util.Chunks;
 import java.lang.reflect.Proxy;
 import java.util.Map;
 import java.util.Set;
@@ -103,7 +108,7 @@ public class LocatedEntranceTest
 	@Test
 	public void theChunkRuleAcceptsOnlyItsChunks()
 	{
-		int chunk = LocatedEntrance.computeChunkIdFromWorldPoint(DOOR);
+		int chunk = Chunks.id(DOOR);
 		assertEquals(((3200 >> 3) << 11) | (3200 >> 3), chunk);
 		assertTrue(located(EntranceDefinition.object(1), DOOR, 1).isEntranceInValidChunk());
 		assertTrue(located(EntranceDefinition.object(1).chunks(chunk), DOOR, 1).isEntranceInValidChunk());

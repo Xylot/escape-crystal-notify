@@ -2,9 +2,9 @@ package com.escapecrystalnotify.entrance.monitors;
 
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.entrance.EntranceDefinition;
+import com.escapecrystalnotify.location.regions.EntranceDefinition;
 import com.escapecrystalnotify.entrance.EntranceTarget;
-import com.escapecrystalnotify.entrance.EntranceTargetType;
+import com.escapecrystalnotify.location.regions.EntranceTargetType;
 import com.escapecrystalnotify.entrance.VarbitConstraints;
 import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
@@ -272,12 +272,23 @@ public class EntranceMonitor
 	private boolean isValid(LocatedEntrance entrance, WorldPoint playerPoint)
 	{
 		return !(entrance.getDefinition().isDebug() && !debugMode.isEnabled())
-			&& targets.countsForAccount(entrance.getDefinition())
+			&& countsForAccount(entrance.getDefinition())
 			&& entrance.isEntranceInValidChunk()
 			&& !entrance.hasMoved()
 			&& !entrance.isPlayerPastEntrance(playerPoint)
 			&& entrance.matchesPlayerPlane(location.getCurrentPlaneId())
 			&& VarbitConstraints.matches(client, entrance.getDefinition().getVarbitConstraints());
+	}
+
+	/**
+	 * True when the encounter this entrance belongs to is dangerous for the current account type, such as
+	 * the Fight Caves only for group hardcore and Hardcore Main. Entrances with no owner, such as debug
+	 * entrances, always count.
+	 */
+	public boolean countsForAccount(EntranceDefinition entrance)
+	{
+		RegionDefinition owner = RegionDefinition.owning(entrance);
+		return owner == null || targets.countsDeathType(owner.getRegionDeathType());
 	}
 
 	/**

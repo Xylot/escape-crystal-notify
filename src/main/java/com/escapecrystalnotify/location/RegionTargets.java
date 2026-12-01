@@ -2,8 +2,7 @@ package com.escapecrystalnotify.location;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
-import com.escapecrystalnotify.entrance.EntranceDefinition;
-import com.escapecrystalnotify.entrance.EntranceTargetType;
+import com.escapecrystalnotify.location.regions.EntranceTargetType;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionDeathType;
 import com.escapecrystalnotify.location.regions.RegionType;
@@ -52,7 +51,7 @@ public class RegionTargets
 	/**
 	 * The NPC and object IDs recorded as entrances: every at-risk entrance in the table, whatever the account
 	 * type, so an entrance that spawns before the account type is known (as when a fresh client logs in) is
-	 * still recorded. {@link #countsForAccount} decides whether one is warned about.
+	 * still recorded. Whether one is warned about depends on {@link #countsDeathType}.
 	 */
 	private Set<Integer> npcEntranceIds = Set.of();
 	private Set<Integer> gameObjectEntranceIds = Set.of();
@@ -97,7 +96,7 @@ public class RegionTargets
 
 	/**
 	 * Sets which entrances count for this account type. The recorded IDs are the same for every account
-	 * type; only {@link #countsForAccount} changes.
+	 * type; only {@link #countsDeathType} changes.
 	 */
 	public void refreshEntranceIds(HardcoreType accountType)
 	{
@@ -109,15 +108,10 @@ public class RegionTargets
 		this.entranceDeathTypes = getTargetDeathTypes(accountType);
 	}
 
-	/**
-	 * True when the encounter this entrance belongs to is dangerous for the current account type, such as
-	 * the Fight Caves only for group hardcore and Hardcore Main. Entrances with no owner, such as debug
-	 * entrances, always count.
-	 */
-	public boolean countsForAccount(EntranceDefinition entrance)
+	/** True when deaths in regions of this type cost the current account type its status. */
+	public boolean countsDeathType(RegionDeathType deathType)
 	{
-		RegionDefinition owner = RegionDefinition.owning(entrance);
-		return owner == null || entranceDeathTypes.contains(owner.getRegionDeathType());
+		return entranceDeathTypes.contains(deathType);
 	}
 
 	/**

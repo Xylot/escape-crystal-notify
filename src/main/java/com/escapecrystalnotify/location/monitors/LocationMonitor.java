@@ -2,7 +2,7 @@ package com.escapecrystalnotify.location.monitors;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
-import com.escapecrystalnotify.entrance.LocatedEntrance;
+import com.escapecrystalnotify.util.Chunks;
 import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionChunkExclusions;
@@ -105,7 +105,7 @@ public class LocationMonitor
 		this.currentWorldPoint = WorldPoint.fromLocalInstance(client, player.getLocalLocation());
 		this.currentRegionId = this.currentWorldPoint.getRegionID();
 		this.currentPlaneId = this.currentWorldPoint.getPlane();
-		this.currentChunkId = LocatedEntrance.computeChunkIdFromWorldPoint(this.currentWorldPoint);
+		this.currentChunkId = Chunks.id(this.currentWorldPoint);
 		this.currentPlayer = player;
 		this.currentZ = Perspective.getTileHeight(client, player.getLocalLocation(), player.getWorldLocation().getPlane());
 	}

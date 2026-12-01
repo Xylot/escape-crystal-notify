@@ -1,10 +1,10 @@
 package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.entrance.EntranceDefinition;
+import com.escapecrystalnotify.location.regions.EntranceDefinition;
 import com.escapecrystalnotify.entrance.EntranceTarget;
-import com.escapecrystalnotify.entrance.EntranceTargetType;
-import com.escapecrystalnotify.entrance.EntranceWarningMode;
+import com.escapecrystalnotify.location.regions.EntranceTargetType;
+import com.escapecrystalnotify.location.regions.EntranceWarningMode;
 import java.lang.reflect.Proxy;
 import java.lang.reflect.Field;
 import java.util.Arrays;

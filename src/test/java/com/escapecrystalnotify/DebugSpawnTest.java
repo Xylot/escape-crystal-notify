@@ -1,12 +1,13 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.util.Chunks;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionDeathType;
-import com.escapecrystalnotify.entrance.EntranceDefinition;
-import com.escapecrystalnotify.entrance.EntranceTargetType;
+import com.escapecrystalnotify.location.regions.EntranceDefinition;
+import com.escapecrystalnotify.location.regions.EntranceTargetType;
 import com.escapecrystalnotify.location.regions.RegionType;
 import java.lang.reflect.Proxy;
 import java.util.HashSet;
@@ -94,7 +95,7 @@ public class DebugSpawnTest {
         set(plugin, "atNotifyRegionId", notify);
         set(plugin, "currentRegionId", location.getRegionID());
         set(plugin, "currentPlaneId", location.getPlane());
-        set(plugin, "currentChunkId", LocatedEntrance.computeChunkIdFromWorldPoint(location));
+        set(plugin, "currentChunkId", Chunks.id(location));
         set(plugin, "currentWorldPoint", location);
         set(plugin, "regionLocationRequirementsMet", PluginTestSupport.invoke(plugin, "meetsRegionLocationRequirements"));
         PluginTestSupport.invoke(plugin, "computeEntranceObjectMetrics");

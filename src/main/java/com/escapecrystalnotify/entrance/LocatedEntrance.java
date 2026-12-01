@@ -1,5 +1,8 @@
 package com.escapecrystalnotify.entrance;
 
+import com.escapecrystalnotify.location.regions.EntranceDefinition;
+import com.escapecrystalnotify.location.regions.EntranceWarningMode;
+import com.escapecrystalnotify.util.Chunks;
 import lombok.Getter;
 import net.runelite.api.coords.WorldPoint;
 
@@ -20,7 +23,7 @@ public class LocatedEntrance {
     }
 
     public boolean hasMoved() {
-        return computeChunkIdFromWorldPoint(this.target.getWorldLocation()) != computeChunkIdFromWorldPoint(initialWorldPoint);
+        return Chunks.id(this.target.getWorldLocation()) != Chunks.id(initialWorldPoint);
     }
 
     public boolean hasChangedTargetId() {
@@ -33,7 +36,7 @@ public class LocatedEntrance {
 
     public boolean isEntranceInValidChunk() {
         if (this.isChunkless()) return true;
-        return this.definition.getChunkIds().contains(computeChunkIdFromWorldPoint(this.target.getWorldLocation()));
+        return this.definition.getChunkIds().contains(Chunks.id(this.target.getWorldLocation()));
     }
 
     public boolean canHighlight() {
@@ -84,14 +87,5 @@ public class LocatedEntrance {
             default:
                 return false;
         }
-    }
-
-    public static int computeChunkIdFromWorldPoint(WorldPoint worldPoint) {
-        int currentTileX = worldPoint.getX();
-        int currentTileY = worldPoint.getY();
-        final int currentChunkX = currentTileX >> 3;
-        final int currentChunkY = currentTileY >> 3;
-
-        return (currentChunkX << 11) | currentChunkY;
     }
 }

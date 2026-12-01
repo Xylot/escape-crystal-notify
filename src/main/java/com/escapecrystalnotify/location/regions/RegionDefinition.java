@@ -1,10 +1,6 @@
 package com.escapecrystalnotify.location.regions;
 
-import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.entrance.EntranceDefinition;
-import com.escapecrystalnotify.entrance.EntranceDirection;
-import com.escapecrystalnotify.entrance.EntranceTargetType;
-import com.escapecrystalnotify.entrance.EntrancePlane;
+import com.escapecrystalnotify.util.Chunks;
 import lombok.Getter;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.NpcID;
@@ -18,9 +14,9 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import static com.escapecrystalnotify.entrance.EntranceDefinition.npc;
-import static com.escapecrystalnotify.entrance.EntranceDefinition.object;
-import static com.escapecrystalnotify.entrance.EntranceDefinition.objectOrNpc;
+import static com.escapecrystalnotify.location.regions.EntranceDefinition.npc;
+import static com.escapecrystalnotify.location.regions.EntranceDefinition.object;
+import static com.escapecrystalnotify.location.regions.EntranceDefinition.objectOrNpc;
 import static com.escapecrystalnotify.location.regions.RegionBuilder.*;
 
 public enum RegionDefinition {
@@ -432,7 +428,7 @@ public enum RegionDefinition {
     public static EntranceDefinition findEntrance(int id, WorldPoint location, EntranceTargetType type) {
         RegionDefinition[] candidates = ENTRANCES_BY_ID.get(id);
         if (candidates == null) return null;
-        int chunkId = LocatedEntrance.computeChunkIdFromWorldPoint(location);
+        int chunkId = Chunks.id(location);
         int regionId = location.getRegionID();
         for (RegionDefinition region : candidates) {
             EntranceDefinition entrance = region.regionEntrance;
