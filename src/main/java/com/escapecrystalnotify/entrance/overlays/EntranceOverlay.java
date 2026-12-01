@@ -3,16 +3,13 @@ package com.escapecrystalnotify.entrance.overlays;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
 import com.escapecrystalnotify.ImageCache;
-import com.escapecrystalnotify.account.monitors.AccountMonitor;
-import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
-import com.escapecrystalnotify.entrance.thresholds.WarningThresholdCheck;
+import com.escapecrystalnotify.entrance.warnings.EntranceWarnings;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.util.List;
 import javax.inject.Inject;
 import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.overlay.Overlay;
@@ -23,16 +20,13 @@ public class EntranceOverlay extends Overlay
 {
 	private final EscapeCrystalNotifyConfig config;
 	private final ImageCache images;
-	private final CrystalMonitor crystal;
-	private final AccountMonitor account;
 	private final EntranceMonitor entrance;
-	private final WarningThresholdCheck thresholdCheck;
+	private final EntranceWarnings warnings;
 	private static final String[] DISABLED_TEXT_LINES = {"ESCAPE CRYSTAL", "DOES NOT WORK HERE"};
 
 	@Inject
 	public EntranceOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config, ImageCache images,
-		CrystalMonitor crystal, AccountMonitor account,
-		EntranceMonitor entrance, WarningThresholdCheck thresholdCheck) throws PluginInstantiationException
+		EntranceMonitor entrance, EntranceWarnings warnings) throws PluginInstantiationException
 	{
 		super(plugin);
 
@@ -41,52 +35,46 @@ public class EntranceOverlay extends Overlay
 
 		this.config = config;
 		this.images = images;
-		this.crystal = crystal;
-		this.account = account;
 		this.entrance = entrance;
-		this.thresholdCheck = thresholdCheck;
+		this.warnings = warnings;
 	}
 
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{
-		boolean enabled = config.displayEntranceOverlay();
-		boolean active = crystal.getState().isInactivityTeleportActive();
-		boolean notHardcore = !account.isAccountTypeEnabled();
-		boolean atEntranceLocation = entrance.isAtEntranceLocation();
-
-		if (!enabled || notHardcore || !atEntranceLocation)
-		{
-			return null;
-		}
-
-		List<LocatedEntrance> validEntrances = entrance.getValidEntrances();
-		if (validEntrances.isEmpty()) return null;
+		if (!config.displayEntranceOverlay() || !warnings.applyHere()) return null;
 
 		EntranceHighlight highlights = new EntranceHighlight();
-		for (LocatedEntrance entrance : validEntrances)
+		// Valid entrances are only those the player is not already past.
+		for (LocatedEntrance located : entrance.getValidEntrances())
 		{
-			// Valid entrances are only those the player is not already past.
-			int maximum = thresholdCheck.getExceededMaximumSeconds(entrance);
-			boolean settingTooHigh = maximum > 0;
-			if (active && !entrance.getDefinition().isEscapeCrystalDisabled() && !settingTooHigh)
+			EntranceWarnings.Warning warning = warnings.warningFor(located);
+			if (warning == null) continue;
+			switch (warning.getKind())
 			{
-				continue;
+				case CRYSTAL_DOES_NOT_WORK:
+					highlights.add(graphics, located, fill(located), this::generateEntranceOverlayImage,
+						config.escapeCrystalDisabledTextColor(), DISABLED_TEXT_LINES);
+					break;
+				case CRYSTAL_INACTIVE:
+					highlights.add(graphics, located, fill(located), this::generateEntranceOverlayImage,
+						config.escapeCrystalDisabledTextColor());
+					break;
+				case SETTING_TOO_HIGH:
+					highlights.add(graphics, located, config.highSettingOverlayFillColor(), this::generateEntranceOverlayImage,
+						config.highSettingOverlayTextColor(), "ESCAPE CRYSTAL SETTING TOO HIGH",
+						"Current: " + warning.getCurrentSeconds() + "s · Maximum: " + warning.getMaximumSeconds() + "s");
+					break;
 			}
-
-			Color fillColor = settingTooHigh ? config.highSettingOverlayFillColor() : entrance.isPrioritized()
-				? config.prioritizedEntranceOverlayFillColor()
-				: config.entranceOverlayFillColor();
-			String[] textLines = settingTooHigh ? new String[]{"ESCAPE CRYSTAL SETTING TOO HIGH",
-				"Current: " + crystal.getState().getInactivitySeconds() + "s · Maximum: " + maximum + "s"}
-				: entrance.getDefinition().isEscapeCrystalDisabled() ? DISABLED_TEXT_LINES : new String[0];
-			Color textColor = settingTooHigh ? config.highSettingOverlayTextColor() : config.escapeCrystalDisabledTextColor();
-			highlights.add(graphics, entrance, fillColor, this::generateEntranceOverlayImage,
-				textColor, textLines);
 		}
 		highlights.drawText(graphics);
 
 		return null;
+	}
+
+	private Color fill(LocatedEntrance located)
+	{
+		return located.isPrioritized() ? config.prioritizedEntranceOverlayFillColor() : config.entranceOverlayFillColor();
 	}
 
 	/** Returns null until the item images have loaded, so a blank copy is never cached. */

@@ -201,27 +201,27 @@ public class WarningThresholdsTest
 		for (int ticks : new int[]{5, 6, 7})
 		{
 			CrystalTestSupport.set(plugin, "escapeCrystalInactivityTicks", ticks);
-			assertEquals(0, PluginTestSupport.thresholdCheck(plugin).getExceededMaximumSeconds(entrance));
+			assertEquals(0, PluginTestSupport.warnings(plugin).getExceededMaximumSeconds(entrance));
 		}
 		CrystalTestSupport.set(plugin, "escapeCrystalInactivityTicks", 8); // 4.8 seconds displays as 5.
 		CrystalTestSupport.set(plugin, "expectedTicksUntilTeleport", 0);
-		assertEquals(4, PluginTestSupport.thresholdCheck(plugin).getExceededMaximumSeconds(entrance));
+		assertEquals(4, PluginTestSupport.warnings(plugin).getExceededMaximumSeconds(entrance));
 		assertNotNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 		thresholds.set(BOSS_ARAXXOR, 5, profile);
-		assertEquals(0, PluginTestSupport.thresholdCheck(plugin).getExceededMaximumSeconds(entrance));
+		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededMaximumSeconds(entrance));
 		CrystalTestSupport.set(plugin, "escapeCrystalActive", false);
-		assertEquals(0, PluginTestSupport.thresholdCheck(plugin).getExceededMaximumSeconds(entrance));
+		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededMaximumSeconds(entrance));
 		assertNotNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 		CrystalTestSupport.set(plugin, "escapeCrystalActive", true);
 		CrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", false);
-		assertEquals(0, PluginTestSupport.thresholdCheck(plugin).getExceededMaximumSeconds(entrance));
+		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededMaximumSeconds(entrance));
 		assertNotNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 		CrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", true);
-		assertEquals(0, PluginTestSupport.thresholdCheck(plugin).getExceededMaximumSeconds(entrance(BOSS_MYSTERIOUS_FIGURE)));
+		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededMaximumSeconds(entrance(BOSS_MYSTERIOUS_FIGURE)));
 		LocatedEntrance araxxor = entrance(BOSS_ARAXXOR);
 		LocatedEntrance debug = new LocatedEntrance(araxxor.getTarget(), EntranceDefinition.debug(araxxor.getTarget().getId()),
 			araxxor.getInitialWorldPoint(), araxxor.getInitialTargetId());
-		assertEquals(0, PluginTestSupport.thresholdCheck(plugin).getExceededMaximumSeconds(debug));
+		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededMaximumSeconds(debug));
 	}
 
 	@Test public void targetedRefreshPreservesOtherDraftsAndResetRespectsProfiles() throws Exception
@@ -592,7 +592,7 @@ public class WarningThresholdsTest
 			@Override public boolean deprioritizeEntranceEnterOption() { return false; }
 		});
 		assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
-		assertEquals(4, PluginTestSupport.thresholdCheck(plugin).getExceededMaximumSeconds(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
+		assertEquals(4, PluginTestSupport.warnings(plugin).getExceededMaximumSeconds(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 		thresholds.set(BOSS_ARAXXOR, 6, profile);
 		BufferedImage safe = new BufferedImage(400, 250, BufferedImage.TYPE_INT_ARGB);
 		graphics = safe.createGraphics();

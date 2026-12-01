@@ -7,7 +7,7 @@ import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
-import com.escapecrystalnotify.entrance.thresholds.WarningThresholdCheck;
+import com.escapecrystalnotify.entrance.warnings.EntranceWarnings;
 import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
@@ -73,7 +73,7 @@ public class DebugReport
 	@Inject
 	private WarningThresholds thresholds;
 	@Inject
-	private WarningThresholdCheck thresholdCheck;
+	private EntranceWarnings warnings;
 
 	/** Every section, for the panel. */
 	public DebugSnapshot snapshot()
@@ -236,7 +236,7 @@ public class DebugReport
 				lines.group(group).panel().row("Can Deprioritize:", entrance.canDeprioritize());
 				lines.group(group).panel().row("Prioritized:", entrance.isPrioritized());
 				lines.group(group).panel().row("Logout Bug:", entrance.shouldDeprioritizeForLogoutBug());
-				int exceeded = thresholdCheck.getExceededMaximumSeconds(entrance);
+				int exceeded = warnings.getExceededMaximumSeconds(entrance);
 				lines.group(group).panel().row("Threshold Exceeded:", exceeded == 0 ? "No" : "Yes (max " + exceeded + "s)",
 					exceeded == 0 ? Color.WHITE : Color.RED);
 			}

@@ -1,0 +1,92 @@
+package com.escapecrystalnotify.entrance.warnings;
+
+import com.escapecrystalnotify.CrystalTestSupport;
+import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
+import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
+import com.escapecrystalnotify.PluginTestSupport;
+import com.escapecrystalnotify.entrance.EntranceTarget;
+import com.escapecrystalnotify.entrance.LocatedEntrance;
+import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
+import com.escapecrystalnotify.entrance.warnings.EntranceWarnings.Kind;
+import com.escapecrystalnotify.location.regions.EntranceDefinition;
+import com.escapecrystalnotify.location.regions.RegionDefinition;
+import java.lang.reflect.Proxy;
+import java.util.HashMap;
+import java.util.Map;
+import net.runelite.api.GameObject;
+import net.runelite.api.coords.WorldPoint;
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+/** The one decision the entrance overlay and the "Enter" menu warning share, in the order they rely on. */
+public class EntranceWarningsTest
+{
+	private final EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
+	private final Map<String, String> saved = new HashMap<>();
+
+	public EntranceWarningsTest() throws Exception
+	{
+		CrystalTestSupport.installDefault(plugin);
+		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig() {});
+		PluginTestSupport.set(plugin, "thresholds", new WarningThresholds(saved::get,
+			(key, value) -> saved.put(key, value.toString()), () -> saved));
+		crystal(true, 10); // 6 seconds.
+	}
+
+	@Test
+	public void whereTheCrystalDoesNotWorkThatIsTheWarningWhateverItsState() throws Exception
+	{
+		LocatedEntrance altar = located(RegionDefinition.BOSS_MYSTERIOUS_FIGURE.getRegionEntrance());
+		assertEquals(Kind.CRYSTAL_DOES_NOT_WORK, warnings().warningFor(altar).getKind());
+		crystal(false, 10);
+		assertEquals(Kind.CRYSTAL_DOES_NOT_WORK, warnings().warningFor(altar).getKind());
+	}
+
+	@Test
+	public void anInactiveCrystalComesBeforeItsSetting() throws Exception
+	{
+		LocatedEntrance araxxor = located(RegionDefinition.BOSS_ARAXXOR.getRegionEntrance());
+		crystal(false, 100);
+		assertEquals(Kind.CRYSTAL_INACTIVE, warnings().warningFor(araxxor).getKind());
+	}
+
+	@Test
+	public void aSettingAboveTheMaximumWarnsWithBothNumbers() throws Exception
+	{
+		LocatedEntrance araxxor = located(RegionDefinition.BOSS_ARAXXOR.getRegionEntrance());
+		EntranceWarnings.Warning warning = warnings().warningFor(araxxor);
+		assertEquals(Kind.SETTING_TOO_HIGH, warning.getKind());
+		assertEquals(6, warning.getCurrentSeconds());
+		assertEquals(2, warning.getMaximumSeconds());
+
+		saved.put(WarningThresholds.key(RegionDefinition.BOSS_ARAXXOR), "6");
+		assertNull("At the maximum the crystal is ready", warnings().warningFor(araxxor));
+	}
+
+	@Test
+	public void anEntranceOutsideAnyBossOrRaidOnlyWarnsAboutAnInactiveCrystal() throws Exception
+	{
+		LocatedEntrance debug = located(EntranceDefinition.debug(123));
+		assertNull(warnings().warningFor(debug));
+		crystal(false, 10);
+		assertEquals(Kind.CRYSTAL_INACTIVE, warnings().warningFor(debug).getKind());
+	}
+
+	private EntranceWarnings warnings()
+	{
+		return PluginTestSupport.warnings(plugin);
+	}
+
+	private void crystal(boolean active, int ticks) throws ReflectiveOperationException
+	{
+		CrystalTestSupport.updateState(plugin, s -> s.withPlayer(true).active(active).inactivityTicks(ticks));
+	}
+
+	private static LocatedEntrance located(EntranceDefinition definition)
+	{
+		int id = definition.getEntranceIds()[0];
+		GameObject object = (GameObject) Proxy.newProxyInstance(GameObject.class.getClassLoader(),
+			new Class<?>[]{GameObject.class}, (proxy, method, args) -> method.getName().equals("getId") ? id : null);
+		return new LocatedEntrance(new EntranceTarget(object), definition, new WorldPoint(3200, 3200, 0), id);
+	}
+}

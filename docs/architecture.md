@@ -25,7 +25,8 @@ All under `com.escapecrystalnotify`.
 | `entrance` | The spawned objects and NPCs the table's entrance definitions match (`EntranceTarget`), and located entrances |
 | `entrance.monitors` | `EntranceMonitor`: records entrance objects and NPCs as they spawn and removes each as it despawns, rechecks NPCs still in view after a load, and picks the valid ones each tick |
 | `entrance.overlays` | Entrance highlights |
-| `entrance.thresholds` | Warning thresholds: the maximum crystal setting per encounter, and the check that warns when the crystal is set higher |
+| `entrance.thresholds` | Warning thresholds: the maximum crystal setting per encounter |
+| `entrance.warnings` | `EntranceWarnings`: what the crystal means at each valid entrance (it does not work there, it is inactive, or its setting is above the encounter's maximum). The entrance overlay and the "Enter" menu warning both draw from it; the six-hour logout warning comes from `SafeguardMonitor.getLogoutBugWarning` |
 | `entrance.thresholds.ui` | The warning threshold side panel, its toolbar button (`SidePanelController`) and the "Set crystal maximum" chatbox prompt |
 | `safeguard` | Leviathan and Doom logout safeguards and six-hour warnings. `SafeguardBoss` holds each boss's settings, lobby checks and notice wording; the monitor, panel, entrance highlight and menu code are shared |
 | `notification` | When to send the missing, inactive, time-remaining and left-click notifications |
@@ -34,7 +35,7 @@ All under `com.escapecrystalnotify`.
 | `debug.panel` | The developer-mode side panel and its toolbar button (`DebugPanelController`): every overlay section and the panel-only ones, searchable and collapsible, with a change log and a copy-to-clipboard report |
 | `util` | Tick and second conversion, chunk IDs (`Chunks`), ID parsing, scene bounds, centred panel text (`PanelText`), and `RealMap`, which converts entrance locations inside instances back to the real map |
 
-Dependencies point one way. `account`, `util` and `DebugMode` sit at the bottom; monitors ask `DebugMode` for an override rather than checking for developer mode themselves. `location` reads `account`, and `entrance` reads `location`; nothing in `location` reads `entrance`. `entrance.thresholds` reads `entrance` and the crystal. `safeguard`, `notification` and `menu` read the monitors below them. Overlays read monitors and never the plugin, except for passing it to RuneLite's `Overlay(Plugin)` constructor.
+Dependencies point one way. `account`, `util` and `DebugMode` sit at the bottom; monitors ask `DebugMode` for an override rather than checking for developer mode themselves. `location` reads `account`, and `entrance` reads `location`; nothing in `location` reads `entrance`. `entrance.thresholds` reads `entrance`, and `entrance.warnings` reads the thresholds and the crystal. `safeguard`, `notification` and `menu` read the monitors below them. Overlays read monitors and never the plugin, except for passing it to RuneLite's `Overlay(Plugin)` constructor.
 
 ## Order within a game tick
 

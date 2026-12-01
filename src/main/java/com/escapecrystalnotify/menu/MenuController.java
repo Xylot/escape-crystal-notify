@@ -2,17 +2,15 @@ package com.escapecrystalnotify.menu;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
-import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
-import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
+import com.escapecrystalnotify.entrance.warnings.EntranceWarnings;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.Encounters;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardBoss;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;
-import com.escapecrystalnotify.entrance.thresholds.WarningThresholdCheck;
 import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdInput;
 import java.awt.Color;
 import java.util.Arrays;
@@ -56,9 +54,7 @@ public class MenuController
 	@Inject
 	private SafeguardMonitor safeguard;
 	@Inject
-	private CrystalMonitor crystal;
-	@Inject
-	private WarningThresholdCheck thresholdCheck;
+	private EntranceWarnings warnings;
 	@Inject
 	private WarningThresholdInput thresholdInput;
 	@Inject
@@ -202,26 +198,28 @@ public class MenuController
 		if (!located.canDeprioritize()) return null;
 
 		// Logout safeguards take priority and do not depend on the crystal reminder toggle.
-		if (located.shouldDeprioritizeForLogoutBug())
+		SafeguardBoss boss = safeguard.getLogoutBugWarning(located);
+		if (boss != null)
 		{
-			SafeguardBoss boss = safeguard.getLobbySixHourWarning();
-			if (boss != null)
-			{
-				return ColorUtil.wrapWithColorTag(boss.logoutBugMessage(config), boss.highlightColor(config).brighter());
-			}
+			return ColorUtil.wrapWithColorTag(boss.logoutBugMessage(config), boss.highlightColor(config).brighter());
 		}
 
-		boolean enabled = config.deprioritizeEntranceEnterOption();
-		boolean isInPvpWorld = WorldType.isPvpWorld(client.getWorldType());
-
-		if (!enabled || !account.isAccountTypeEnabled() || !entrance.isAtEntranceLocation() || isInPvpWorld) return null;
-		CrystalState state = crystal.getState();
-		if (!state.isInactivityTeleportActive())
+		if (!config.deprioritizeEntranceEnterOption() || !warnings.applyHere() || WorldType.isPvpWorld(client.getWorldType()))
 		{
-			return ColorUtil.wrapWithColorTag(config.deprioritizedMenuText(), config.deprioritizedMenuTextColor().brighter());
+			return null;
 		}
-		int maximum = thresholdCheck.getExceededMaximumSeconds(located);
-		return maximum > 0 ? ColorUtil.wrapWithColorTag("Crystal setting too high (" + state.getInactivitySeconds()
-			+ "s > " + maximum + "s)", config.highSettingMenuTextColor()) : null;
+		EntranceWarnings.Warning warning = warnings.warningFor(located);
+		if (warning == null) return null;
+		switch (warning.getKind())
+		{
+			case CRYSTAL_INACTIVE:
+				return ColorUtil.wrapWithColorTag(config.deprioritizedMenuText(), config.deprioritizedMenuTextColor().brighter());
+			case SETTING_TOO_HIGH:
+				return ColorUtil.wrapWithColorTag("Crystal setting too high (" + warning.getCurrentSeconds() + "s > "
+					+ warning.getMaximumSeconds() + "s)", config.highSettingMenuTextColor());
+			default:
+				// Where the crystal does not work, the "Enter" option keeps its place.
+				return null;
+		}
 	}
 }

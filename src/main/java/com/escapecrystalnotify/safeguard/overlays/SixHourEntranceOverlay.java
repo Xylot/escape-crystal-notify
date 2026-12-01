@@ -12,7 +12,6 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.util.List;
 import javax.inject.Inject;
 import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.overlay.Overlay;
@@ -44,24 +43,14 @@ public class SixHourEntranceOverlay extends Overlay
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{
-		SafeguardBoss boss = safeguard.getLobbySixHourWarning();
-		if (boss == null) return null;
-
-		List<LocatedEntrance> validEntrances = entrance.getValidEntrances();
-		if (validEntrances.isEmpty()) return null;
-
 		EntranceHighlight highlights = new EntranceHighlight();
-		for (LocatedEntrance entrance : validEntrances)
+		// Valid entrances are only those the player is not already past.
+		for (LocatedEntrance located : entrance.getValidEntrances())
 		{
-			// Valid entrances are only those the player is not already past.
-
-			if (!entrance.getDefinition().isLogoutBugPossible())
-			{
-				continue;
-			}
-
+			SafeguardBoss boss = safeguard.getLogoutBugWarning(located);
+			if (boss == null) continue;
 			Color fillColor = boss.highlightColor(config);
-			highlights.add(graphics, entrance, fillColor, this::generateSixHourOverlayImage,
+			highlights.add(graphics, located, fillColor, this::generateSixHourOverlayImage,
 				fillColor.brighter(), boss.logoutBugMessage(config));
 		}
 		highlights.drawText(graphics);

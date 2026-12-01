@@ -16,12 +16,12 @@ import com.escapecrystalnotify.crystal.teleport.TeleportNpcTrigger;
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.debug.panel.DebugPanelController;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
+import com.escapecrystalnotify.entrance.warnings.EntranceWarnings;
 import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.menu.MenuController;
 import com.escapecrystalnotify.notification.NotificationMonitor;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
-import com.escapecrystalnotify.entrance.thresholds.WarningThresholdCheck;
 import com.escapecrystalnotify.entrance.thresholds.ui.SidePanelController;
 import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdInput;
 import java.lang.reflect.Constructor;
@@ -50,7 +50,7 @@ public final class PluginTestSupport
 		EntranceMonitor.class,
 		SafeguardMonitor.class,
 		NotificationMonitor.class,
-		WarningThresholdCheck.class,
+		EntranceWarnings.class,
 		WarningThresholdInput.class,
 		SidePanelController.class,
 		MenuController.class,
@@ -213,9 +213,9 @@ public final class PluginTestSupport
 		return component(plugin, MenuController.class);
 	}
 
-	public static WarningThresholdCheck thresholdCheck(EscapeCrystalNotifyPlugin plugin)
+	public static EntranceWarnings warnings(EscapeCrystalNotifyPlugin plugin)
 	{
-		return component(plugin, WarningThresholdCheck.class);
+		return component(plugin, EntranceWarnings.class);
 	}
 
 	public static WarningThresholdInput thresholdInput(EscapeCrystalNotifyPlugin plugin)
@@ -258,8 +258,7 @@ public final class PluginTestSupport
 	public static EntranceOverlay entranceOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config)
 		throws PluginInstantiationException
 	{
-		return new EntranceOverlay(plugin, config, images(plugin), crystal(plugin), account(plugin),
-			entrance(plugin), thresholdCheck(plugin));
+		return new EntranceOverlay(plugin, config, images(plugin), entrance(plugin), warnings(plugin));
 	}
 
 	public static SafeguardPanel safeguardPanel(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config)

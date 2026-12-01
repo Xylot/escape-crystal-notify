@@ -4,6 +4,7 @@ import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.debug.DebugMode;
+import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardBoss;
 import com.escapecrystalnotify.util.Ticks;
@@ -86,6 +87,15 @@ public class SafeguardMonitor
 	{
 		SafeguardBoss boss = SafeguardBoss.atLobby(location);
 		return boss != null && isSixHourWarningShown(boss) ? boss : null;
+	}
+
+	/**
+	 * The boss whose six-hour warning applies at this entrance, or null. Only an entrance where logging out could
+	 * hit the logout bug, and where the crystal works, is warned about.
+	 */
+	public SafeguardBoss getLogoutBugWarning(LocatedEntrance entrance)
+	{
+		return entrance.shouldDeprioritizeForLogoutBug() ? getLobbySixHourWarning() : null;
 	}
 
 	/** True when this boss's six-hour warning is switched on for this account and the login is long enough. */
