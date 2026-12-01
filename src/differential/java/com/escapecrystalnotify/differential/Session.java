@@ -435,6 +435,12 @@ public final class Session implements AutoCloseable
 		return notifier;
 	}
 
+	/** True while an overlay with this role is registered; see {@link Roles}. */
+	private boolean hasRole(String role)
+	{
+		return overlays.stream().anyMatch(overlay -> Roles.overlay(overlay).equals(role));
+	}
+
 	private OverlayManager overlayManager()
 	{
 		OverlayManager manager = mock(OverlayManager.class);
@@ -442,15 +448,16 @@ public final class Session implements AutoCloseable
 		{
 			Overlay overlay = call.getArgument(0);
 			if (overlays.contains(overlay)) return false;
+			boolean roleShown = hasRole(Roles.overlay(overlay));
 			overlays.add(overlay);
-			outputs.add("overlay+ " + Roles.overlay(overlay));
+			if (!roleShown) outputs.add("overlay+ " + Roles.overlay(overlay));
 			return true;
 		}).when(manager).add(any(Overlay.class));
 		doAnswer(call ->
 		{
 			Overlay overlay = call.getArgument(0);
 			boolean removed = overlays.remove(overlay);
-			if (removed) outputs.add("overlay- " + Roles.overlay(overlay));
+			if (removed && !hasRole(Roles.overlay(overlay))) outputs.add("overlay- " + Roles.overlay(overlay));
 			return removed;
 		}).when(manager).remove(any(Overlay.class));
 		doAnswer(call ->
@@ -461,7 +468,7 @@ public final class Session implements AutoCloseable
 			{
 				if (!filter.test(overlay)) continue;
 				overlays.remove(overlay);
-				outputs.add("overlay- " + Roles.overlay(overlay));
+				if (!hasRole(Roles.overlay(overlay))) outputs.add("overlay- " + Roles.overlay(overlay));
 				removed = true;
 			}
 			return removed;

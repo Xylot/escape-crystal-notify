@@ -16,6 +16,7 @@ import java.util.Collections;
 import java.util.Deque;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -156,7 +157,7 @@ final class Snapshots
 		if (detail == Detail.FULL)
 		{
 			values.put("navigation", session.navigation.stream().map(b -> String.valueOf(b.getTooltip())).sorted().collect(Collectors.joining(", ")));
-			values.put("overlays", session.overlays.stream().map(Roles::overlay).sorted().collect(Collectors.joining(", ")));
+			values.put("overlays", session.overlays.stream().map(Roles::overlay).distinct().sorted().collect(Collectors.joining(", ")));
 			for (net.runelite.client.ui.NavigationButton button : session.navigation)
 			{
 				// The debug panel is new, so only the panels both versions have are read.
@@ -414,6 +415,8 @@ final class Snapshots
 			"hasMoved", "hasChangedTargetId", "isEntranceInValidChunk"))
 		{
 			Object set = call(located, flag);
+			// The deprioritising rules moved from the located entrance to its definition.
+			if (set == null) set = call(definition, flag);
 			// Versions without the method highlight every entrance.
 			if (set == null && flag.equals("canHighlight")) set = true;
 			if (Boolean.TRUE.equals(set)) text.append(' ').append(flag);
@@ -510,42 +513,47 @@ final class Snapshots
 
 	private void render(Map<String, String> values)
 	{
-		List<Overlay> overlays = new ArrayList<>(session.overlays);
-		overlays.sort((a, b) -> Roles.overlay(a).compareTo(Roles.overlay(b)));
-		for (Overlay overlay : overlays)
+		// Overlays that share a role are drawn together, in registration order, each with its own graphics as
+		// RuneLite's overlay renderer gives it.
+		Map<String, List<Overlay>> byRole = new TreeMap<>();
+		for (Overlay overlay : session.overlays) byRole.computeIfAbsent(Roles.overlay(overlay), k -> new ArrayList<>()).add(overlay);
+		for (Map.Entry<String, List<Overlay>> group : byRole.entrySet())
 		{
-			String role = Roles.overlay(overlay);
+			String role = group.getKey();
 			if (Roles.UNCOMPARED_RENDERS.contains(role)) continue;
 			Arrays.fill(((DataBufferInt) canvas.getRaster().getDataBuffer()).getData(), 0);
 			session.outlines.clear();
-			Graphics2D graphics = canvas.createGraphics();
-			String result;
-			try
+			Set<String> results = new LinkedHashSet<>();
+			for (Overlay overlay : group.getValue())
 			{
-				if (overlay instanceof WidgetItemOverlay) result = renderItems((WidgetItemOverlay) overlay, graphics);
-				else
+				Graphics2D graphics = canvas.createGraphics();
+				try
 				{
-					Dimension size = overlay.render(graphics);
-					result = size == null ? "nothing" : size.width + "x" + size.height;
-					// RuneLite's overlay renderer places the overlay; here every panel sits at the top left.
-					overlay.getBounds().setBounds(0, 0, size == null ? 0 : size.width, size == null ? 0 : size.height);
+					if (overlay instanceof WidgetItemOverlay) results.add(renderItems((WidgetItemOverlay) overlay, graphics));
+					else
+					{
+						Dimension size = overlay.render(graphics);
+						results.add(size == null ? "nothing" : size.width + "x" + size.height);
+						// RuneLite's overlay renderer places the overlay; here every panel sits at the top left.
+						overlay.getBounds().setBounds(0, 0, size == null ? 0 : size.width, size == null ? 0 : size.height);
+					}
+				}
+				catch (Throwable thrown)
+				{
+					results.add("threw " + Session.describe(thrown));
+				}
+				finally
+				{
+					graphics.dispose();
+				}
+				if (overlay instanceof OverlayPanel) values.put("render." + role + ".text", panelText((OverlayPanel) overlay));
+				if (!overlay.getMenuEntries().isEmpty())
+				{
+					values.put("render." + role + ".menu", overlay.getMenuEntries().stream()
+						.map(e -> e.getOption() + "|" + e.getTarget() + "|" + describe(e.getMenuAction())).collect(Collectors.joining(" / ")));
 				}
 			}
-			catch (Throwable thrown)
-			{
-				result = "threw " + Session.describe(thrown);
-			}
-			finally
-			{
-				graphics.dispose();
-			}
-			values.put("render." + role, result);
-			if (overlay instanceof OverlayPanel) values.put("render." + role + ".text", panelText((OverlayPanel) overlay));
-			if (!overlay.getMenuEntries().isEmpty())
-			{
-				values.put("render." + role + ".menu", overlay.getMenuEntries().stream()
-					.map(e -> e.getOption() + "|" + e.getTarget() + "|" + describe(e.getMenuAction())).collect(Collectors.joining(" / ")));
-			}
+			values.put("render." + role, String.join(" + ", results));
 			if (!session.outlines.isEmpty()) values.put("render." + role + ".outlines", String.join(" / ", session.outlines));
 			values.put("pixels." + role, imageHash(canvas));
 			dumpImage(role);

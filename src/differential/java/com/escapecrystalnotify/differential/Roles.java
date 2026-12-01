@@ -14,7 +14,10 @@ final class Roles
 		Map.entry("EscapeCrystalNotifyTextOverlayPanel", "SafeguardPanel"),
 		Map.entry("EscapeCrystalNotifyTeleportDisabledPanel", "TeleportDisabledPanel"),
 		Map.entry("EscapeCrystalNotifyRegionEntranceOverlay", "EntranceOverlay"),
-		Map.entry("EscapeCrystalNotifyRegionEntranceSixHourOverlay", "SixHourEntranceOverlay"),
+		// Both entrance overlays share a role: the six-hour drawing moved into the entrance overlay. Overlays that
+		// share a role are drawn onto one canvas, in registration order, and registering either registers the role.
+		Map.entry("EscapeCrystalNotifyRegionEntranceSixHourOverlay", "EntranceOverlay"),
+		Map.entry("SixHourEntranceOverlay", "EntranceOverlay"),
 		Map.entry("EscapeCrystalNotifyTestingOverlay", "DebugOverlay"));
 
 	/** Overlays whose drawing changed on purpose and is not compared. */
