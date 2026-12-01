@@ -844,7 +844,7 @@ public class Crystal3dTest
 		});
 		final Client client = stub(Client.class, this::callClient);
 		/** Stands in for the location and account rules; the warning region follows {@link #notifyLocation}. */
-		final CrystalVisibility visibility = new CrystalVisibility(
+		final CrystalVisibility visibility = com.escapecrystalnotify.CrystalTestSupport.visibility(
 			new AccountMonitor() { @Override public boolean isAccountTypeEnabled() { return accountAllowed; } },
 			new LocationMonitor()
 			{

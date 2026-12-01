@@ -37,6 +37,24 @@ public final class CrystalTestSupport
 		PluginTestSupport.set(plugin, "crystal", crystal);
 	}
 
+	/** A visibility check reading these monitors, wired as Guice would. */
+	public static com.escapecrystalnotify.crystal.overlays.CrystalVisibility visibility(
+		com.escapecrystalnotify.account.monitors.AccountMonitor account,
+		com.escapecrystalnotify.location.monitors.LocationMonitor location)
+	{
+		try
+		{
+			com.escapecrystalnotify.crystal.overlays.CrystalVisibility visibility = new com.escapecrystalnotify.crystal.overlays.CrystalVisibility();
+			field(com.escapecrystalnotify.crystal.overlays.CrystalVisibility.class, "account").set(visibility, account);
+			field(com.escapecrystalnotify.crystal.overlays.CrystalVisibility.class, "location").set(visibility, location);
+			return visibility;
+		}
+		catch (ReflectiveOperationException e)
+		{
+			throw new AssertionError(e);
+		}
+	}
+
 	/**
 	 * Replaces the plugin's published crystal state, installing a default monitor first when needed.
 	 */

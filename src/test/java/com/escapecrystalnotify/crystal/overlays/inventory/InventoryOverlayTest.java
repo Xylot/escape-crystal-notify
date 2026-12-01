@@ -44,7 +44,7 @@ public class InventoryOverlayTest
 				};
 				InventoryOverlay overlay = new InventoryOverlay(null, settings,
 					crystal((state & 64) != 0), account((state & 2) != 0, (state & 8) != 0),
-					new CrystalVisibility(account((state & 2) != 0, (state & 8) != 0), location((state & 16) != 0)), blankStatusText()) {
+					com.escapecrystalnotify.CrystalTestSupport.visibility(account((state & 2) != 0, (state & 8) != 0), location((state & 16) != 0)), blankStatusText()) {
 					@Override Image getCrystalFillImage(Color color) {
 						BufferedImage sprite = new BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB);
 						Graphics2D g = sprite.createGraphics();
@@ -154,7 +154,7 @@ public class InventoryOverlayTest
 	private static InventoryOverlay overlay(Settings settings)
 	{
 		// A visible item fill would dereference this null ItemManager.
-		return new InventoryOverlay(null, settings, crystal(true), account(true, false), new CrystalVisibility(account(true, false), location(false)), blankStatusText());
+		return new InventoryOverlay(null, settings, crystal(true), account(true, false), com.escapecrystalnotify.CrystalTestSupport.visibility(account(true, false), location(false)), blankStatusText());
 	}
 
 	private static CrystalMonitor crystal(boolean active)

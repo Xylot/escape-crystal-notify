@@ -26,16 +26,6 @@ public class CrystalVisibility
 	@Inject
 	private LocationMonitor location;
 
-	public CrystalVisibility()
-	{
-	}
-
-	public CrystalVisibility(AccountMonitor account, LocationMonitor location)
-	{
-		this.account = account;
-		this.location = location;
-	}
-
 	/** True in a warning region, or anywhere this category allows when the display is set to show everywhere. */
 	public boolean isInDisplayArea(Category category, boolean everywhere)
 	{

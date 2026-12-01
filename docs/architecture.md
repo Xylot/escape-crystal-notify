@@ -55,7 +55,7 @@ The plugin's `onGameTick` updates monitors in this order. Later steps read state
 
 Spawn, despawn, item container, menu, settings, profile and game state events go through the plugin too, so their order is visible in one place. Any change to the plugin's own settings, and any profile switch, rebuilds everything worked out from them; only a maximum crystal setting refreshes just the side panel. No monitor subscribes to RuneLite's event bus itself. For example, a spawned NPC goes to `EntranceMonitor` first and then to `SafeguardMonitor`, and every settings change reaches `CrystalMonitor` before the plugin ignores other plugins' groups, because the crystal watches Menu Entry Swapper's left-click setting.
 
-Every monitor and every class that more than one part injects is a `@Singleton`. `WiringTest` builds the plugin through Guice and fails if any part gets its own copy.
+Every monitor and every class that more than one part injects is a `@Singleton`. They take their parts through `@Inject` fields. Overlays take theirs through the constructor, since RuneLite's `Overlay(Plugin)` needs the plugin there. `CrystalMonitor` and `WarningThresholds` do too: each turns `ConfigManager` into a plain function, and their second constructor lets tests pass their own settings instead. `WiringTest` builds the plugin through Guice and fails if any part gets its own copy.
 
 ## Tests
 

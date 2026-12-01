@@ -43,7 +43,7 @@ public class CrystalVisibilityTest
 
 	private static CrystalVisibility visibility(boolean accountAllowed, boolean atNotify, boolean atSafe)
 	{
-		return new CrystalVisibility(
+		return com.escapecrystalnotify.CrystalTestSupport.visibility(
 			new AccountMonitor() { @Override public boolean isAccountTypeEnabled() { return accountAllowed; } },
 			new LocationMonitor()
 			{
