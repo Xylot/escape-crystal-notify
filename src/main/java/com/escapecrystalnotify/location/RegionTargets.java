@@ -35,17 +35,6 @@ public class RegionTargets
 	private Set<Integer> manuallyExcludedRegionIds = Set.of();
 	/** The chunks each selected region is limited to, for regions with a chunk rule. */
 	private Map<Integer, List<Integer>> chunkRequirements = Map.of();
-	/** The NPC IDs recorded as entrances; see {@link RegionIndex#NPC_ENTRANCE_IDS}. */
-	public Set<Integer> getNpcEntranceIds()
-	{
-		return RegionIndex.NPC_ENTRANCE_IDS;
-	}
-
-	/** The object IDs recorded as entrances; see {@link RegionIndex#OBJECT_ENTRANCE_IDS}. */
-	public Set<Integer> getGameObjectEntranceIds()
-	{
-		return RegionIndex.OBJECT_ENTRANCE_IDS;
-	}
 
 	/**
 	 * Rebuilds the region sets from the region settings and the account type, whose deaths decide which

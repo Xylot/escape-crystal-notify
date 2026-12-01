@@ -22,7 +22,7 @@ public class CleanupBehaviourTest
 		targets.refresh(HardcoreType.STANDARD_HARDCORE);
 		assertThrows(UnsupportedOperationException.class, () -> targets.getTargetRegionIds().add(1));
 		assertThrows(UnsupportedOperationException.class, () -> targets.getEntranceOnlyRegionIds().clear());
-		assertThrows(UnsupportedOperationException.class, () -> targets.getGameObjectEntranceIds().add(1));
+		assertThrows(UnsupportedOperationException.class, () -> com.escapecrystalnotify.location.regions.RegionIndex.OBJECT_ENTRANCE_IDS.add(1));
 		assertFalse(targets.getTargetRegionIds().isEmpty());
 	}
 

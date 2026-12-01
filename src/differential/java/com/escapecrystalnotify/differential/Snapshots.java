@@ -49,7 +49,11 @@ final class Snapshots
 		STATE
 	}
 
-	/** Internal state: key, then the field or method names it is known by. "a:Type.b" filters a by class. */
+	/**
+	 * Internal state: key, then the field or method names it is known by. "a:Type.b" filters a by class.
+	 * "static:package.Class.FIELD" reads a constant of a class under com.escapecrystalnotify, for state that
+	 * moved out of the object graph into a fixed table.
+	 */
 	static final Map<String, List<String>> PROBES = new LinkedHashMap<>();
 	/** Keys left out of {@link Detail#STATE} snapshots. */
 	private static final Set<String> FULL_ONLY_PREFIXES = Set.of("targets.", "render.", "pixels.", "navigation", "overlays");
@@ -79,8 +83,8 @@ final class Snapshots
 		probe("targets.entranceOnlyRegions", "entranceOnlyRegionIds");
 		probe("targets.instancedOnlyRegions", "instancedOnlyRegionIds");
 		probe("targets.excludedRegions", "manuallyExcludedRegionIds");
-		probe("targets.npcEntrances", "npcEntranceIds", "getNpcEntranceIds()");
-		probe("targets.objectEntrances", "gameObjectEntranceIds", "getGameObjectEntranceIds()");
+		probe("targets.npcEntrances", "npcEntranceIds", "getNpcEntranceIds()", "static:location.regions.RegionIndex.NPC_ENTRANCE_IDS");
+		probe("targets.objectEntrances", "gameObjectEntranceIds", "getGameObjectEntranceIds()", "static:location.regions.RegionIndex.OBJECT_ENTRANCE_IDS");
 		probe("targets.debugObjectEntrances", "debugGameObjectEntranceIds");
 		probe("targets.debugNpcEntrances", "debugNpcEntranceIds");
 		probe("entrances.possible", "possibleEntrances");
@@ -212,6 +216,7 @@ final class Snapshots
 	/** The value and where it came from, or null when nothing in the graph has that name. */
 	private Object[] resolve(String path)
 	{
+		if (path.startsWith("static:")) return resolveStatic(path.substring("static:".length()));
 		String[] parts = path.split("\\.");
 		String head = parts[0];
 		String typeFilter = null;
@@ -235,6 +240,29 @@ final class Snapshots
 			return new Object[]{current, owner.getClass().getSimpleName() + "." + path};
 		}
 		return null;
+	}
+
+	/** A static field, named relative to com.escapecrystalnotify, or null when this version has no such field. */
+	private Object[] resolveStatic(String path)
+	{
+		int dot = path.lastIndexOf('.');
+		Class<?> owner = session.version.loadAny("com.escapecrystalnotify." + path.substring(0, dot));
+		if (owner == null) return null;
+		try
+		{
+			Field field = owner.getDeclaredField(path.substring(dot + 1));
+			if (!Modifier.isStatic(field.getModifiers())) return null;
+			field.setAccessible(true);
+			return new Object[]{field.get(null), owner.getSimpleName() + "." + field.getName()};
+		}
+		catch (NoSuchFieldException e)
+		{
+			return null;
+		}
+		catch (IllegalAccessException e)
+		{
+			throw new IllegalStateException(e);
+		}
 	}
 
 	private Object[] member(Object owner, String name, String typeFilter)

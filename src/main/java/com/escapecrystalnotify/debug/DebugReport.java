@@ -6,6 +6,7 @@ import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
+import com.escapecrystalnotify.entrance.VarbitConstraints;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.entrance.warnings.EntranceWarnings;
 import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
@@ -208,7 +209,7 @@ public class DebugReport
 			boolean past = entrance.isPlayerPastEntrance(playerPoint);
 			boolean planeMatch = entrance.matchesPlayerPlane(location.getCurrentPlaneId());
 			boolean forAccount = entranceMonitor.countsForAccount(entrance.getDefinition());
-			Map<Integer, Integer> varbits = entranceMonitor.getVarbitConstraintValues(entrance.getDefinition().getConstraintVarbitIds());
+			Map<Integer, Integer> varbits = VarbitConstraints.currentValues(client, entrance.getDefinition().getConstraintVarbitIds());
 			RegionDefinition owner = RegionIndex.owner(entrance.getDefinition());
 
 			String details = possible
@@ -351,8 +352,8 @@ public class DebugReport
 		lines.row("Instanced-Only Regions:", targets.getInstancedOnlyRegionIds().size());
 		lines.row("Manually Excluded:", sorted(targets.getManuallyExcludedRegionIds()));
 		lines.row("Chunk-Limited Regions:", targets.getChunkRequirements().size());
-		lines.row("Object Entrance IDs:", targets.getGameObjectEntranceIds().size());
-		lines.row("NPC Entrance IDs:", targets.getNpcEntranceIds().size());
+		lines.row("Object Entrance IDs:", RegionIndex.OBJECT_ENTRANCE_IDS.size());
+		lines.row("NPC Entrance IDs:", RegionIndex.NPC_ENTRANCE_IDS.size());
 		lines.row("Debug Object IDs:", sorted(debugMode.getDebugGameObjectEntranceIds()));
 		lines.row("Debug NPC IDs:", sorted(debugMode.getDebugNpcEntranceIds()));
 		return "Region Targets";
