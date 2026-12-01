@@ -82,9 +82,6 @@ public class EntranceLifecycleTest
 		Set<Integer> nightmare = Set.of(NpcID.NIGHTMARE_ENTRY_READY, NpcID.NIGHTMARE_ENTRY_OPEN,
 			NpcID.NIGHTMARE_ENTRY_CLOSED_01, NpcID.NIGHTMARE_ENTRY_CLOSED_02, NpcID.NIGHTMARE_ENTRY_CLOSED_03);
 		assertEquals(union(nightmare, Set.of(NpcID.VOICE_OF_YAMA_3OP)), rule("DESPAWN_CLEAR_IDS"));
-		assertEquals(union(nightmare, Set.of(NpcID.YAMA_THRONE_OCCUPIED)), rule("RECHECK_IDS"));
-		// Both Yama regions now recheck, where only the throne's region did before.
-		assertEquals(Set.of(15256, 5789, 6045), rule("RECHECK_REGION_IDS"));
 	}
 
 	@Test

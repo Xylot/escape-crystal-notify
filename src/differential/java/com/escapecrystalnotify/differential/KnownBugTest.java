@@ -18,7 +18,7 @@ public class KnownBugTest
 	@Rule
 	public final KnownBug.Rule knownBugs = new KnownBug.Rule();
 
-	// ---- Bug 1: NPC entrances lost after a region load ----
+	// ---- Bug 1: NPC entrances lost after a region load (fixed) ----
 
 	/** The control: in the lobby itself, the existing reload recheck finds the NPC again. */
 	@Test
@@ -29,7 +29,6 @@ public class KnownBugTest
 	}
 
 	@Test
-	@KnownBug("A load that starts outside a recheck region drops entrance NPCs that stay in view")
 	public void theNightmareEntryIsKeptThroughALoadFromNextDoor() throws Exception
 	{
 		Trace trace = play(EdgeCases.nightmareEntryKeptThroughALoadFromNextDoor());
@@ -38,7 +37,6 @@ public class KnownBugTest
 	}
 
 	@Test
-	@KnownBug("Entrance NPCs without a reload recheck, such as the Whisperer's, are dropped by any reload")
 	public void theWhispererIsKeptThroughAReload() throws Exception
 	{
 		Trace trace = play(EdgeCases.whispererKeptThroughAReload());

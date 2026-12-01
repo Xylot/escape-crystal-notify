@@ -104,7 +104,7 @@ public enum RegionDefinition {
         .entrance(object(ObjectID.NEX_FIGHT_BARRIER, ObjectID.NEX_FIGHT_BARRIER_BUSY).defaultWarnThreshold(2).chunks(744074).insideWhen(EntranceDirection.EASTWARD))),
     BOSS_NIGHTMARE(boss("Nightmare of Ashihama").icon(ItemID.NIGHTMAREPET).regions(15515)
         .entrance(objectOrNpc(Ids.NIGHTMARE_ENTRY_PORTAL_AND_NPCS).defaultWarnThreshold(2).regions(15256).chunks(974019, 974020, 974022, 976067, 976068, 976070)
-            .clearedOnDespawn(Ids.NIGHTMARE_ENTRY_NPCS).recheckAfterLoad(Ids.NIGHTMARE_ENTRY_NPCS))),
+            .clearedOnDespawn(Ids.NIGHTMARE_ENTRY_NPCS))),
     BOSS_OBOR(boss("Obor").icon(ItemID.HILLGIANT_BOSS_CLUB).regions(12441)
         .entrance(object(ObjectID.HILLGIANT_BOSS_ENTRANCE_R, ObjectID.HILLGIANT_BOSS_ENTRANCE_L).defaultWarnThreshold(Encounters.DEFAULT_SECONDS).chunks(791757))),
     BOSS_PERILOUS_MOONS(boss("Perilous Moons").icon(ItemID.DUAL_MACUAHUITL).regions(5525, 5526, 5527, 5528, 5782, 5783, 6037, 6038, 6039)
@@ -141,7 +141,7 @@ public enum RegionDefinition {
             .chunks(416239, 418287))),
     BOSS_YAMA(boss("Yama").icon(ItemID.YAMAPET).regions(5789, 6045)
         .entrance(npc(NpcID.YAMA_THRONE_OCCUPIED, NpcID.VOICE_OF_YAMA_3OP).defaultWarnThreshold(2).chunks(367851, 367852, 369899, 369900, 384237)
-            .clearedOnDespawn(NpcID.VOICE_OF_YAMA_3OP).recheckAfterLoad(NpcID.YAMA_THRONE_OCCUPIED)
+            .clearedOnDespawn(NpcID.VOICE_OF_YAMA_3OP)
             .goneWhenChanged(NpcID.YAMA_THRONE_OCCUPIED))),
     BOSS_ZALCANO(boss("Zalcano").icon(ItemID.ZALCANOPET).regions(12126)
         .entrance(object(ObjectID.ZALCANO_BARRIER).defaultWarnThreshold(2).chunks(776949).insideWhen(EntranceDirection.SOUTHWARD))),

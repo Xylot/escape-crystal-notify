@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -48,8 +47,6 @@ public class EntranceMonitor
 	// The entrance rules from the region table, gathered once by ID.
 	private static final Set<Integer> RESPAWN_IDS = RegionDefinition.entranceIds(EntranceDefinition::getRespawnIds);
 	private static final Set<Integer> DESPAWN_CLEAR_IDS = RegionDefinition.entranceIds(EntranceDefinition::getDespawnClearIds);
-	private static final Set<Integer> RECHECK_IDS = RegionDefinition.entranceIds(EntranceDefinition::getRecheckIds);
-	private static final Set<Integer> RECHECK_REGION_IDS = regionsOfEntrancesWhere(entrance -> !entrance.getRecheckIds().isEmpty());
 	/** Entrances that despawn as a different object ID, by that ID. */
 	private static final Map<Integer, EntranceDefinition> DESPAWN_ALIASES = entrancesBy(EntranceDefinition::getDespawnId);
 	/** Entrances that end when an NPC spawns, by that NPC's ID. */
@@ -202,22 +199,23 @@ public class EntranceMonitor
 		}
 	}
 
+	/**
+	 * A load or the login screen clears every entrance. Objects are sent again while the scene loads, but NPCs
+	 * still in view send nothing, so the NPCs are checked again on the next tick.
+	 */
 	public void onGameStateChanged(GameState state)
 	{
 		if (state != GameState.LOGIN_SCREEN && state != GameState.LOADING) return;
 
 		this.possibleEntrances.clear();
 		resetLocatedEntrance();
-
-		if (RECHECK_REGION_IDS.contains(location.getCurrentRegionId()))
-		{
-			this.recheckLocalNpcs = true;
-		}
+		this.recheckLocalNpcs = true;
 	}
 
 	/**
-	 * Some entrance NPCs are already spawned when a region finishes loading, so they never send a spawn event.
-	 * Returns them once after a load so they can be handled as new spawns.
+	 * NPCs still standing after a load send no spawn event, wherever the player was before it. Returns them once
+	 * after a load so they can be handled as new spawns: entrance NPCs, debug entrance NPCs, and NPCs whose spawn
+	 * ends an entrance, such as a fight that is already under way when the scene reloads.
 	 */
 	public List<NPC> takeNpcsToRecheck()
 	{
@@ -228,7 +226,9 @@ public class EntranceMonitor
 		List<NPC> npcs = new ArrayList<>();
 		for (NPC npc : client.getTopLevelWorldView().npcs())
 		{
-			if (npc != null && RECHECK_IDS.contains(npc.getId()))
+			if (npc == null) continue;
+			int id = npc.getId();
+			if (targets.getNpcEntranceIds().contains(id) || isDebugEntranceNpcId(id) || ENDING_NPCS.containsKey(id))
 			{
 				npcs.add(npc);
 			}
@@ -416,19 +416,6 @@ public class EntranceMonitor
 	private boolean isDebugEntranceObjectId(int id)
 	{
 		return debugMode.isDeveloperMode() && targets.getDebugGameObjectEntranceIds().contains(id);
-	}
-
-	private static Set<Integer> regionsOfEntrancesWhere(Predicate<EntranceDefinition> rule)
-	{
-		Set<Integer> regionIds = new HashSet<>();
-		for (RegionDefinition region : RegionDefinition.values())
-		{
-			if (region.getRegionEntrance() != null && rule.test(region.getRegionEntrance()))
-			{
-				for (int regionId : region.getEntranceSearchRegionIds()) regionIds.add(regionId);
-			}
-		}
-		return Set.copyOf(regionIds);
 	}
 
 	private static Map<Integer, EntranceDefinition> entrancesBy(ToIntFunction<EntranceDefinition> id)

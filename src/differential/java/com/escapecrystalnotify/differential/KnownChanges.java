@@ -6,7 +6,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.runelite.api.gameval.NpcID;
 
 /**
  * Intended entrance changes that carry through every later step of a random sequence, so a text rule in
@@ -16,8 +15,10 @@ import net.runelite.api.gameval.NpcID;
  * <ul>
  * <li>An entrance recorded twice by the baseline is recorded once (5a82c6e).</li>
  * <li>An NPC entrance whose ID changed is dropped straight away, in every region (9a323db).</li>
- * <li>The Yama throne is rechecked after a load in region 5789 too, so the candidate may list it there when
- * the baseline does not (9a323db).</li>
+ * <li>Every NPC entrance still in view is rechecked after a load, wherever the player was before it, so the
+ * candidate may list an NPC entrance the baseline lost at a load (9a323db for the Yama throne, fix 1a for the
+ * rest). Only entrances whose ID is an NPC entrance's in the sample space count; any extra object entrance is
+ * still a difference.</li>
  * </ul>
  *
  * A difference in something that follows from the entrances, such as the nearby bosses, the menu or the
@@ -26,10 +27,10 @@ import net.runelite.api.gameval.NpcID;
 final class KnownChanges
 {
 	static final String REASON = "Known entrance change: duplicates recorded once (5a82c6e), changed NPCs dropped "
-		+ "at once and the Yama throne rechecked in region 5789 (9a323db)";
+		+ "at once (9a323db), and NPC entrances kept through a load by the recheck (9a323db, fix 1a)";
 	static final String FOLLOWS = "Follows from a known entrance change on the same step";
-	private static final String YAMA_THRONE = NpcID.YAMA_THRONE_OCCUPIED + " at ";
-	private static final int YAMA_RECHECK_REGION = 5789;
+	/** IDs of entrances that can be NPCs, from the sample space. */
+	private static final Set<String> NPC_ENTRANCE_IDS = npcEntranceIds();
 	private static final Set<String> ENTRANCE_KEYS = Set.of("entrances.possible", "entrances.valid");
 
 	private KnownChanges()
@@ -82,7 +83,7 @@ final class KnownChanges
 			List<String> baselineEntries = before.getOrDefault(region, List.of());
 			for (String entry : entries)
 			{
-				if (isYamaRecheck(entry) && !baselineEntries.contains(entry)) continue;
+				if (isNpcEntrance(entry) && !baselineEntries.contains(entry)) continue;
 				kept.add(entry);
 			}
 			if (!kept.isEmpty()) actual.put(region, kept);
@@ -90,11 +91,20 @@ final class KnownChanges
 		return expected.equals(actual);
 	}
 
-	private static boolean isYamaRecheck(String entry)
+	/** True for an entry whose ID is an NPC entrance's, which only a spawn or the load recheck can add. */
+	private static boolean isNpcEntrance(String entry)
 	{
-		if (!entry.startsWith(YAMA_THRONE)) return false;
-		String[] point = entry.substring(YAMA_THRONE.length()).split(" ")[0].split(",");
-		return Catalog.regionOf(Integer.parseInt(point[0]), Integer.parseInt(point[1])) == YAMA_RECHECK_REGION;
+		return NPC_ENTRANCE_IDS.contains(entry.substring(0, entry.indexOf(' ')));
+	}
+
+	private static Set<String> npcEntranceIds()
+	{
+		Set<String> ids = new java.util.HashSet<>();
+		for (Catalog.Entrance entrance : Suite.CATALOG.entrances.values())
+		{
+			if (!entrance.type.equals("GAME_OBJECT")) for (int id : entrance.ids) ids.add(String.valueOf(id));
+		}
+		return ids;
 	}
 
 	/** "{region: [a, b]; ...}" by region, or "[a, b]" under one empty key; null for anything else. */

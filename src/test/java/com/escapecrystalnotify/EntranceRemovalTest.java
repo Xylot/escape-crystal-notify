@@ -168,25 +168,54 @@ public class EntranceRemovalTest
 	}
 
 	/**
-	 * After a load, the entrance NPCs already standing in the scene are handed back once so they can be recorded
-	 * again; NPCs that are not entrances are not.
+	 * After a load or the login screen, the NPCs still standing in the scene are handed back once so they can be
+	 * recorded again, wherever the player was before the load: entrance NPCs, and NPCs whose spawn ends an
+	 * entrance. Other NPCs are not.
 	 */
 	@Test
-	public void npcsStandingAfterALoadInTheLobbyAreRecheckedOnce() throws Exception
+	public void npcsStandingAfterALoadAreRecheckedOnce() throws Exception
 	{
 		int chunk = RegionDefinition.BOSS_NIGHTMARE.getRegionEntrance().getChunkIds().get(0);
 		NPC entry = npc(NpcID.NIGHTMARE_ENTRY_READY, inChunk(chunk));
+		NPC whisperer = npc(NpcID.WHISPERER_SPAWN, inRegion(10595));
+		NPC fight = npc(NpcID.DT2_PURSUER_HIDEOUT_COMBAT, inRegion(12432));
 		sceneNpcs.add(entry);
 		sceneNpcs.add(npc(NpcID.WHISPERER, inChunk(chunk)));
 		sceneNpcs.add(null);
-		PluginTestSupport.set(plugin, "currentRegionId", inChunk(chunk).getRegionID());
+		sceneNpcs.add(whisperer);
+		sceneNpcs.add(fight);
+		PluginTestSupport.set(plugin, "currentRegionId", 1234);
 
 		assertEquals("Nothing loaded yet", List.of(), monitor().takeNpcsToRecheck());
+		for (GameState state : new GameState[]{GameState.LOADING, GameState.LOGIN_SCREEN})
+		{
+			monitor().onGameStateChanged(state);
+			List<NPC> rechecked = monitor().takeNpcsToRecheck();
+			assertEquals(String.valueOf(state), 3, rechecked.size());
+			assertSame(entry, rechecked.get(0));
+			assertSame(whisperer, rechecked.get(1));
+			assertSame(fight, rechecked.get(2));
+			assertEquals("Only once per load", List.of(), monitor().takeNpcsToRecheck());
+		}
+		monitor().onGameStateChanged(GameState.LOGGED_IN);
+		assertEquals("No load, no recheck", List.of(), monitor().takeNpcsToRecheck());
+	}
+
+	/**
+	 * A fight that is already under way when the scene reloads: the altar is sent again while loading, and the
+	 * recheck of the fight's NPC ends it again.
+	 */
+	@Test
+	public void aFightStillUnderWayAfterAReloadEndsItsEntranceAgain() throws Exception
+	{
+		WorldPoint altar = inRegion(RegionDefinition.BOSS_MYSTERIOUS_FIGURE.getRegionIds()[0]);
+		NPC fight = npc(NpcID.DT2_PURSUER_HIDEOUT_COMBAT, altar.dx(3));
+		sceneNpcs.add(fight);
 		monitor().onGameStateChanged(GameState.LOADING);
-		List<NPC> rechecked = monitor().takeNpcsToRecheck();
-		assertEquals(1, rechecked.size());
-		assertSame(entry, rechecked.get(0));
-		assertEquals("Only once per load", List.of(), monitor().takeNpcsToRecheck());
+		spawn(object(ObjectID.DT2_HIDEOUT_ALTAR_OP, altar));
+		assertEquals(1, count(possible()));
+		for (NPC npc : monitor().takeNpcsToRecheck()) plugin.onNpcSpawned(new NpcSpawned(npc));
+		assertEquals(0, count(possible()));
 	}
 
 	/** Each tick rebuilds the valid list from scratch, and drops an entrance whose NPC changed into something else. */

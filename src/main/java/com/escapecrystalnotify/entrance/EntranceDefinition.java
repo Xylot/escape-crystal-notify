@@ -46,8 +46,6 @@ public class EntranceDefinition
 	private Set<Integer> respawnIds = Set.of();
 	/** NPC IDs whose despawn removes every copy, wherever it was recorded. */
 	private Set<Integer> despawnClearIds = Set.of();
-	/** NPC IDs already standing when a region finishes loading, so they send no spawn event. */
-	private Set<Integer> recheckIds = Set.of();
 	/** IDs that stop being an entrance once their NPC changes into something else. */
 	private Set<Integer> goneWhenChangedIds = Set.of();
 	/** Matched wherever it is seen, and recorded under its own table entry's regions. */
@@ -192,13 +190,6 @@ public class EntranceDefinition
 	public EntranceDefinition clearedOnDespawn(int... ids)
 	{
 		this.despawnClearIds = idsOrAll(ids);
-		return this;
-	}
-
-	/** These NPC IDs, or all of them, are checked again once a region finishes loading. */
-	public EntranceDefinition recheckAfterLoad(int... ids)
-	{
-		this.recheckIds = idsOrAll(ids);
 		return this;
 	}
 

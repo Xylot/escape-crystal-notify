@@ -141,7 +141,7 @@ All choices are made from the seed when the scenario is built, so both versions 
 - Some intended changes carry through every later step of a random sequence, and a glob can't say "the same list without its duplicates". `KnownChanges` checks those in code, in one direction only:
   - master's duplicate entrances are recorded once
   - changed NPCs are dropped straight away
-  - the Yama throne is rechecked in region 5789
+  - NPC entrances still in view are rechecked after every load, so the working tree may list one that master lost at a load (only entrances whose ID is an NPC entrance's count)
 
   A difference in the nearby bosses, menu, side panel or entrance drawing on the same step is expected only when every entrance difference on that step was one of these.
 - "Pixels" differences only fail with `-PstrictPixels`, because small drawing changes are common. They are still counted in the report.
