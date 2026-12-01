@@ -97,6 +97,12 @@ fuzz seed 27 HARDCORE_MAIN | entrances.* | Sarachnis also matches its private-in
 fuzz seed 27 HARDCORE_MAIN | menu | Sarachnis also matches its private-instance entrance, 47178 | *47178*
 fuzz seed 32 HARDCORE | entrances.possible | Sarachnis also matches its private-instance entrance, 47178 | *47178*
 
+* | entrances.* | The escape crystal works in the Fight Caves again, so its entrance is treated normally | *Tzhaar Fight Caves canHighlight canDeprioritize*
+sweep entrances * @ Tzhaar Fight Caves Entrance * | menu | The escape crystal works in the Fight Caves again, so its entrance is treated normally | *11833*
+tzhaar entrances * | menu | The escape crystal works in the Fight Caves again, so its entrance is treated normally | *11833*
+fuzz seed 11 HARDCORE | menu | The escape crystal works in the Fight Caves again, so its entrance is treated normally | *11833*
+table encounters | encounter.Tzhaar Fight Caves | The escape crystal works in the Fight Caves again, so its entrance is treated normally | *entrance true*
+* | panel.Escape Crystal Notify | The escape crystal works in the Fight Caves again, so its entrance is treated normally: it is listed with the entrance bosses
 # ---- Debug and lifecycle ----
 debug mode and debug entrances | navigation | New debug side panel button (e26bb9c) | *Escape Crystal Notify Debug*
 debug mode and debug entrances | out | New debug side panel button (e26bb9c) | *nav* Escape Crystal Notify Debug*

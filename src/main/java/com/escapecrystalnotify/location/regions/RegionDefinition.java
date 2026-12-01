@@ -131,7 +131,7 @@ public enum RegionDefinition {
     BOSS_THE_WHISPERER(boss("The Whisperer").icon(ItemID.WHISPERERPET).regions(10595)
         .entrance(npc(NpcID.WHISPERER_SPAWN).defaultWarnThreshold(2).fromAnyRegion().goneWhenChanged())),
     BOSS_TZHAAR_FIGHT_CAVES(boss("Tzhaar Fight Caves").icon(ItemID.JAD_PET).groupHardcoreOnly().regions(9551)
-        .entrance(object(ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE).defaultWarnThreshold(2).regions(9808).chunks(623237).crystalDisabled().respawnsInPlace())),
+        .entrance(object(ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE).defaultWarnThreshold(2).regions(9808).chunks(623237).respawnsInPlace())),
     BOSS_VARDORVIS(boss("Vardorvis").icon(ItemID.VARDORVISPET).regions(4405, 4661)
         .entrance(object(ObjectID.DT2_STRANGLEWOOD_BOSS_ENTRY_OP, ObjectID.DT2_STRANGLEWOOD_BOSS_ENTRY).defaultWarnThreshold(2).chunks(285100))),
     BOSS_VORKATH(boss("Vorkath").icon(ItemID.VORKATHPET).regions(9023)
