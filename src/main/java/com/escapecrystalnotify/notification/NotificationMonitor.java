@@ -124,12 +124,17 @@ public class NotificationMonitor
 		}
 	}
 
+	/**
+	 * Clears everything raised but not sent, on leaving a warning region. Being inside the time-remaining
+	 * threshold is cleared too, so coming back while still inside it warns again.
+	 */
 	private void resetNotificationFlags()
 	{
 		this.notifyMissing = false;
 		this.notifyInactive = false;
 		this.notifyTimeRemainingThreshold = false;
 		this.notifyNonLeftClickTeleport = false;
+		this.inTimeRemainingThreshold = false;
 	}
 
 	public void sendRequestedNotifications()

@@ -253,6 +253,26 @@ public class NotificationTest
 		assertFalse("Still inside: not raised again", monitor().isNotifyTimeRemainingThreshold());
 	}
 
+	/** Leaving and coming back while still inside the threshold warns again, as entering it does. */
+	@Test
+	public void comingBackInsideTheThresholdWarnsAgain() throws Exception
+	{
+		settings.threshold = 5;
+		settings.format = EscapeCrystalNotifyConfig.InactivityTimeFormat.GAME_TICKS;
+		monitor().refreshNotificationSettings();
+		crystal(s -> s.expectedTicksUntilTeleport(3));
+		enter();
+		assertTrue(monitor().isNotifyTimeRemainingThreshold());
+		monitor().sendRequestedNotifications();
+
+		leave();
+		assertFalse("Outside a warning region, not inside the threshold", monitor().isInTimeRemainingThreshold());
+		enter();
+		assertTrue(monitor().isNotifyTimeRemainingThreshold());
+		monitor().sendRequestedNotifications();
+		verify(notifier, org.mockito.Mockito.times(2)).notify("Your escape crystal will teleport you in 5 ticks!");
+	}
+
 	@Test
 	public void theThresholdIsIgnoredWhileTheTeleportIsOff() throws Exception
 	{

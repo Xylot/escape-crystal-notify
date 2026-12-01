@@ -150,6 +150,10 @@ edge six-hour warning after a lost connection | render.SafeguardPanel | The six-
 edge six-hour warning when started mid-session | session.ticksSinceLogin | Started part way through a login, its length is not known (fix 1e) | -1
 edge six-hour warning when started mid-session | render.SafeguardPanel.text | Started part way through a login, the six-hour warning applies rather than coming late (fix 1e) | *6-hour*
 edge six-hour warning when started mid-session | render.SafeguardPanel | Started part way through a login, the six-hour warning applies rather than coming late (fix 1e)
+# ---- Time-remaining threshold reset on leaving (fix 1f) ----
+# Only these internal flags differ; no scenario sends a different notification.
+* | notify.inTimeRemainingThreshold | Leaving a warning region clears being inside the threshold (fix 1f) | false
+* | notify.timeRemaining | Coming back inside the threshold raises the warning again (fix 1f) | true
 # ---- Debug and lifecycle ----
 debug mode and debug entrances | navigation | New debug side panel button (e26bb9c) | *Escape Crystal Notify Debug*
 debug mode and debug entrances | out | New debug side panel button (e26bb9c) | *nav* Escape Crystal Notify Debug*
