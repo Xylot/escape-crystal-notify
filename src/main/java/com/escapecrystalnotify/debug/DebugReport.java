@@ -149,13 +149,15 @@ public class DebugReport
 		lines.row("Account Type:", account.getAccountType() + (overridden ? " (OVERRIDDEN)" : ""), overridden ? WARNING : Color.WHITE);
 		lines.flag("Hardcore:", account.isHardcoreAccountType());
 		lines.panel().flag("Account Type Enabled:", account.isAccountTypeEnabled());
-		lines.untracked().row("Ticks Since Login:", session.getTicksSinceLogin());
+		int ticks = session.getTicksSinceLogin();
+		lines.untracked().row("Ticks Since Login:", ticks < 0 ? "unknown" : String.valueOf(ticks));
 		int override = config.ticksSinceLoginOverride();
 		if (override >= 0) lines.panel().row("Ticks Since Login Override:", override, WARNING);
 		Instant login = session.getLoginTime();
-		lines.row("Login Time:", login == null ? "null"
+		lines.row("Login Time:", login == null ? "unknown"
 			: LocalDateTime.ofInstant(login, ZoneId.systemDefault()).format(TIME_FORMATTER));
-		lines.panel().untracked().row("Session Length:", login == null ? "null" : formatDuration(Duration.between(login, Instant.now())));
+		Duration length = session.getTimeSinceLogin();
+		lines.panel().untracked().row("Session Length:", length == null ? "unknown" : formatDuration(length));
 		return "Account Information";
 	}
 

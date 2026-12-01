@@ -178,7 +178,7 @@ All choices are made from the seed when the scenario is built, so both versions 
 
 ## Known limits
 
-- **Wall-clock time:** the fake game has its own clock (`FakeClock`): 600 ms per tick, 20 ms per frame, and the whole gap while the connection is lost. It is bound as `java.time.Clock`, but the plugin still reads `Instant.now()` for login and combat time, so it only takes effect once the plugin injects a `Clock`. Until then, keys derived from wall time either come out stable within a fast run or are caught by the twice-run check. The 3D crystal spins and bobs on the clock, so its rotation and height aren't compared.
+- **Wall-clock time:** the fake game has its own clock (`FakeClock`): 600 ms per tick, 20 ms per frame, and the whole gap while the connection is lost. It is bound as `java.time.Clock`, which the working tree reads for the login's length and the combat grace period. Master reads the system time for those, so keys derived from them either come out stable within a fast run or are caught by the twice-run check. The 3D crystal spins and bobs on the clock, so its rotation and height aren't compared.
 - **Item images** count as already loaded, as cached ones are in the client, so the "still loading" path isn't exercised. On the first frame an entrance appears, the branch draws its icon one frame later than master. That shows up only as a pixel difference.
 - **Coverage:** the scenarios run 88% of the working tree's lines and 61% of its branches. Most of what they miss:
   - the debug panel, which changed on purpose and isn't compared

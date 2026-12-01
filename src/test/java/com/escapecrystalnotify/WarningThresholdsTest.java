@@ -445,7 +445,7 @@ public class WarningThresholdsTest {
         PluginTestSupport.entrance(plugin).getValidEntrances().clear();
         PluginTestSupport.entrance(plugin).getValidEntrances().add(doom);
         set(plugin, "currentChunkId", lobbyChunk(SafeguardBoss.DOOM));
-        set(plugin, "ticksSinceLogin", 31500);
+        PluginTestSupport.loggedInForTicks(plugin, 31500);
         set(plugin, "config", new EscapeCrystalNotifyConfig() {
             @Override public SafeguardAccountType doomSixHourMode() { return SafeguardAccountType.HC_ONLY; }
         });
@@ -477,9 +477,9 @@ public class WarningThresholdsTest {
             set(plugin, "currentChunkId", lobbyChunk(leviathan ? SafeguardBoss.LEVIATHAN : SafeguardBoss.DOOM));
             LocatedEntrance entrance = entrance(region);
             int threshold = leviathan ? 32000 : 33000;
-            set(plugin, "ticksSinceLogin", threshold - 1);
+            PluginTestSupport.loggedInForTicks(plugin, threshold - 1);
             assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(entrance));
-            set(plugin, "ticksSinceLogin", threshold);
+            PluginTestSupport.loggedInForTicks(plugin, threshold);
             assertTrue(PluginTestSupport.menus(plugin).getEntranceMenuWarning(entrance).contains("Relog"));
         }
         set(plugin, "config", new EscapeCrystalNotifyConfig() {

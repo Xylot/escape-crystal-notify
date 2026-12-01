@@ -154,6 +154,25 @@ public final class PluginTestSupport
 		throw new NoSuchMethodException(name);
 	}
 
+	/**
+	 * Logs the player in this many game ticks ago, on a clock that stands still until the test moves it. Every
+	 * monitor that reads the time gets the same clock, which is returned.
+	 */
+	public static TestClock loggedInForTicks(EscapeCrystalNotifyPlugin plugin, int ticks)
+	{
+		try
+		{
+			TestClock clock = new TestClock();
+			set(plugin, "clock", clock);
+			set(plugin, "loginTime", clock.instant().minus(com.escapecrystalnotify.util.Ticks.toDuration(ticks)));
+			return clock;
+		}
+		catch (ReflectiveOperationException e)
+		{
+			throw new AssertionError(e);
+		}
+	}
+
 	public static AccountMonitor account(EscapeCrystalNotifyPlugin plugin)
 	{
 		return component(plugin, AccountMonitor.class);

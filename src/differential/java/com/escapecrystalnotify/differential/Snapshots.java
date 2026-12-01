@@ -60,7 +60,8 @@ final class Snapshots
 		probe("account.hardcore", "hardcoreAccountType");
 		probe("account.westernEliteDiary", "completedWesternEliteDiary");
 		probe("account.typeEnabled", "isAccountTypeEnabled()");
-		probe("session.ticksSinceLogin", "ticksSinceLogin");
+		// Master counts ticks; the working tree measures the login on the clock (fix 1e).
+		probe("session.ticksSinceLogin", "ticksSinceLogin", "getTicksSinceLogin()");
 		probe("location.point", "currentWorldPoint");
 		probe("location.region", "currentRegionId");
 		probe("location.plane", "currentPlaneId");

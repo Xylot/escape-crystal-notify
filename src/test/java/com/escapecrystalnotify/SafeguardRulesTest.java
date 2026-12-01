@@ -97,7 +97,7 @@ public class SafeguardRulesTest
 		settings.logoutSetting = false;
 
 		settings.sixHour = SafeguardAccountType.ALWAYS;
-		PluginTestSupport.set(plugin, "ticksSinceLogin", 100);
+		PluginTestSupport.loggedInForTicks(plugin, 100);
 		assertEquals("The six-hour warning alone", SafeguardBoss.LEVIATHAN, monitor().getPanelBoss());
 		assertEquals(SafeguardBoss.LEVIATHAN, monitor().getLobbySixHourWarning());
 
@@ -109,7 +109,7 @@ public class SafeguardRulesTest
 	@Test
 	public void theSixHourWarningNeedsItsModeAndTheTime() throws Exception
 	{
-		PluginTestSupport.set(plugin, "ticksSinceLogin", 100);
+		PluginTestSupport.loggedInForTicks(plugin, 100);
 		assertTrue(monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
 		assertFalse("Mode off", monitor().isSixHourWarningShown(SafeguardBoss.LEVIATHAN));
 		settings.sixHour = SafeguardAccountType.HC_ONLY;
@@ -117,8 +117,30 @@ public class SafeguardRulesTest
 		PluginTestSupport.set(plugin, "hardcoreAccountType", false);
 		assertFalse("Hardcore only", monitor().isSixHourWarningShown(SafeguardBoss.LEVIATHAN));
 		PluginTestSupport.set(plugin, "hardcoreAccountType", true);
-		PluginTestSupport.set(plugin, "ticksSinceLogin", 99);
+		PluginTestSupport.loggedInForTicks(plugin, 99);
 		assertFalse("Not yet", monitor().isSixHourWarningShown(SafeguardBoss.LEVIATHAN));
+	}
+
+	/** Started part way through a login, its length is not known, so the warning applies rather than coming late. */
+	@Test
+	public void anUnknownLoginTimeWarns() throws Exception
+	{
+		PluginTestSupport.set(plugin, "loginTime", null);
+		assertTrue(monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
+		settings.sixHour = SafeguardAccountType.ALWAYS;
+		assertTrue(monitor().isSixHourWarningShown(SafeguardBoss.LEVIATHAN));
+	}
+
+	/** The warning follows wall time, so it comes on time even when no ticks arrive, as while disconnected. */
+	@Test
+	public void theWarningFollowsTheClockNotTheTicks() throws Exception
+	{
+		TestClock clock = PluginTestSupport.loggedInForTicks(plugin, 0);
+		assertFalse(monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
+		clock.advance(java.time.Duration.ofMillis(100 * 600 - 1));
+		assertFalse("One millisecond short", monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
+		clock.advance(java.time.Duration.ofMillis(1));
+		assertTrue(monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
 	}
 
 	/** The login time override is for testing: it only applies in a developer build, and -1 turns it off. */
@@ -126,12 +148,12 @@ public class SafeguardRulesTest
 	public void theLoginOverrideOnlyAppliesInDeveloperMode() throws Exception
 	{
 		settings.loginOverride = 100;
-		PluginTestSupport.set(plugin, "ticksSinceLogin", 0);
+		PluginTestSupport.loggedInForTicks(plugin, 0);
 		assertFalse(monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
 		PluginTestSupport.set(plugin, "developerMode", true);
 		assertTrue(monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
 		settings.loginOverride = 0;
-		PluginTestSupport.set(plugin, "ticksSinceLogin", 100);
+		PluginTestSupport.loggedInForTicks(plugin, 100);
 		assertFalse("An override of 0 is used too", monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
 		settings.loginOverride = -1;
 		assertTrue("Off at -1", monitor().isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));

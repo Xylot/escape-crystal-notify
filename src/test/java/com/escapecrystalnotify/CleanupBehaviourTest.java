@@ -66,12 +66,8 @@ public class CleanupBehaviourTest
 			}));
 		WorldPoint before = new WorldPoint(3200, 3200, 0);
 		PluginTestSupport.set(plugin, "currentWorldPoint", before);
-		int ticks = PluginTestSupport.component(plugin, com.escapecrystalnotify.account.monitors.SessionMonitor.class).getTicksSinceLogin();
-
 		plugin.onGameTick(null);
 
 		assertSame("The last known location is kept", before, PluginTestSupport.location(plugin).getCurrentWorldPoint());
-		assertEquals("The login timer still counts the tick", ticks + 1,
-			PluginTestSupport.component(plugin, com.escapecrystalnotify.account.monitors.SessionMonitor.class).getTicksSinceLogin());
 	}
 }

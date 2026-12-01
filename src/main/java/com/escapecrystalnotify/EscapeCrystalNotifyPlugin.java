@@ -181,7 +181,6 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Subscribe
 	public void onGameTick(GameTick event)
 	{
-		session.onGameTick();
 		computeAccountTypeMetrics();
 		if (!location.computeLocationMetrics()) return;
 		for (NPC npc : entrance.takeNpcsToRecheck())

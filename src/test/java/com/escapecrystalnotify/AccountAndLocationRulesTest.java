@@ -175,32 +175,38 @@ public class AccountAndLocationRulesTest
 		assertTrue(PluginTestSupport.location(plugin).isAtNotifyRegionId());
 	}
 
-	/** A new session starts on the first login after logging in or hopping, and nowhere else. */
+	/**
+	 * A new session starts on the first login after logging in or hopping, and nowhere else. Its length is wall
+	 * time, so time with no ticks, such as a lost connection, still counts.
+	 */
 	@Test
-	public void aSessionStartsOnlyWhenALoginOrHopFinishes()
+	public void aSessionStartsOnlyWhenALoginOrHopFinishes() throws Exception
 	{
+		TestClock clock = new TestClock();
+		PluginTestSupport.set(plugin, "clock", clock);
 		SessionMonitor session = PluginTestSupport.component(plugin, SessionMonitor.class);
 		assertFalse("A load while logged in", session.onGameStateChanged(GameState.LOGGED_IN));
-		assertNull(session.getLoginTime());
+		assertNull("Started part way through a login", session.getLoginTime());
+		assertNull(session.getTimeSinceLogin());
+		assertEquals(-1, session.getTicksSinceLogin());
 
 		assertFalse(session.onGameStateChanged(GameState.LOGGING_IN));
 		assertFalse(session.onGameStateChanged(GameState.LOADING));
-		session.onGameTick();
 		assertTrue(session.onGameStateChanged(GameState.LOGGED_IN));
-		assertNotNull(session.getLoginTime());
-		assertEquals("Counting starts again", 0, session.getTicksSinceLogin());
-		session.onGameTick();
-		session.onGameTick();
-		assertEquals(2, session.getTicksSinceLogin());
+		assertEquals(clock.instant(), session.getLoginTime());
+		assertEquals(0, session.getTicksSinceLogin());
+		clock.advance(java.time.Duration.ofMillis(1300));
+		assertEquals("Whole ticks, rounded down", 2, session.getTicksSinceLogin());
 
 		assertFalse("A reload is not a login", session.onGameStateChanged(GameState.LOGGED_IN));
 		assertFalse(session.onGameStateChanged(GameState.CONNECTION_LOST));
+		clock.advance(java.time.Duration.ofMinutes(1));
 		assertFalse("Reconnecting keeps the session", session.onGameStateChanged(GameState.LOGGED_IN));
-		assertEquals(2, session.getTicksSinceLogin());
+		assertEquals("The time disconnected counts", java.time.Duration.ofMillis(61300), session.getTimeSinceLogin());
 
 		assertFalse(session.onGameStateChanged(GameState.HOPPING));
 		assertTrue("A hop is a new login", session.onGameStateChanged(GameState.LOGGED_IN));
-		assertEquals(0, session.getTicksSinceLogin());
+		assertEquals(java.time.Duration.ZERO, session.getTimeSinceLogin());
 	}
 
 	private AccountMonitor account()

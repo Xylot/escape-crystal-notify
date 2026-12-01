@@ -143,6 +143,13 @@ godwars door REGULAR | menu | Set crystal maximum is only offered while the acco
 godwars door REGULAR | out | Set crystal maximum is only offered while the account type is enabled (Require Hardcore Account Type): the prompt is never opened
 fuzz seed 20 HARDCORE | menu | Set crystal maximum is only offered while the account type is enabled (Require Hardcore Account Type)
 fuzz seed 40 REGULAR @ right-click menu | menu | Set crystal maximum is only offered while the account type is enabled (Require Hardcore Account Type)
+# ---- Six-hour warning on the clock (fix 1e) ----
+edge six-hour warning after a lost connection | session.ticksSinceLogin | The login is measured on the clock, so time disconnected counts (fix 1e)
+edge six-hour warning after a lost connection | render.SafeguardPanel* | The six-hour warning counts time disconnected, so it shows on time (fix 1e) | *6-hour*
+edge six-hour warning after a lost connection | render.SafeguardPanel | The six-hour warning counts time disconnected, so it shows on time (fix 1e)
+edge six-hour warning when started mid-session | session.ticksSinceLogin | Started part way through a login, its length is not known (fix 1e) | -1
+edge six-hour warning when started mid-session | render.SafeguardPanel.text | Started part way through a login, the six-hour warning applies rather than coming late (fix 1e) | *6-hour*
+edge six-hour warning when started mid-session | render.SafeguardPanel | Started part way through a login, the six-hour warning applies rather than coming late (fix 1e)
 # ---- Debug and lifecycle ----
 debug mode and debug entrances | navigation | New debug side panel button (e26bb9c) | *Escape Crystal Notify Debug*
 debug mode and debug entrances | out | New debug side panel button (e26bb9c) | *nav* Escape Crystal Notify Debug*

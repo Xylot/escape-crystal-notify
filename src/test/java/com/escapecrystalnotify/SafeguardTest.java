@@ -61,6 +61,8 @@ public class SafeguardTest {
         set("configManager", manager);
         set("accountType", HardcoreType.STANDARD_HARDCORE);
         set("hardcoreAccountType", true);
+        // A login that has only just started, so no six-hour warning applies until a test says otherwise.
+        PluginTestSupport.loggedInForTicks(plugin, 0);
         overlay = PluginTestSupport.safeguardPanel(plugin, config);
         set("safeguardPanel", overlay);
     }
@@ -110,16 +112,16 @@ public class SafeguardTest {
     @Test public void sixHourThresholdsAreIndependentAndHonorLoginOverrideAndBounds() throws Exception {
         assertEquals(31500, config.leviathanSixHourWarningTicks());
         assertEquals(31500, config.doomSixHourWarningTicks());
-        set("ticksSinceLogin", 31499);
+        PluginTestSupport.loggedInForTicks(plugin, 31499);
         assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
         assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.DOOM));
-        set("ticksSinceLogin", 31500);
+        PluginTestSupport.loggedInForTicks(plugin, 31500);
         assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
         assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.DOOM));
 
         manager.setConfiguration(GROUP, "leviathanSixHourWarningTicks", 32000);
         manager.setConfiguration(GROUP, "doomSixHourWarningTicks", 33000);
-        set("ticksSinceLogin", 32000);
+        PluginTestSupport.loggedInForTicks(plugin, 32000);
         assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
         assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.DOOM));
         manager.setConfiguration(GROUP, "ticksSinceLoginOverride", 33000);
@@ -135,12 +137,12 @@ public class SafeguardTest {
         // The minimum and maximum supported config values activate at their exact thresholds.
         manager.setConfiguration(GROUP, "leviathanSixHourWarningTicks", 0);
         manager.setConfiguration(GROUP, "doomSixHourWarningTicks", 36000);
-        set("ticksSinceLogin", 0);
+        PluginTestSupport.loggedInForTicks(plugin, 0);
         assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.LEVIATHAN));
         assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.DOOM));
-        set("ticksSinceLogin", 35999);
+        PluginTestSupport.loggedInForTicks(plugin, 35999);
         assertFalse(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.DOOM));
-        set("ticksSinceLogin", 36000);
+        PluginTestSupport.loggedInForTicks(plugin, 36000);
         assertTrue(PluginTestSupport.safeguard(plugin).isCloseToSixHourLogout(SafeguardBoss.DOOM));
     }
 
@@ -154,9 +156,9 @@ public class SafeguardTest {
             manager.setConfiguration(GROUP, "display" + boss + "FixInfo", false);
             manager.setConfiguration(GROUP, "display" + boss + "LogoutSetting", false);
             int threshold = boss.equals("Leviathan") ? 32000 : 33000;
-            set("ticksSinceLogin", threshold - 1);
+            PluginTestSupport.loggedInForTicks(plugin, threshold - 1);
             assertNull(render());
-            set("ticksSinceLogin", threshold);
+            PluginTestSupport.loggedInForTicks(plugin, threshold);
             assertNotNull(render());
             assertTrue(text().contains("approaching the 6-hour"));
             assertFalse(text().contains("Current Logout Setting"));

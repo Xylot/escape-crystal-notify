@@ -6,6 +6,8 @@ import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.util.Ticks;
+import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -35,6 +37,9 @@ public class NotificationMonitor
 	private LocationMonitor location;
 	@Inject
 	private CrystalMonitor crystal;
+	/** The system clock, unless something binds another, such as a test. Optional so RuneLite needs no binding. */
+	@com.google.inject.Inject(optional = true)
+	private Clock clock = Clock.systemUTC();
 
 	@Getter
 	private boolean notifyMissing = false;
@@ -88,7 +93,7 @@ public class NotificationMonitor
 
 		if (client.getLocalPlayer().getHealthScale() != -1)
 		{
-			this.lastCombatTime = Instant.now();
+			this.lastCombatTime = clock.instant();
 		}
 
 		CrystalState state = crystal.getState();
@@ -165,7 +170,7 @@ public class NotificationMonitor
 			return NO_COMBAT_SECONDS;
 		}
 
-		long timeSinceCombat = System.currentTimeMillis() - this.lastCombatTime.toEpochMilli();
+		long timeSinceCombat = Duration.between(this.lastCombatTime, clock.instant()).toMillis();
 		return (int) Math.round(timeSinceCombat / 1000.0);
 	}
 }

@@ -5,6 +5,8 @@ import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardBoss;
+import com.escapecrystalnotify.util.Ticks;
+import java.time.Duration;
 import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -93,10 +95,15 @@ public class SafeguardMonitor
 		return isSixHourWarningEnabled(boss) && isCloseToSixHourLogout(boss);
 	}
 
+	/**
+	 * True once this login has lasted the boss's warning time. When the login's start is not known, because the
+	 * plugin started part way through it, the warning applies: warning early is safer than warning too late.
+	 */
 	public boolean isCloseToSixHourLogout(SafeguardBoss boss)
 	{
-		int ticksToUse = developerMode && config.ticksSinceLoginOverride() >= 0 ? config.ticksSinceLoginOverride() : session.getTicksSinceLogin();
-		return ticksToUse >= boss.sixHourWarningTicks(config);
+		Duration loggedIn = developerMode && config.ticksSinceLoginOverride() >= 0
+			? Ticks.toDuration(config.ticksSinceLoginOverride()) : session.getTimeSinceLogin();
+		return loggedIn == null || loggedIn.compareTo(Ticks.toDuration(boss.sixHourWarningTicks(config))) >= 0;
 	}
 
 	public boolean isSafeguardEnabled(SafeguardBoss boss)

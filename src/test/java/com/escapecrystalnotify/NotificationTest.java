@@ -159,6 +159,30 @@ public class NotificationTest
 		assertFalse(monitor().isNotifyMissing());
 	}
 
+	/** The grace period is counted on the clock: sent at its end, held one second after it. */
+	@Test
+	public void theGracePeriodEndsOnTheClock() throws Exception
+	{
+		TestClock clock = new TestClock();
+		PluginTestSupport.set(plugin, "clock", clock);
+		crystal(s -> s.withPlayer(false));
+		enter();
+		healthScale = -1;
+		clock.advance(java.time.Duration.ofMillis(10_400));
+		assertEquals("Rounded to the nearest second", 10, monitor().getSecondsSinceLastCombat());
+		monitor().sendRequestedNotifications();
+		verify(notifier).notify(MISSING);
+
+		healthScale = 30;
+		enter();
+		healthScale = -1;
+		clock.advance(java.time.Duration.ofMillis(10_600));
+		assertEquals(11, monitor().getSecondsSinceLastCombat());
+		monitor().sendRequestedNotifications();
+		verify(notifier).notify(MISSING);
+		assertTrue("Held past the grace period", monitor().isNotifyMissing());
+	}
+
 	/** With combat required, nothing is sent until the player has been in combat within the grace period. */
 	@Test
 	public void combatIsRequiredByDefault() throws Exception

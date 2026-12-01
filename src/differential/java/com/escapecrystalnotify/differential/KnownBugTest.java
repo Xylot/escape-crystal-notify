@@ -108,7 +108,7 @@ public class KnownBugTest
 		assertTrue(top(record.values.get("menu")).startsWith("Switch|"));
 	}
 
-	// ---- Bug 5: the six-hour warning counts ticks, not time ----
+	// ---- Bug 5: the six-hour warning counts ticks, not time (fixed) ----
 
 	/** The control: a normal session shows the warning once the warning time has passed, and not before. */
 	@Test
@@ -121,7 +121,6 @@ public class KnownBugTest
 	}
 
 	@Test
-	@KnownBug("Time spent disconnected is not counted towards the six-hour logout")
 	public void theSixHourWarningCountsTimeSpentDisconnected() throws Exception
 	{
 		assertTrue("No six-hour warning after the lost connection",
@@ -129,7 +128,6 @@ public class KnownBugTest
 	}
 
 	@Test
-	@KnownBug("Started mid-session, the plugin counts the login from zero, so the six-hour warning comes late")
 	public void theSixHourWarningShowsWhenTheLoginTimeIsUnknown() throws Exception
 	{
 		assertTrue("No six-hour warning when the login time is unknown",
