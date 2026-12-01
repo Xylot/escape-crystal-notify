@@ -156,6 +156,9 @@ def configureDifferential = { Test task, boolean withBaseline ->
 	// Mockito attaches its agent at run time; Java 21 warns unless allowed, and Java 11 does not know the flag.
 	task.jvmArgs '-XX:+IgnoreUnrecognizedVMOptions', '-XX:+EnableDynamicAgentLoading'
 	task.maxHeapSize = '3g'
+	// A fresh JVM for each test class: the comparison keeps every scenario's traces until it reports, and the
+	// classes after it (KnownBugTest and the pins) would otherwise start with that heap still full.
+	task.forkEvery = 1
 	task.testLogging {
 		events 'failed'
 		exceptionFormat 'full'
