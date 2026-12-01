@@ -59,6 +59,7 @@ public class EntranceOverlay extends Overlay {
         List<LocatedEntrance> validEntrances = entrance.getValidEntrances();
         if (validEntrances.isEmpty()) return null;
 
+        EntranceHighlight highlights = new EntranceHighlight();
         for (LocatedEntrance entrance : validEntrances) {
             if (!entrance.canHighlight() || entrance.isPlayerPastEntrance(location.getCurrentWorldPoint())) {
                 continue;
@@ -76,9 +77,10 @@ public class EntranceOverlay extends Overlay {
                 "Current: " + crystal.getState().getInactivitySeconds() + "s · Maximum: " + maximum + "s"}
                 : entrance.getDefinition().isEscapeCrystalDisabled() ? DISABLED_TEXT_LINES : new String[0];
             Color textColor = settingTooHigh ? config.highSettingOverlayTextColor() : config.escapeCrystalDisabledTextColor();
-            EntranceHighlight.draw(graphics, entrance.getTarget(), fillColor, this::generateEntranceOverlayImage,
+            highlights.add(graphics, entrance, fillColor, this::generateEntranceOverlayImage,
                 textColor, textLines);
         }
+        highlights.drawText(graphics);
 
         return null;
     }

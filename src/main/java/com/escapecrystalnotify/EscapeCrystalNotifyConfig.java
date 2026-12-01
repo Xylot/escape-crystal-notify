@@ -1442,11 +1442,20 @@ public interface EscapeCrystalNotifyConfig extends Config
 	default TestingAccountType testingAccountTypeOverride() { return TestingAccountType.DEFAULT; }
 
 	@ConfigItem(
+		keyName = "testingZulrahDiaryOverride",
+		name = "Testing Zulrah Diary Override",
+		description = "Override the Western Elite Diary and Zulrah revive state for testing Exclude Zulrah With Elite Diary. Set to 'Default' to use the actual values.",
+		section = "debugSettings",
+		position = 12
+	)
+	default TestingZulrahDiary testingZulrahDiaryOverride() { return TestingZulrahDiary.DEFAULT; }
+
+	@ConfigItem(
 		keyName = "ticksSinceLoginOverride",
 		name = "Ticks Since Login Override",
 		description = "Override the ticks since login for testing logout bug warnings. Set to -1 to use actual value.",
 		section = "debugSettings",
-		position = 12
+		position = 13
 	)
 	default int ticksSinceLoginOverride() { return -1; }
 
@@ -1455,7 +1464,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Objects",
 		description = "Comma or whitespace-separated entrance object IDs to test while Enable Testing Mode is on. Uses the normal entrance overlay and crystal reminder settings. Leave blank to disable.",
 		section = "debugSettings",
-		position = 13
+		position = 14
 	)
 	default String debugEntranceObjects() { return ""; }
 
@@ -1464,7 +1473,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "NPCs",
 		description = "Comma or whitespace-separated entrance NPC IDs to test while Enable Testing Mode is on. Uses the normal entrance overlay and crystal reminder settings. Leave blank to disable.",
 		section = "debugSettings",
-		position = 14
+		position = 15
 	)
 	default String debugEntranceNpcs() { return ""; }
 
@@ -1473,9 +1482,38 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Teleport NPC on Any Teleport",
 		description = "While Enable Testing Mode and Enable Teleport NPC are on, show the NPC during any standard teleport animation (714), without consuming an escape crystal.",
 		section = "debugSettings",
-		position = 15
+		position = 16
 	)
 	default boolean debugTeleportNpcOnAnyTeleport() { return false; }
+
+	enum TestingZulrahDiary {
+		DEFAULT ("Default (Actual Values)", null, null),
+		NOT_COMPLETED ("Diary Not Completed", false, false),
+		REVIVE_UNUSED ("Diary Completed, Revive Unused", true, false),
+		REVIVE_USED ("Diary Completed, Revive Used", true, true);
+
+		private final String displayName;
+		/** The values to act as, or null to use the real ones. */
+		private final Boolean diaryCompleted, reviveUsed;
+
+		TestingZulrahDiary(String displayName, Boolean diaryCompleted, Boolean reviveUsed) {
+			this.displayName = displayName;
+			this.diaryCompleted = diaryCompleted;
+			this.reviveUsed = reviveUsed;
+		}
+
+		public Boolean getDiaryCompleted() {
+			return this.diaryCompleted;
+		}
+
+		public Boolean getReviveUsed() {
+			return this.reviveUsed;
+		}
+
+		public String toString() {
+			return this.displayName;
+		}
+	}
 
 	enum TestingAccountType {
 		DEFAULT ("Default (Actual Account Type)", null),

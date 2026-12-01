@@ -17,6 +17,7 @@ table settings | setting.testingAccountTypeOverride.position | Debug settings mo
 table settings | setting.ticksSinceLoginOverride.position | Debug settings moved down for the two new ones (e26bb9c, 0d01a21)
 table settings | setting.debugEntrance*.position | Debug settings moved down for the two new ones (e26bb9c, 0d01a21)
 table settings | setting.debugTeleportNpcOnAnyTeleport.position | Debug settings moved down for the two new ones (e26bb9c, 0d01a21)
+table settings | setting.testingZulrahDiaryOverride.* | New "Testing Zulrah Diary Override" setting
 table settings | setting.enableDebugMode.description | Describes the new debug side panel (e26bb9c) | *side panel*
 table settings | setting.inactiveCrystalWidgetScale.default | Inactive widget defaults to size 5, larger than the active one (72da1b9) | 5
 
@@ -43,11 +44,23 @@ sweep regions * @ region 12698 * | location.* | Edgeville Dungeon warns across r
 sweep regions * @ region 12698 * | notify.* | Edgeville Dungeon warns across region 12698, not only in Bryophyta's chunk (e3f66f0)
 sweep regions * @ region 12698 * | out | Edgeville Dungeon warns across region 12698, not only in Bryophyta's chunk (e3f66f0)
 sweep regions HARDCORE every type off | location.requirementsMet | Chunk rules come only from selected entries, so none apply with every type off (e3f66f0) | true
+sweep regions * @ region 10618 * | location.* | Maggot King warns across region 10618, not only at its entrance chunk
+sweep regions * @ region 10618 * | notify.* | Maggot King warns across region 10618, not only at its entrance chunk
+sweep regions * @ region 10618 * | out | Maggot King warns across region 10618, not only at its entrance chunk
 
 # ---- Entrances ----
 mysterious figure @ *figure* | entrances.* | The altar is cleared when the fight starts; master never cleared it (9a9a567)
 mysterious figure @ tick | entrances.* | The altar is cleared when the fight starts; master never cleared it (9a9a567)
 mysterious figure @ tick | panel.Escape Crystal Notify | The side panel stops listing the Mysterious Figure once its altar is cleared (9a9a567)
+
+* | targets.objectEntrances | Sarachnis also matches its private-instance entrance, 47178 | *47178*
+sweep entrances * @ Sarachnis * 47178 * | entrances.nearbyBosses | Sarachnis also matches its private-instance entrance, 47178 | [Sarachnis]
+sweep entrances * @ Sarachnis * 47178 * | entrances.* | Sarachnis also matches its private-instance entrance, 47178 | *47178*
+sweep entrances * @ Sarachnis * 47178 * | menu | Sarachnis also matches its private-instance entrance, 47178 | *47178*
+fuzz seed 27 HARDCORE_MAIN | entrances.nearbyBosses | Sarachnis also matches its private-instance entrance, 47178 | *Sarachnis*
+fuzz seed 27 HARDCORE_MAIN | entrances.* | Sarachnis also matches its private-instance entrance, 47178 | *47178*
+fuzz seed 27 HARDCORE_MAIN | menu | Sarachnis also matches its private-instance entrance, 47178 | *47178*
+fuzz seed 32 HARDCORE | entrances.possible | Sarachnis also matches its private-instance entrance, 47178 | *47178*
 
 # ---- Debug and lifecycle ----
 debug mode and debug entrances | navigation | New debug side panel button (e26bb9c) | *Escape Crystal Notify Debug*

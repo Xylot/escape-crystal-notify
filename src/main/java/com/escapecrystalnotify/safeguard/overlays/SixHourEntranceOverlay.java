@@ -47,6 +47,7 @@ public class SixHourEntranceOverlay extends Overlay {
         List<LocatedEntrance> validEntrances = entrance.getValidEntrances();
         if (validEntrances.isEmpty()) return null;
 
+        EntranceHighlight highlights = new EntranceHighlight();
         for (LocatedEntrance entrance : validEntrances) {
             if (!entrance.canHighlight() || entrance.isPlayerPastEntrance(location.getCurrentWorldPoint())) {
                 continue;
@@ -57,9 +58,10 @@ public class SixHourEntranceOverlay extends Overlay {
             }
 
             Color fillColor = boss.highlightColor(config);
-            EntranceHighlight.draw(graphics, entrance.getTarget(), fillColor, this::generateSixHourOverlayImage,
+            highlights.add(graphics, entrance, fillColor, this::generateSixHourOverlayImage,
                 fillColor.brighter(), boss.logoutBugMessage(config));
         }
+        highlights.drawText(graphics);
 
         return null;
     }

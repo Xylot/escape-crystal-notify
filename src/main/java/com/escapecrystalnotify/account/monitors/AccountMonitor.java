@@ -42,7 +42,9 @@ public class AccountMonitor
 		HardcoreType previousAccountType = this.accountType;
 		this.accountType = determineAccountType();
 		this.hardcoreAccountType = this.accountType != HardcoreType.NON_HARDCORE;
-		this.completedWesternEliteDiary = client.getVarbitValue(VarbitID.WESTERN_DIARY_ELITE_COMPLETE) == 1;
+		Boolean diaryOverride = developerMode ? config.testingZulrahDiaryOverride().getDiaryCompleted() : null;
+		this.completedWesternEliteDiary = diaryOverride != null ? diaryOverride
+			: client.getVarbitValue(VarbitID.WESTERN_DIARY_ELITE_COMPLETE) == 1;
 		return this.accountType != previousAccountType;
 	}
 
@@ -95,6 +97,8 @@ public class AccountMonitor
 
 	public boolean hasDiedAtZulrah()
 	{
+		Boolean override = developerMode ? config.testingZulrahDiaryOverride().getReviveUsed() : null;
+		if (override != null) return override;
 		return client.getVarbitValue(VarbitID.ZULRAH_REVIVE) == 1;
 	}
 

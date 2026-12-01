@@ -56,6 +56,8 @@ public class EntranceDefinition
 	private int despawnId = -1;
 	/** The NPC whose spawn means this is no longer an entrance, such as a fight starting, or -1. */
 	private int endingNpcId = -1;
+	/** Copies next to each other, such as the halves of a gate, show one copy of the warning text between them. */
+	private boolean sharedText;
 
 	public EntranceDefinition(EntranceWarningMode overlayType, List<Integer> chunkIds, EntranceTargetType objectType,
 		int... entranceIds)
@@ -225,6 +227,13 @@ public class EntranceDefinition
 	public EntranceDefinition goneWhenNpcSpawns(int npcId)
 	{
 		this.endingNpcId = npcId;
+		return this;
+	}
+
+	/** Copies next to each other, such as the halves of a gate or double door, show one copy of the warning text. */
+	public EntranceDefinition sharedText()
+	{
+		this.sharedText = true;
 		return this;
 	}
 

@@ -33,11 +33,11 @@ public enum RegionDefinition {
 
     BOSS_BRUTUS(boss("Brutus").icon(ItemID.COWBOSSPET).regions(12850, 12851, 13106, 13107).chunks(829849, 829850, 829851, 829852, 831894, 831895, 831896, 831897, 831898, 831899, 831900, 833942, 833943, 833944, 833945, 833946, 833947, 833948, 835990, 835991, 835992, 835993, 835994, 835995, 835996)
 
-        .entrance(object(ObjectID.FENCEGATE_R_COWBOSS_START, ObjectID.FENCEGATE_L_COWBOSS_START).defaultWarnThreshold(5).chunks(833947).instancedBoss())),
+        .entrance(object(ObjectID.FENCEGATE_R_COWBOSS_START, ObjectID.FENCEGATE_L_COWBOSS_START).defaultWarnThreshold(5).chunks(833947).instancedBoss().sharedText())),
     BOSS_SHELLBANE_GRYPHON(boss("Shellbane Gryphon").icon(ItemID.GRYPHONBOSSPET).regions(12682)
         .entrance(object(58439).defaultWarnThreshold(3).regions(12582).safe())),
     BOSS_MAGGOT_KING(boss("Maggot King").icon(ItemID.MAGGOTKINGPET).regions(11645)
-        .entrance(object(ObjectID.DARKWOOD_TREE_DOORWAY01_4X3).defaultWarnThreshold(2).regions(10618).warnChunks(685013).chunks(685013))),
+        .entrance(object(ObjectID.DARKWOOD_TREE_DOORWAY01_4X3).defaultWarnThreshold(2).regions(10618).chunks(685013))),
     BOSS_MAD_ANGEL(boss("Mad Angel").icon(ItemID.MADANGELPET).regions(10018)
         .entrance(object(62250).defaultWarnThreshold(2).chunks(649492, 649493).insideWhen(EntranceDirection.WESTWARD))),
     BOSS_ABYSSAL_SIRE(boss("Abyssal Sire").icon(ItemID.ABYSSALSIRE_PET).regions(11851, 11850, 12106, 12363, 12362)
@@ -56,7 +56,7 @@ public enum RegionDefinition {
     BOSS_CERBERUS(boss("Cerberus").icon(ItemID.HELL_PET).regions(4883, 5139, 5140, 5395)
         .entrance(object(ObjectID.HELLHOUND_WINCH).defaultWarnThreshold(2).chunks(329884, 333982, 340124))),
     BOSS_COMMANDER_ZILYANA(boss("Commander Zilyana").icon(ItemID.SARADOMINPET).regions(11601, 11602, 11858)
-        .entrance(object(ObjectID.GODWARS_DUNGEON_DOOR_SARADOMIN).defaultWarnThreshold(2).chunks(744082).insideWhen(EntranceDirection.WESTWARD_INCLUSIVE))),
+        .entrance(object(ObjectID.GODWARS_DUNGEON_DOOR_SARADOMIN).defaultWarnThreshold(2).chunks(744082).insideWhen(EntranceDirection.WESTWARD_INCLUSIVE).onPlane(EntrancePlane.GROUND))),
     BOSS_CORP(boss("Corporeal Beast").icon(ItemID.COREPET).regions(11842, 11844)
         .entrance(object(ObjectID.CORP_BEAST_ENTRANCE).defaultWarnThreshold(2).chunks(760339, 760340).insideWhen(EntranceDirection.EASTWARD))),
     BOSS_CRAZY_ARCHAEOLOGIST(boss("Crazy Archaeologist").icon(ItemID.FEDORA).warnThreshold(2).regions(11833)),
@@ -82,7 +82,7 @@ public enum RegionDefinition {
     BOSS_HUEYCOATL(boss("The Hueycoatl").icon(ItemID.HUEYPET).regions(5939).chunks(383384, 383385, 383386, 383387, 383388, 385432, 385433, 385434, 385435, 385436, 387480, 387481, 387482, 387483, 387484, 389528, 389529, 389530, 389531, 389532, 391576, 391577, 391578, 391579, 391580)
         .entrance(object(ObjectID.HUEY_FIGHT_ENTRANCE_OUTAREA, ObjectID.HUEY_FIGHT_ENTRANCE).defaultWarnThreshold(Encounters.DEFAULT_SECONDS).chunks(389530, 391578).insideWhen(EntranceDirection.SOUTHWARD))),
     BOSS_HYDRA(boss("Alchemical Hydra").icon(ItemID.HYDRAPET).regions(5536)
-        .entrance(object(ObjectID.KARUULM_HYDRA_ROOM_DOOR, ObjectID.KARUULM_HYDRA_ROOM_DOOR_M).defaultWarnThreshold(2).insideWhen(EntranceDirection.EASTWARD).fromAnyRegion())),
+        .entrance(object(ObjectID.KARUULM_HYDRA_ROOM_DOOR, ObjectID.KARUULM_HYDRA_ROOM_DOOR_M).defaultWarnThreshold(2).insideWhen(EntranceDirection.EASTWARD).fromAnyRegion().sharedText())),
     BOSS_INFERNO(boss("The Inferno").icon(ItemID.INFERNOPET).groupHardcoreOnly().regions(9043)
         .entrance(object(ObjectID.INFERNO_ENTRANCE_OP, ObjectID.INFERNO_ENTRANCE).defaultWarnThreshold(2).regions(9807, 9808, 10063, 10064).chunks(637567, 637568, 637569, 639615, 639616, 639617)
             .respawnsInPlace(ObjectID.INFERNO_ENTRANCE))),
@@ -118,7 +118,7 @@ public enum RegionDefinition {
     BOSS_ROYAL_TITANS(boss("Royal Titans").icon(ItemID.RTBRANDAPET).regions(11669, 11925)
         .entrance(object(ObjectID.ROYAL_TITANS_ENTRANCE).defaultWarnThreshold(3).chunks(754860))),
     BOSS_SARACHNIS(boss("Sarachnis").icon(ItemID.SARACHNISPET).regions(7322)
-        .entrance(object(ObjectID.HOSDUN_SARACHNIS_ENTRANCE).defaultWarnThreshold(3).chunks(472279).insideWhen(EntranceDirection.SOUTHWARD))),
+        .entrance(object(ObjectID.HOSDUN_SARACHNIS_ENTRANCE, ObjectID.HOSDUN_SARACHNIS_ENTRANCE_INSTANCE).defaultWarnThreshold(3).chunks(472279).insideWhen(EntranceDirection.SOUTHWARD).sharedText())),
     BOSS_SCURRIUS(boss("Scurrius").icon(ItemID.SCURRIUSPET).regions(13210)
         .entrance(object(ObjectID.RAT_BOSS_ENTRANCE).defaultWarnThreshold(Encounters.DEFAULT_SECONDS).chunks(840913).insideWhen(EntranceDirection.EASTWARD))),
     BOSS_SKOTIZO(boss("Skotizo").icon(ItemID.SKOTIZOPET).warnThreshold(2).regions(9048)),
