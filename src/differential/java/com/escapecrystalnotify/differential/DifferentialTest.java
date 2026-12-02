@@ -52,7 +52,7 @@ public class DifferentialTest
 
 	/** Threads that play scenarios ahead of the tests; -Pthreads=1 plays them one at a time. */
 	private static final int THREADS = Integer.getInteger("differential.threads",
-		Math.min(8, Runtime.getRuntime().availableProcessors()));
+		Math.min(16, Runtime.getRuntime().availableProcessors()));
 	/** How far ahead of the test being checked scenarios may be played, which bounds the traces held at once. */
 	private static final int LOOK_AHEAD = THREADS * 2;
 	private static final Map<String, Future<Played>> PLAYED = new ConcurrentHashMap<>();

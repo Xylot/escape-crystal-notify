@@ -23,7 +23,8 @@ dependencies {
 	testImplementation 'junit:junit:4.12'
 	testImplementation group: 'net.runelite', name:'client', version: runeLiteVersion
 	testImplementation group: 'net.runelite', name:'jshell', version: runeLiteVersion
-	// For stand-ins of RuneLite classes that have no interface, such as Notifier. Same version as the differential suite.
+	// For stand-ins of RuneLite classes that have no interface, such as Notifier. Same version as the differential suite,
+	// which uses the same agent-free plugins from src/differential/resources/mockito-extensions.
 	// src/test/resources/mockito-extensions picks Mockito's plugins that need no Java agent: its defaults attach one at
 	// run time through helper processes, which hang on OpenJ9 JDKs (and leave PIT's workers waiting).
 	testImplementation 'org.mockito:mockito-core:5.11.0'
@@ -152,12 +153,15 @@ def configureDifferential = { Test task, boolean withBaseline ->
 	task.systemProperty 'differential.strictPixels', project.hasProperty('strictPixels').toString()
 	if (project.hasProperty('threads')) task.systemProperty 'differential.threads', project.property('threads').toString()
 	task.systemProperty 'java.awt.headless', 'true'
-	// Mockito attaches its agent at run time; Java 21 warns unless allowed, and Java 11 does not know the flag.
-	task.jvmArgs '-XX:+IgnoreUnrecognizedVMOptions', '-XX:+EnableDynamicAgentLoading'
+	// src/differential/resources/mockito-extensions picks Mockito's plugins that need no Java agent, as the unit
+	// tests do: attaching one runs helper processes that hang on OpenJ9 JDKs when forks start together.
 	task.maxHeapSize = '3g'
 	// A fresh JVM for each test class: the comparison keeps every scenario's traces until it reports, and the
 	// classes after it (KnownBugTest and the pins) would otherwise start with that heap still full.
 	task.forkEvery = 1
+	// The other test classes run beside the comparison, which takes most of the time, rather than after it.
+	// Up to 3 forks at 3 GB each.
+	task.maxParallelForks = Math.max(1, Math.min(3, Runtime.runtime.availableProcessors().intdiv(4)))
 	task.testLogging {
 		events 'failed'
 		exceptionFormat 'full'

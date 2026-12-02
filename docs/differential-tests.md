@@ -16,7 +16,7 @@ None of these tasks are part of `check`. CI runs `differentialGoldenTest` after 
 | `./gradlew recordDifferentialGolden` | Compares as above, and saves the baseline's traces to `src/differential/golden` |
 | `./gradlew differentialGoldenTest` | Compares with the saved traces. It needs no baseline build or git history, so it keeps working after the restructure is merged |
 
-A full run takes under a minute: scenarios are played on parallel threads (up to 8), a few ahead of the one being compared.
+A full run takes about a minute: scenarios are played on parallel threads (up to 16), a few ahead of the one being compared, and the other test classes run in their own JVMs beside it.
 
 Options for any of them:
 
