@@ -1,9 +1,11 @@
 package com.escapecrystalnotify.crystal.overlays.player;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
+import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Polygon;
+import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -64,6 +66,37 @@ public class GroundCircleTest
 		BufferedImage recolored = renderer.texture(Color.MAGENTA, 4, 8, CIRCLE_ONLY);
 		assertNotSame(glow, recolored);
 		assertNotSame(recolored, renderer.texture(Color.MAGENTA, 6, 8, CIRCLE_ONLY));
+	}
+
+	@Test
+	public void aKeptGroundMappingDrawsTheSamePixelsAsAFreshOne()
+	{
+		Polygon still = new Polygon(new int[]{420, 160, 200, 460}, new int[]{300, 310, 420, 410}, 4);
+		Polygon moved = new Polygon(new int[]{421, 161, 201, 461}, new int[]{300, 310, 420, 410}, 4);
+		GroundCircle circle = new GroundCircle();
+		BufferedImage texture = circle.texture(Color.CYAN, 3, 2, CIRCLE_AND_CRYSTAL);
+		// Moving, then still long enough to be kept, then a texture change, then moving again.
+		Polygon[] frames = {still, moved, moved, moved, moved, still, still, still, moved};
+		for (int frame = 0; frame < frames.length; frame++)
+		{
+			Polygon corners = frames[frame];
+			BufferedImage image = frame == 7 ? circle.texture(Color.MAGENTA, 3, 2, CIRCLE_AND_CRYSTAL) : texture;
+			Rectangle bounds = corners.getBounds();
+			BufferedImage drawn = circle.ground(image, corners, bounds);
+			// Erasing the player's faces draws on the frame buffer; the kept mapping must not see it.
+			Graphics2D erase = drawn.createGraphics();
+			try
+			{
+				erase.setComposite(AlphaComposite.Clear);
+				erase.fillRect(0, 0, bounds.width / 2, bounds.height / 2);
+			}
+			finally { erase.dispose(); }
+			BufferedImage expected = new GroundCircle().ground(image, corners, bounds);
+			BufferedImage again = circle.ground(image, corners, bounds);
+			for (int y = 0; y < bounds.height; y++)
+				for (int x = 0; x < bounds.width; x++)
+					assertEquals("Frame " + frame + " at " + x + "," + y, expected.getRGB(x, y), again.getRGB(x, y));
+		}
 	}
 
 	@Test
