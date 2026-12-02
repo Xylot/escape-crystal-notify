@@ -15,7 +15,7 @@ import net.runelite.api.GameObject;
 import net.runelite.api.NPC;
 
 /**
- * Logout safeguards for the bosses marked with {@code .safeguard(...)} in the region table: blocking logout
+ * Logout safeguards for the bosses given a {@code safeguard(...)} in {@code SupportedAreas}: blocking logout
  * during the encounter, and warning before the six-hour logout. Each once had a bug that killed players who
  * logged out mid-fight.
  */

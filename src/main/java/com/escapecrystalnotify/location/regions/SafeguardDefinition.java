@@ -9,8 +9,8 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
- * A boss with a logout safeguard and six-hour warning, written on its region table entry with
- * {@code .safeguard(...)}. Its entrance is treated as one where logging out could hit the logout bug.
+ * A boss with a logout safeguard and six-hour warning, written as the third part of its
+ * {@code SupportedAreas} entry with {@code safeguard(...)}. Its entrance is treated as one where logging out could hit the logout bug.
  * The lobby is where the notice panel and six-hour warning show; logout is blocked in the encounter outside it.
  * Its notices are the same for every boss apart from the name, which {@link #fill} puts in, and its settings
  * are read by {@code SafeguardSettings} under keys from its name.

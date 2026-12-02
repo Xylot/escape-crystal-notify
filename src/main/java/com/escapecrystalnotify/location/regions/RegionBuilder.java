@@ -7,9 +7,11 @@ import lombok.RequiredArgsConstructor;
 import net.runelite.api.Quest;
 
 /**
- * Builds one {@link RegionDefinition}; each entry of {@link com.escapecrystalnotify.location.SupportedAreas} is
- * written with one. Start from the factory for the region's type, then add only what differs from the defaults:
- * dangerous for every hardcore account, no entrance, and no chunk, floor or quest rules. An entrance brings its own regions and chunk rule for the area around it.
+ * Builds the area part of one {@link RegionDefinition}; each entry of
+ * {@link com.escapecrystalnotify.location.SupportedAreas} starts with one. Start from the factory for the region's
+ * type, then add only what differs from the defaults: dangerous for every hardcore account, and no chunk, floor or
+ * quest rules. The entry's entrance and safeguard are written beside it, not chained onto it; an entrance brings
+ * its own regions and chunk rule for the area around it.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RegionBuilder
@@ -94,22 +96,14 @@ public final class RegionBuilder
 		return this;
 	}
 
-	public RegionBuilder entrance(EntranceDefinition entrance)
+	/**
+	 * The finished definition, saved under this key, entered through this entrance (or null for none) and with
+	 * this logout safeguard (or null for none). Called once per entry, by {@code SupportedAreas}.
+	 */
+	public RegionDefinition build(String key, EntranceDefinition entrance, SafeguardDefinition safeguard)
 	{
 		this.entrance = entrance;
-		return this;
-	}
-
-	/** The boss has a logout safeguard and six-hour warning, which also marks its entrance for the logout bug. */
-	public RegionBuilder safeguard(SafeguardDefinition safeguard)
-	{
 		this.safeguard = safeguard;
-		return this;
-	}
-
-	/** The finished definition, saved under this key. Called once per entry, by {@code SupportedAreas}. */
-	public RegionDefinition build(String key)
-	{
 		return new RegionDefinition(key, this);
 	}
 }

@@ -32,7 +32,7 @@ public final class RegionIndex
 
 	// ---- Safeguards ----
 
-	/** Every boss written with .safeguard(...), in table order. Built here, after the table, not by the safeguard class. */
+	/** Every boss given a safeguard(...), in table order. Built here, after the table, not by the safeguard class. */
 	static final List<SafeguardDefinition> SAFEGUARDS = SupportedAreas.definitions().stream()
 		.map(RegionDefinition::getSafeguard).filter(Objects::nonNull).collect(Collectors.toUnmodifiableList());
 
