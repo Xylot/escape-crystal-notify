@@ -8,7 +8,7 @@ import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.location.regions.SafeguardDefinition;
+import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import javax.inject.Inject;
 import javax.inject.Singleton;

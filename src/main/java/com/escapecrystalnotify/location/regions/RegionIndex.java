@@ -2,6 +2,7 @@ package com.escapecrystalnotify.location.regions;
 
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.SupportedAreas;
+import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -33,7 +34,7 @@ public final class RegionIndex
 	// ---- Safeguards ----
 
 	/** Every boss given a safeguard(...), in table order. Built here, after the table, not by the safeguard class. */
-	static final List<SafeguardDefinition> SAFEGUARDS = SupportedAreas.definitions().stream()
+	public static final List<SafeguardDefinition> SAFEGUARDS = SupportedAreas.definitions().stream()
 		.map(RegionDefinition::getSafeguard).filter(Objects::nonNull).collect(Collectors.toUnmodifiableList());
 
 	// ---- Regions ----

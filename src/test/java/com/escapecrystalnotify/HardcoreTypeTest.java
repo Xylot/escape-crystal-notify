@@ -2,7 +2,7 @@ package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.SupportedAreas;
-import com.escapecrystalnotify.location.regions.SafeguardDefinition;
+import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.EnumSet;

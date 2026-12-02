@@ -2,9 +2,9 @@ package com.escapecrystalnotify.crystal.overlays.widget;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
-import com.escapecrystalnotify.ImageCache;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
+import com.escapecrystalnotify.util.ImageCache;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;

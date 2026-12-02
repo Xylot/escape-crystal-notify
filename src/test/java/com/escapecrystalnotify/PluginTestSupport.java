@@ -24,6 +24,7 @@ import com.escapecrystalnotify.notification.NotificationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;
+import com.escapecrystalnotify.util.ImageCache;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;

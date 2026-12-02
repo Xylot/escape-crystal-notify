@@ -8,7 +8,7 @@ import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.thresholds.ui.WarningThresholdInput;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.location.regions.SafeguardDefinition;
+import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;

@@ -4,7 +4,7 @@ import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
-import com.escapecrystalnotify.location.regions.SafeguardDefinition;
+import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.util.Ticks;
 import java.time.Duration;

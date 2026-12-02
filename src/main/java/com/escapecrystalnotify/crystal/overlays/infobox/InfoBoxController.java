@@ -2,11 +2,11 @@ package com.escapecrystalnotify.crystal.overlays.infobox;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
-import com.escapecrystalnotify.ImageCache;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.overlays.CrystalStatusText;
 import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
+import com.escapecrystalnotify.util.ImageCache;
 import java.awt.image.BufferedImage;
 import javax.inject.Inject;
 import javax.inject.Singleton;

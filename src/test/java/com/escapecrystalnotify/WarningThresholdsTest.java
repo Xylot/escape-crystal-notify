@@ -12,7 +12,7 @@ import com.escapecrystalnotify.location.entrances.thresholds.ui.WarningThreshold
 import com.escapecrystalnotify.location.entrances.thresholds.ui.WarningThresholdPanel;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionIndex;
-import com.escapecrystalnotify.location.regions.SafeguardDefinition;
+import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.awt.Container;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;

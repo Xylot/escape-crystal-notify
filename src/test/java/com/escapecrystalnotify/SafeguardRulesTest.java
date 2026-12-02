@@ -2,7 +2,7 @@ package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
 import com.escapecrystalnotify.location.SupportedAreas;
-import com.escapecrystalnotify.location.regions.SafeguardDefinition;
+import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import com.google.common.primitives.Primitives;

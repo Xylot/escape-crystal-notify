@@ -1,6 +1,7 @@
 package com.escapecrystalnotify.location.regions;
 
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
+import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

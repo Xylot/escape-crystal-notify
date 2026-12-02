@@ -1,5 +1,6 @@
-package com.escapecrystalnotify;
+package com.escapecrystalnotify.util;
 
+import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
 import java.awt.AlphaComposite;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;

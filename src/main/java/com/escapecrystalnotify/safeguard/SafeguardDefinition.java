@@ -1,5 +1,7 @@
-package com.escapecrystalnotify.location.regions;
+package com.escapecrystalnotify.safeguard;
 
+import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.location.regions.RegionIndex;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -76,7 +78,7 @@ public final class SafeguardDefinition
 	}
 
 	/** Ties the safeguard to the entry it is written on. Called once, by the entry's constructor. */
-	void attach(RegionDefinition region, int[] encounterRegionIds)
+	public void attach(RegionDefinition region, int[] encounterRegionIds)
 	{
 		this.region = region;
 		this.encounterRegionIds = ids(encounterRegionIds);

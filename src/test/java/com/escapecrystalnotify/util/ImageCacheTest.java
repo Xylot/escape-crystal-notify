@@ -1,7 +1,12 @@
-package com.escapecrystalnotify;
+package com.escapecrystalnotify.util;
 
+import com.escapecrystalnotify.CrystalTestSupport;
+import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
+import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
+import com.escapecrystalnotify.PluginTestSupport;
 import com.escapecrystalnotify.crystal.overlays.widget.ActiveCrystalOverlay;
 import com.escapecrystalnotify.crystal.overlays.widget.InactiveCrystalOverlay;
+import com.escapecrystalnotify.util.ImageCache;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;

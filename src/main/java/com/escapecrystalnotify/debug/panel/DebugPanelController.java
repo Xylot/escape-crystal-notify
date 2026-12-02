@@ -1,11 +1,11 @@
 package com.escapecrystalnotify.debug.panel;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
-import com.escapecrystalnotify.ImageCache;
 import com.escapecrystalnotify.debug.DebugChangeLog;
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.debug.DebugReport;
 import com.escapecrystalnotify.debug.DebugSnapshot;
+import com.escapecrystalnotify.util.ImageCache;
 import java.util.List;
 import javax.inject.Inject;
 import javax.inject.Singleton;

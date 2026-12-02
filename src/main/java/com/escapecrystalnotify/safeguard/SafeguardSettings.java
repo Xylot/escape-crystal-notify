@@ -2,7 +2,6 @@ package com.escapecrystalnotify.safeguard;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
-import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import java.awt.Color;
 import javax.inject.Inject;
 import javax.inject.Singleton;

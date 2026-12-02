@@ -4,7 +4,7 @@ import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceDirection;
 import com.escapecrystalnotify.location.regions.RegionBuilder;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.location.regions.SafeguardDefinition;
+import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,7 +18,7 @@ import static com.escapecrystalnotify.location.entrances.EntranceDefinition.npc;
 import static com.escapecrystalnotify.location.entrances.EntranceDefinition.object;
 import static com.escapecrystalnotify.location.entrances.EntranceDefinition.objectOrNpc;
 import static com.escapecrystalnotify.location.regions.RegionBuilder.*;
-import static com.escapecrystalnotify.location.regions.SafeguardDefinition.safeguard;
+import static com.escapecrystalnotify.safeguard.SafeguardDefinition.safeguard;
 
 /**
  * Every boss, raid, dungeon, minigame and teleport-disabled area the plugin knows, with its regions, death rule,
