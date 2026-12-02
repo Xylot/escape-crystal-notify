@@ -1,4 +1,4 @@
-package com.escapecrystalnotify.location.entrances;
+package com.escapecrystalnotify.util;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -6,7 +6,7 @@ import java.util.Set;
 import java.util.function.IntPredicate;
 import net.runelite.api.Client;
 
-/** Reads the varbits an entrance definition depends on. */
+/** Reads varbits and checks them against constraints, such as the ones an entrance definition depends on. */
 public final class VarbitConstraints
 {
 	private VarbitConstraints() {}

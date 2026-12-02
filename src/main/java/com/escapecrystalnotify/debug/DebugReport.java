@@ -8,7 +8,7 @@ import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
-import com.escapecrystalnotify.location.entrances.VarbitConstraints;
+import com.escapecrystalnotify.util.VarbitConstraints;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
 import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;

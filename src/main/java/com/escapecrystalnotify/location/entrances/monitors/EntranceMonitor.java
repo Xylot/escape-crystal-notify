@@ -8,7 +8,7 @@ import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceTarget;
 import com.escapecrystalnotify.location.entrances.EntranceTargetType;
-import com.escapecrystalnotify.location.entrances.VarbitConstraints;
+import com.escapecrystalnotify.util.VarbitConstraints;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.util.RealMap;

@@ -3,6 +3,7 @@ package com.escapecrystalnotify.location.entrances;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceDirection;
 import com.escapecrystalnotify.util.Chunks;
+import com.escapecrystalnotify.util.VarbitConstraints;
 import java.lang.reflect.Proxy;
 import java.util.Map;
 import java.util.Set;
