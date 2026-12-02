@@ -482,7 +482,7 @@ public class WarningThresholdsTest
 		LocatedEntrance doom = entrance(BOSS_DOOM_OF_MOKHAIOTL);
 		PluginTestSupport.entrance(plugin).getValidEntrances().clear();
 		PluginTestSupport.entrance(plugin).getValidEntrances().add(doom);
-		set(plugin, "currentChunkId", lobbyChunk(DOOM));
+		set(plugin, "chunkId", lobbyChunk(DOOM));
 		PluginTestSupport.loggedInForTicks(plugin, 31500);
 		set(plugin, "config", new EscapeCrystalNotifyConfig()
 		{
@@ -517,7 +517,7 @@ public class WarningThresholdsTest
 		for (RegionDefinition region : Arrays.asList(BOSS_THE_LEVIATHAN, BOSS_DOOM_OF_MOKHAIOTL))
 		{
 			boolean leviathan = region == BOSS_THE_LEVIATHAN;
-			set(plugin, "currentChunkId", lobbyChunk(leviathan ? LEVIATHAN : DOOM));
+			set(plugin, "chunkId", lobbyChunk(leviathan ? LEVIATHAN : DOOM));
 			LocatedEntrance entrance = entrance(region);
 			int threshold = leviathan ? 32000 : 33000;
 			PluginTestSupport.loggedInForTicks(plugin, threshold - 1);
@@ -535,7 +535,7 @@ public class WarningThresholdsTest
 		});
 		for (RegionDefinition region : Arrays.asList(BOSS_THE_LEVIATHAN, BOSS_DOOM_OF_MOKHAIOTL))
 		{
-			set(plugin, "currentChunkId", lobbyChunk(region == BOSS_THE_LEVIATHAN ? LEVIATHAN : DOOM));
+			set(plugin, "chunkId", lobbyChunk(region == BOSS_THE_LEVIATHAN ? LEVIATHAN : DOOM));
 			assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(entrance(region)));
 		}
 	}
@@ -609,9 +609,9 @@ public class WarningThresholdsTest
 		set(plugin, "accountType", HardcoreType.STANDARD_HARDCORE);
 		plugin.onConfigChanged(null);
 		set(plugin, "inWarningRegion", false);
-		set(plugin, "currentRegionId", 12582);
+		set(plugin, "regionId", 12582);
 		set(plugin, "chunkAndFloorRulesMet", true);
-		set(plugin, "currentWorldPoint", new WorldPoint(3176, 2477, 0));
+		set(plugin, "worldPoint", new WorldPoint(3176, 2477, 0));
 		set(plugin, "entranceIcon", new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB));
 		PluginTestSupport.entrance(plugin).getValidEntrances().add(entrance(BOSS_SHELLBANE_GRYPHON));
 		EntranceOverlay overlay = PluginTestSupport.entranceOverlay(plugin, new EscapeCrystalNotifyConfig() {});
@@ -619,7 +619,7 @@ public class WarningThresholdsTest
 		java.awt.Graphics2D graphics = image.createGraphics();
 		overlay.render(graphics);
 		graphics.dispose();
-		assertFalse(PluginTestSupport.location(plugin).isInWarningRegion());
+		assertFalse(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 		assertNotEquals(0, image.getRGB(15, 15));
 		assertNotNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 		assertEquals(BOSS_SHELLBANE_GRYPHON, RegionIndex.encounterOf(
@@ -644,7 +644,7 @@ public class WarningThresholdsTest
 		set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
 		set(plugin, "inWarningRegion", true);
 		CrystalTestSupport.set(plugin, "escapeCrystalInactivityTicks", 10);
-		set(plugin, "currentWorldPoint", new WorldPoint(3200, 3200, 0));
+		set(plugin, "worldPoint", new WorldPoint(3200, 3200, 0));
 		installClient(plugin, new MenuEntry[][]{new MenuEntry[0]}, EnumSet.noneOf(WorldType.class));
 		return plugin;
 	}

@@ -95,19 +95,19 @@ public class SafeguardTest
 	{
 		manager.setConfiguration(GROUP, "leviathanLogoutSafeguardMode", ALWAYS);
 		manager.setConfiguration(GROUP, "doomLogoutSafeguardMode", ALWAYS);
-		set("currentRegionId", 8291);
-		set("currentChunkId", lobbyChunk(null));
+		set("regionId", 8291);
+		set("chunkId", lobbyChunk(null));
 		assertTrue("In the Leviathan fight", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
-		set("currentRegionId", 8292);
-		set("currentChunkId", lobbyChunk(LEVIATHAN));
+		set("regionId", 8292);
+		set("chunkId", lobbyChunk(LEVIATHAN));
 		assertFalse("In the Leviathan lobby", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
 
-		set("currentRegionId", 5269);
-		set("currentChunkId", lobbyChunk(null));
+		set("regionId", 5269);
+		set("chunkId", lobbyChunk(null));
 		assertTrue("On a Doom floor", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
-		set("currentChunkId", lobbyChunk(DOOM));
+		set("chunkId", lobbyChunk(DOOM));
 		assertFalse("In the Doom lobby, which is inside a Doom region", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
-		set("currentChunkId", lobbyChunk(null));
+		set("chunkId", lobbyChunk(null));
 		set("floorCleared", true);
 		assertFalse("Between Doom floors", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
 		set("floorCleared", false);
@@ -126,8 +126,8 @@ public class SafeguardTest
 			int fight = SafeguardRulesTest.fightChunk(boss);
 			int lobby = lobbyChunk(boss);
 			for (SafeguardDefinition other : SafeguardDefinition.all()) manager.setConfiguration(GROUP, Setting.LOGOUT_MODE.key(other), DISABLED);
-			set("currentRegionId", SafeguardRulesTest.regionOf(fight));
-			set("currentChunkId", fight);
+			set("regionId", SafeguardRulesTest.regionOf(fight));
+			set("chunkId", fight);
 			set("floorCleared", false);
 			assertFalse(boss + " with its safeguard off", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
 			for (SafeguardDefinition other : SafeguardDefinition.all())
@@ -143,8 +143,8 @@ public class SafeguardTest
 				assertFalse("Between " + boss + " floors", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
 				set("floorCleared", false);
 			}
-			set("currentRegionId", SafeguardRulesTest.regionOf(lobby));
-			set("currentChunkId", lobby);
+			set("regionId", SafeguardRulesTest.regionOf(lobby));
+			set("chunkId", lobby);
 			assertFalse("In the " + boss + " lobby", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
 			assertSame(boss, PluginTestSupport.safeguard(plugin).getLobbyBoss());
 		}
@@ -338,7 +338,7 @@ public class SafeguardTest
 		plugin.onOverlayMenuClicked(new OverlayMenuClicked(entry, overlay));
 		assertTrue(config.displayLeviathanFixInfo());
 		assertTrue(config.displayDoomFixInfo());
-		set("currentChunkId", lobbyChunk(null));
+		set("chunkId", lobbyChunk(null));
 		assertNull(render());
 		assertTrue(overlay.getMenuEntries().isEmpty());
 	}
@@ -409,7 +409,7 @@ public class SafeguardTest
 
 	private void lobby(SafeguardDefinition boss) throws Exception
 	{
-		set("currentChunkId", lobbyChunk(boss));
+		set("chunkId", lobbyChunk(boss));
 	}
 
 	private SafeguardSettings settings()

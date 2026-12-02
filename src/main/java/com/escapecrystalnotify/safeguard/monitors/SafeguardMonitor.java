@@ -95,12 +95,12 @@ public class SafeguardMonitor
 
 	public boolean isAtLobby(SafeguardDefinition boss)
 	{
-		return boss.isLobbyChunk(location.getCurrentChunkId());
+		return boss.isLobbyChunk(location.getState().getChunkId());
 	}
 
 	public boolean isAtRegion(SafeguardDefinition boss)
 	{
-		return boss.isRegion(location.getCurrentRegionId());
+		return boss.isRegion(location.getState().getRegionId());
 	}
 
 	/** The boss whose lobby panel should show, or null when no panel applies. */

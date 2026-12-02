@@ -3,6 +3,7 @@ package com.escapecrystalnotify.crystal.overlays;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.overlays.CrystalVisibility.Category;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
+import com.escapecrystalnotify.location.monitors.LocationState;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -47,8 +48,10 @@ public class CrystalVisibilityTest
 			new AccountMonitor() { @Override public boolean isAccountTypeEnabled() { return accountAllowed; } },
 			new LocationMonitor()
 			{
-				@Override public boolean isInWarningRegion() { return atNotify; }
-				@Override public boolean isInSafeRegion() { return atSafe; }
+				@Override public LocationState getState()
+				{
+					return LocationState.builder().inWarningRegion(atNotify).inSafeRegion(atSafe).build();
+				}
 			});
 	}
 }

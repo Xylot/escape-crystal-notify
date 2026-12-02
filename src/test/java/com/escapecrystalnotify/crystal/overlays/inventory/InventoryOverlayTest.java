@@ -6,6 +6,7 @@ import com.escapecrystalnotify.crystal.overlays.CrystalStatusText;
 import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
+import com.escapecrystalnotify.location.monitors.LocationState;
 import com.google.common.cache.Cache;
 import java.awt.Color;
 import java.awt.Image;
@@ -184,7 +185,7 @@ public class InventoryOverlayTest
 	private static LocationMonitor location(boolean atNotifyRegion)
 	{
 		return new LocationMonitor() {
-			@Override public boolean isInWarningRegion() { return atNotifyRegion; }
+			@Override public LocationState getState() { return LocationState.builder().inWarningRegion(atNotifyRegion).build(); }
 		};
 	}
 

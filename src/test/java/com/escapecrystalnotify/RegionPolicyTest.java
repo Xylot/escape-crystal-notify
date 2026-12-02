@@ -6,7 +6,6 @@ import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.location.regions.EntranceDefinition;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.util.Chunks;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import net.runelite.api.Client;
@@ -43,14 +42,14 @@ public class RegionPolicyTest
 				WorldPoint point = region(13107, 0);
 				at(plugin, point);
 				PluginTestSupport.component(plugin, com.escapecrystalnotify.notification.NotificationMonitor.class).update();
-				assertFalse(PluginTestSupport.location(plugin).isInWarningRegion());
+				assertFalse(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 				assertFalse(flag(plugin, "notifyMissing"));
 				assertTrue(PluginTestSupport.location(plugin).isAtEntranceLocation());
 
 				instanced[0] = true;
 				at(plugin, point);
 				PluginTestSupport.component(plugin, com.escapecrystalnotify.notification.NotificationMonitor.class).update();
-				assertTrue(PluginTestSupport.location(plugin).isInWarningRegion());
+				assertTrue(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 				assertEquals(account != HardcoreType.NON_HARDCORE, flag(plugin, "notifyMissing"));
 				set(plugin, "notifyMissing", false);
 				at(plugin, point);
@@ -60,7 +59,7 @@ public class RegionPolicyTest
 				instanced[0] = false;
 				at(plugin, point);
 				PluginTestSupport.component(plugin, com.escapecrystalnotify.notification.NotificationMonitor.class).update();
-				assertFalse(PluginTestSupport.location(plugin).isInWarningRegion());
+				assertFalse(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 				assertFalse(flag(plugin, "notifyMissing"));
 				assertTrue(PluginTestSupport.location(plugin).isAtEntranceLocation());
 
@@ -70,7 +69,7 @@ public class RegionPolicyTest
 				});
 				plugin.onConfigChanged(null);
 				at(plugin, point);
-				assertTrue(PluginTestSupport.location(plugin).isInWarningRegion());
+				assertTrue(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 
 				set(plugin, "config", new EscapeCrystalNotifyConfig()
 				{
@@ -79,7 +78,7 @@ public class RegionPolicyTest
 				});
 				plugin.onConfigChanged(null);
 				at(plugin, point);
-				assertFalse(PluginTestSupport.location(plugin).isInWarningRegion());
+				assertFalse(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 				assertFalse(PluginTestSupport.location(plugin).isAtEntranceLocation());
 			}
 		}
@@ -125,20 +124,20 @@ public class RegionPolicyTest
 	{
 		EscapeCrystalNotifyPlugin plugin = plugin(HardcoreType.STANDARD_HARDCORE);
 		at(plugin, chunk(785665)); // King Black Dragon entrance: restricted to two chunks.
-		assertTrue(PluginTestSupport.location(plugin).isInWarningRegion());
+		assertTrue(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 		assertTrue(PluginTestSupport.location(plugin).isAtEntranceLocation());
 		at(plugin, region(12192, 0));
-		assertFalse(PluginTestSupport.location(plugin).isInWarningRegion());
+		assertFalse(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 		assertFalse(PluginTestSupport.location(plugin).isAtEntranceLocation());
 
 		at(plugin, region(5525, 0)); // Perilous Moons: ground floor only.
-		assertTrue(PluginTestSupport.location(plugin).isInWarningRegion());
+		assertTrue(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 		at(plugin, region(5525, 1));
-		assertFalse(PluginTestSupport.location(plugin).isInWarningRegion());
+		assertFalse(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 		assertFalse(PluginTestSupport.location(plugin).isAtEntranceLocation());
 
 		at(plugin, chunk(822449)); // Excluded safe chunk in Lumbridge basement.
-		assertFalse(PluginTestSupport.location(plugin).isInWarningRegion());
+		assertFalse(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 		assertFalse(PluginTestSupport.location(plugin).isAtEntranceLocation());
 	}
 
@@ -148,7 +147,7 @@ public class RegionPolicyTest
 		// Region 12698 holds the Bryophyta entrance, limited to chunk 812245, and part of Edgeville Dungeon.
 		EscapeCrystalNotifyPlugin plugin = plugin(HardcoreType.STANDARD_HARDCORE);
 		at(plugin, region(12698, 0));
-		assertTrue("Edgeville Dungeon warns across the region", PluginTestSupport.location(plugin).isInWarningRegion());
+		assertTrue("Edgeville Dungeon warns across the region", PluginTestSupport.location(plugin).getState().isInWarningRegion());
 
 		set(plugin, "config", new EscapeCrystalNotifyConfig()
 		{
@@ -157,9 +156,9 @@ public class RegionPolicyTest
 		});
 		plugin.onConfigChanged(null);
 		at(plugin, region(12698, 0));
-		assertFalse("Only the Bryophyta chunk warns without dungeons", PluginTestSupport.location(plugin).isInWarningRegion());
+		assertFalse("Only the Bryophyta chunk warns without dungeons", PluginTestSupport.location(plugin).getState().isInWarningRegion());
 		at(plugin, chunk(812245));
-		assertTrue(PluginTestSupport.location(plugin).isInWarningRegion());
+		assertTrue(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 	}
 
 	@Test
@@ -169,14 +168,14 @@ public class RegionPolicyTest
 		{
 			EscapeCrystalNotifyPlugin plugin = plugin(account);
 			at(plugin, SHELLBANE_ENTRANCE);
-			assertFalse(account.name(), PluginTestSupport.location(plugin).isInWarningRegion());
+			assertFalse(account.name(), PluginTestSupport.location(plugin).getState().isInWarningRegion());
 			assertTrue(account.name(), PluginTestSupport.location(plugin).isAtEntranceLocation());
 			at(plugin, SHELLBANE_ARENA);
-			assertTrue(account.name(), PluginTestSupport.location(plugin).isInWarningRegion());
+			assertTrue(account.name(), PluginTestSupport.location(plugin).getState().isInWarningRegion());
 			at(plugin, region(9043, 0));
 			assertEquals(account.name(), account == HardcoreType.GROUP_HARDCORE
 				|| account == HardcoreType.HARDCORE_MAIN,
-				PluginTestSupport.location(plugin).isInWarningRegion());
+				PluginTestSupport.location(plugin).getState().isInWarningRegion());
 		}
 	}
 
@@ -191,7 +190,7 @@ public class RegionPolicyTest
 		});
 		plugin.onConfigChanged(null);
 		at(plugin, SHELLBANE_ENTRANCE);
-		assertTrue(PluginTestSupport.location(plugin).isInWarningRegion());
+		assertTrue(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 		assertTrue(PluginTestSupport.location(plugin).isAtEntranceLocation());
 
 		set(plugin, "config", new EscapeCrystalNotifyConfig()
@@ -202,13 +201,13 @@ public class RegionPolicyTest
 		});
 		plugin.onConfigChanged(null);
 		at(plugin, SHELLBANE_ENTRANCE);
-		assertFalse(PluginTestSupport.location(plugin).isInWarningRegion());
+		assertFalse(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 		assertFalse(PluginTestSupport.location(plugin).isAtEntranceLocation());
 
 		set(plugin, "config", new EscapeCrystalNotifyConfig() {});
 		plugin.onConfigChanged(null);
 		at(plugin, SHELLBANE_ENTRANCE);
-		assertFalse(PluginTestSupport.location(plugin).isInWarningRegion());
+		assertFalse(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 		assertTrue(PluginTestSupport.location(plugin).isAtEntranceLocation());
 	}
 
@@ -234,7 +233,7 @@ public class RegionPolicyTest
 		});
 		plugin.onConfigChanged(null);
 		at(plugin, SHELLBANE_ENTRANCE);
-		assertTrue(PluginTestSupport.location(plugin).isInWarningRegion());
+		assertTrue(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 		assertTrue(crystalNotifyLocation(plugin));
 		set(plugin, "config", new EscapeCrystalNotifyConfig()
 		{
@@ -296,14 +295,7 @@ public class RegionPolicyTest
 	// Supply world coordinates directly, then exercise the production location and notification policies.
 	private static void at(EscapeCrystalNotifyPlugin plugin, WorldPoint point) throws Exception
 	{
-		set(plugin, "currentWorldPoint", point);
-		set(plugin, "currentRegionId", point.getRegionID());
-		set(plugin, "currentChunkId", Chunks.id(point));
-		set(plugin, "currentPlaneId", point.getPlane());
-		set(plugin, "chunkAndFloorRulesMet", invoke(plugin, "meetsChunkAndFloorRules"));
-		set(plugin, "inSafeRegion", PluginTestSupport.location(plugin).isRegionSafe(point.getRegionID()));
-		boolean notify = (boolean) invoke(plugin, "isInWarningRegionNow");
-		set(plugin, "inWarningRegion", notify);
+		PluginTestSupport.placePlayer(plugin, point);
 		PluginTestSupport.entrance(plugin).update();
 	}
 
@@ -315,11 +307,6 @@ public class RegionPolicyTest
 	private static WorldPoint chunk(int id)
 	{
 		return new WorldPoint((id >> 11) * 8, (id & 2047) * 8, 0);
-	}
-
-	private static Object invoke(EscapeCrystalNotifyPlugin plugin, String name) throws Exception
-	{
-		return PluginTestSupport.invoke(plugin, name);
 	}
 
 	private static boolean flag(EscapeCrystalNotifyPlugin plugin, String name) throws Exception

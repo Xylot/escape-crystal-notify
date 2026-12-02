@@ -219,7 +219,7 @@ public class EntranceRemovalTest
 		sceneNpcs.add(null);
 		sceneNpcs.add(whisperer);
 		sceneNpcs.add(fight);
-		PluginTestSupport.set(plugin, "currentRegionId", 1234);
+		PluginTestSupport.set(plugin, "regionId", 1234);
 
 		assertEquals("Nothing loaded yet", List.of(), monitor().takeNpcsToRecheck());
 		for (GameState state : new GameState[]{GameState.LOADING, GameState.LOGIN_SCREEN})
@@ -265,7 +265,7 @@ public class EntranceRemovalTest
 				: method.getName().equals("getWorldLocation") ? at.dx(2) : null);
 		plugin.onNpcSpawned(new NpcSpawned(whisperer));
 		PluginTestSupport.set(plugin, "inWarningRegion", true);
-		PluginTestSupport.set(plugin, "currentWorldPoint", at.dx(1));
+		PluginTestSupport.set(plugin, "worldPoint", at.dx(1));
 
 		monitor().update();
 		monitor().update();

@@ -4,6 +4,7 @@ import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
+import com.escapecrystalnotify.location.monitors.LocationState;
 import java.lang.reflect.Proxy;
 import java.awt.Color;
 import net.runelite.api.Skill;
@@ -848,8 +849,10 @@ public class Crystal3dTest
 			new AccountMonitor() { @Override public boolean isAccountTypeEnabled() { return accountAllowed; } },
 			new LocationMonitor()
 			{
-				@Override public boolean isInWarningRegion() { return notifyLocation; }
-				@Override public boolean isInSafeRegion() { return safeRegion; }
+				@Override public LocationState getState()
+				{
+					return LocationState.builder().inWarningRegion(notifyLocation).inSafeRegion(safeRegion).build();
+				}
 			});
 		final Crystal3d renderer = new Crystal3d(client, config, visibility);
 

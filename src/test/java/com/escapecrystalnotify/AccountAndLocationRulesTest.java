@@ -161,7 +161,7 @@ public class AccountAndLocationRulesTest
 		LocationMonitor location = PluginTestSupport.location(plugin);
 		assertFalse(location.isTeleportDisabledPanelEnabled());
 		PluginTestSupport.set(plugin, "inTeleportDisabledRegion", true);
-		assertTrue(location.isInTeleportDisabledRegion());
+		assertTrue(location.getState().isInTeleportDisabledRegion());
 		assertTrue(location.isTeleportDisabledPanelEnabled());
 		config.displayTeleportDisabled = false;
 		assertFalse(location.isTeleportDisabledPanelEnabled());
@@ -172,7 +172,7 @@ public class AccountAndLocationRulesTest
 	{
 		PluginTestSupport.set(plugin, "inWarningRegion", true);
 		assertFalse(PluginTestSupport.location(plugin).update());
-		assertTrue(PluginTestSupport.location(plugin).isInWarningRegion());
+		assertTrue(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 	}
 
 	/**

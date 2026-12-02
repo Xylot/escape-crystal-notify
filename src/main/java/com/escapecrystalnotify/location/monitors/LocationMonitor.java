@@ -7,8 +7,6 @@ import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
@@ -17,7 +15,10 @@ import net.runelite.api.Perspective;
 import net.runelite.api.Player;
 import net.runelite.api.coords.WorldPoint;
 
-/** Tracks where the player is and which region rules apply there. Updated once per game tick. */
+/**
+ * Owns where the player is and which region rules apply there. {@link #update()} runs once per game tick and
+ * publishes a new {@link LocationState}.
+ */
 @Singleton
 public class LocationMonitor
 {
@@ -30,28 +31,11 @@ public class LocationMonitor
 	@Inject
 	private RegionTargets targets;
 
+	/** The local player as of the last update, kept while there is none, such as while logging in. */
 	@Getter
 	private Player currentPlayer;
 	@Getter
-	private WorldPoint currentWorldPoint;
-	@Getter
-	private int currentRegionId;
-	@Getter
-	private int currentZ;
-	@Getter
-	private int currentPlaneId;
-	@Getter
-	private int currentChunkId;
-	@Getter
-	private boolean inWarningRegion = false;
-	@Getter
-	private boolean inSafeRegion = false;
-	@Getter
-	private boolean chunkAndFloorRulesMet = false;
-	@Getter
-	private boolean inTzhaarEntranceRegion = false;
-	@Getter
-	private boolean inTeleportDisabledRegion = false;
+	private LocationState state = LocationState.INITIAL;
 
 	/**
 	 * Updates the player's location and region rules. Returns false, changing nothing, when there is no
@@ -62,50 +46,57 @@ public class LocationMonitor
 		Player player = client.getLocalPlayer();
 		if (player == null) return false;
 
-		this.updatePosition(player);
-
-		this.chunkAndFloorRulesMet = this.meetsChunkAndFloorRules();
-		this.inSafeRegion = this.isRegionSafe(this.currentRegionId);
-		this.inWarningRegion = this.isInWarningRegionNow();
-
-		this.inTzhaarEntranceRegion = RegionIndex.TZHAAR_ENTRANCE_REGION_IDS.contains(this.currentRegionId);
-		this.inTeleportDisabledRegion = this.isRegionTeleportDisabled(this.currentRegionId);
+		// The player's own floor is the current floor, so RuneLite's conversion is right here.
+		WorldPoint point = WorldPoint.fromLocalInstance(client, player.getLocalLocation());
+		int z = Perspective.getTileHeight(client, player.getLocalLocation(), player.getWorldLocation().getPlane());
+		this.currentPlayer = player;
+		this.state = this.stateAt(point, z);
 		return true;
 	}
 
-	private void updatePosition(Player player)
+	/** Works out the location and region rules for a player standing on this real-map tile at this height. */
+	public LocationState stateAt(WorldPoint point, int z)
 	{
-		// The player's own floor is the current floor, so RuneLite's conversion is right here.
-		this.currentWorldPoint = WorldPoint.fromLocalInstance(client, player.getLocalLocation());
-		this.currentRegionId = this.currentWorldPoint.getRegionID();
-		this.currentPlaneId = this.currentWorldPoint.getPlane();
-		this.currentChunkId = Chunks.id(this.currentWorldPoint);
-		this.currentPlayer = player;
-		this.currentZ = Perspective.getTileHeight(client, player.getLocalLocation(), player.getWorldLocation().getPlane());
+		int regionId = point.getRegionID();
+		int planeId = point.getPlane();
+		int chunkId = Chunks.id(point);
+		boolean chunkAndFloorRulesMet = this.meetsChunkAndFloorRules(regionId, planeId, chunkId);
+		boolean inSafeRegion = this.isRegionSafe(regionId);
+		return LocationState.builder()
+			.worldPoint(point)
+			.regionId(regionId)
+			.planeId(planeId)
+			.chunkId(chunkId)
+			.z(z)
+			.chunkAndFloorRulesMet(chunkAndFloorRulesMet)
+			.inSafeRegion(inSafeRegion)
+			.inWarningRegion(this.isWarningRegion(regionId, inSafeRegion, chunkAndFloorRulesMet))
+			.inTzhaarEntranceRegion(RegionIndex.TZHAAR_ENTRANCE_REGION_IDS.contains(regionId))
+			.inTeleportDisabledRegion(this.isRegionTeleportDisabled(regionId))
+			.build();
 	}
 
-	private boolean isInWarningRegionNow()
+	private boolean isWarningRegion(int regionId, boolean inSafeRegion, boolean chunkAndFloorRulesMet)
 	{
-		if (this.inSafeRegion) return false;
+		if (inSafeRegion) return false;
 
 		if (config.displayEverywhere()) return true;
 
-		if (!targets.isTargetRegion(this.currentRegionId, account.isCompletedWesternEliteDiary(), account::hasDiedAtZulrah))
+		if (!targets.isTargetRegion(regionId, account.isCompletedWesternEliteDiary(), account::hasDiedAtZulrah))
 			return false;
-		if (targets.getInstancedOnlyRegionIds().contains(this.currentRegionId) && !client.isInInstancedRegion()) return false;
+		if (targets.getInstancedOnlyRegionIds().contains(regionId) && !client.isInInstancedRegion()) return false;
 
-		return this.chunkAndFloorRulesMet;
+		return chunkAndFloorRulesMet;
 	}
 
-	private boolean meetsChunkAndFloorRules()
+	private boolean meetsChunkAndFloorRules(int regionId, int planeId, int chunkId)
 	{
-		if (RegionIndex.EXCLUDED_CHUNK_IDS.contains(this.currentChunkId)) return false;
+		if (RegionIndex.EXCLUDED_CHUNK_IDS.contains(chunkId)) return false;
 
-		List<Integer> chunks = targets.getChunkRequirements().get(this.currentRegionId);
-		if (chunks != null && !chunks.contains(this.currentChunkId)) return false;
+		List<Integer> chunks = targets.getChunkRequirements().get(regionId);
+		if (chunks != null && !chunks.contains(chunkId)) return false;
 
-		int planeRequirement = RegionIndex.PLANE_REQUIREMENTS.getOrDefault(this.currentRegionId, this.currentPlaneId);
-		return this.currentPlaneId == planeRequirement;
+		return planeId == RegionIndex.PLANE_REQUIREMENTS.getOrDefault(regionId, planeId);
 	}
 
 	/**
@@ -114,8 +105,8 @@ public class LocationMonitor
 	 */
 	public boolean isAtEntranceLocation()
 	{
-		return this.inWarningRegion || (!this.inSafeRegion
-			&& targets.getEntranceOnlyRegionIds().contains(this.currentRegionId) && this.chunkAndFloorRulesMet);
+		return state.isInWarningRegion() || (!state.isInSafeRegion()
+			&& targets.getEntranceOnlyRegionIds().contains(state.getRegionId()) && state.isChunkAndFloorRulesMet());
 	}
 
 	/** True where the crystal cannot teleport. Some regions only block it until a quest is completed. */
@@ -138,6 +129,6 @@ public class LocationMonitor
 
 	public boolean isTeleportDisabledPanelEnabled()
 	{
-		return this.inTeleportDisabledRegion && config.displayTeleportDisabled();
+		return state.isInTeleportDisabledRegion() && config.displayTeleportDisabled();
 	}
 }

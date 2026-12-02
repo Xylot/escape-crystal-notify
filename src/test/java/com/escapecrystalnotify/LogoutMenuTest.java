@@ -36,7 +36,7 @@ public class LogoutMenuTest
 		});
 		PluginTestSupport.set(plugin, "developerMode", false);
 		PluginTestSupport.set(plugin, "client", MenuEntries.client(menu, null));
-		PluginTestSupport.set(plugin, "currentRegionId", LEVIATHAN_FIGHT_REGION);
+		PluginTestSupport.set(plugin, "regionId", LEVIATHAN_FIGHT_REGION);
 	}
 
 	@Test
@@ -104,7 +104,7 @@ public class LogoutMenuTest
 		assertEquals(List.of(cancel, logout), menu);
 
 		mode = SafeguardAccountType.ALWAYS;
-		PluginTestSupport.set(plugin, "currentRegionId", 1234);
+		PluginTestSupport.set(plugin, "regionId", 1234);
 		sort(cancel, logout);
 		assertEquals("Outside the fight", List.of(cancel, logout), menu);
 	}

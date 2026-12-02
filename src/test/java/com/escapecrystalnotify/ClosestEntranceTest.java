@@ -148,8 +148,8 @@ public class ClosestEntranceTest
 			if (player != null)
 			{
 				set(plugin, "currentPlayer", player);
-				set(plugin, "currentWorldPoint", player.getWorldLocation());
-				set(plugin, "currentPlaneId", player.getWorldLocation().getPlane());
+				set(plugin, "worldPoint", player.getWorldLocation());
+				set(plugin, "planeId", player.getWorldLocation().getPlane());
 			}
 			PluginTestSupport.entrance(plugin).getPossibleEntrances().clear();
 			PluginTestSupport.entrance(plugin).getPossibleEntrances().addAll(Arrays.asList(entries));

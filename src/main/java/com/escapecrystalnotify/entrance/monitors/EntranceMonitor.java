@@ -232,13 +232,13 @@ public class EntranceMonitor
 	{
 		removeChangedEntrances();
 
-		if (!location.isAtEntranceLocation() && !location.isInTzhaarEntranceRegion())
+		if (!location.isAtEntranceLocation() && !location.getState().isInTzhaarEntranceRegion())
 		{
 			resetLocatedEntrance();
 			return;
 		}
 
-		WorldPoint currentWorldPoint = location.getCurrentWorldPoint();
+		WorldPoint currentWorldPoint = location.getState().getWorldPoint();
 		Player currentPlayer = location.getCurrentPlayer();
 
 		this.validEntrances.clear();
@@ -267,7 +267,7 @@ public class EntranceMonitor
 			&& entrance.isEntranceInValidChunk()
 			&& !entrance.hasMoved()
 			&& !entrance.isPlayerPastEntrance(playerPoint)
-			&& entrance.matchesPlayerPlane(location.getCurrentPlaneId())
+			&& entrance.matchesPlayerPlane(location.getState().getPlaneId())
 			&& VarbitConstraints.matches(client, entrance.getDefinition().getVarbitConstraints());
 	}
 
@@ -303,8 +303,8 @@ public class EntranceMonitor
 			if (targetLocation == null || playerPoint == null) return;
 
 			int targetZ = target.getZ();
-			if (targetZ != -1 && targetZ != location.getCurrentZ()) return;
-			if (targetZ == -1 && targetLocation.getPlane() != location.getCurrentPlaneId()) return;
+			if (targetZ != -1 && targetZ != location.getState().getZ()) return;
+			if (targetZ == -1 && targetLocation.getPlane() != location.getState().getPlaneId()) return;
 
 			int distance = playerPoint.distanceTo(targetLocation);
 			if (distance >= distances.getOrDefault(id, Integer.MAX_VALUE)) return;

@@ -12,6 +12,7 @@ import com.escapecrystalnotify.entrance.warnings.EntranceWarnings;
 import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
+import com.escapecrystalnotify.location.monitors.LocationState;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.notification.NotificationMonitor;
@@ -108,14 +109,15 @@ public class DebugReport
 
 	private String playerLocation(Lines lines)
 	{
-		WorldPoint point = location.getCurrentWorldPoint();
+		LocationState state = location.getState();
+		WorldPoint point = state.getWorldPoint();
 		lines.untracked().row("World Point:", point == null ? "null" : String.format("(x=%d, y=%d, z=%d, plane=%d)",
-			point.getX(), point.getY(), location.getCurrentZ(), point.getPlane()));
-		lines.row("Region ID:", location.getCurrentRegionId());
-		lines.row("Plane:", location.getCurrentPlaneId());
-		lines.row("Chunk ID:", location.getCurrentChunkId());
-		lines.flag("Chunk And Floor Rules Met:", location.isChunkAndFloorRulesMet());
-		lines.flag("In Warning Region:", location.isInWarningRegion());
+			point.getX(), point.getY(), state.getZ(), point.getPlane()));
+		lines.row("Region ID:", state.getRegionId());
+		lines.row("Plane:", state.getPlaneId());
+		lines.row("Chunk ID:", state.getChunkId());
+		lines.flag("Chunk And Floor Rules Met:", state.isChunkAndFloorRulesMet());
+		lines.flag("In Warning Region:", state.isInWarningRegion());
 		lines.flag("At Entrance Location:", location.isAtEntranceLocation());
 		return "Player Location";
 	}
@@ -201,13 +203,13 @@ public class DebugReport
 		Lines lines = new Lines();
 		try
 		{
-			WorldPoint playerPoint = location.getCurrentWorldPoint();
+			WorldPoint playerPoint = location.getState().getWorldPoint();
 			int id = entrance.getTarget().getId();
 			String where = formatWorldPoint(entrance.getTarget().getWorldLocation(), entrance.getTarget().getZ());
 			boolean valid = entrance.isEntranceInValidChunk();
 			boolean moved = entrance.hasMoved();
 			boolean past = entrance.isPlayerPastEntrance(playerPoint);
-			boolean planeMatch = entrance.matchesPlayerPlane(location.getCurrentPlaneId());
+			boolean planeMatch = entrance.matchesPlayerPlane(location.getState().getPlaneId());
 			boolean forAccount = entranceMonitor.countsForAccount(entrance.getDefinition());
 			Map<Integer, Integer> varbits = VarbitConstraints.currentValues(client, entrance.getDefinition().getConstraintVarbitIds());
 			RegionDefinition owner = RegionIndex.owner(entrance.getDefinition());
@@ -258,12 +260,12 @@ public class DebugReport
 			lines.flag("At " + boss.getShortName() + " Lobby:", safeguard.isAtLobby(boss));
 		}
 		lines.flag("Floor Cleared:", safeguard.isFloorCleared());
-		lines.flag("In Safe Region:", location.isInSafeRegion());
+		lines.flag("In Safe Region:", location.getState().isInSafeRegion());
 		lines.flag("Western Elite Diary Done:", account.isCompletedWesternEliteDiary());
 		lines.flag("Zulrah Revive Active:", !account.hasDiedAtZulrah());
-		lines.panel().row("In TzHaar Entrance Region:", location.isInTzhaarEntranceRegion());
-		lines.panel().row("In Teleport Disabled Region:", location.isInTeleportDisabledRegion(),
-			location.isInTeleportDisabledRegion() ? WARNING : Color.WHITE);
+		lines.panel().row("In TzHaar Entrance Region:", location.getState().isInTzhaarEntranceRegion());
+		boolean teleportDisabled = location.getState().isInTeleportDisabledRegion();
+		lines.panel().row("In Teleport Disabled Region:", teleportDisabled, teleportDisabled ? WARNING : Color.WHITE);
 		return "Special Region Status";
 	}
 
@@ -291,7 +293,7 @@ public class DebugReport
 
 	private String regionRules(Lines lines)
 	{
-		int regionId = location.getCurrentRegionId();
+		int regionId = location.getState().getRegionId();
 		lines.row("Regions In Table:", regionNames(regionId));
 		lines.row("Display Everywhere:", config.displayEverywhere(), config.displayEverywhere() ? WARNING : Color.WHITE);
 		lines.flag("Target Region:", targets.isTargetRegion(regionId, account.isCompletedWesternEliteDiary(), account::hasDiedAtZulrah));
@@ -303,7 +305,7 @@ public class DebugReport
 		lines.row("Manually Excluded:", excluded, excluded ? WARNING : Color.WHITE);
 		List<Integer> chunks = targets.getChunkRequirements().get(regionId);
 		lines.row("Required Chunks:", chunks == null ? "Any" : chunks);
-		if (chunks != null) lines.flag("In Required Chunk:", chunks.contains(location.getCurrentChunkId()));
+		if (chunks != null) lines.flag("In Required Chunk:", chunks.contains(location.getState().getChunkId()));
 		lines.row("Teleport Disabled Panel:", location.isTeleportDisabledPanelEnabled());
 		return "Region Rules";
 	}

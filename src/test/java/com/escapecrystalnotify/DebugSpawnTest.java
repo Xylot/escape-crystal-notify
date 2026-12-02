@@ -3,13 +3,13 @@ package com.escapecrystalnotify;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
+import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.EntranceDefinition;
 import com.escapecrystalnotify.location.regions.EntranceTargetType;
 import com.escapecrystalnotify.location.regions.RegionDeathType;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.RegionType;
-import com.escapecrystalnotify.util.Chunks;
 import java.lang.reflect.Proxy;
 import java.util.HashSet;
 import net.runelite.api.*;
@@ -48,7 +48,7 @@ public class DebugSpawnTest
 		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
 		assertEquals(1, PluginTestSupport.entrance(plugin).getPossibleEntrances().size());
 		computeEntrances(plugin, location, false);
-		assertFalse(PluginTestSupport.location(plugin).isInWarningRegion());
+		assertFalse(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 		assertTrue(PluginTestSupport.location(plugin).isAtEntranceLocation());
 		assertEquals(1, PluginTestSupport.entrance(plugin).getValidEntrances().size());
 		assertSame(region.getRegionEntrance(), PluginTestSupport.entrance(plugin).getValidEntrances().get(0).getDefinition());
@@ -95,13 +95,16 @@ public class DebugSpawnTest
 
 	private void computeEntrances(EscapeCrystalNotifyPlugin plugin, WorldPoint location, boolean notify) throws Exception
 	{
+		PluginTestSupport.placePlayer(plugin, location);
 		set(plugin, "inWarningRegion", notify);
-		set(plugin, "currentRegionId", location.getRegionID());
-		set(plugin, "currentPlaneId", location.getPlane());
-		set(plugin, "currentChunkId", Chunks.id(location));
-		set(plugin, "currentWorldPoint", location);
-		set(plugin, "chunkAndFloorRulesMet", PluginTestSupport.invoke(plugin, "meetsChunkAndFloorRules"));
 		PluginTestSupport.entrance(plugin).update();
+	}
+
+	/** Whether the warning region rules, worked out again now, warn where the player stands. */
+	private static boolean warnsHere(EscapeCrystalNotifyPlugin plugin)
+	{
+		LocationMonitor location = PluginTestSupport.location(plugin);
+		return location.stateAt(location.getState().getWorldPoint(), 0).isInWarningRegion();
 	}
 
 	@Test
@@ -110,11 +113,11 @@ public class DebugSpawnTest
 		EscapeCrystalNotifyPlugin plugin = plugin(false);
 		WorldPoint entrance = new WorldPoint(3176, 2477, 0);
 		computeEntrances(plugin, entrance, false);
-		assertFalse((boolean) PluginTestSupport.invoke(plugin, "isInWarningRegionNow"));
+		assertFalse(warnsHere(plugin));
 		assertTrue(PluginTestSupport.location(plugin).isAtEntranceLocation());
 
 		computeEntrances(plugin, new WorldPoint((12682 >> 8) * 64, (12682 & 255) * 64, 0), false);
-		assertTrue((boolean) PluginTestSupport.invoke(plugin, "isInWarningRegionNow"));
+		assertTrue(warnsHere(plugin));
 
 		set(plugin, "config", new EscapeCrystalNotifyConfig()
 		{
@@ -136,7 +139,7 @@ public class DebugSpawnTest
 			@Override public String includeRegionIds() { return "12582"; }
 		});
 		plugin.onConfigChanged(null);
-		assertTrue((boolean) PluginTestSupport.invoke(plugin, "isInWarningRegionNow")); // Explicit user overrides still work.
+		assertTrue(warnsHere(plugin)); // Explicit user overrides still work.
 	}
 
 	@Test
@@ -254,7 +257,7 @@ public class DebugSpawnTest
 		NPC npc = target(NPC.class, 456);
 		plugin.onNpcSpawned(new NpcSpawned(npc));
 		set(plugin, "inWarningRegion", true);
-		set(plugin, "currentWorldPoint", new WorldPoint(3200, 3200, 0));
+		set(plugin, "worldPoint", new WorldPoint(3200, 3200, 0));
 		PluginTestSupport.entrance(plugin).update();
 		assertTrue(PluginTestSupport.entrance(plugin).getValidEntrances().isEmpty());
 		assertTrue(PluginTestSupport.entrance(plugin).getNearbyBosses().isEmpty());

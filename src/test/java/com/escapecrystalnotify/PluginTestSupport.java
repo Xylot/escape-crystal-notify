@@ -11,6 +11,7 @@ import com.escapecrystalnotify.crystal.overlays.player.PlayerOutlineOverlay;
 import com.escapecrystalnotify.entrance.overlays.EntranceOverlay;
 import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;
 import net.runelite.api.Client;
+import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.plugins.PluginInstantiationException;
 import com.escapecrystalnotify.crystal.teleport.TeleportNpcTrigger;
 import com.escapecrystalnotify.debug.DebugMode;
@@ -19,6 +20,7 @@ import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.entrance.warnings.EntranceWarnings;
 import com.escapecrystalnotify.location.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
+import com.escapecrystalnotify.location.monitors.LocationState;
 import com.escapecrystalnotify.menu.MenuController;
 import com.escapecrystalnotify.notification.NotificationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
@@ -36,6 +38,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.UnaryOperator;
 
 /**
  * Wires a bare {@code new EscapeCrystalNotifyPlugin()} with real monitors, the way Guice would, and reads or
@@ -158,9 +161,20 @@ public final class PluginTestSupport
 		}
 	}
 
-	/** Sets every field with this name in the plugin and its monitors, such as the shared config or client. */
+	/**
+	 * Sets every field with this name in the plugin and its monitors, such as the shared config or client. A
+	 * {@link LocationState} property, such as "inWarningRegion", replaces the published location state instead.
+	 */
 	public static void set(EscapeCrystalNotifyPlugin plugin, String name, Object value) throws ReflectiveOperationException
 	{
+		Method locationProperty = locationProperty(name);
+		if (locationProperty != null)
+		{
+			LocationState.LocationStateBuilder builder = location(plugin).getState().toBuilder();
+			locationProperty.invoke(builder, value);
+			setLocationState(plugin, builder.build());
+			return;
+		}
 		boolean found = false;
 		for (Object owner : wire(plugin).values())
 		{
@@ -172,6 +186,39 @@ public final class PluginTestSupport
 			}
 		}
 		if (!found) throw new NoSuchFieldException(name);
+	}
+
+	private static Method locationProperty(String name) throws ReflectiveOperationException
+	{
+		for (Field field : LocationState.class.getDeclaredFields())
+		{
+			if (!Modifier.isStatic(field.getModifiers()) && field.getName().equals(name))
+			{
+				return LocationState.LocationStateBuilder.class.getMethod(name, field.getType());
+			}
+		}
+		return null;
+	}
+
+	/** Replaces the plugin's published location state. */
+	public static void setLocationState(EscapeCrystalNotifyPlugin plugin, LocationState state) throws ReflectiveOperationException
+	{
+		Field field = LocationMonitor.class.getDeclaredField("state");
+		field.setAccessible(true);
+		field.set(location(plugin), state);
+	}
+
+	/** Changes the plugin's published location state. */
+	public static void updateLocation(EscapeCrystalNotifyPlugin plugin, UnaryOperator<LocationState.LocationStateBuilder> change)
+		throws ReflectiveOperationException
+	{
+		setLocationState(plugin, change.apply(location(plugin).getState().toBuilder()).build());
+	}
+
+	/** Places the player on this tile, working out the region rules there as a game tick would. */
+	public static void placePlayer(EscapeCrystalNotifyPlugin plugin, WorldPoint point) throws ReflectiveOperationException
+	{
+		setLocationState(plugin, location(plugin).stateAt(point, 0));
 	}
 
 	/** Reads the field with this name, from the plugin first and then its monitors. */

@@ -63,7 +63,7 @@ public class SafeguardRulesTest
 	@Test
 	public void aDoomFloorIsClearedByItsBurrowHoleAndNotByOtherObjects() throws Exception
 	{
-		PluginTestSupport.set(plugin, "currentRegionId", DOOM_REGION);
+		PluginTestSupport.set(plugin, "regionId", DOOM_REGION);
 		monitor().onGameObjectSpawned(object(ObjectID.DOM_DESCEND_HOLE + 1000));
 		assertFalse(monitor().isFloorCleared());
 		monitor().onGameObjectSpawned(object(ObjectID.DOM_DESCEND_HOLE));
@@ -81,7 +81,7 @@ public class SafeguardRulesTest
 	@Test
 	public void outsideDoomItsHoleAndNpcsDoNothing() throws Exception
 	{
-		PluginTestSupport.set(plugin, "currentRegionId", 1234);
+		PluginTestSupport.set(plugin, "regionId", 1234);
 		monitor().onNpcSpawned(npc(NpcID.DOM_BOSS));
 		assertTrue(monitor().isFloorCleared());
 		PluginTestSupport.set(plugin, "floorCleared", false);
@@ -92,7 +92,7 @@ public class SafeguardRulesTest
 	@Test
 	public void theLobbyPanelShowsOnlyWhenOneOfItsPartsIsOn() throws Exception
 	{
-		PluginTestSupport.set(plugin, "currentChunkId", LEVIATHAN.getLobbyChunkIds().iterator().next());
+		PluginTestSupport.set(plugin, "chunkId", LEVIATHAN.getLobbyChunkIds().iterator().next());
 		assertNull("Nothing switched on", monitor().getPanelBoss());
 
 		settings.fixInfo = true;
@@ -114,7 +114,7 @@ public class SafeguardRulesTest
 		assertEquals("The six-hour warning alone", LEVIATHAN, monitor().getPanelBoss());
 		assertEquals(LEVIATHAN, monitor().getLobbySixHourWarning());
 
-		PluginTestSupport.set(plugin, "currentChunkId", 1);
+		PluginTestSupport.set(plugin, "chunkId", 1);
 		assertNull("Outside the lobby", monitor().getPanelBoss());
 		assertNull(monitor().getLobbySixHourWarning());
 	}

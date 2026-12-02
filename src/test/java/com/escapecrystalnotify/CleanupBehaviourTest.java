@@ -65,9 +65,9 @@ public class CleanupBehaviourTest
 				}
 			}));
 		WorldPoint before = new WorldPoint(3200, 3200, 0);
-		PluginTestSupport.set(plugin, "currentWorldPoint", before);
+		PluginTestSupport.set(plugin, "worldPoint", before);
 		plugin.onGameTick(null);
 
-		assertSame("The last known location is kept", before, PluginTestSupport.location(plugin).getCurrentWorldPoint());
+		assertSame("The last known location is kept", before, PluginTestSupport.location(plugin).getState().getWorldPoint());
 	}
 }

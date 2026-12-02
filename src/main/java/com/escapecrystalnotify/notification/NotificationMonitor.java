@@ -97,7 +97,7 @@ public class NotificationMonitor
 			this.notifyTimeRemainingThreshold = false;
 		}
 
-		if (!location.isInWarningRegion() || !account.isAccountTypeEnabled())
+		if (!location.getState().isInWarningRegion() || !account.isAccountTypeEnabled())
 		{
 			resetNotificationFlags();
 			this.watching = false;
