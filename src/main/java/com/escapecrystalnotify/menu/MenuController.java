@@ -158,13 +158,14 @@ public class MenuController
 
 	private void deprioritizeEnterOption()
 	{
+		// Runs every frame; reading the menu copies it, so do that only near an entrance.
+		if (entrance.getValidEntrances().isEmpty()) return;
+
 		MenuEntry[] menuEntries = client.getMenuEntries();
 
 		if (menuEntries.length == 0) return;
 
 		MenuEntry topEntry = menuEntries[menuEntries.length - 1];
-
-		if (entrance.getValidEntrances().isEmpty()) return;
 
 		String optionText = null;
 

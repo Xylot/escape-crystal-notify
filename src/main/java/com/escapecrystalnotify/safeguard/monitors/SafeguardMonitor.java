@@ -67,8 +67,9 @@ public class SafeguardMonitor
 		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
 			// A boss with floors unblocks logout between them, once the current floor has no boss left.
+			// Read every frame: the region lookups come first, so the settings are only read inside a boss's regions.
 			boolean between = boss.hasFloors() && this.floorCleared;
-			if (isSafeguardEnabled(boss) && isAtRegion(boss) && !isAtLobby(boss) && !between) return true;
+			if (isAtRegion(boss) && !isAtLobby(boss) && !between && isSafeguardEnabled(boss)) return true;
 		}
 		return false;
 	}

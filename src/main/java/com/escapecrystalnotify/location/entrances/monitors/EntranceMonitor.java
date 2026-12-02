@@ -76,6 +76,8 @@ public class EntranceMonitor
 	 */
 	public void onObjectDespawned(TileObject despawnedObject)
 	{
+		// A scene load despawns thousands of objects, usually with no entrance around to remove.
+		if (possibleEntrances.isEmpty()) return;
 		int id = despawnedObject.getId();
 		EntranceDefinition alias = EntranceIndex.DESPAWN_ALIASES.get(id);
 		if (alias != null && match(id, false) == Match.NONE)
@@ -101,6 +103,7 @@ public class EntranceMonitor
 
 	public void onNpcDespawned(NPC despawnedNpc)
 	{
+		if (possibleEntrances.isEmpty()) return;
 		removeDespawned(despawnedNpc, despawnedNpc.getId(),
 			RealMap.location(despawnedNpc.getWorldView(), despawnedNpc.getWorldLocation(), despawnedNpc.getLocalLocation()));
 	}
