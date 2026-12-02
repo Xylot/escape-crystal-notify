@@ -22,8 +22,8 @@ final class RegionBuilder
 	Quest questNotCompleted;
 	EntranceDefinition entrance;
 	SafeguardDefinition safeguard;
-	/** The floor the player must be on to count, or -1 for any floor. */
-	int plane = -1;
+	/** The floor the player must be on to count, or null for any floor. */
+	Integer plane;
 	/** The regions the floor rule covers, or null for all of them. */
 	int[] planeRegionIds;
 	/** The side panel icon, or -1 for none. */

@@ -196,7 +196,7 @@ public final class RegionIndex
 		Map<Integer, Integer> planes = new HashMap<>();
 		for (RegionDefinition region : RegionDefinition.values())
 		{
-			if (region.getPlane() < 0) continue;
+			if (region.getPlane() == null) continue;
 			for (int regionId : region.getPlaneRegionIds()) planes.put(regionId, region.getPlane());
 		}
 		return Map.copyOf(planes);

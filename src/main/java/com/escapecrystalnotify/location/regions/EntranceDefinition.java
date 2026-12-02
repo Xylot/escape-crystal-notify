@@ -33,7 +33,8 @@ public class EntranceDefinition
 	private boolean safe;
 	/** The side of the entrance that counts as already inside, or null when there is none. */
 	private EntranceDirection entranceDirection;
-	private EntrancePlane planeLevel = EntrancePlane.ANY;
+	/** The floor the player must be on for the entrance to count, or null for any floor. */
+	private Integer plane;
 	private boolean escapeCrystalDisabled;
 	private boolean logoutBugPossible;
 	/** Added from the developer debug settings rather than the region table. */
@@ -130,9 +131,10 @@ public class EntranceDefinition
 		return this;
 	}
 
-	public EntranceDefinition onPlane(EntrancePlane plane)
+	/** The entrance only counts while the player is on this floor. */
+	public EntranceDefinition onPlane(int plane)
 	{
-		this.planeLevel = plane;
+		this.plane = plane;
 		return this;
 	}
 

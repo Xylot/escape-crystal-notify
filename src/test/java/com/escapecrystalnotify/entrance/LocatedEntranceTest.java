@@ -2,7 +2,6 @@ package com.escapecrystalnotify.entrance;
 
 import com.escapecrystalnotify.location.regions.EntranceDefinition;
 import com.escapecrystalnotify.location.regions.EntranceDirection;
-import com.escapecrystalnotify.location.regions.EntrancePlane;
 import com.escapecrystalnotify.util.Chunks;
 import java.lang.reflect.Proxy;
 import java.util.Map;
@@ -65,16 +64,13 @@ public class LocatedEntranceTest
 	@Test
 	public void theFloorRuleMatchesOnlyItsFloor()
 	{
-		assertTrue(EntrancePlane.ANY.matchesPlane(0));
-		assertTrue(EntrancePlane.ANY.matchesPlane(3));
-		assertTrue(EntrancePlane.SECOND_FLOOR.matchesPlane(2));
-		assertFalse(EntrancePlane.SECOND_FLOOR.matchesPlane(1));
-		assertFalse(EntrancePlane.GROUND.matchesPlane(1));
-		assertEquals(Integer.valueOf(2), EntrancePlane.SECOND_FLOOR.getPlaneLevel());
-		assertNull(EntrancePlane.ANY.getPlaneLevel());
+		LocatedEntrance anyFloor = located(EntranceDefinition.object(1), DOOR, 1);
+		assertTrue(anyFloor.matchesPlayerPlane(0));
+		assertTrue(anyFloor.matchesPlayerPlane(3));
 
-		LocatedEntrance roof = located(EntranceDefinition.object(1).onPlane(EntrancePlane.SECOND_FLOOR), DOOR, 1);
+		LocatedEntrance roof = located(EntranceDefinition.object(1).onPlane(2), DOOR, 1);
 		assertTrue(roof.matchesPlayerPlane(2));
+		assertFalse(roof.matchesPlayerPlane(1));
 		assertFalse(roof.matchesPlayerPlane(0));
 	}
 

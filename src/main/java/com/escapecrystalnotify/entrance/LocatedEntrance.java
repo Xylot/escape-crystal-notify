@@ -38,7 +38,8 @@ public class LocatedEntrance
 
 	public boolean matchesPlayerPlane(int playerPlane)
 	{
-		return this.definition.getPlaneLevel().matchesPlane(playerPlane);
+		Integer plane = this.definition.getPlane();
+		return plane == null || plane == playerPlane;
 	}
 
 	public boolean isPlayerPastEntrance(WorldPoint playerWorldPoint)

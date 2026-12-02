@@ -59,7 +59,7 @@ public enum RegionDefinition
 	BOSS_CERBERUS(boss("Cerberus").icon(ItemID.HELL_PET).warnThreshold(2).regions(4883, 5139, 5140, 5395)
 		.entrance(object(ObjectID.HELLHOUND_WINCH).foundInChunks(329884, 333982, 340124))),
 	BOSS_COMMANDER_ZILYANA(boss("Commander Zilyana").icon(ItemID.SARADOMINPET).warnThreshold(2).regions(11601, 11602, 11858)
-		.entrance(object(ObjectID.GODWARS_DUNGEON_DOOR_SARADOMIN).foundInChunks(744082).insideWhen(EntranceDirection.WESTWARD_INCLUSIVE).onPlane(EntrancePlane.GROUND))),
+		.entrance(object(ObjectID.GODWARS_DUNGEON_DOOR_SARADOMIN).foundInChunks(744082).insideWhen(EntranceDirection.WESTWARD_INCLUSIVE).onPlane(0))),
 	BOSS_CORP(boss("Corporeal Beast").icon(ItemID.COREPET).warnThreshold(2).regions(11842, 11844)
 		.entrance(object(ObjectID.CORP_BEAST_ENTRANCE).foundInChunks(760339, 760340).insideWhen(EntranceDirection.EASTWARD))),
 	BOSS_CRAZY_ARCHAEOLOGIST(boss("Crazy Archaeologist").icon(ItemID.FEDORA).warnThreshold(2).regions(11833)),
@@ -81,7 +81,7 @@ public enum RegionDefinition
 		.entrance(object(ObjectID.GODWARS_DUNGEON_DOOR_BANDOS).foundInChunks(731805).insideWhen(EntranceDirection.EASTWARD_INCLUSIVE))),
 	BOSS_GIANT_MOLE(boss("Giant Mole").icon(ItemID.MOLEPET).regions(6993, 6992)),
 	BOSS_GROTESQUE_GUARDIANS(boss("Grotesque Guardians").icon(ItemID.DAWNPET).warnThreshold(2).regions(6727, 13623)
-		.entrance(object(ObjectID.SLAYER_ROOF_ENTRANCE_UNLOCKED, ObjectID.SLAYER_ROOF_ENTRANCE).foundInChunks(876986, 876987).onPlane(EntrancePlane.SECOND_FLOOR))),
+		.entrance(object(ObjectID.SLAYER_ROOF_ENTRANCE_UNLOCKED, ObjectID.SLAYER_ROOF_ENTRANCE).foundInChunks(876986, 876987).onPlane(2))),
 	BOSS_HESPORI(boss("Hespori").icon(ItemID.HESPORI_SEED).regions(5021)
 		.entrance(object(ObjectID.HESPORI_PLANT_FULLYGROWN, ObjectID.HESPORI_PATCH).foundInChunks(318700, 318701, 320748, 320749))),
 	BOSS_HUEYCOATL(boss("The Hueycoatl").icon(ItemID.HUEYPET).regions(5939).warnsInChunks(383384, 383385, 383386, 383387, 383388, 385432, 385433, 385434, 385435, 385436, 387480, 387481, 387482, 387483, 387484, 389528, 389529, 389530, 389531, 389532, 391576, 391577, 391578, 391579, 391580)
@@ -102,7 +102,7 @@ public enum RegionDefinition
 	BOSS_KRIL_TSUTSAROTH(boss("K'ril Tsutsaroth").icon(ItemID.ZAMORAKPET).warnThreshold(2).regions(11603)
 		.entrance(object(ObjectID.GODWARS_DUNGEON_DOOR_ZAMORAK).foundInChunks(748186).insideWhen(EntranceDirection.SOUTHWARD_INCLUSIVE))),
 	BOSS_MIMIC(boss("The Mimic").icon(ItemID.TRAIL_MIMIC_CASKET).warnThreshold(2).regions(10819)
-		.entrance(object(ObjectID.TRAIL_MIMIC_ENABLER).regions(6455).warnsInChunks(420286).safe().foundInChunks(420286).onPlane(EntrancePlane.FIRST_FLOOR))),
+		.entrance(object(ObjectID.TRAIL_MIMIC_ENABLER).regions(6455).warnsInChunks(420286).safe().foundInChunks(420286).onPlane(1))),
 	BOSS_MYSTERIOUS_FIGURE(boss("Mysterious Figure").icon(ItemID.ANCIENT_ICON).warnThreshold(2).regions(12432)
 		.entrance(object(ObjectID.DT2_HIDEOUT_ALTAR_OP).crystalDisabled().goneWhenNpcSpawns(NpcID.DT2_PURSUER_HIDEOUT_COMBAT))),
 	BOSS_NEX(boss("Nex").icon(ItemID.NEXPET).warnThreshold(2).regions(11344, 11345, 11600, 11601)
@@ -114,7 +114,7 @@ public enum RegionDefinition
 		.entrance(object(ObjectID.HILLGIANT_BOSS_ENTRANCE_R, ObjectID.HILLGIANT_BOSS_ENTRANCE_L).foundInChunks(791757))),
 	BOSS_PERILOUS_MOONS(boss("Perilous Moons").icon(ItemID.DUAL_MACUAHUITL).warnThreshold(3).regions(5525, 5526, 5527, 5528, 5782, 5783, 6037, 6038, 6039)
 		.onPlane(0, 5525, 5526, 5527, 5528, 5783, 6037, 6038, 6039)
-		.entrance(object(ObjectID.PMOON_ENTRY_STATUE_BLOOD, ObjectID.PMOON_ENTRY_STATUE_BLUE, ObjectID.PMOON_ENTRY_STATUE_ECLIPSE).foundInChunks(361652, 369847, 375988).onPlane(EntrancePlane.GROUND))),
+		.entrance(object(ObjectID.PMOON_ENTRY_STATUE_BLOOD, ObjectID.PMOON_ENTRY_STATUE_BLUE, ObjectID.PMOON_ENTRY_STATUE_ECLIPSE).foundInChunks(361652, 369847, 375988).onPlane(0))),
 	BOSS_PHANTOM_MUSPAH(boss("Phantom Muspah").icon(ItemID.MUSPAHPET).warnThreshold(2).regions(11330, 11681)
 		.entrance(object(ObjectID.GHORROCK_DUNGEON_CAVE_ENTRY).foundInChunks(744713))),
 	BOSS_PRIFDDINAS_RABBIT(boss("Prifddinas Rabbit").icon(ItemID.HUNTING_RABBIT_FOOT).warnThreshold(2).regions(13252)
@@ -282,9 +282,9 @@ public enum RegionDefinition
 	private final int icon;
 	/** The default maximum crystal setting of a boss or raid, or -1 for the usual default. */
 	private final int warnThreshold;
-	/** The floor the player must be on, or -1 for any. */
+	/** The floor the player must be on, or null for any. */
 	@Getter(AccessLevel.PACKAGE)
-	private final int plane;
+	private final Integer plane;
 	/** The regions the floor rule covers. */
 	@Getter(AccessLevel.PACKAGE)
 	private final int[] planeRegionIds;
