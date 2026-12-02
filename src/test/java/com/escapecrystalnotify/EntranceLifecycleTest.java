@@ -1,8 +1,8 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
-import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.regions.RegionTargets;
 import java.lang.reflect.Proxy;

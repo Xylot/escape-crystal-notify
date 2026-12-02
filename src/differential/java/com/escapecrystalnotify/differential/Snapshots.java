@@ -3,6 +3,7 @@ package com.escapecrystalnotify.differential;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.lang.reflect.Field;
@@ -28,7 +29,6 @@ import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayPanel;
 import net.runelite.client.ui.overlay.WidgetItemOverlay;
-import java.awt.Rectangle;
 import net.runelite.client.ui.overlay.infobox.InfoBox;
 
 /**

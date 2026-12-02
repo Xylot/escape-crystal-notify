@@ -1,9 +1,9 @@
 package com.escapecrystalnotify;
 
-import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
+import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;

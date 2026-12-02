@@ -1,11 +1,11 @@
 package com.escapecrystalnotify;
 
-import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.account.HardcoreType;
+import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
-import com.escapecrystalnotify.location.regions.RegionTargets;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.location.regions.RegionTargets;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;

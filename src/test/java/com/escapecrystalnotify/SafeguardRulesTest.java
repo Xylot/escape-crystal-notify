@@ -1,24 +1,24 @@
 package com.escapecrystalnotify;
 
-import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
+import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
+import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import com.google.common.primitives.Primitives;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import java.util.HashMap;
 import java.util.Map;
-import net.runelite.client.config.ConfigItem;
-import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
-import java.lang.reflect.Proxy;
+import java.util.Set;
 import net.runelite.api.GameObject;
 import net.runelite.api.NPC;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
+import net.runelite.client.config.ConfigItem;
 import org.junit.Test;
 import static org.junit.Assert.*;
 

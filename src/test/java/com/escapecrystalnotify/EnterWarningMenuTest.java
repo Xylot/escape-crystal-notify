@@ -1,7 +1,7 @@
 package com.escapecrystalnotify;
 
-import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
+import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceTarget;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;

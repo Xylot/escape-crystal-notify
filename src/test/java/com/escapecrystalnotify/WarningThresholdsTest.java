@@ -1,17 +1,17 @@
 package com.escapecrystalnotify;
 
-import com.escapecrystalnotify.location.SupportedAreas;
-import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.account.HardcoreType;
+import com.escapecrystalnotify.location.SupportedAreas;
+import com.escapecrystalnotify.location.entrances.EntranceDefinition;
+import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.EntranceTarget;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.overlays.EntranceOverlay;
 import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.entrances.thresholds.ui.WarningThresholdInput;
 import com.escapecrystalnotify.location.entrances.thresholds.ui.WarningThresholdPanel;
-import com.escapecrystalnotify.location.regions.RegionIndex;
-import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import java.awt.Container;
 import java.awt.Rectangle;

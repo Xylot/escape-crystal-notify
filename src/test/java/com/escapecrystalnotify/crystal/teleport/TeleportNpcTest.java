@@ -1,10 +1,10 @@
 package com.escapecrystalnotify.crystal.teleport;
 
-import com.escapecrystalnotify.PluginTestSupport;
-import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
-import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import com.escapecrystalnotify.CrystalTestSupport;
+import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
+import com.escapecrystalnotify.PluginTestSupport;
+import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import java.lang.reflect.Proxy;
 import java.util.HashSet;
 import java.util.Set;

@@ -1,8 +1,8 @@
 package com.escapecrystalnotify.location.entrances.thresholds.ui;
 
 import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
-import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.RegionType;
 import java.awt.BorderLayout;
 import java.awt.Dimension;

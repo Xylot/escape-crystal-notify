@@ -1,8 +1,9 @@
 package com.escapecrystalnotify;
 
-import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.account.HardcoreType;
+import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.regions.SafeguardDefinition;
+import com.escapecrystalnotify.safeguard.SafeguardSettings.Setting;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;
 import java.awt.Dimension;
@@ -34,10 +35,9 @@ import net.runelite.client.ui.overlay.components.PanelComponent;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import static com.escapecrystalnotify.EscapeCrystalNotifyConfig.GROUP;
 import static com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType.*;
-import com.escapecrystalnotify.safeguard.SafeguardSettings.Setting;
+import org.junit.rules.TemporaryFolder;
 import static org.junit.Assert.*;
 
 public class SafeguardTest

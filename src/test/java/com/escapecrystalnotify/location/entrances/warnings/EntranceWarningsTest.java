@@ -1,15 +1,15 @@
 package com.escapecrystalnotify.location.entrances.warnings;
 
-import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.CrystalTestSupport;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
 import com.escapecrystalnotify.PluginTestSupport;
+import com.escapecrystalnotify.location.SupportedAreas;
+import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceTarget;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings.Kind;
-import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.Map;

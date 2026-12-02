@@ -1,8 +1,8 @@
 package com.escapecrystalnotify;
 
-import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
+import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import java.awt.Canvas;
 import java.awt.event.KeyEvent;
 import java.lang.reflect.Proxy;

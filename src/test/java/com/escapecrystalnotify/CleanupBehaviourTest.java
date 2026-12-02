@@ -1,8 +1,8 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.regions.RegionIndex;
-import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.regions.RegionTargets;
 import java.lang.reflect.Proxy;
 import java.util.EnumSet;

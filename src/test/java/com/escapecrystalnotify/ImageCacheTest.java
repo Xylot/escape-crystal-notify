@@ -1,10 +1,10 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.crystal.overlays.widget.ActiveCrystalOverlay;
+import com.escapecrystalnotify.crystal.overlays.widget.InactiveCrystalOverlay;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
-import com.escapecrystalnotify.crystal.overlays.widget.ActiveCrystalOverlay;
-import com.escapecrystalnotify.crystal.overlays.widget.InactiveCrystalOverlay;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;

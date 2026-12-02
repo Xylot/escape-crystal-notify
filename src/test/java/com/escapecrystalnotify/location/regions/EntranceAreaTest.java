@@ -1,8 +1,8 @@
 package com.escapecrystalnotify.location.regions;
 
+import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
-import com.escapecrystalnotify.account.HardcoreType;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
