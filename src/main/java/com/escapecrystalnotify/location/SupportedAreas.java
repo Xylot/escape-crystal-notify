@@ -1,9 +1,9 @@
 package com.escapecrystalnotify.location;
 
+import com.escapecrystalnotify.location.areas.AreaBuilder;
+import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceDirection;
-import com.escapecrystalnotify.location.regions.RegionBuilder;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.util.Arrays;
 import java.util.List;
@@ -14,17 +14,17 @@ import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
 import net.runelite.api.gameval.VarbitID;
+import static com.escapecrystalnotify.location.areas.AreaBuilder.*;
 import static com.escapecrystalnotify.location.entrances.EntranceDefinition.npc;
 import static com.escapecrystalnotify.location.entrances.EntranceDefinition.object;
 import static com.escapecrystalnotify.location.entrances.EntranceDefinition.objectOrNpc;
-import static com.escapecrystalnotify.location.regions.RegionBuilder.*;
 import static com.escapecrystalnotify.safeguard.SafeguardDefinition.safeguard;
 
 /**
  * Every boss, raid, dungeon, minigame and teleport-disabled area the plugin knows, with its regions, death rule,
- * entrance, safeguard and side-panel details. This is only the data: each entry builds a {@link RegionDefinition},
+ * entrance, safeguard and side-panel details. This is only the data: each entry builds a {@link AreaDefinition},
  * which checks it and answers questions about it, and the lookups built across all of them are in
- * {@link com.escapecrystalnotify.location.regions.RegionIndex} and
+ * {@link com.escapecrystalnotify.location.areas.AreaIndex} and
  * {@link com.escapecrystalnotify.location.entrances.EntranceIndex}.
  * <p>
  * An entry's name is saved in the player's settings as the key of its maximum crystal setting, so renaming a boss
@@ -365,37 +365,37 @@ public enum SupportedAreas
 	}
 
 	/** Every entry's definition, in table order. */
-	private static final List<RegionDefinition> DEFINITIONS = Arrays.stream(values())
+	private static final List<AreaDefinition> DEFINITIONS = Arrays.stream(values())
 		.map(SupportedAreas::definition).collect(Collectors.toUnmodifiableList());
 
-	private final RegionDefinition definition;
+	private final AreaDefinition definition;
 
 	/** An area without an entrance, such as a dungeon. */
-	SupportedAreas(RegionBuilder area)
+	SupportedAreas(AreaBuilder area)
 	{
 		this(area, null, null);
 	}
 
 	/** An area entered through this entrance. */
-	SupportedAreas(RegionBuilder area, EntranceDefinition entrance)
+	SupportedAreas(AreaBuilder area, EntranceDefinition entrance)
 	{
 		this(area, entrance, null);
 	}
 
 	/** A boss entered through this entrance, with a logout safeguard and six-hour warning. */
-	SupportedAreas(RegionBuilder area, EntranceDefinition entrance, SafeguardDefinition safeguard)
+	SupportedAreas(AreaBuilder area, EntranceDefinition entrance, SafeguardDefinition safeguard)
 	{
 		this.definition = area.build(name(), entrance, safeguard);
 	}
 
 	/** This area's definition. */
-	public RegionDefinition definition()
+	public AreaDefinition definition()
 	{
 		return definition;
 	}
 
 	/** Every area's definition, in table order: where several match, the first wins. */
-	public static List<RegionDefinition> definitions()
+	public static List<AreaDefinition> definitions()
 	{
 		return DEFINITIONS;
 	}

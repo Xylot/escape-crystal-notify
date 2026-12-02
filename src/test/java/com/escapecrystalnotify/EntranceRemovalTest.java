@@ -2,10 +2,10 @@ package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.SupportedAreas;
+import com.escapecrystalnotify.location.areas.AreaDefinition;
+import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.location.regions.RegionTargets;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +33,7 @@ import static org.junit.Assert.*;
 
 /**
  * How entrances leave the possible list: each removal rule takes exactly the entrances it is meant to and
- * leaves every other one alone. Uses the real region table and entrance rules.
+ * leaves every other one alone. Uses the real area table and entrance rules.
  */
 public class EntranceRemovalTest
 {
@@ -141,7 +141,7 @@ public class EntranceRemovalTest
 	@Test
 	public void aClearedOnDespawnIdRemovesEveryCopy()
 	{
-		int[] chunks = SupportedAreas.BOSS_NIGHTMARE.definition().getRegionEntrance().getFoundInChunkIds().stream().mapToInt(Integer::intValue).toArray();
+		int[] chunks = SupportedAreas.BOSS_NIGHTMARE.definition().getEntrance().getFoundInChunkIds().stream().mapToInt(Integer::intValue).toArray();
 		NPC one = npc(NpcID.NIGHTMARE_ENTRY_READY, inChunk(chunks[0]));
 		NPC two = npc(NpcID.NIGHTMARE_ENTRY_READY, inChunk(chunks[1]));
 		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(SupportedAreas.BOSS_INFERNO.definition()))));
@@ -182,7 +182,7 @@ public class EntranceRemovalTest
 	@Test
 	public void resetClearsEverythingAndTellsTheListener()
 	{
-		List<Set<RegionDefinition>> told = new ArrayList<>();
+		List<Set<AreaDefinition>> told = new ArrayList<>();
 		monitor().setNearbyBossesListener(told::add);
 		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(SupportedAreas.BOSS_INFERNO.definition()))));
 		monitor().getValidEntrances().add(possible().get(0));
@@ -211,7 +211,7 @@ public class EntranceRemovalTest
 	@Test
 	public void npcsStandingAfterALoadAreRecheckedOnce() throws Exception
 	{
-		int chunk = SupportedAreas.BOSS_NIGHTMARE.definition().getRegionEntrance().getFoundInChunkIds().get(0);
+		int chunk = SupportedAreas.BOSS_NIGHTMARE.definition().getEntrance().getFoundInChunkIds().get(0);
 		NPC entry = npc(NpcID.NIGHTMARE_ENTRY_READY, inChunk(chunk));
 		NPC whisperer = npc(NpcID.WHISPERER_SPAWN, inRegion(10595));
 		NPC fight = npc(NpcID.DT2_PURSUER_HIDEOUT_COMBAT, inRegion(12432));
@@ -313,9 +313,9 @@ public class EntranceRemovalTest
 		plugin.onGameObjectDespawned(event);
 	}
 
-	private static int first(RegionDefinition region)
+	private static int first(AreaDefinition area)
 	{
-		return region.getRegionEntrance().getFoundInChunkIds().get(0);
+		return area.getEntrance().getFoundInChunkIds().get(0);
 	}
 
 	private static GameObject object(int id, WorldPoint at)

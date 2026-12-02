@@ -108,7 +108,7 @@ Results:
 - "Switch" entries with and without a widget while logout is blocked
 - the six-hour warning after a lost connection, when the plugin starts mid-session, and in a normal session
 
-`Sweeps` and `Fuzzer` generate more from a sample space (`Catalog`): the regions, chunks and entrances in the region tables. A full `recordDifferentialGolden` builds it from the union of both versions' tables, so an entry only one version has is still visited by both, and saves it as `src/differential/golden/catalog.txt`. Every later run, live or golden, samples from that saved file. That way a fuzz seed plays the same steps in both modes, and editing the region table doesn't change what is played until the traces are recorded again. A recording limited with `-Ponly` or `-PskipSweeps` keeps the saved file, so the traces it doesn't touch still match it. When the working tree's table has entries the saved sample space lacks, the report lists them under "Not sampled yet". All sweeps run with the player in combat, for each account type.
+`Sweeps` and `Fuzzer` generate more from a sample space (`Catalog`): the regions, chunks and entrances in the area tables. A full `recordDifferentialGolden` builds it from the union of both versions' tables, so an entry only one version has is still visited by both, and saves it as `src/differential/golden/catalog.txt`. Every later run, live or golden, samples from that saved file. That way a fuzz seed plays the same steps in both modes, and editing the area table doesn't change what is played until the traces are recorded again. A recording limited with `-Ponly` or `-PskipSweeps` keeps the saved file, so the traces it doesn't touch still match it. When the working tree's table has entries the saved sample space lacks, the report lists them under "Not sampled yet". All sweeps run with the player in combat, for each account type.
 
 - **Region sweeps:** stand in every listed region and chunk, with no crystal. Floors cover 0, plus each required floor and the one after it. A set of unlisted regions checks that nothing fires where it shouldn't. Two variants change the settings: one flips the region exclusions, and one turns every region type off, which should warn nowhere.
 - **Entrance sweeps:**
@@ -150,7 +150,7 @@ All choices are made from the seed when the scenario is built, so both versions 
 
 `KnownBugTest` plays the edge cases through the working tree alone and checks what it *should* do, reading only what the plugin shows and does, so the tests survive restructuring. A test marked `@KnownBug("...")` describes a bug that isn't fixed yet: it passes while its assertion still fails, and fails once the bug is fixed, until the marker is removed. Each also has a control test without the marker, showing the check can pass at all. Anything other than a failed assertion, such as a missing step or key, still fails, so a broken test can't pass as a known bug.
 
-`CatalogTest` guards the sample space. The harness reads each region table by reflection, by name, so renaming or moving a field could quietly drop regions or entrances from what it sees. The test compares what it reads from the working tree, fact by fact, with `src/differential/resources/candidate-catalog.txt`. After a deliberate table change, save it again with `-PupdateCatalog` and review the diff.
+`CatalogTest` guards the sample space. The harness reads each area table by reflection, by name, so renaming or moving a field could quietly drop regions or entrances from what it sees. The test compares what it reads from the working tree, fact by fact, with `src/differential/resources/candidate-catalog.txt`. After a deliberate table change, save it again with `-PupdateCatalog` and review the diff.
 
 `HarnessSelfTest` checks the harness itself:
 
@@ -167,7 +167,7 @@ All choices are made from the seed when the scenario is built, so both versions 
 
 - **New behaviour:** add a scenario in `Scenarios`. A `step` is recorded, while `quietly` only sets up the next step.
 - **A bug found but not fixed yet:** add a scenario to `EdgeCases` and a `@KnownBug` test to `KnownBugTest`, plus a control test that shows the check passes where things work.
-- **A deliberate region table change:** save the catalog again with `-PupdateCatalog`.
+- **A deliberate area table change:** save the catalog again with `-PupdateCatalog`.
 - **A field renamed in the candidate:** add the new name to that key's list in `Snapshots.PROBES`. `HarnessSelfTest` fails until you do.
 - **An intended change:** add a line to `expected-differences.txt` that names its commit, kept as narrow as you can (scenario, step, key and value).
 - **Once the restructure is merged:**

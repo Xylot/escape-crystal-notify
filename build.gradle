@@ -39,7 +39,7 @@ tasks.withType(JavaCompile) {
 }
 
 // Rewrites the safeguard settings sections of EscapeCrystalNotifyConfig.java, one per boss marked .safeguard(...) in
-// the region table, from src/test/resources/com/escapecrystalnotify/safeguard-config-section.txt. Run it after
+// the area table, from src/test/resources/com/escapecrystalnotify/safeguard-config-section.txt. Run it after
 // adding a safeguarded boss or editing the template, and commit the result: the Plugin Hub compiles the committed
 // source and never runs this. SafeguardConfigTest fails while the committed sections are out of date.
 tasks.register('generateSafeguardConfig', JavaExec) {
@@ -85,7 +85,7 @@ pitest {
 //   ./gradlew differentialGoldenTest                    compare with the saved traces; needs no baseline build
 // Add -Ponly=<text> to run only scenarios whose name contains it, -PskipSweeps to leave out the sweeps,
 // -PstrictPixels to fail on drawing differences too, and -Pthreads=<n> to limit parallel scenarios. Coverage: build/reports/jacoco/differential.
-// -PupdateCatalog saves how the harness reads the working tree's region table, after a deliberate table change.
+// -PupdateCatalog saves how the harness reads the working tree's area table, after a deliberate table change.
 sourceSets {
 	// Sources in src/differential/java and src/differential/resources, by convention.
 	differential

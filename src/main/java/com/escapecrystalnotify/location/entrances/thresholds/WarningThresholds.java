@@ -1,7 +1,7 @@
 package com.escapecrystalnotify.location.entrances.thresholds;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.location.areas.AreaDefinition;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -35,7 +35,7 @@ public final class WarningThresholds
 
 	public Object profile() { return profile.get(); }
 
-	public int get(RegionDefinition encounter)
+	public int get(AreaDefinition encounter)
 	{
 		String saved = read.apply(key(encounter));
 		if (saved == null || saved.trim().isEmpty()) return encounter.getDefaultMaximumSeconds();
@@ -49,7 +49,7 @@ public final class WarningThresholds
 		}
 	}
 
-	public void set(RegionDefinition encounter, int seconds, Object editedProfile)
+	public void set(AreaDefinition encounter, int seconds, Object editedProfile)
 	{
 		if (seconds >= MIN_SECONDS && editedProfile == profile())
 		{
@@ -65,7 +65,7 @@ public final class WarningThresholds
 		return seconds;
 	}
 
-	public static String key(RegionDefinition encounter)
+	public static String key(AreaDefinition encounter)
 	{
 		return PREFIX + encounter.getKey();
 	}

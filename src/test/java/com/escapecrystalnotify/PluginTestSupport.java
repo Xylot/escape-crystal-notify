@@ -11,6 +11,7 @@ import com.escapecrystalnotify.crystal.overlays.player.PlayerOutlineOverlay;
 import com.escapecrystalnotify.crystal.teleport.TeleportNpcTrigger;
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.debug.panel.DebugPanelController;
+import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.overlays.EntranceOverlay;
 import com.escapecrystalnotify.location.entrances.thresholds.ui.SidePanelController;
@@ -18,7 +19,6 @@ import com.escapecrystalnotify.location.entrances.thresholds.ui.WarningThreshold
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.monitors.LocationState;
-import com.escapecrystalnotify.location.regions.RegionTargets;
 import com.escapecrystalnotify.menu.MenuController;
 import com.escapecrystalnotify.notification.NotificationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;

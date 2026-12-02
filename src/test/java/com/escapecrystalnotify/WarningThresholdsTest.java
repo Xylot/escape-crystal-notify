@@ -2,6 +2,8 @@ package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.SupportedAreas;
+import com.escapecrystalnotify.location.areas.AreaDefinition;
+import com.escapecrystalnotify.location.areas.AreaIndex;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.EntranceTarget;
@@ -10,8 +12,6 @@ import com.escapecrystalnotify.location.entrances.overlays.EntranceOverlay;
 import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.entrances.thresholds.ui.WarningThresholdInput;
 import com.escapecrystalnotify.location.entrances.thresholds.ui.WarningThresholdPanel;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.awt.Container;
 import java.awt.Rectangle;
@@ -38,11 +38,11 @@ public class WarningThresholdsTest
 
 	@Test public void rightClickAddsOneActionForTheHoveredEntranceAndOpensItsPrompt() throws Exception
 	{
-		List<RegionDefinition> opened = new ArrayList<>();
+		List<AreaDefinition> opened = new ArrayList<>();
 		EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
 		set(plugin, "thresholdInput", new WarningThresholdInput()
 		{
-			@Override public void openThresholdInput(RegionDefinition encounter) { opened.add(encounter); }
+			@Override public void openThresholdInput(AreaDefinition encounter) { opened.add(encounter); }
 		});
 		set(plugin, "config", new EscapeCrystalNotifyConfig() {});
 		LocatedEntrance entrance = entrance(SupportedAreas.BOSS_ARAXXOR.definition());
@@ -137,14 +137,14 @@ public class WarningThresholdsTest
 
 	@Test public void catalogGroupsEntrancesAndCoversEveryBossAndRaid()
 	{
-		for (RegionDefinition region : SupportedAreas.definitions())
+		for (AreaDefinition area : SupportedAreas.definitions())
 		{
-			if (!region.isEncounter()) continue;
-			assertTrue(RegionIndex.ENCOUNTERS.contains(region));
-			assertNotEquals(net.runelite.api.gameval.ItemID.TOB_TELEPORT, region.getPanelIcon());
-			if (region.getRegionEntrance() != null)
+			if (!area.isEncounter()) continue;
+			assertTrue(AreaIndex.ENCOUNTERS.contains(area));
+			assertNotEquals(net.runelite.api.gameval.ItemID.TOB_TELEPORT, area.getPanelIcon());
+			if (area.getEntrance() != null)
 			{
-				assertSame(region, EntranceIndex.encounterOf(region.getRegionEntrance()));
+				assertSame(area, EntranceIndex.encounterOf(area.getEntrance()));
 			}
 		}
 		assertFalse(SupportedAreas.BOSS_BARROWS.definition().hasMaximumSetting());
@@ -158,7 +158,7 @@ public class WarningThresholdsTest
 		{
 			List<Integer> icons = new ArrayList<>();
 			WarningThresholdPanel panel = new WarningThresholdPanel(thresholds, (id, label) -> icons.add(id));
-			assertEquals(RegionIndex.ENCOUNTERS.size(), icons.size());
+			assertEquals(AreaIndex.ENCOUNTERS.size(), icons.size());
 			JSpinner spinner = findSpinner(panel);
 			int defaultSeconds = (Integer) spinner.getValue();
 			JFormattedTextField input = ((JSpinner.NumberEditor) spinner.getEditor()).getTextField();
@@ -315,7 +315,7 @@ public class WarningThresholdsTest
 			assertEquals(2, bossRow.getParent().getComponentCount());
 			assertSame(boss, findSpinner(panel));
 			assertEquals(originalSpinners.size(), components(panel, JSpinner.class).size());
-			assertEquals(RegionIndex.ENCOUNTERS.size(), loadedIcons.size());
+			assertEquals(AreaIndex.ENCOUNTERS.size(), loadedIcons.size());
 			assertEquals("12", draft.getText());
 			assertTrue(profile.isEmpty());
 
@@ -355,10 +355,10 @@ public class WarningThresholdsTest
 					assertTrue(components(row, JButton.class).isEmpty());
 				}
 			}
-			long editable = RegionIndex.ENCOUNTERS.stream()
-				.filter(RegionDefinition::hasMaximumSetting).count();
+			long editable = AreaIndex.ENCOUNTERS.stream()
+				.filter(AreaDefinition::hasMaximumSetting).count();
 			assertEquals(editable, components(panel, JSpinner.class).size());
-			assertEquals(RegionIndex.ENCOUNTERS.size() - editable, unavailable.size());
+			assertEquals(AreaIndex.ENCOUNTERS.size() - editable, unavailable.size());
 			panel.refresh(WarningThresholds.key(SupportedAreas.BOSS_BARROWS.definition()));
 			panel.refresh();
 			assertEquals(9, thresholds.get(SupportedAreas.BOSS_BARROWS.definition()));
@@ -515,11 +515,11 @@ public class WarningThresholdsTest
 			@Override public int leviathanSixHourWarningTicks() { return 32000; }
 			@Override public int doomSixHourWarningTicks() { return 33000; }
 		});
-		for (RegionDefinition region : Arrays.asList(SupportedAreas.BOSS_THE_LEVIATHAN.definition(), SupportedAreas.BOSS_DOOM_OF_MOKHAIOTL.definition()))
+		for (AreaDefinition area : Arrays.asList(SupportedAreas.BOSS_THE_LEVIATHAN.definition(), SupportedAreas.BOSS_DOOM_OF_MOKHAIOTL.definition()))
 		{
-			boolean leviathan = region == SupportedAreas.BOSS_THE_LEVIATHAN.definition();
+			boolean leviathan = area == SupportedAreas.BOSS_THE_LEVIATHAN.definition();
 			set(plugin, "chunkId", lobbyChunk(leviathan ? LEVIATHAN : DOOM));
-			LocatedEntrance entrance = entrance(region);
+			LocatedEntrance entrance = entrance(area);
 			int threshold = leviathan ? 32000 : 33000;
 			PluginTestSupport.loggedInForTicks(plugin, threshold - 1);
 			assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(entrance));
@@ -534,10 +534,10 @@ public class WarningThresholdsTest
 			@Override public SafeguardAccountType leviathanSixHourMode() { return SafeguardAccountType.DISABLED; }
 			@Override public SafeguardAccountType doomSixHourMode() { return SafeguardAccountType.DISABLED; }
 		});
-		for (RegionDefinition region : Arrays.asList(SupportedAreas.BOSS_THE_LEVIATHAN.definition(), SupportedAreas.BOSS_DOOM_OF_MOKHAIOTL.definition()))
+		for (AreaDefinition area : Arrays.asList(SupportedAreas.BOSS_THE_LEVIATHAN.definition(), SupportedAreas.BOSS_DOOM_OF_MOKHAIOTL.definition()))
 		{
-			set(plugin, "chunkId", lobbyChunk(region == SupportedAreas.BOSS_THE_LEVIATHAN.definition() ? LEVIATHAN : DOOM));
-			assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(entrance(region)));
+			set(plugin, "chunkId", lobbyChunk(area == SupportedAreas.BOSS_THE_LEVIATHAN.definition() ? LEVIATHAN : DOOM));
+			assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(entrance(area)));
 		}
 	}
 
@@ -668,9 +668,9 @@ public class WarningThresholdsTest
 			}
 		});
 
-	private LocatedEntrance entrance(RegionDefinition region)
+	private LocatedEntrance entrance(AreaDefinition area)
 	{
-		EntranceDefinition definition = region.getRegionEntrance();
+		EntranceDefinition definition = area.getEntrance();
 		int id = definition.getEntranceIds()[0];
 		GameObject target = (GameObject) Proxy.newProxyInstance(GameObject.class.getClassLoader(), new Class[]{GameObject.class},
 			(p, m, a) ->

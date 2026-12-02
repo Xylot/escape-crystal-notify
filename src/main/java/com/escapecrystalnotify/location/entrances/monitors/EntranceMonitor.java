@@ -3,13 +3,13 @@ package com.escapecrystalnotify.location.entrances.monitors;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.location.SupportedAreas;
+import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.EntranceTarget;
 import com.escapecrystalnotify.location.entrances.EntranceTargetType;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.util.RealMap;
 import com.escapecrystalnotify.util.VarbitConstraints;
 import java.util.ArrayList;
@@ -58,11 +58,11 @@ public class EntranceMonitor
 	@Getter
 	private List<LocatedEntrance> validEntrances = new ArrayList<>();
 	@Getter
-	private Set<RegionDefinition> nearbyBosses = Collections.emptySet();
+	private Set<AreaDefinition> nearbyBosses = Collections.emptySet();
 	private boolean recheckLocalNpcs = false;
 	/** Told about each change to {@link #getNearbyBosses()}, on the client thread. */
 	@Setter
-	private Consumer<Set<RegionDefinition>> nearbyBossesListener;
+	private Consumer<Set<AreaDefinition>> nearbyBossesListener;
 
 	/** A game, wall or decorative object spawned. */
 	public void onObjectSpawned(TileObject spawnedObject)
@@ -158,7 +158,7 @@ public class EntranceMonitor
 		return new Spawn(target, id, point, definition);
 	}
 
-	/** How an object or NPC ID counts as an entrance: listed in the region table, added as a debug entrance, or not. */
+	/** How an object or NPC ID counts as an entrance: listed in the area table, added as a debug entrance, or not. */
 	private enum Match
 	{
 		LISTED, DEBUG, NONE
@@ -255,14 +255,14 @@ public class EntranceMonitor
 			else this.validEntrances.add(entrance);
 		}
 
-		Set<RegionDefinition> found = new HashSet<>();
+		Set<AreaDefinition> found = new HashSet<>();
 		for (LocatedEntrance entrance : this.validEntrances)
 		{
-			RegionDefinition encounter = EntranceIndex.encounterOf(entrance.getDefinition());
+			AreaDefinition encounter = EntranceIndex.encounterOf(entrance.getDefinition());
 			if (encounter != null) found.add(encounter);
 		}
 		// In table order, as the debug report lists them.
-		Set<RegionDefinition> nearby = new LinkedHashSet<>();
+		Set<AreaDefinition> nearby = new LinkedHashSet<>();
 		if (!found.isEmpty()) SupportedAreas.definitions().stream().filter(found::contains).forEach(nearby::add);
 		updateNearbyBosses(nearby);
 	}
@@ -286,8 +286,8 @@ public class EntranceMonitor
 	 */
 	public boolean countsForAccount(EntranceDefinition entrance)
 	{
-		RegionDefinition owner = EntranceIndex.owner(entrance);
-		return owner == null || owner.getRegionDeathType().countsFor(account.getAccountType());
+		AreaDefinition owner = EntranceIndex.owner(entrance);
+		return owner == null || owner.getDeathType().countsFor(account.getAccountType());
 	}
 
 	/**
@@ -356,7 +356,7 @@ public class EntranceMonitor
 		possibleEntrances.removeIf(entrance -> entrance.getTarget().getId() == entranceId);
 	}
 
-	private void updateNearbyBosses(Set<RegionDefinition> nearby)
+	private void updateNearbyBosses(Set<AreaDefinition> nearby)
 	{
 		if (nearbyBosses.equals(nearby)) return;
 		nearbyBosses = Collections.unmodifiableSet(nearby);

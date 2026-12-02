@@ -2,9 +2,9 @@ package com.escapecrystalnotify.location.monitors;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.location.regions.RegionIndex;
-import com.escapecrystalnotify.location.regions.RegionTargets;
+import com.escapecrystalnotify.location.areas.AreaDefinition;
+import com.escapecrystalnotify.location.areas.AreaIndex;
+import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.util.Chunks;
 import java.util.List;
 import javax.inject.Inject;
@@ -71,7 +71,7 @@ public class LocationMonitor
 			.chunkAndFloorRulesMet(chunkAndFloorRulesMet)
 			.inSafeRegion(inSafeRegion)
 			.inWarningRegion(this.isWarningRegion(regionId, inSafeRegion, chunkAndFloorRulesMet))
-			.inTzhaarEntranceRegion(RegionIndex.TZHAAR_ENTRANCE_REGION_IDS.contains(regionId))
+			.inTzhaarEntranceRegion(AreaIndex.TZHAAR_ENTRANCE_REGION_IDS.contains(regionId))
 			.inTeleportDisabledRegion(this.isRegionTeleportDisabled(regionId))
 			.build();
 	}
@@ -91,12 +91,12 @@ public class LocationMonitor
 
 	private boolean meetsChunkAndFloorRules(int regionId, int planeId, int chunkId)
 	{
-		if (RegionIndex.EXCLUDED_CHUNK_IDS.contains(chunkId)) return false;
+		if (AreaIndex.EXCLUDED_CHUNK_IDS.contains(chunkId)) return false;
 
 		List<Integer> chunks = targets.getChunkRequirements().get(regionId);
 		if (chunks != null && !chunks.contains(chunkId)) return false;
 
-		return planeId == RegionIndex.PLANE_REQUIREMENTS.getOrDefault(regionId, planeId);
+		return planeId == AreaIndex.PLANE_REQUIREMENTS.getOrDefault(regionId, planeId);
 	}
 
 	/**
@@ -112,16 +112,16 @@ public class LocationMonitor
 	/** True where the crystal cannot teleport. Some regions only block it until a quest is completed. */
 	public boolean isRegionTeleportDisabled(int regionId)
 	{
-		RegionDefinition region = RegionIndex.TELEPORT_DISABLED_REGIONS.get(regionId);
-		if (region == null) return false;
+		AreaDefinition area = AreaIndex.TELEPORT_DISABLED_REGIONS.get(regionId);
+		if (area == null) return false;
 		// Read the quest each time: completing it lifts the block straight away.
-		return region.getQuestNotCompleted() == null || !account.isQuestCompleted(region.getQuestNotCompleted());
+		return area.getQuestNotCompleted() == null || !account.isQuestCompleted(area.getQuestNotCompleted());
 	}
 
 	public boolean isRegionSafe(int regionId)
 	{
 		boolean atExcludedSafeForRegularHardcoreRegion = this.config.excludeSafeForRegularHardcoreRegions()
-			&& RegionIndex.SAFE_FOR_REGULAR_HARDCORE_REGION_IDS.contains(regionId)
+			&& AreaIndex.SAFE_FOR_REGULAR_HARDCORE_REGION_IDS.contains(regionId)
 			&& !account.getAccountType().isAtRiskInGroupHardcoreRegions();
 		boolean atManuallyExcludedConfigRegion = targets.getManuallyExcludedRegionIds().contains(regionId);
 		return atExcludedSafeForRegularHardcoreRegion || atManuallyExcludedConfigRegion;

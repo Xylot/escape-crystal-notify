@@ -1,9 +1,9 @@
 package com.escapecrystalnotify.location.entrances.thresholds.ui;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
+import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.util.ImageCache;
 import java.util.Set;
 import javax.inject.Inject;
@@ -91,7 +91,7 @@ public class SidePanelController
 		}
 	}
 
-	private void showNearbyBosses(Set<RegionDefinition> nearby)
+	private void showNearbyBosses(Set<AreaDefinition> nearby)
 	{
 		WarningThresholdPanel current = panel;
 		if (current == null) return;

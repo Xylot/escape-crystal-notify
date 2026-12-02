@@ -99,7 +99,7 @@ public class ShutdownTest
 
 	private static LocatedEntrance inferno()
 	{
-		EntranceDefinition definition = SupportedAreas.BOSS_INFERNO.definition().getRegionEntrance();
+		EntranceDefinition definition = SupportedAreas.BOSS_INFERNO.definition().getEntrance();
 		WorldPoint at = new WorldPoint(2495, 5110, 0);
 		GameObject object = (GameObject) Proxy.newProxyInstance(GameObject.class.getClassLoader(),
 			new Class<?>[]{GameObject.class}, (proxy, method, args) -> null);

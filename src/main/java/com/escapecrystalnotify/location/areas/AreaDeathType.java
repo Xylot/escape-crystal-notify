@@ -1,9 +1,9 @@
-package com.escapecrystalnotify.location.regions;
+package com.escapecrystalnotify.location.areas;
 
 import com.escapecrystalnotify.account.HardcoreType;
 
-/** Whose status a death in a region costs. */
-public enum RegionDeathType
+/** Whose status a death in the area costs. */
+public enum AreaDeathType
 {
 	/** Every hardcore account's. */
 	UNSAFE,

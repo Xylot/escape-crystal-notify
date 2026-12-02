@@ -131,7 +131,8 @@ final class Snapshots
 		this.session = session;
 		this.encounters = session.version.loadAny("com.escapecrystalnotify.location.regions.Encounters",
 			"com.escapecrystalnotify.EscapeCrystalNotifyEncounters");
-		this.regionTable = session.version.loadAny("com.escapecrystalnotify.location.regions.RegionDefinition",
+		this.regionTable = session.version.loadAny("com.escapecrystalnotify.location.areas.AreaDefinition",
+			"com.escapecrystalnotify.location.regions.RegionDefinition",
 			"com.escapecrystalnotify.EscapeCrystalNotifyRegion");
 		this.regionEntries = Catalog.regionTable(session.version);
 	}
@@ -374,7 +375,7 @@ final class Snapshots
 		}
 		if (value.getClass().isArray()) return describeArray(value);
 		if (isPlugin(value.getClass()) && value.getClass().getSimpleName().endsWith("LocatedEntrance")) return describeEntrance(value);
-		if (regionTable != null && regionTable.isInstance(value)) return String.valueOf(call(value, "getRegionName"));
+		if (regionTable != null && regionTable.isInstance(value)) return String.valueOf(callFirst(value, "getName", "getRegionName"));
 		return describe(value);
 	}
 
@@ -441,15 +442,15 @@ final class Snapshots
 		if (encounters != null)
 		{
 			Object encounter = callStatic(encounters, "forEntrance", definition);
-			if (encounter != null) return String.valueOf(call(encounter, "getRegionName"));
+			if (encounter != null) return String.valueOf(callFirst(encounter, "getName", "getRegionName"));
 		}
 		if (regionEntries != null)
 		{
 			for (Object region : regionEntries)
 			{
-				if (call(region, "getRegionEntrance") == definition)
+				if (callFirst(region, "getEntrance", "getRegionEntrance") == definition)
 				{
-					return String.valueOf(call(region, "getRegionName")).replaceFirst(" Entrance$", "");
+					return String.valueOf(callFirst(region, "getName", "getRegionName")).replaceFirst(" Entrance$", "");
 				}
 			}
 		}
@@ -474,6 +475,31 @@ final class Snapshots
 			catch (ReflectiveOperationException e)
 			{
 				return "<threw " + Session.describe(e.getCause() != null ? e.getCause() : e) + ">";
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Calls the first of these methods the owner has, for a method renamed between versions, such as an area's
+	 * getName, which was getRegionName.
+	 */
+	static Object callFirst(Object owner, String... methods)
+	{
+		if (owner == null) return null;
+		for (String method : methods)
+		{
+			for (Class<?> c = owner.getClass(); c != null; c = c.getSuperclass())
+			{
+				try
+				{
+					c.getDeclaredMethod(method);
+					return call(owner, method);
+				}
+				catch (NoSuchMethodException ignored)
+				{
+					// Try the superclass, then the next name.
+				}
 			}
 		}
 		return null;

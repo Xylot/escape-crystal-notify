@@ -56,7 +56,7 @@ public class EnterWarningMenuTest
 		PluginTestSupport.set(plugin, "thresholds", new WarningThresholds(key -> null, (key, value) -> { }, () -> null));
 		PluginTestSupport.set(plugin, "client", MenuEntries.client(menu,
 			(name, args) -> name.equals("getWorldType") ? EnumSet.copyOf(worldTypes) : null));
-		EntranceDefinition inferno = SupportedAreas.BOSS_INFERNO.definition().getRegionEntrance();
+		EntranceDefinition inferno = SupportedAreas.BOSS_INFERNO.definition().getEntrance();
 		WorldPoint at = EntranceLifecycleTest.inChunk(inferno.getFoundInChunkIds().get(0));
 		PluginTestSupport.set(plugin, "worldPoint", at.dx(1));
 		GameObject object = (GameObject) java.lang.reflect.Proxy.newProxyInstance(GameObject.class.getClassLoader(),
@@ -160,7 +160,7 @@ public class EnterWarningMenuTest
 	{
 		List<LocatedEntrance> valid = PluginTestSupport.entrance(plugin).getValidEntrances();
 		LocatedEntrance inferno = valid.get(0);
-		EntranceDefinition altar = SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition().getRegionEntrance();
+		EntranceDefinition altar = SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition().getEntrance();
 		assertTrue(altar.isEscapeCrystalDisabled());
 		valid.set(0, new LocatedEntrance(inferno.getTarget(), altar, inferno.getInitialWorldPoint(), INFERNO));
 

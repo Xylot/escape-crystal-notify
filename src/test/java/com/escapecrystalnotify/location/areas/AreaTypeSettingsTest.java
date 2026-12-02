@@ -1,4 +1,4 @@
-package com.escapecrystalnotify.location.regions;
+package com.escapecrystalnotify.location.areas;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
@@ -12,7 +12,7 @@ import static org.junit.Assert.*;
  * Each "display" setting adds exactly its own kind of region to the warning regions. Teleport-disabled areas are
  * dungeons, selected by either the dungeon or the teleport disabled setting.
  */
-public class RegionTypeSettingsTest
+public class AreaTypeSettingsTest
 {
 	private static final int BOSS = 4883;          // Cerberus
 	private static final int RAID = 12611;         // Theatre of Blood
@@ -35,7 +35,7 @@ public class RegionTypeSettingsTest
 		@Override public boolean displayTeleportDisabled() { return teleportDisabled; }
 	}
 
-	public RegionTypeSettingsTest() throws ReflectiveOperationException
+	public AreaTypeSettingsTest() throws ReflectiveOperationException
 	{
 		Field config = RegionTargets.class.getDeclaredField("config");
 		config.setAccessible(true);

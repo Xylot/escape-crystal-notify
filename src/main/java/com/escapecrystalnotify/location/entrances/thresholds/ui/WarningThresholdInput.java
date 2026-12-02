@@ -1,7 +1,7 @@
 package com.escapecrystalnotify.location.entrances.thresholds.ui;
 
+import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
 import java.util.function.Predicate;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -16,17 +16,17 @@ public class WarningThresholdInput
 	@Inject
 	private WarningThresholds thresholds;
 
-	public void openThresholdInput(RegionDefinition encounter)
+	public void openThresholdInput(AreaDefinition encounter)
 	{
 		Object editedProfile = thresholds.profile();
-		chatboxPanelManager.openTextInput(encounter.getRegionName() + ": maximum crystal setting (whole seconds, at least "
+		chatboxPanelManager.openTextInput(encounter.getName() + ": maximum crystal setting (whole seconds, at least "
 				+ WarningThresholds.MIN_SECONDS + ")")
 			.value(Integer.toString(thresholds.get(encounter)))
 			.onDone((Predicate<String>) text -> saveThresholdInput(encounter, text, editedProfile)).build();
 	}
 
 	/** Saves to the profile that was active when the prompt opened. Returns false to keep the prompt open. */
-	public boolean saveThresholdInput(RegionDefinition encounter, String text, Object editedProfile)
+	public boolean saveThresholdInput(AreaDefinition encounter, String text, Object editedProfile)
 	{
 		try
 		{

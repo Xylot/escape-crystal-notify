@@ -1,4 +1,4 @@
-package com.escapecrystalnotify.location.regions;
+package com.escapecrystalnotify.location.areas;
 
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.SupportedAreas;
@@ -15,27 +15,27 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * The region lookups built from {@link SupportedAreas}: the bosses and raids the side panel lists, the floor,
+ * The lookups built from {@link SupportedAreas}: the bosses and raids the side panel lists, the floor,
  * teleport and other region sets the monitors check, and which regions the settings select for an account type.
- * Entrance lookups are in {@link com.escapecrystalnotify.location.entrances.EntranceIndex}. Adding a region rule
- * means adding a field to {@link RegionDefinition} and, if it is looked up by region, one index here.
+ * Entrance lookups are in {@link com.escapecrystalnotify.location.entrances.EntranceIndex}. Adding an area rule
+ * means adding a field to {@link AreaDefinition} and, if it is looked up by region, one index here.
  */
-public final class RegionIndex
+public final class AreaIndex
 {
-	private RegionIndex() {}
+	private AreaIndex() {}
 
 	// ---- Bosses and raids ----
 
 	/** Every boss and raid, by name, as the side panel lists them. */
-	public static final List<RegionDefinition> ENCOUNTERS = SupportedAreas.definitions().stream()
-		.filter(RegionDefinition::isEncounter).sorted(Comparator.comparing(RegionDefinition::getRegionName))
+	public static final List<AreaDefinition> ENCOUNTERS = SupportedAreas.definitions().stream()
+		.filter(AreaDefinition::isEncounter).sorted(Comparator.comparing(AreaDefinition::getName))
 		.collect(Collectors.toUnmodifiableList());
 
 	// ---- Safeguards ----
 
 	/** Every boss given a safeguard(...), in table order. Built here, after the table, not by the safeguard class. */
 	public static final List<SafeguardDefinition> SAFEGUARDS = SupportedAreas.definitions().stream()
-		.map(RegionDefinition::getSafeguard).filter(Objects::nonNull).collect(Collectors.toUnmodifiableList());
+		.map(AreaDefinition::getSafeguard).filter(Objects::nonNull).collect(Collectors.toUnmodifiableList());
 
 	// ---- Regions ----
 
@@ -43,20 +43,20 @@ public final class RegionIndex
 	public static final Map<Integer, Integer> PLANE_REQUIREMENTS = planeRequirements();
 	/** Regions that are safe for a regular hardcore account but not for group hardcore or Hardcore Main. */
 	public static final Set<Integer> SAFE_FOR_REGULAR_HARDCORE_REGION_IDS = SupportedAreas.definitions().stream()
-		.filter(region -> region.getRegionDeathType() == RegionDeathType.UNSAFE_HCGIM)
-		.flatMap(region -> Arrays.stream(region.getRegionIds()).boxed())
+		.filter(area -> area.getDeathType() == AreaDeathType.UNSAFE_HCGIM)
+		.flatMap(area -> Arrays.stream(area.getRegionIds()).boxed())
 		.collect(Collectors.toUnmodifiableSet());
 	/** The first entry marked teleportDisabled() covering each region. */
-	public static final Map<Integer, RegionDefinition> TELEPORT_DISABLED_REGIONS = teleportDisabledRegions();
+	public static final Map<Integer, AreaDefinition> TELEPORT_DISABLED_REGIONS = teleportDisabledRegions();
 	/** The regions of the Fight Caves' and the Inferno's entrances. */
 	public static final Set<Integer> TZHAAR_ENTRANCE_REGION_IDS = Stream.of(SupportedAreas.BOSS_TZHAAR_FIGHT_CAVES, SupportedAreas.BOSS_INFERNO).map(SupportedAreas::definition)
-		.flatMap(region -> Arrays.stream(region.getRegionEntrance().getRegionIds()).boxed())
+		.flatMap(area -> Arrays.stream(area.getEntrance().getRegionIds()).boxed())
 		.collect(Collectors.toUnmodifiableSet());
 	/** Zulrah's regions and its entrance's. */
 	public static final Set<Integer> ZULRAH_REGION_IDS = SupportedAreas.BOSS_ZULRAH.definition().getRegionIdSet();
 	/** Chunks that never warn, whatever region they are in. */
 	public static final Set<Integer> EXCLUDED_CHUNK_IDS = SupportedAreas.definitions().stream()
-		.flatMap(region -> Arrays.stream(region.getExcludedChunkIds()).boxed())
+		.flatMap(area -> Arrays.stream(area.getExcludedChunkIds()).boxed())
 		.collect(Collectors.toUnmodifiableSet());
 
 	/** The floor each region requires; also read by name by the differential suite's catalog. */
@@ -68,21 +68,21 @@ public final class RegionIndex
 	private static Map<Integer, Integer> planeRequirements()
 	{
 		Map<Integer, Integer> planes = new HashMap<>();
-		for (RegionDefinition region : SupportedAreas.definitions())
+		for (AreaDefinition area : SupportedAreas.definitions())
 		{
-			if (region.getPlane() == null) continue;
-			for (int regionId : region.getPlaneRegionIds()) planes.put(regionId, region.getPlane());
+			if (area.getPlane() == null) continue;
+			for (int regionId : area.getPlaneRegionIds()) planes.put(regionId, area.getPlane());
 		}
 		return Map.copyOf(planes);
 	}
 
-	private static Map<Integer, RegionDefinition> teleportDisabledRegions()
+	private static Map<Integer, AreaDefinition> teleportDisabledRegions()
 	{
-		Map<Integer, RegionDefinition> regions = new HashMap<>();
-		for (RegionDefinition region : SupportedAreas.definitions())
+		Map<Integer, AreaDefinition> regions = new HashMap<>();
+		for (AreaDefinition area : SupportedAreas.definitions())
 		{
-			if (!region.isTeleportDisabled()) continue;
-			for (int regionId : region.getRegionIds()) regions.putIfAbsent(regionId, region);
+			if (!area.isTeleportDisabled()) continue;
+			for (int regionId : area.getRegionIds()) regions.putIfAbsent(regionId, area);
 		}
 		return Map.copyOf(regions);
 	}
@@ -91,28 +91,28 @@ public final class RegionIndex
 
 	/**
 	 * Entries whose deaths cost this account type its status and that the settings select: those of the selected
-	 * region types and, when {@code teleportDisabled} is on, every entry marked teleportDisabled().
+	 * area types and, when {@code teleportDisabled} is on, every entry marked teleportDisabled().
 	 */
-	private static Stream<RegionDefinition> selected(List<RegionType> types, boolean teleportDisabled, HardcoreType accountType)
+	private static Stream<AreaDefinition> selected(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType)
 	{
 		return SupportedAreas.definitions().stream()
-			.filter(region -> region.getRegionDeathType().countsFor(accountType)
-				&& (types.contains(region.getRegionType()) || teleportDisabled && region.isTeleportDisabled()));
+			.filter(area -> area.getDeathType().countsFor(accountType)
+				&& (types.contains(area.getType()) || teleportDisabled && area.isTeleportDisabled()));
 	}
 
 	/** The regions where simply being there warns. */
-	public static List<Integer> regionIds(List<RegionType> types, boolean teleportDisabled, HardcoreType accountType)
+	public static List<Integer> regionIds(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType)
 	{
-		return selected(types, teleportDisabled, accountType).flatMap(region -> region.getWarningRegionIds().stream()).collect(Collectors.toList());
+		return selected(types, teleportDisabled, accountType).flatMap(area -> area.getWarningRegionIds().stream()).collect(Collectors.toList());
 	}
 
 	/** The regions of selected entries where only the entrance warns, or where a boss is only dangerous in its instance. */
-	public static Set<Integer> entranceOnlyRegionIds(List<RegionType> types, boolean teleportDisabled, HardcoreType accountType)
+	public static Set<Integer> entranceOnlyRegionIds(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType)
 	{
 		return selected(types, teleportDisabled, accountType)
-			.filter(region -> region.getRegionEntrance() != null)
-			.flatMap(region -> Arrays.stream(region.getRegionIds()).boxed()
-				.filter(regionId -> !region.warnsIn(regionId) || region.getRegionEntrance().isBossInstanced()))
+			.filter(area -> area.getEntrance() != null)
+			.flatMap(area -> Arrays.stream(area.getRegionIds()).boxed()
+				.filter(regionId -> !area.warnsIn(regionId) || area.getEntrance().isBossInstanced()))
 			.collect(Collectors.toSet());
 	}
 
@@ -120,15 +120,15 @@ public final class RegionIndex
 	 * The regions that only warn inside an instance: those of instanced bosses, unless another selected entry
 	 * makes the ordinary region dangerous too.
 	 */
-	public static Set<Integer> instancedOnlyRegionIds(List<RegionType> types, boolean teleportDisabled, HardcoreType accountType)
+	public static Set<Integer> instancedOnlyRegionIds(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType)
 	{
 		Set<Integer> instanced = new HashSet<>();
 		Set<Integer> unrestricted = new HashSet<>();
-		selected(types, teleportDisabled, accountType).forEach(region ->
+		selected(types, teleportDisabled, accountType).forEach(area ->
 		{
-			Set<Integer> destination = region.getRegionEntrance() != null && region.getRegionEntrance().isBossInstanced()
+			Set<Integer> destination = area.getEntrance() != null && area.getEntrance().isBossInstanced()
 				? instanced : unrestricted;
-			destination.addAll(region.getWarningRegionIds());
+			destination.addAll(area.getWarningRegionIds());
 		});
 		instanced.removeAll(unrestricted);
 		return instanced;
@@ -140,18 +140,18 @@ public final class RegionIndex
 	 * across the whole region, as Edgeville Dungeon does around the Bryophyta entrance's chunk.
 	 * No region may have two chunk rules.
 	 */
-	public static Map<Integer, List<Integer>> chunkRequirements(List<RegionType> types, boolean teleportDisabled, HardcoreType accountType)
+	public static Map<Integer, List<Integer>> chunkRequirements(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType)
 	{
 		Map<Integer, List<Integer>> requirements = new HashMap<>();
 		Set<Integer> unrestricted = new HashSet<>();
-		selected(types, teleportDisabled, accountType).forEach(region ->
+		selected(types, teleportDisabled, accountType).forEach(area ->
 		{
-			for (int regionId : region.getRegionIds())
+			for (int regionId : area.getRegionIds())
 			{
-				List<Integer> chunks = region.chunkRule(regionId);
+				List<Integer> chunks = area.chunkRule(regionId);
 				if (chunks == null)
 				{
-					if (region.warnsIn(regionId)) unrestricted.add(regionId);
+					if (area.warnsIn(regionId)) unrestricted.add(regionId);
 				}
 				else if (requirements.put(regionId, chunks) != null)
 				{

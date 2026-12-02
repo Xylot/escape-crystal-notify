@@ -1,9 +1,9 @@
 package com.escapecrystalnotify.location.entrances.thresholds;
 
 import com.escapecrystalnotify.location.SupportedAreas;
+import com.escapecrystalnotify.location.areas.AreaDefinition;
+import com.escapecrystalnotify.location.areas.AreaIndex;
 import com.escapecrystalnotify.location.entrances.thresholds.ui.WarningThresholdPanel;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.location.regions.RegionIndex;
 import java.awt.Container;
 import java.lang.reflect.Field;
 import java.util.HashMap;
@@ -20,7 +20,7 @@ public class WarningThresholdDefaultsTest
 		assertEquals(5, SupportedAreas.BOSS_BARROWS.definition().getDefaultMaximumSeconds());
 		assertEquals(2, SupportedAreas.BOSS_CRAZY_ARCHAEOLOGIST.definition().getDefaultMaximumSeconds());
 		assertEquals(2, SupportedAreas.BOSS_SKOTIZO.definition().getDefaultMaximumSeconds());
-		assertEquals(RegionDefinition.DEFAULT_MAXIMUM_SECONDS, SupportedAreas.BOSS_GIANT_MOLE.definition().getDefaultMaximumSeconds());
+		assertEquals(AreaDefinition.DEFAULT_MAXIMUM_SECONDS, SupportedAreas.BOSS_GIANT_MOLE.definition().getDefaultMaximumSeconds());
 	}
 
 	@Test public void everyBossAndRaidUsesItsDefaultUnlessOverridden()
@@ -28,24 +28,24 @@ public class WarningThresholdDefaultsTest
 		Map<String, String> saved = new HashMap<>();
 		WarningThresholds thresholds = new WarningThresholds(
 			saved::get, (key, value) -> saved.put(key, value.toString()), () -> saved);
-		for (RegionDefinition region : SupportedAreas.definitions())
+		for (AreaDefinition area : SupportedAreas.definitions())
 		{
-			if (!region.isEncounter()) continue;
-			int expected = region.getDefaultMaximumSeconds();
-			assertTrue(region.getKey(), expected >= WarningThresholds.MIN_SECONDS);
+			if (!area.isEncounter()) continue;
+			int expected = area.getDefaultMaximumSeconds();
+			assertTrue(area.getKey(), expected >= WarningThresholds.MIN_SECONDS);
 			saved.clear();
-			assertEquals(expected, thresholds.get(region));
+			assertEquals(expected, thresholds.get(area));
 			for (String invalid : new String[]{"", " ", "1", "-2", "2.5", "invalid", "999999999999"})
 			{
-				saved.put(WarningThresholds.key(region), invalid);
-				assertEquals(region.getKey(), expected, thresholds.get(region));
+				saved.put(WarningThresholds.key(area), invalid);
+				assertEquals(area.getKey(), expected, thresholds.get(area));
 			}
 			int override = expected == 9 ? 10 : 9;
-			thresholds.set(region, override, saved);
-			assertEquals(override, thresholds.get(region));
-			for (RegionDefinition other : RegionIndex.ENCOUNTERS)
+			thresholds.set(area, override, saved);
+			assertEquals(override, thresholds.get(area));
+			for (AreaDefinition other : AreaIndex.ENCOUNTERS)
 			{
-				if (other == region) continue;
+				if (other == area) continue;
 				assertEquals(other.getDefaultMaximumSeconds(), thresholds.get(other));
 			}
 		}
@@ -64,13 +64,13 @@ public class WarningThresholdDefaultsTest
 				Field field = WarningThresholdPanel.class.getDeclaredField("rows");
 				field.setAccessible(true);
 				Map<?, ?> rows = (Map<?, ?>) field.get(panel);
-				for (RegionDefinition region : RegionIndex.ENCOUNTERS)
+				for (AreaDefinition area : AreaIndex.ENCOUNTERS)
 				{
-					if (!region.hasMaximumSetting()) continue;
-					Container row = (Container) rows.get(WarningThresholds.key(region));
+					if (!area.hasMaximumSetting()) continue;
+					Container row = (Container) rows.get(WarningThresholds.key(area));
 					JSpinner spinner = find(row, JSpinner.class);
 					JButton reset = findReset(row);
-					int expected = region.getDefaultMaximumSeconds();
+					int expected = area.getDefaultMaximumSeconds();
 					assertEquals(expected, spinner.getValue());
 					JFormattedTextField input = ((JSpinner.NumberEditor) spinner.getEditor()).getTextField();
 					assertTrue(input.getToolTipText().contains("default: " + expected + ")"));
@@ -78,7 +78,7 @@ public class WarningThresholdDefaultsTest
 					spinner.setValue(expected == 9 ? 10 : 9);
 					reset.doClick();
 					assertEquals(expected, spinner.getValue());
-					assertEquals(expected, thresholds.get(region));
+					assertEquals(expected, thresholds.get(area));
 				}
 			}
 			catch (ReflectiveOperationException e)

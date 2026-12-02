@@ -2,7 +2,7 @@ package com.escapecrystalnotify.util;
 
 import net.runelite.api.coords.WorldPoint;
 
-/** The 8 by 8 tile chunks the region table's chunk rules are written in. */
+/** The 8 by 8 tile chunks the area table's chunk rules are written in. */
 public final class Chunks
 {
 	private Chunks() {}

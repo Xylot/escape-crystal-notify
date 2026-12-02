@@ -5,7 +5,7 @@ import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
 
 /**
- * Converts locations inside instances back to the real map, which the region table uses. An instance is a
+ * Converts locations inside instances back to the real map, which the area table uses. An instance is a
  * temporary copy of part of the map, and things inside it report the copy's coordinates.
  */
 public final class RealMap

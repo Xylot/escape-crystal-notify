@@ -70,7 +70,7 @@ public final class Catalog
 		{
 			catalog.regions.addAll(intsNamed(region, "regionid"));
 			catalog.chunks.addAll(intsNamed(region, "chunk"));
-			Object entrance = Snapshots.call(region, "getRegionEntrance");
+			Object entrance = Snapshots.callFirst(region, "getEntrance", "getRegionEntrance");
 			if (entrance == null) continue;
 			List<Integer> ids = new ArrayList<>(intsNamed(entrance, "entranceids"));
 			if (ids.isEmpty()) continue;
@@ -79,7 +79,7 @@ public final class Catalog
 			if (typeName.contains("NPC")) typeName = "NPC";
 			else if (!typeName.equals("ANY")) typeName = "GAME_OBJECT";
 			Entrance spec = catalog.entrances.computeIfAbsent(typeName + " " + ids,
-				k -> new Entrance(String.valueOf(Snapshots.call(region, "getRegionName")), ids, k.substring(0, k.indexOf(' '))));
+				k -> new Entrance(String.valueOf(Snapshots.callFirst(region, "getName", "getRegionName")), ids, k.substring(0, k.indexOf(' '))));
 			spec.chunks.addAll(intsNamed(entrance, "chunk"));
 			spec.regions.addAll(intsNamed(entrance, "regionid"));
 			spec.regions.addAll(intsNamed(region, "regionid"));
@@ -92,7 +92,8 @@ public final class Catalog
 			else if (plane instanceof Enum) spec.plane = floor(plane);
 		}
 		// The plane map moved from the table to its index; the first of these a version has is where it is.
-		Class<?> planeSource = version.loadAny("com.escapecrystalnotify.location.regions.RegionIndex",
+		Class<?> planeSource = version.loadAny("com.escapecrystalnotify.location.areas.AreaIndex",
+			"com.escapecrystalnotify.location.regions.RegionIndex",
 			"com.escapecrystalnotify.location.regions.RegionDefinition",
 			"com.escapecrystalnotify.EscapeCrystalNotifyRegionPlaneRequirements");
 		Object planeMap = staticCall(planeSource, "getRegionPlaneMap");
@@ -179,13 +180,14 @@ public final class Catalog
 
 	/**
 	 * The region table's entries, in table order, or null when a version has none. Later versions list them in
-	 * SupportedAreas, each a RegionDefinition; earlier ones made the table itself an enum.
+	 * SupportedAreas, each an AreaDefinition (a RegionDefinition before); earlier ones made the table itself an enum.
 	 */
 	static List<?> regionTable(PluginVersion version)
 	{
 		Class<?> areas = version.loadAny("com.escapecrystalnotify.location.SupportedAreas");
 		if (areas != null) return (List<?>) staticCall(areas, "definitions");
-		Class<?> table = version.loadAny("com.escapecrystalnotify.location.regions.RegionDefinition",
+		Class<?> table = version.loadAny("com.escapecrystalnotify.location.areas.AreaDefinition",
+			"com.escapecrystalnotify.location.regions.RegionDefinition",
 			"com.escapecrystalnotify.EscapeCrystalNotifyRegion");
 		return table != null && table.isEnum() ? Arrays.asList(table.getEnumConstants()) : null;
 	}

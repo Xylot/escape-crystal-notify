@@ -21,7 +21,7 @@ public class RegionPolicyTest
 	@Test
 	public void instancedBossOnlyNotifiesAfterEnteringInstanceInSameRegion() throws Exception
 	{
-		EntranceDefinition entrance = SupportedAreas.BOSS_BRUTUS.definition().getRegionEntrance();
+		EntranceDefinition entrance = SupportedAreas.BOSS_BRUTUS.definition().getEntrance();
 		Field requirement = EntranceDefinition.class.getDeclaredField("bossInstanced");
 		requirement.setAccessible(true);
 		boolean original = entrance.isBossInstanced();

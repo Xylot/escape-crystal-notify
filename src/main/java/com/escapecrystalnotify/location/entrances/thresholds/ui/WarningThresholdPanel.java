@@ -1,9 +1,9 @@
 package com.escapecrystalnotify.location.entrances.thresholds.ui;
 
+import com.escapecrystalnotify.location.areas.AreaDefinition;
+import com.escapecrystalnotify.location.areas.AreaIndex;
+import com.escapecrystalnotify.location.areas.AreaType;
 import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.location.regions.RegionIndex;
-import com.escapecrystalnotify.location.regions.RegionType;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Insets;
@@ -37,11 +37,11 @@ public final class WarningThresholdPanel extends PluginPanel
 {
 	private final WarningThresholds thresholds;
 	private final Map<String, EncounterRow> rows = new LinkedHashMap<>();
-	private final Map<RegionType, JLabel> headings = new EnumMap<>(RegionType.class);
-	private final Map<RegionType, JPanel> sections = new EnumMap<>(RegionType.class);
+	private final Map<AreaType, JLabel> headings = new EnumMap<>(AreaType.class);
+	private final Map<AreaType, JPanel> sections = new EnumMap<>(AreaType.class);
 	private final JPanel nearbyRows = createRowContainer();
 	private final JLabel nearbyEmpty = new JLabel("No supported entrances nearby");
-	private Set<RegionDefinition> nearbyBosses = Collections.emptySet();
+	private Set<AreaDefinition> nearbyBosses = Collections.emptySet();
 	private final JLabel noMatches = new JLabel("No matching encounters");
 	private boolean refreshing;
 	private Object displayedProfile;
@@ -53,8 +53,8 @@ public final class WarningThresholdPanel extends PluginPanel
 		addHeader();
 		addSearchField();
 		addNearbySection();
-		addEncounterSection(RegionType.BOSSES, "Bosses", loadIcon);
-		addEncounterSection(RegionType.RAIDS, "Raids", loadIcon);
+		addEncounterSection(AreaType.BOSSES, "Bosses", loadIcon);
+		addEncounterSection(AreaType.RAIDS, "Raids", loadIcon);
 		noMatches.setVisible(false);
 		add(noMatches);
 		refresh();
@@ -84,7 +84,7 @@ public final class WarningThresholdPanel extends PluginPanel
 		});
 	}
 
-	private void addEncounterSection(RegionType type, String title, BiConsumer<Integer, JLabel> loadIcon)
+	private void addEncounterSection(AreaType type, String title, BiConsumer<Integer, JLabel> loadIcon)
 	{
 		JLabel heading = new JLabel(title);
 		heading.setBorder(new EmptyBorder(12, 0, 4, 0));
@@ -93,9 +93,9 @@ public final class WarningThresholdPanel extends PluginPanel
 		JPanel section = createRowContainer();
 		sections.put(type, section);
 		add(section);
-		for (RegionDefinition encounter : RegionIndex.ENCOUNTERS)
+		for (AreaDefinition encounter : AreaIndex.ENCOUNTERS)
 		{
-			if (encounter.getRegionType() != type) continue;
+			if (encounter.getType() != type) continue;
 			EncounterRow row = new EncounterRow(encounter, loadIcon);
 			rows.put(row.key, row);
 			section.add(row);
@@ -120,7 +120,7 @@ public final class WarningThresholdPanel extends PluginPanel
 		add(nearbyEmpty);
 	}
 
-	public void setNearbyBosses(Set<RegionDefinition> nearby)
+	public void setNearbyBosses(Set<AreaDefinition> nearby)
 	{
 		if (nearbyBosses.equals(nearby)) return;
 		nearbyBosses = Set.copyOf(nearby);
@@ -130,8 +130,8 @@ public final class WarningThresholdPanel extends PluginPanel
 		for (EncounterRow row : rows.values())
 		{
 			boolean isNearby = nearbyBosses.contains(row.encounter);
-			JPanel parent = isNearby ? nearbyRows : sections.get(row.encounter.getRegionType());
-			int index = isNearby ? nearbyIndex++ : row.encounter.getRegionType() == RegionType.BOSSES
+			JPanel parent = isNearby ? nearbyRows : sections.get(row.encounter.getType());
+			int index = isNearby ? nearbyIndex++ : row.encounter.getType() == AreaType.BOSSES
 				? bossIndex++ : raidIndex++;
 			if (row.getParent() != parent) parent.add(row);
 			parent.setComponentZOrder(row, index);
@@ -159,14 +159,14 @@ public final class WarningThresholdPanel extends PluginPanel
 			if (visible)
 			{
 				if (nearbyBosses.contains(row.encounter)) nearbyVisible = true;
-				else if (row.encounter.getRegionType() == RegionType.BOSSES) bossesVisible = true;
+				else if (row.encounter.getType() == AreaType.BOSSES) bossesVisible = true;
 				else raidsVisible = true;
 			}
 		}
-		headings.get(RegionType.BOSSES).setVisible(bossesVisible);
-		headings.get(RegionType.RAIDS).setVisible(raidsVisible);
-		sections.get(RegionType.BOSSES).setVisible(bossesVisible);
-		sections.get(RegionType.RAIDS).setVisible(raidsVisible);
+		headings.get(AreaType.BOSSES).setVisible(bossesVisible);
+		headings.get(AreaType.RAIDS).setVisible(raidsVisible);
+		sections.get(AreaType.BOSSES).setVisible(bossesVisible);
+		sections.get(AreaType.RAIDS).setVisible(raidsVisible);
 		nearbyRows.setVisible(nearbyVisible);
 		nearbyEmpty.setText(nearbyBosses.isEmpty() ? "No supported entrances nearby" : "No nearby matches");
 		nearbyEmpty.setVisible(!nearbyVisible);
@@ -213,18 +213,18 @@ public final class WarningThresholdPanel extends PluginPanel
 
 	private final class EncounterRow extends JPanel
 	{
-		private final RegionDefinition encounter;
+		private final AreaDefinition encounter;
 		private final String key;
 		private final String searchName;
 		private final JSpinner spinner;
 		private final JFormattedTextField input;
 
-		private EncounterRow(RegionDefinition encounter, BiConsumer<Integer, JLabel> loadIcon)
+		private EncounterRow(AreaDefinition encounter, BiConsumer<Integer, JLabel> loadIcon)
 		{
 			super(new BorderLayout(6, 0));
 			this.encounter = encounter;
 			key = WarningThresholds.key(encounter);
-			searchName = encounter.getRegionName().toLowerCase(Locale.ROOT);
+			searchName = encounter.getName().toLowerCase(Locale.ROOT);
 			setBackground(ColorScheme.DARKER_GRAY_COLOR);
 			setBorder(new EmptyBorder(8, 6, 8, 8));
 			spinner = encounter.hasMaximumSetting() ? createSpinner() : null;
@@ -246,7 +246,7 @@ public final class WarningThresholdPanel extends PluginPanel
 		{
 			JPanel details = new JPanel(new BorderLayout(0, 6));
 			details.setOpaque(false);
-			details.add(wrappedLabel(encounter.getRegionName()), BorderLayout.NORTH);
+			details.add(wrappedLabel(encounter.getName()), BorderLayout.NORTH);
 			if (spinner != null)
 			{
 				details.add(createEditor(), BorderLayout.CENTER);

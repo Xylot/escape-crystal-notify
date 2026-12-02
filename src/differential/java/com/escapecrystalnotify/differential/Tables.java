@@ -88,13 +88,14 @@ final class Tables
 			"com.escapecrystalnotify.entrance.thresholds.WarningThresholds",
 			"com.escapecrystalnotify.EscapeCrystalNotifyThresholds");
 		// Later versions keep the list in the region index and ask each table entry the rest.
-		Class<?> regionIndex = version.loadAny("com.escapecrystalnotify.location.regions.RegionIndex");
+		Class<?> regionIndex = version.loadAny("com.escapecrystalnotify.location.areas.AreaIndex",
+			"com.escapecrystalnotify.location.regions.RegionIndex");
 		Map<String, String> values = new LinkedHashMap<>();
 		Object all = encounters != null ? staticCall(encounters, "all") : staticField(regionIndex, "ENCOUNTERS");
 		int index = 0;
 		for (Object encounter : (List<?>) all)
 		{
-			String name = String.valueOf(Snapshots.call(encounter, "getRegionName"));
+			String name = String.valueOf(Snapshots.callFirst(encounter, "getName", "getRegionName"));
 			Object icon = encounters != null ? staticCall(encounters, "icon", encounter) : Snapshots.call(encounter, "getPanelIcon");
 			Object seconds = firstNonNull(staticCall(defaults, "defaultSeconds", encounter), staticCall(defaults, "seconds", encounter));
 			if (seconds == null) seconds = Snapshots.call(encounter, "getDefaultMaximumSeconds");

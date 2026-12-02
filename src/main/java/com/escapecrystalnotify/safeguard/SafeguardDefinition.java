@@ -1,7 +1,7 @@
 package com.escapecrystalnotify.safeguard;
 
-import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.location.regions.RegionIndex;
+import com.escapecrystalnotify.location.areas.AreaDefinition;
+import com.escapecrystalnotify.location.areas.AreaIndex;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -31,9 +31,9 @@ public final class SafeguardDefinition
 	/** The name used in menus, notices and the settings section, such as "Doom". */
 	@Getter
 	private final String shortName;
-	/** The region table entry this safeguard is written on; set while the table is built. */
+	/** The area table entry this safeguard is written on; set while the table is built. */
 	@Getter
-	private RegionDefinition region;
+	private AreaDefinition area;
 	/** The regions of the encounter itself, without its entrance's. */
 	private Set<Integer> encounterRegionIds = Set.of();
 	@Getter
@@ -78,9 +78,9 @@ public final class SafeguardDefinition
 	}
 
 	/** Ties the safeguard to the entry it is written on. Called once, by the entry's constructor. */
-	public void attach(RegionDefinition region, int[] encounterRegionIds)
+	public void attach(AreaDefinition area, int[] encounterRegionIds)
 	{
-		this.region = region;
+		this.area = area;
 		this.encounterRegionIds = ids(encounterRegionIds);
 	}
 
@@ -89,10 +89,10 @@ public final class SafeguardDefinition
 		return Arrays.stream(ids).boxed().collect(Collectors.toUnmodifiableSet());
 	}
 
-	/** Every safeguarded boss, in region table order. */
+	/** Every safeguarded boss, in area table order. */
 	public static List<SafeguardDefinition> all()
 	{
-		return RegionIndex.SAFEGUARDS;
+		return AreaIndex.SAFEGUARDS;
 	}
 
 	public boolean isLobbyChunk(int chunkId) { return lobbyChunkIds.contains(chunkId); }
@@ -113,12 +113,12 @@ public final class SafeguardDefinition
 
 	/**
 	 * Fills in a template with this boss's name. For Doom: {@code {Name}} is "Doom", {@code {name}} is "doom",
-	 * {@code {NAME}} is "DOOM", and {@code {The Full Name}} is "The Doom of Mokhaiotl" (Leviathan's region name
+	 * {@code {NAME}} is "DOOM", and {@code {The Full Name}} is "The Doom of Mokhaiotl" (Leviathan's area name
 	 * already starts with "The").
 	 */
 	public String fill(String template)
 	{
-		String fullName = region.getRegionName();
+		String fullName = area.getName();
 		return template
 			.replace("{Name}", shortName)
 			.replace("{name}", Character.toLowerCase(shortName.charAt(0)) + shortName.substring(1))

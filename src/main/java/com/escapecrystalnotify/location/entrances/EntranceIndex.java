@@ -1,7 +1,7 @@
 package com.escapecrystalnotify.location.entrances;
 
 import com.escapecrystalnotify.location.SupportedAreas;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.util.Chunks;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -28,9 +28,9 @@ public final class EntranceIndex
 	private EntranceIndex() {}
 
 	/** Every entry with an entrance, by each of its entrance's IDs, in table order. Some IDs belong to several. */
-	private static final Map<Integer, List<RegionDefinition>> BY_ENTRANCE_ID = byEntranceId();
+	private static final Map<Integer, List<AreaDefinition>> BY_ENTRANCE_ID = byEntranceId();
 	/** The entry each table entrance belongs to. */
-	private static final Map<EntranceDefinition, RegionDefinition> OWNERS = owners();
+	private static final Map<EntranceDefinition, AreaDefinition> OWNERS = owners();
 
 	/**
 	 * The IDs recorded as entrances: every entrance in the table, whatever the account type, so an entrance
@@ -54,13 +54,13 @@ public final class EntranceIndex
 	 */
 	public static EntranceDefinition findEntrance(int id, WorldPoint location, EntranceTargetType type)
 	{
-		List<RegionDefinition> candidates = BY_ENTRANCE_ID.get(id);
+		List<AreaDefinition> candidates = BY_ENTRANCE_ID.get(id);
 		if (candidates == null) return null;
 		int chunkId = Chunks.id(location);
 		int regionId = location.getRegionID();
-		for (RegionDefinition region : candidates)
+		for (AreaDefinition area : candidates)
 		{
-			EntranceDefinition entrance = region.getRegionEntrance();
+			EntranceDefinition entrance = area.getEntrance();
 			if (entrance.getObjectType() != type && entrance.getObjectType() != EntranceTargetType.ANY) continue;
 			if (entrance.isFromAnyRegion()) return entrance;
 			if (entrance.getFoundInChunkIds() != null)
@@ -69,7 +69,7 @@ public final class EntranceIndex
 			}
 			else
 			{
-				for (int allowedRegionId : region.getEntranceSearchRegionIds())
+				for (int allowedRegionId : area.getEntranceSearchRegionIds())
 				{
 					if (allowedRegionId == regionId) return entrance;
 				}
@@ -79,7 +79,7 @@ public final class EntranceIndex
 	}
 
 	/** The table entry an entrance belongs to, or null for one made outside the table, such as a debug entrance. */
-	public static RegionDefinition owner(EntranceDefinition entrance)
+	public static AreaDefinition owner(EntranceDefinition entrance)
 	{
 		return OWNERS.get(entrance);
 	}
@@ -95,7 +95,7 @@ public final class EntranceIndex
 
 	private static Stream<EntranceDefinition> entrances()
 	{
-		return SupportedAreas.definitions().stream().map(RegionDefinition::getRegionEntrance).filter(Objects::nonNull);
+		return SupportedAreas.definitions().stream().map(AreaDefinition::getEntrance).filter(Objects::nonNull);
 	}
 
 	private static Set<Integer> idsOfRule(Function<EntranceDefinition, Set<Integer>> rule)
@@ -113,35 +113,35 @@ public final class EntranceIndex
 		return Map.copyOf(entrances);
 	}
 
-	private static Map<Integer, List<RegionDefinition>> byEntranceId()
+	private static Map<Integer, List<AreaDefinition>> byEntranceId()
 	{
-		Map<Integer, List<RegionDefinition>> candidates = new HashMap<>();
-		for (RegionDefinition region : SupportedAreas.definitions())
+		Map<Integer, List<AreaDefinition>> candidates = new HashMap<>();
+		for (AreaDefinition area : SupportedAreas.definitions())
 		{
-			if (region.getRegionEntrance() == null) continue;
-			for (int id : region.getRegionEntrance().getEntranceIds())
+			if (area.getEntrance() == null) continue;
+			for (int id : area.getEntrance().getEntranceIds())
 			{
-				candidates.computeIfAbsent(id, key -> new ArrayList<>()).add(region);
+				candidates.computeIfAbsent(id, key -> new ArrayList<>()).add(area);
 			}
 		}
 		candidates.replaceAll((id, regions) -> List.copyOf(regions));
 		return Map.copyOf(candidates);
 	}
 
-	private static Map<EntranceDefinition, RegionDefinition> owners()
+	private static Map<EntranceDefinition, AreaDefinition> owners()
 	{
-		Map<EntranceDefinition, RegionDefinition> owners = new IdentityHashMap<>();
-		for (RegionDefinition region : SupportedAreas.definitions())
+		Map<EntranceDefinition, AreaDefinition> owners = new IdentityHashMap<>();
+		for (AreaDefinition area : SupportedAreas.definitions())
 		{
-			if (region.getRegionEntrance() != null) owners.put(region.getRegionEntrance(), region);
+			if (area.getEntrance() != null) owners.put(area.getEntrance(), area);
 		}
 		return Collections.unmodifiableMap(owners);
 	}
 
 	/** The boss or raid an entrance belongs to, or null for another entry's entrance or one outside the table. */
-	public static RegionDefinition encounterOf(EntranceDefinition entrance)
+	public static AreaDefinition encounterOf(EntranceDefinition entrance)
 	{
-		RegionDefinition owner = owner(entrance);
+		AreaDefinition owner = owner(entrance);
 		return owner != null && owner.isEncounter() ? owner : null;
 	}
 }

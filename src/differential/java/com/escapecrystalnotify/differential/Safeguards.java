@@ -34,7 +34,7 @@ final class Safeguards
 		private Boss(Object region)
 		{
 			Object safeguard = Snapshots.call(region, "getSafeguard");
-			Object entrance = Snapshots.call(region, "getRegionEntrance");
+			Object entrance = Snapshots.callFirst(region, "getEntrance", "getRegionEntrance");
 			name = String.valueOf(Snapshots.call(safeguard, "getShortName"));
 			key = Character.toLowerCase(name.charAt(0)) + name.substring(1);
 			List<Integer> lobby = sorted(Snapshots.call(safeguard, "getLobbyChunkIds"));

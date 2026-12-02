@@ -1,9 +1,9 @@
 package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
+import com.escapecrystalnotify.location.areas.AreaIndex;
+import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
-import com.escapecrystalnotify.location.regions.RegionIndex;
-import com.escapecrystalnotify.location.regions.RegionTargets;
 import java.lang.reflect.Proxy;
 import java.util.EnumSet;
 import net.runelite.api.Client;
@@ -32,7 +32,7 @@ public class CleanupBehaviourTest
 	{
 		java.util.Map<Integer, Integer> expected = new java.util.HashMap<>();
 		for (int region : new int[]{5525, 5526, 5527, 5528, 5783, 6037, 6038, 6039}) expected.put(region, 0);
-		assertEquals(expected, com.escapecrystalnotify.location.regions.RegionIndex.getRegionPlaneMap());
+		assertEquals(expected, com.escapecrystalnotify.location.areas.AreaIndex.getRegionPlaneMap());
 	}
 
 	/** JUnit 4.12 has no assertThrows. */

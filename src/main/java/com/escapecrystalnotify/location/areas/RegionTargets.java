@@ -1,9 +1,9 @@
-package com.escapecrystalnotify.location.regions;
+package com.escapecrystalnotify.location.areas;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
-import com.escapecrystalnotify.location.regions.RegionIndex;
-import com.escapecrystalnotify.location.regions.RegionType;
+import com.escapecrystalnotify.location.areas.AreaIndex;
+import com.escapecrystalnotify.location.areas.AreaType;
 import com.escapecrystalnotify.util.IdParser;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -42,22 +42,22 @@ public class RegionTargets
 	 */
 	public void refresh(HardcoreType accountType)
 	{
-		ArrayList<RegionType> targetRegions = new ArrayList<>();
+		ArrayList<AreaType> targetRegions = new ArrayList<>();
 
-		if (config.displayBosses()) targetRegions.add(RegionType.BOSSES);
-		if (config.displayRaids()) targetRegions.add(RegionType.RAIDS);
-		if (config.displayDungeons()) targetRegions.add(RegionType.DUNGEONS);
-		if (config.displayMinigames()) targetRegions.add(RegionType.MINIGAMES);
+		if (config.displayBosses()) targetRegions.add(AreaType.BOSSES);
+		if (config.displayRaids()) targetRegions.add(AreaType.RAIDS);
+		if (config.displayDungeons()) targetRegions.add(AreaType.DUNGEONS);
+		if (config.displayMinigames()) targetRegions.add(AreaType.MINIGAMES);
 		boolean teleportDisabled = config.displayTeleportDisabled();
 
-		Set<Integer> regionIds = new HashSet<>(RegionIndex.regionIds(targetRegions, teleportDisabled, accountType));
+		Set<Integer> regionIds = new HashSet<>(AreaIndex.regionIds(targetRegions, teleportDisabled, accountType));
 		Set<Integer> includeRegionIds = IdParser.parseIds(config.includeRegionIds());
 		Set<Integer> excludeRegionIds = IdParser.parseIds(config.excludeRegionIds());
-		Set<Integer> entranceOnly = RegionIndex.entranceOnlyRegionIds(targetRegions, teleportDisabled, accountType);
+		Set<Integer> entranceOnly = AreaIndex.entranceOnlyRegionIds(targetRegions, teleportDisabled, accountType);
 		entranceOnly.removeAll(excludeRegionIds);
-		Set<Integer> instancedOnly = RegionIndex.instancedOnlyRegionIds(targetRegions, teleportDisabled, accountType);
+		Set<Integer> instancedOnly = AreaIndex.instancedOnlyRegionIds(targetRegions, teleportDisabled, accountType);
 		instancedOnly.removeAll(includeRegionIds);
-		Map<Integer, List<Integer>> chunks = RegionIndex.chunkRequirements(targetRegions, teleportDisabled, accountType);
+		Map<Integer, List<Integer>> chunks = AreaIndex.chunkRequirements(targetRegions, teleportDisabled, accountType);
 		chunks.keySet().removeAll(includeRegionIds);
 		regionIds.addAll(includeRegionIds);
 		regionIds.removeAll(excludeRegionIds);
@@ -77,7 +77,7 @@ public class RegionTargets
 	public boolean isTargetRegion(int regionId, boolean completedWesternEliteDiary, BooleanSupplier diedAtZulrah)
 	{
 		if (!targetRegionIds.contains(regionId)) return false;
-		if (!RegionIndex.ZULRAH_REGION_IDS.contains(regionId)) return true;
+		if (!AreaIndex.ZULRAH_REGION_IDS.contains(regionId)) return true;
 		return !config.excludeZulrahWithEliteDiary() || !completedWesternEliteDiary || diedAtZulrah.getAsBoolean();
 	}
 }

@@ -68,7 +68,7 @@ public final class SafeguardConfigGenerator
 
 	/**
 	 * The bosses in the order their sections already appear, so the settings screen keeps its order, then any
-	 * boss without a section yet, appended after the last one in region table order. A boss no longer given
+	 * boss without a section yet, appended after the last one in area table order. A boss no longer given
 	 * a safeguard(...) is dropped.
 	 */
 	static List<SafeguardDefinition> inSettingsOrder(String currentBlock)

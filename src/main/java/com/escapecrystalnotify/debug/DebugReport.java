@@ -6,6 +6,8 @@ import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.location.SupportedAreas;
+import com.escapecrystalnotify.location.areas.AreaDefinition;
+import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
@@ -13,8 +15,6 @@ import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.monitors.LocationState;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.location.regions.RegionTargets;
 import com.escapecrystalnotify.notification.NotificationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
@@ -213,7 +213,7 @@ public class DebugReport
 			boolean planeMatch = entrance.matchesPlayerPlane(location.getState().getPlaneId());
 			boolean forAccount = entranceMonitor.countsForAccount(entrance.getDefinition());
 			Map<Integer, Integer> varbits = VarbitConstraints.currentValues(client, entrance.getDefinition().getConstraintVarbitIds());
-			RegionDefinition owner = EntranceIndex.owner(entrance.getDefinition());
+			AreaDefinition owner = EntranceIndex.owner(entrance.getDefinition());
 
 			String details = possible
 				? " (For Account: " + forAccount + ", Valid: " + valid + ", Moved: " + moved + ", Past: " + past + ", Plane Match: " + planeMatch
@@ -222,7 +222,7 @@ public class DebugReport
 					+ ", Prioritized: " + entrance.getDefinition().isPrioritized() + ")";
 			lines.overlay().note((possible ? "  - " : "- ") + id + " at " + where + details, Color.WHITE);
 
-			lines.group(group).panel().note(id + (owner == null ? "" : " - " + owner.getRegionName()), JagexColors.DARK_ORANGE_INTERFACE_TEXT);
+			lines.group(group).panel().note(id + (owner == null ? "" : " - " + owner.getName()), JagexColors.DARK_ORANGE_INTERFACE_TEXT);
 			lines.group(group).panel().row("Location:", where);
 			if (entrance.hasChangedTargetId()) lines.group(group).panel().row("Initial ID:", entrance.getInitialTargetId(), WARNING);
 			if (possible)
@@ -316,13 +316,13 @@ public class DebugReport
 		CrystalState state = crystal.getState();
 		lines.row("Crystal Setting:", state.getInactivitySeconds() + "s");
 		lines.flag("Inactivity Teleport Active:", state.isInactivityTeleportActive());
-		Set<RegionDefinition> nearby = entranceMonitor.getNearbyBosses();
+		Set<AreaDefinition> nearby = entranceMonitor.getNearbyBosses();
 		if (nearby.isEmpty()) lines.note("No supported entrances nearby", Color.WHITE);
-		for (RegionDefinition boss : nearby)
+		for (AreaDefinition boss : nearby)
 		{
 			int maximum = thresholds.get(boss);
 			boolean over = state.isInactivityTeleportActive() && state.getInactivitySeconds() > maximum;
-			lines.group("Nearby").row(boss.getRegionName() + ":", "max " + maximum + "s (default " + boss.getDefaultMaximumSeconds() + "s)",
+			lines.group("Nearby").row(boss.getName() + ":", "max " + maximum + "s (default " + boss.getDefaultMaximumSeconds() + "s)",
 				over ? Color.RED : Color.WHITE);
 		}
 		return "Warning Thresholds (" + nearby.size() + " nearby)";
@@ -396,12 +396,12 @@ public class DebugReport
 		return ids.isEmpty() ? "None" : new TreeSet<>(ids).toString();
 	}
 
-	/** The names of the region table's entries that cover this region. */
+	/** The names of the area table's entries that cover this region. */
 	static String regionNames(int regionId)
 	{
 		String names = SupportedAreas.definitions().stream()
-			.filter(region -> region.getRegionIdSet().contains(regionId))
-			.map(RegionDefinition::getRegionName)
+			.filter(area -> area.getRegionIdSet().contains(regionId))
+			.map(AreaDefinition::getName)
 			.distinct()
 			.collect(Collectors.joining(", "));
 		return names.isEmpty() ? "None" : names;

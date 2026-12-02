@@ -2,12 +2,12 @@ package com.escapecrystalnotify.menu;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
+import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.thresholds.ui.WarningThresholdInput;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
@@ -62,10 +62,10 @@ public class MenuController
 		// regions where no warning applies, and the maximum can still be set there.
 		if (!config.showSetCrystalMaximumOption() || !account.isAccountTypeEnabled()
 			|| entrance.getValidEntrances().isEmpty()) return;
-		Set<RegionDefinition> added = new HashSet<>();
+		Set<AreaDefinition> added = new HashSet<>();
 		for (LocatedEntrance located : entrance.getValidEntrances())
 		{
-			RegionDefinition encounter = EntranceIndex.encounterOf(located.getDefinition());
+			AreaDefinition encounter = EntranceIndex.encounterOf(located.getDefinition());
 			// Offered only where the side panel has a spinner, so never where the crystal does not work.
 			if (encounter == null || !encounter.hasMaximumSetting() || added.contains(encounter)) continue;
 			for (MenuEntry entry : event.getMenuEntries())
@@ -73,7 +73,7 @@ public class MenuController
 				if (!located.getTarget().matches(entry)) continue;
 				// Only add this after right-click opens the menu; preserve normal left-click and safeguards.
 				client.createMenuEntry(1).setOption("Set crystal maximum")
-					.setTarget(ColorUtil.wrapWithColorTag(encounter.getRegionName(), Color.ORANGE))
+					.setTarget(ColorUtil.wrapWithColorTag(encounter.getName(), Color.ORANGE))
 					.setType(MenuAction.RUNELITE).onClick(e -> thresholdInput.openThresholdInput(encounter));
 				added.add(encounter);
 				break;

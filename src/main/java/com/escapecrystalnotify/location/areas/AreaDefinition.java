@@ -1,4 +1,4 @@
-package com.escapecrystalnotify.location.regions;
+package com.escapecrystalnotify.location.areas;
 
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
@@ -17,18 +17,18 @@ import net.runelite.api.gameval.ItemID;
 
 /**
  * One area the plugin knows: its regions, death rule, entrance and side-panel details, checked and worked out
- * once from the {@link RegionBuilder} it is written with. Every area is listed in
- * {@link com.escapecrystalnotify.location.SupportedAreas}; lookups built across them are in {@link RegionIndex}.
+ * once from the {@link AreaBuilder} it is written with. Every area is listed in
+ * {@link com.escapecrystalnotify.location.SupportedAreas}; lookups built across them are in {@link AreaIndex}.
  */
-public final class RegionDefinition
+public final class AreaDefinition
 {
 	/** The area's name in {@code SupportedAreas}, also the key its maximum crystal setting is saved under. */
 	@Getter
 	private final String key;
 	@Getter
-	private final String regionName;
+	private final String name;
 	@Getter
-	private final RegionType regionType;
+	private final AreaType type;
 	/** The encounter's regions, then its entrance's. */
 	@Getter
 	private final int[] regionIds;
@@ -43,9 +43,9 @@ public final class RegionDefinition
 	@Getter(AccessLevel.PACKAGE)
 	private final Set<Integer> warningRegionIds;
 	@Getter
-	private final RegionDeathType regionDeathType;
+	private final AreaDeathType deathType;
 	@Getter
-	private final EntranceDefinition regionEntrance;
+	private final EntranceDefinition entrance;
 	@Getter
 	private final Quest questNotCompleted;
 	/** True where the escape crystal cannot teleport the player out. */
@@ -65,55 +65,55 @@ public final class RegionDefinition
 	@Getter(AccessLevel.PACKAGE)
 	private final int[] planeRegionIds;
 
-	RegionDefinition(String key, RegionBuilder region)
+	AreaDefinition(String key, AreaBuilder builder)
 	{
 		this.key = key;
-		this.regionName = region.name;
-		this.regionType = region.type;
-		this.regionDeathType = region.deathType;
-		this.questNotCompleted = region.questNotCompleted;
-		this.teleportDisabled = region.teleportDisabled;
-		this.icon = region.icon;
-		this.warnThreshold = region.warnThreshold;
-		this.regionEntrance = region.entrance;
-		this.safeguard = region.safeguard;
-		if (region.safeguard != null)
+		this.name = builder.name;
+		this.type = builder.type;
+		this.deathType = builder.deathType;
+		this.questNotCompleted = builder.questNotCompleted;
+		this.teleportDisabled = builder.teleportDisabled;
+		this.icon = builder.icon;
+		this.warnThreshold = builder.warnThreshold;
+		this.entrance = builder.entrance;
+		this.safeguard = builder.safeguard;
+		if (builder.safeguard != null)
 		{
 			// The six-hour warning is shown at the entrance, so a safeguarded boss needs one.
-			if (region.entrance == null) throw new IllegalStateException(region.name + " has a safeguard but no entrance");
-			region.entrance.logoutBug();
-			region.safeguard.attach(this, region.regionIds);
+			if (builder.entrance == null) throw new IllegalStateException(builder.name + " has a safeguard but no entrance");
+			builder.entrance.logoutBug();
+			builder.safeguard.attach(this, builder.regionIds);
 		}
-		this.encounterRegionIds = region.regionIds;
-		this.plane = region.plane;
-		this.planeRegionIds = region.planeRegionIds != null ? region.planeRegionIds : region.regionIds;
-		for (int chunkId : region.excludedChunkIds)
+		this.encounterRegionIds = builder.regionIds;
+		this.plane = builder.plane;
+		this.planeRegionIds = builder.planeRegionIds != null ? builder.planeRegionIds : builder.regionIds;
+		for (int chunkId : builder.excludedChunkIds)
 		{
 			int regionId = ((chunkId >> 14) << 8) | ((chunkId & 2047) >> 3);
-			if (Arrays.stream(region.regionIds).noneMatch(id -> id == regionId))
+			if (Arrays.stream(builder.regionIds).noneMatch(id -> id == regionId))
 			{
-				throw new IllegalStateException(region.name + " excludes chunk " + chunkId + " outside its regions");
+				throw new IllegalStateException(builder.name + " excludes chunk " + chunkId + " outside its regions");
 			}
 		}
-		this.excludedChunkIds = region.excludedChunkIds;
+		this.excludedChunkIds = builder.excludedChunkIds;
 
-		int[] entranceRegionIds = region.entrance != null ? region.entrance.getRegionIds() : new int[0];
+		int[] entranceRegionIds = builder.entrance != null ? builder.entrance.getRegionIds() : new int[0];
 		for (int regionId : entranceRegionIds)
 		{
-			if (Arrays.stream(region.regionIds).anyMatch(id -> id == regionId))
+			if (Arrays.stream(builder.regionIds).anyMatch(id -> id == regionId))
 			{
-				throw new IllegalStateException(region.name + " lists region " + regionId + " for both the encounter and its entrance");
+				throw new IllegalStateException(builder.name + " lists region " + regionId + " for both the encounter and its entrance");
 			}
 		}
 		Map<Integer, List<Integer>> chunkRules = new HashMap<>();
 		Set<Integer> warningRegionIds = new HashSet<>();
-		addArea(region.regionIds, region.warnChunkIds, true, chunkRules, warningRegionIds);
-		if (region.entrance != null)
+		addArea(builder.regionIds, builder.warnChunkIds, true, chunkRules, warningRegionIds);
+		if (builder.entrance != null)
 		{
-			addArea(entranceRegionIds, region.entrance.getWarnChunkIds(), !region.entrance.isSafe(),
+			addArea(entranceRegionIds, builder.entrance.getWarnChunkIds(), !builder.entrance.isSafe(),
 				chunkRules, warningRegionIds);
 		}
-		this.regionIds = IntStream.concat(Arrays.stream(region.regionIds), Arrays.stream(entranceRegionIds)).toArray();
+		this.regionIds = IntStream.concat(Arrays.stream(builder.regionIds), Arrays.stream(entranceRegionIds)).toArray();
 		this.chunkRules = Map.copyOf(chunkRules);
 		this.warningRegionIds = Set.copyOf(warningRegionIds);
 	}
@@ -150,7 +150,7 @@ public final class RegionDefinition
 	/** Where the entrance is looked for: its own regions when it has them, otherwise the whole entry's. */
 	public int[] getEntranceSearchRegionIds()
 	{
-		return regionEntrance != null && regionEntrance.getRegionIds().length > 0 ? regionEntrance.getRegionIds() : regionIds;
+		return entrance != null && entrance.getRegionIds().length > 0 ? entrance.getRegionIds() : regionIds;
 	}
 
 	/** The regions of the encounter itself, without its entrance's. */
@@ -167,7 +167,7 @@ public final class RegionDefinition
 	/** True for a boss or raid. */
 	public boolean isEncounter()
 	{
-		return regionType == RegionType.BOSSES || regionType == RegionType.RAIDS;
+		return type == AreaType.BOSSES || type == AreaType.RAIDS;
 	}
 
 	/** The item shown for this boss or raid in the side panel, or the crystal when it has none. */
@@ -188,7 +188,7 @@ public final class RegionDefinition
 	 */
 	public boolean hasMaximumSetting()
 	{
-		return isEncounter() && regionEntrance != null && !regionEntrance.isEscapeCrystalDisabled();
+		return isEncounter() && entrance != null && !entrance.isEscapeCrystalDisabled();
 	}
 
 	@Override

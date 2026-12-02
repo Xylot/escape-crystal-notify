@@ -2,9 +2,9 @@ package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.SupportedAreas;
+import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
-import com.escapecrystalnotify.location.regions.RegionTargets;
 import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.Map;
@@ -61,7 +61,7 @@ public class EntranceLifecycleTest
 		spawned.setWallObject(door);
 		plugin.onWallObjectSpawned(spawned);
 		assertEquals(1, count(possible()));
-		assertSame(SupportedAreas.BOSS_HYDRA.definition().getRegionEntrance(), possible().get(0).getDefinition());
+		assertSame(SupportedAreas.BOSS_HYDRA.definition().getEntrance(), possible().get(0).getDefinition());
 
 		WallObjectDespawned despawned = new WallObjectDespawned();
 		despawned.setWallObject(door);
@@ -88,7 +88,7 @@ public class EntranceLifecycleTest
 	public void aRespawnReplacesTheOldCopyAndANpcChangeEndsTheWhisperer() throws Exception
 	{
 		int fightCaves = ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE;
-		WorldPoint entrance = inChunk(SupportedAreas.BOSS_TZHAAR_FIGHT_CAVES.definition().getRegionEntrance().getFoundInChunkIds().get(0));
+		WorldPoint entrance = inChunk(SupportedAreas.BOSS_TZHAAR_FIGHT_CAVES.definition().getEntrance().getFoundInChunkIds().get(0));
 		PluginTestSupport.set(plugin, "accountType", HardcoreType.GROUP_HARDCORE);
 		for (int i = 0; i < 2; i++)
 		{
@@ -116,7 +116,7 @@ public class EntranceLifecycleTest
 	@Test
 	public void anEntranceSpawnedBeforeTheAccountTypeIsKnownStillCounts() throws Exception
 	{
-		WorldPoint point = inChunk(SupportedAreas.BOSS_TZHAAR_FIGHT_CAVES.definition().getRegionEntrance().getFoundInChunkIds().get(0));
+		WorldPoint point = inChunk(SupportedAreas.BOSS_TZHAAR_FIGHT_CAVES.definition().getEntrance().getFoundInChunkIds().get(0));
 		GameObject caves = target(GameObject.class, ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE, point);
 		GameObjectSpawned spawned = new GameObjectSpawned();
 		spawned.setGameObject(caves);
@@ -141,7 +141,7 @@ public class EntranceLifecycleTest
 	@Test
 	public void anNpcSeenAgainAfterALoadIsRecordedOnce()
 	{
-		for (int chunkId : SupportedAreas.BOSS_YAMA.definition().getRegionEntrance().getFoundInChunkIds())
+		for (int chunkId : SupportedAreas.BOSS_YAMA.definition().getEntrance().getFoundInChunkIds())
 		{
 			NPC throne = target(NPC.class, NpcID.YAMA_THRONE_OCCUPIED, inChunk(chunkId));
 			plugin.onNpcSpawned(new NpcSpawned(throne));
@@ -155,7 +155,7 @@ public class EntranceLifecycleTest
 	@Test
 	public void theLeviathanBoatIsRemovedWhenItDespawnsUnderItsOtherId()
 	{
-		WorldPoint boat = inChunk(SupportedAreas.BOSS_THE_LEVIATHAN.definition().getRegionEntrance().getFoundInChunkIds().get(0));
+		WorldPoint boat = inChunk(SupportedAreas.BOSS_THE_LEVIATHAN.definition().getEntrance().getFoundInChunkIds().get(0));
 		GameObjectSpawned spawned = new GameObjectSpawned();
 		spawned.setGameObject(target(GameObject.class, ObjectID.DT2_SCAR_BOAT_CAMP, boat));
 		plugin.onGameObjectSpawned(spawned);

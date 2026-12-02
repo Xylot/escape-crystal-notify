@@ -247,8 +247,8 @@ public class SafeguardRulesTest
 		assertFalse(SafeguardDefinition.all().isEmpty());
 		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
-			assertSame(boss, boss.getRegion().getSafeguard());
-			assertTrue(boss.toString(), boss.getRegion().getRegionEntrance().isLogoutBugPossible());
+			assertSame(boss, boss.getArea().getSafeguard());
+			assertTrue(boss.toString(), boss.getArea().getEntrance().isLogoutBugPossible());
 		}
 		assertNull("Zulrah has no safeguard", SupportedAreas.BOSS_ZULRAH.definition().getSafeguard());
 	}
@@ -289,7 +289,7 @@ public class SafeguardRulesTest
 	{
 		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
-			Set<Integer> ownRegions = boss.getRegion().getRegionIdSet();
+			Set<Integer> ownRegions = boss.getArea().getRegionIdSet();
 			assertFalse(boss + " has no lobby", boss.getLobbyChunkIds().isEmpty());
 			for (int chunk : boss.getLobbyChunkIds())
 			{
@@ -308,7 +308,7 @@ public class SafeguardRulesTest
 		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
 			for (int chunk : boss.getLobbyChunkIds()) assertTrue(boss + " shares lobby chunk " + chunk, lobbies.add(chunk));
-			for (int region : boss.getRegion().getEncounterRegionIdSet())
+			for (int region : boss.getArea().getEncounterRegionIdSet())
 			{
 				assertTrue(boss + " shares encounter region " + region, encounters.add(region));
 			}
@@ -326,7 +326,7 @@ public class SafeguardRulesTest
 	/** A chunk of one of the boss's encounter regions that is not in its lobby, or null if there is none. */
 	static Integer fightChunk(SafeguardDefinition boss)
 	{
-		for (int region : new java.util.TreeSet<>(boss.getRegion().getEncounterRegionIdSet()))
+		for (int region : new java.util.TreeSet<>(boss.getArea().getEncounterRegionIdSet()))
 		{
 			for (int x = 0; x < 8; x++)
 			{
