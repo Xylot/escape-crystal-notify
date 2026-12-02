@@ -18,6 +18,7 @@ final class RegionBuilder
 	RegionDeathType deathType = RegionDeathType.UNSAFE;
 	int[] regionIds = new int[0];
 	List<Integer> warnChunkIds;
+	int[] excludedChunkIds = new int[0];
 	Quest questNotCompleted;
 	EntranceDefinition entrance;
 	SafeguardDefinition safeguard;
@@ -46,6 +47,13 @@ final class RegionBuilder
 	RegionBuilder warnsInChunks(Integer... chunkIds)
 	{
 		this.warnChunkIds = List.of(chunkIds);
+		return this;
+	}
+
+	/** These chunks of the regions never warn, such as a basement below them. */
+	RegionBuilder excludeChunks(int... chunkIds)
+	{
+		this.excludedChunkIds = chunkIds;
 		return this;
 	}
 

@@ -181,8 +181,8 @@ public final class RegionIndex
 	/** Zulrah's regions and its entrance's. */
 	public static final Set<Integer> ZULRAH_REGION_IDS = RegionDefinition.BOSS_ZULRAH.getRegionIdSet();
 	/** Chunks that never warn, whatever region they are in. */
-	public static final Set<Integer> EXCLUDED_CHUNK_IDS = Arrays.stream(RegionChunkExclusions.values())
-		.flatMap(exclusion -> Arrays.stream(exclusion.getChunkIds()).boxed())
+	public static final Set<Integer> EXCLUDED_CHUNK_IDS = Arrays.stream(RegionDefinition.values())
+		.flatMap(region -> Arrays.stream(region.getExcludedChunkIds()).boxed())
 		.collect(Collectors.toUnmodifiableSet());
 
 	/** The floor each region requires; also read by name by the differential suite's catalog. */

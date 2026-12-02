@@ -168,8 +168,10 @@ public enum RegionDefinition
 	DUNGEON_CRASH_SITE_CAVERN(dungeon("Crash Site Cavern").regions(8280, 8536)),
 	DUNGEON_DARKMEYER(dungeon("Darkmeyer").regions(14388)),
 	DUNGEON_DORGESHKAAN(dungeon("Dorgesh-Kaan South Dungeon").regions(10833)),
-	DUNGEON_DORGESHUUN_MINES(dungeon("Dorgeshuun Mines").regions(12950, 13206)),
-	DUNGEON_EDGEVILLE(dungeon("Edgeville Dungeon").regions(12441, 12442, 12443, 12698)),
+	DUNGEON_DORGESHUUN_MINES(dungeon("Dorgeshuun Mines").regions(12950, 13206)
+		.excludeChunks(822449, 822450, 822451, 824497, 824498)), // The Lumbridge Castle basement.
+	DUNGEON_EDGEVILLE(dungeon("Edgeville Dungeon").regions(12441, 12442, 12443, 12698)
+		.excludeChunks(787666, 787667, 787668, 787669, 789714, 789715, 789716, 789717)), // Evil Dave's basement.
 	DUNGEON_ELEMENTAL_WORKSHOP(dungeon("Elemental Workshop").regions(10906, 7760)),
 	DUNGEON_ELVEN_RABBIT_CAVE(dungeon("Elven rabbit cave").regions(13252)),
 	DUNGEON_EVIL_CHICKENS_LAIR(dungeon("Evil Chicken's Lair").regions(9796)),
@@ -261,6 +263,9 @@ public enum RegionDefinition
 	private final int[] encounterRegionIds;
 	/** The chunks each region is limited to, for regions with a chunk rule. */
 	private final Map<Integer, List<Integer>> chunkRules;
+	/** Chunks of the encounter's regions that never warn. */
+	@Getter(AccessLevel.PACKAGE)
+	private final int[] excludedChunkIds;
 	/** The regions where simply being there warns, rather than only at the entrance. */
 	@Getter(AccessLevel.PACKAGE)
 	private final Set<Integer> warningRegionIds;
@@ -314,6 +319,15 @@ public enum RegionDefinition
 		this.encounterRegionIds = region.regionIds;
 		this.plane = region.plane;
 		this.planeRegionIds = region.planeRegionIds != null ? region.planeRegionIds : region.regionIds;
+		for (int chunkId : region.excludedChunkIds)
+		{
+			int regionId = ((chunkId >> 14) << 8) | ((chunkId & 2047) >> 3);
+			if (Arrays.stream(region.regionIds).noneMatch(id -> id == regionId))
+			{
+				throw new IllegalStateException(region.name + " excludes chunk " + chunkId + " outside its regions");
+			}
+		}
+		this.excludedChunkIds = region.excludedChunkIds;
 
 		int[] entranceRegionIds = region.entrance != null ? region.entrance.getRegionIds() : new int[0];
 		for (int regionId : entranceRegionIds)
