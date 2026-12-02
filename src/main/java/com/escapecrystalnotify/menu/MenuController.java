@@ -5,7 +5,6 @@ import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.entrance.LocatedEntrance;
 import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
 import com.escapecrystalnotify.entrance.warnings.EntranceWarnings;
-import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.SafeguardDefinition;
@@ -45,8 +44,6 @@ public class MenuController
 	private EscapeCrystalNotifyConfig config;
 	@Inject
 	private AccountMonitor account;
-	@Inject
-	private LocationMonitor location;
 	@Inject
 	private EntranceMonitor entrance;
 	@Inject
