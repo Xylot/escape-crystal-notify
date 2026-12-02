@@ -1,4 +1,4 @@
-package com.escapecrystalnotify.entrance;
+package com.escapecrystalnotify.location.entrances;
 
 import com.escapecrystalnotify.util.RealMap;
 import java.awt.Graphics2D;

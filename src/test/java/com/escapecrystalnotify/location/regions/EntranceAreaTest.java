@@ -1,6 +1,7 @@
 package com.escapecrystalnotify.location.regions;
 
-import com.escapecrystalnotify.location.regions.EntranceDefinition;
+import com.escapecrystalnotify.location.SupportedAreas;
+import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.account.HardcoreType;
 import java.util.Arrays;
 import java.util.List;
@@ -40,22 +41,22 @@ public class EntranceAreaTest
 	@Test
 	public void theEncounterRegionsLeaveOutTheEntrance()
 	{
-		assertEquals(Set.of(8291), RegionDefinition.BOSS_THE_LEVIATHAN.getEncounterRegionIdSet());
-		assertEquals(Set.of(8291, 8292), RegionDefinition.BOSS_THE_LEVIATHAN.getRegionIdSet());
+		assertEquals(Set.of(8291), SupportedAreas.BOSS_THE_LEVIATHAN.definition().getEncounterRegionIdSet());
+		assertEquals(Set.of(8291, 8292), SupportedAreas.BOSS_THE_LEVIATHAN.definition().getRegionIdSet());
 	}
 
 	@Test
 	public void everyEntranceChunkRuleIsInsideTheEntranceRegions()
 	{
-		for (RegionDefinition region : RegionDefinition.values())
+		for (RegionDefinition region : SupportedAreas.definitions())
 		{
 			EntranceDefinition entrance = region.getRegionEntrance();
 			if (entrance == null || entrance.getWarnChunkIds() == null) continue;
-			assertTrue(region.name() + " has warn chunks but no entrance regions", entrance.getRegionIds().length > 0);
+			assertTrue(region.getKey() + " has warn chunks but no entrance regions", entrance.getRegionIds().length > 0);
 			for (int chunk : entrance.getWarnChunkIds())
 			{
 				int regionId = ((chunk >> 11) >> 3) << 8 | ((chunk & 2047) >> 3);
-				assertTrue(region.name() + " chunk " + chunk + " is in region " + regionId,
+				assertTrue(region.getKey() + " chunk " + chunk + " is in region " + regionId,
 					Arrays.stream(entrance.getRegionIds()).anyMatch(id -> id == regionId));
 			}
 		}

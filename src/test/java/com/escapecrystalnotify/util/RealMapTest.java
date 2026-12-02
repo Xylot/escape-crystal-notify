@@ -1,6 +1,6 @@
 package com.escapecrystalnotify.util;
 
-import com.escapecrystalnotify.entrance.EntranceTarget;
+import com.escapecrystalnotify.location.entrances.EntranceTarget;
 import java.lang.reflect.Proxy;
 import net.runelite.api.GameObject;
 import net.runelite.api.NPC;

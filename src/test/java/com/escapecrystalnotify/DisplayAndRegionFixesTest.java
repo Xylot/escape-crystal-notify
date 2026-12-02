@@ -5,7 +5,7 @@ import com.escapecrystalnotify.EscapeCrystalNotifyConfig.OverlayDisplayType;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.crystal.overlays.CrystalStatusText;
 import com.escapecrystalnotify.crystal.overlays.infobox.CrystalInfoBox;
-import com.escapecrystalnotify.location.RegionTargets;
+import com.escapecrystalnotify.location.regions.RegionTargets;
 import com.escapecrystalnotify.notification.NotificationMonitor;
 import com.escapecrystalnotify.util.Ticks;
 import org.junit.Test;

@@ -84,7 +84,8 @@ final class Tables
 			"com.escapecrystalnotify.EscapeCrystalNotifyEncounters");
 		Class<?> defaults = version.loadAny("com.escapecrystalnotify.location.regions.Encounters",
 			"com.escapecrystalnotify.EscapeCrystalNotifyThresholdDefaults");
-		Class<?> thresholds = version.loadAny("com.escapecrystalnotify.entrance.thresholds.WarningThresholds",
+		Class<?> thresholds = version.loadAny("com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds",
+			"com.escapecrystalnotify.entrance.thresholds.WarningThresholds",
 			"com.escapecrystalnotify.EscapeCrystalNotifyThresholds");
 		// Later versions keep the list in the region index and ask each table entry the rest.
 		Class<?> regionIndex = version.loadAny("com.escapecrystalnotify.location.regions.RegionIndex");

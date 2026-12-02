@@ -1,6 +1,6 @@
 package com.escapecrystalnotify;
 
-import com.escapecrystalnotify.location.regions.EntranceDefinition;
+import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.util.IdParser;
 import java.util.Set;
 import org.junit.Test;

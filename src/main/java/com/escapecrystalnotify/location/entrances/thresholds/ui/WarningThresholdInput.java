@@ -1,7 +1,7 @@
-package com.escapecrystalnotify.entrance.thresholds.ui;
+package com.escapecrystalnotify.location.entrances.thresholds.ui;
 
 import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
+import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import java.util.function.Predicate;
 import javax.inject.Inject;
 import javax.inject.Singleton;

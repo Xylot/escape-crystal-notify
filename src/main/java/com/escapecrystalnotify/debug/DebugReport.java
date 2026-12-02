@@ -1,20 +1,21 @@
 package com.escapecrystalnotify.debug;
 
+import com.escapecrystalnotify.location.SupportedAreas;
+import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
-import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.entrance.VarbitConstraints;
-import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
-import com.escapecrystalnotify.entrance.warnings.EntranceWarnings;
-import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
-import com.escapecrystalnotify.location.RegionTargets;
+import com.escapecrystalnotify.location.entrances.LocatedEntrance;
+import com.escapecrystalnotify.location.entrances.VarbitConstraints;
+import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
+import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
+import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
+import com.escapecrystalnotify.location.regions.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.monitors.LocationState;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
-import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.notification.NotificationMonitor;
 import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
@@ -212,7 +213,7 @@ public class DebugReport
 			boolean planeMatch = entrance.matchesPlayerPlane(location.getState().getPlaneId());
 			boolean forAccount = entranceMonitor.countsForAccount(entrance.getDefinition());
 			Map<Integer, Integer> varbits = VarbitConstraints.currentValues(client, entrance.getDefinition().getConstraintVarbitIds());
-			RegionDefinition owner = RegionIndex.owner(entrance.getDefinition());
+			RegionDefinition owner = EntranceIndex.owner(entrance.getDefinition());
 
 			String details = possible
 				? " (For Account: " + forAccount + ", Valid: " + valid + ", Moved: " + moved + ", Past: " + past + ", Plane Match: " + planeMatch
@@ -354,8 +355,8 @@ public class DebugReport
 		lines.row("Instanced-Only Regions:", targets.getInstancedOnlyRegionIds().size());
 		lines.row("Manually Excluded:", sorted(targets.getManuallyExcludedRegionIds()));
 		lines.row("Chunk-Limited Regions:", targets.getChunkRequirements().size());
-		lines.row("Object Entrance IDs:", RegionIndex.OBJECT_ENTRANCE_IDS.size());
-		lines.row("NPC Entrance IDs:", RegionIndex.NPC_ENTRANCE_IDS.size());
+		lines.row("Object Entrance IDs:", EntranceIndex.OBJECT_ENTRANCE_IDS.size());
+		lines.row("NPC Entrance IDs:", EntranceIndex.NPC_ENTRANCE_IDS.size());
 		lines.row("Debug Object IDs:", sorted(debugMode.getDebugGameObjectEntranceIds()));
 		lines.row("Debug NPC IDs:", sorted(debugMode.getDebugNpcEntranceIds()));
 		return "Region Targets";
@@ -398,7 +399,7 @@ public class DebugReport
 	/** The names of the region table's entries that cover this region. */
 	static String regionNames(int regionId)
 	{
-		String names = java.util.Arrays.stream(RegionDefinition.values())
+		String names = SupportedAreas.definitions().stream()
 			.filter(region -> region.getRegionIdSet().contains(regionId))
 			.map(RegionDefinition::getRegionName)
 			.distinct()

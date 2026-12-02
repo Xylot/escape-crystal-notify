@@ -1,5 +1,6 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
@@ -25,8 +26,8 @@ public class SafeguardConfigTest
 	@Test
 	public void aNewBossIsAppendedAfterTheLastSection()
 	{
-		SafeguardDefinition leviathan = com.escapecrystalnotify.location.regions.RegionDefinition.BOSS_THE_LEVIATHAN.getSafeguard();
-		SafeguardDefinition doom = com.escapecrystalnotify.location.regions.RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL.getSafeguard();
+		SafeguardDefinition leviathan = com.escapecrystalnotify.location.SupportedAreas.BOSS_THE_LEVIATHAN.definition().getSafeguard();
+		SafeguardDefinition doom = com.escapecrystalnotify.location.SupportedAreas.BOSS_DOOM_OF_MOKHAIOTL.definition().getSafeguard();
 		assertEquals(List.of(leviathan, doom), SafeguardConfigGenerator.inSettingsOrder(
 			"name = \"Leviathan Safeguards\" ... name = \"Doom Safeguards\""));
 		assertEquals("Only Doom committed, so Leviathan is new", List.of(doom, leviathan),

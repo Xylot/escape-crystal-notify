@@ -1,7 +1,7 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.account.HardcoreType;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;
@@ -42,8 +42,8 @@ import static org.junit.Assert.*;
 
 public class SafeguardTest
 {
-	private static final SafeguardDefinition LEVIATHAN = RegionDefinition.BOSS_THE_LEVIATHAN.getSafeguard();
-	private static final SafeguardDefinition DOOM = RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL.getSafeguard();
+	private static final SafeguardDefinition LEVIATHAN = SupportedAreas.BOSS_THE_LEVIATHAN.definition().getSafeguard();
+	private static final SafeguardDefinition DOOM = SupportedAreas.BOSS_DOOM_OF_MOKHAIOTL.definition().getSafeguard();
 	@Rule public TemporaryFolder temporaryFolder = new TemporaryFolder();
 	private ConfigManager manager;
 	private EscapeCrystalNotifyConfig config;

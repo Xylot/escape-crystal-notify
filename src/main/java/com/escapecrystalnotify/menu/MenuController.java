@@ -1,17 +1,17 @@
 package com.escapecrystalnotify.menu;
 
+import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
-import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
-import com.escapecrystalnotify.entrance.warnings.EntranceWarnings;
-import com.escapecrystalnotify.location.regions.RegionIndex;
+import com.escapecrystalnotify.location.entrances.LocatedEntrance;
+import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
+import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;
-import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdInput;
+import com.escapecrystalnotify.location.entrances.thresholds.ui.WarningThresholdInput;
 import java.awt.Color;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -65,7 +65,7 @@ public class MenuController
 		Set<RegionDefinition> added = new HashSet<>();
 		for (LocatedEntrance located : entrance.getValidEntrances())
 		{
-			RegionDefinition encounter = RegionIndex.encounterOf(located.getDefinition());
+			RegionDefinition encounter = EntranceIndex.encounterOf(located.getDefinition());
 			// Offered only where the side panel has a spinner, so never where the crystal does not work.
 			if (encounter == null || !encounter.hasMaximumSetting() || added.contains(encounter)) continue;
 			for (MenuEntry entry : event.getMenuEntries())

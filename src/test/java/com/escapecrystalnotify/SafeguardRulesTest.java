@@ -1,5 +1,6 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
 import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
@@ -13,7 +14,6 @@ import java.util.HashMap;
 import java.util.Map;
 import net.runelite.client.config.ConfigItem;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
 import java.lang.reflect.Proxy;
 import net.runelite.api.GameObject;
 import net.runelite.api.NPC;
@@ -28,8 +28,8 @@ import static org.junit.Assert.*;
  */
 public class SafeguardRulesTest
 {
-	private static final SafeguardDefinition LEVIATHAN = RegionDefinition.BOSS_THE_LEVIATHAN.getSafeguard();
-	private static final SafeguardDefinition DOOM = RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL.getSafeguard();
+	private static final SafeguardDefinition LEVIATHAN = SupportedAreas.BOSS_THE_LEVIATHAN.definition().getSafeguard();
+	private static final SafeguardDefinition DOOM = SupportedAreas.BOSS_DOOM_OF_MOKHAIOTL.definition().getSafeguard();
 	private static final int DOOM_REGION = 5269;
 	private final EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
 	private final Settings settings = new Settings();
@@ -250,7 +250,7 @@ public class SafeguardRulesTest
 			assertSame(boss, boss.getRegion().getSafeguard());
 			assertTrue(boss.toString(), boss.getRegion().getRegionEntrance().isLogoutBugPossible());
 		}
-		assertNull("Zulrah has no safeguard", RegionDefinition.BOSS_ZULRAH.getSafeguard());
+		assertNull("Zulrah has no safeguard", SupportedAreas.BOSS_ZULRAH.definition().getSafeguard());
 	}
 
 	/** Short names become settings keys, so no two bosses may share one. */

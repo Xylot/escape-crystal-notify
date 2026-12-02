@@ -85,8 +85,10 @@ final class Snapshots
 		probe("targets.entranceOnlyRegions", "entranceOnlyRegionIds");
 		probe("targets.instancedOnlyRegions", "instancedOnlyRegionIds");
 		probe("targets.excludedRegions", "manuallyExcludedRegionIds");
-		probe("targets.npcEntrances", "npcEntranceIds", "getNpcEntranceIds()", "static:location.regions.RegionIndex.NPC_ENTRANCE_IDS");
-		probe("targets.objectEntrances", "gameObjectEntranceIds", "getGameObjectEntranceIds()", "static:location.regions.RegionIndex.OBJECT_ENTRANCE_IDS");
+		probe("targets.npcEntrances", "npcEntranceIds", "getNpcEntranceIds()", "static:location.entrances.EntranceIndex.NPC_ENTRANCE_IDS",
+			"static:location.regions.RegionIndex.NPC_ENTRANCE_IDS");
+		probe("targets.objectEntrances", "gameObjectEntranceIds", "getGameObjectEntranceIds()", "static:location.entrances.EntranceIndex.OBJECT_ENTRANCE_IDS",
+			"static:location.regions.RegionIndex.OBJECT_ENTRANCE_IDS");
 		probe("targets.debugObjectEntrances", "debugGameObjectEntranceIds");
 		probe("targets.debugNpcEntrances", "debugNpcEntranceIds");
 		probe("entrances.possible", "possibleEntrances");
@@ -117,7 +119,9 @@ final class Snapshots
 
 	private final Session session;
 	private final Class<?> encounters;
+	/** The class of a region table entry: an enum in earlier versions, a plain class later. */
 	private final Class<?> regionTable;
+	private final List<?> regionEntries;
 	private List<Object> graph;
 	private final Map<String, String> resolvedBy = new TreeMap<>();
 	private final BufferedImage canvas = new BufferedImage(FakeGame.VIEWPORT_WIDTH, FakeGame.VIEWPORT_HEIGHT, BufferedImage.TYPE_INT_ARGB);
@@ -129,6 +133,7 @@ final class Snapshots
 			"com.escapecrystalnotify.EscapeCrystalNotifyEncounters");
 		this.regionTable = session.version.loadAny("com.escapecrystalnotify.location.regions.RegionDefinition",
 			"com.escapecrystalnotify.EscapeCrystalNotifyRegion");
+		this.regionEntries = Catalog.regionTable(session.version);
 	}
 
 	/** Which field or method each key was read from, for checking the probes. */
@@ -369,7 +374,7 @@ final class Snapshots
 		}
 		if (value.getClass().isArray()) return describeArray(value);
 		if (isPlugin(value.getClass()) && value.getClass().getSimpleName().endsWith("LocatedEntrance")) return describeEntrance(value);
-		if (value instanceof Enum && regionTable != null && regionTable.isInstance(value)) return String.valueOf(call(value, "getRegionName"));
+		if (regionTable != null && regionTable.isInstance(value)) return String.valueOf(call(value, "getRegionName"));
 		return describe(value);
 	}
 
@@ -438,9 +443,9 @@ final class Snapshots
 			Object encounter = callStatic(encounters, "forEntrance", definition);
 			if (encounter != null) return String.valueOf(call(encounter, "getRegionName"));
 		}
-		if (regionTable != null)
+		if (regionEntries != null)
 		{
-			for (Object region : regionTable.getEnumConstants())
+			for (Object region : regionEntries)
 			{
 				if (call(region, "getRegionEntrance") == definition)
 				{

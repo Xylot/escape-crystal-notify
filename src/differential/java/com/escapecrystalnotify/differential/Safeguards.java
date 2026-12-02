@@ -59,9 +59,9 @@ final class Safeguards
 	{
 		if (bosses != null) return bosses;
 		List<Boss> found = new ArrayList<>();
-		Class<?> table = Suite.CANDIDATE.loadAny("com.escapecrystalnotify.location.regions.RegionDefinition");
+		List<?> table = Catalog.regionTable(Suite.CANDIDATE);
 		if (table == null) throw new IllegalStateException(Suite.CANDIDATE + " has no region table");
-		for (Object region : table.getEnumConstants())
+		for (Object region : table)
 		{
 			if (Snapshots.call(region, "getSafeguard") != null) found.add(new Boss(region));
 		}

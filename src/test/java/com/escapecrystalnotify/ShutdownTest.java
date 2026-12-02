@@ -1,11 +1,11 @@
 package com.escapecrystalnotify;
 
-import com.escapecrystalnotify.entrance.EntranceTarget;
-import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
-import com.escapecrystalnotify.entrance.overlays.EntranceOverlay;
-import com.escapecrystalnotify.location.regions.EntranceDefinition;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.location.SupportedAreas;
+import com.escapecrystalnotify.location.entrances.EntranceTarget;
+import com.escapecrystalnotify.location.entrances.LocatedEntrance;
+import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
+import com.escapecrystalnotify.location.entrances.overlays.EntranceOverlay;
+import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
@@ -99,7 +99,7 @@ public class ShutdownTest
 
 	private static LocatedEntrance inferno()
 	{
-		EntranceDefinition definition = RegionDefinition.BOSS_INFERNO.getRegionEntrance();
+		EntranceDefinition definition = SupportedAreas.BOSS_INFERNO.definition().getRegionEntrance();
 		WorldPoint at = new WorldPoint(2495, 5110, 0);
 		GameObject object = (GameObject) Proxy.newProxyInstance(GameObject.class.getClassLoader(),
 			new Class<?>[]{GameObject.class}, (proxy, method, args) -> null);

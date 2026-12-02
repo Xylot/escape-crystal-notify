@@ -1,9 +1,10 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.account.HardcoreType;
-import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
-import com.escapecrystalnotify.location.RegionTargets;
+import com.escapecrystalnotify.location.entrances.LocatedEntrance;
+import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
+import com.escapecrystalnotify.location.regions.RegionTargets;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
@@ -54,7 +55,7 @@ public class EntranceRemovalTest
 	public void anNpcDespawnRemovesOnlyThatNpcsEntrance()
 	{
 		NPC whisperer = npc(NpcID.WHISPERER_SPAWN, inRegion(10595));
-		NPC throne = npc(NpcID.YAMA_THRONE_OCCUPIED, inChunk(first(RegionDefinition.BOSS_YAMA)));
+		NPC throne = npc(NpcID.YAMA_THRONE_OCCUPIED, inChunk(first(SupportedAreas.BOSS_YAMA.definition())));
 		plugin.onNpcSpawned(new NpcSpawned(whisperer));
 		plugin.onNpcSpawned(new NpcSpawned(throne));
 		assertEquals(2, count(possible()));
@@ -68,13 +69,13 @@ public class EntranceRemovalTest
 	@Test
 	public void anObjectDespawnRemovesOnlyThatObjectsEntrance()
 	{
-		GameObject inferno = object(ObjectID.INFERNO_ENTRANCE, inChunk(first(RegionDefinition.BOSS_INFERNO)));
-		GameObject caves = object(ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE, inChunk(first(RegionDefinition.BOSS_TZHAAR_FIGHT_CAVES)));
+		GameObject inferno = object(ObjectID.INFERNO_ENTRANCE, inChunk(first(SupportedAreas.BOSS_INFERNO.definition())));
+		GameObject caves = object(ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE, inChunk(first(SupportedAreas.BOSS_TZHAAR_FIGHT_CAVES.definition())));
 		spawn(inferno);
 		spawn(caves);
 		assertEquals(2, count(possible()));
 
-		despawn(object(ObjectID.INFERNO_ENTRANCE + 7, inChunk(first(RegionDefinition.BOSS_INFERNO))));
+		despawn(object(ObjectID.INFERNO_ENTRANCE + 7, inChunk(first(SupportedAreas.BOSS_INFERNO.definition()))));
 		assertEquals("A despawn of an ID that is no entrance", 2, count(possible()));
 		despawn(caves);
 		assertEquals(List.of(ObjectID.INFERNO_ENTRANCE), ids());
@@ -102,7 +103,7 @@ public class EntranceRemovalTest
 	@Test
 	public void aRespawningIdIsRemovedFromItsWholeRegion()
 	{
-		WorldPoint inferno = inChunk(first(RegionDefinition.BOSS_INFERNO));
+		WorldPoint inferno = inChunk(first(SupportedAreas.BOSS_INFERNO.definition()));
 		GameObject old = object(ObjectID.INFERNO_ENTRANCE, inferno);
 		spawn(old);
 		spawn(object(ObjectID.INFERNO_ENTRANCE, inferno));
@@ -119,9 +120,9 @@ public class EntranceRemovalTest
 	@Test
 	public void aDespawnUnderAnotherIdRemovesOnlyItsOwnEntrance()
 	{
-		spawn(object(ObjectID.DT2_SCAR_BOAT_CAMP, inChunk(first(RegionDefinition.BOSS_THE_LEVIATHAN))));
-		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(RegionDefinition.BOSS_INFERNO))));
-		despawn(object(ObjectID.DT2_SCAR_BOAT_ISLAND, inChunk(first(RegionDefinition.BOSS_THE_LEVIATHAN))));
+		spawn(object(ObjectID.DT2_SCAR_BOAT_CAMP, inChunk(first(SupportedAreas.BOSS_THE_LEVIATHAN.definition()))));
+		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(SupportedAreas.BOSS_INFERNO.definition()))));
+		despawn(object(ObjectID.DT2_SCAR_BOAT_ISLAND, inChunk(first(SupportedAreas.BOSS_THE_LEVIATHAN.definition()))));
 		assertEquals(List.of(ObjectID.INFERNO_ENTRANCE), ids());
 	}
 
@@ -129,9 +130,9 @@ public class EntranceRemovalTest
 	@Test
 	public void anEndingNpcRemovesOnlyItsOwnEntrance()
 	{
-		WorldPoint altar = inRegion(RegionDefinition.BOSS_MYSTERIOUS_FIGURE.getRegionIds()[0]);
+		WorldPoint altar = inRegion(SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition().getRegionIds()[0]);
 		spawn(object(ObjectID.DT2_HIDEOUT_ALTAR_OP, altar));
-		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(RegionDefinition.BOSS_INFERNO))));
+		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(SupportedAreas.BOSS_INFERNO.definition()))));
 		plugin.onNpcSpawned(new NpcSpawned(npc(NpcID.DT2_PURSUER_HIDEOUT_COMBAT, altar)));
 		assertEquals(List.of(ObjectID.INFERNO_ENTRANCE), ids());
 	}
@@ -140,10 +141,10 @@ public class EntranceRemovalTest
 	@Test
 	public void aClearedOnDespawnIdRemovesEveryCopy()
 	{
-		int[] chunks = RegionDefinition.BOSS_NIGHTMARE.getRegionEntrance().getFoundInChunkIds().stream().mapToInt(Integer::intValue).toArray();
+		int[] chunks = SupportedAreas.BOSS_NIGHTMARE.definition().getRegionEntrance().getFoundInChunkIds().stream().mapToInt(Integer::intValue).toArray();
 		NPC one = npc(NpcID.NIGHTMARE_ENTRY_READY, inChunk(chunks[0]));
 		NPC two = npc(NpcID.NIGHTMARE_ENTRY_READY, inChunk(chunks[1]));
-		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(RegionDefinition.BOSS_INFERNO))));
+		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(SupportedAreas.BOSS_INFERNO.definition()))));
 		plugin.onNpcSpawned(new NpcSpawned(one));
 		plugin.onNpcSpawned(new NpcSpawned(two));
 		assertEquals(3, count(possible()));
@@ -154,8 +155,8 @@ public class EntranceRemovalTest
 	@Test
 	public void clearingAnIdRemovesOnlyThatId()
 	{
-		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(RegionDefinition.BOSS_INFERNO))));
-		spawn(object(ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE, inChunk(first(RegionDefinition.BOSS_TZHAAR_FIGHT_CAVES))));
+		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(SupportedAreas.BOSS_INFERNO.definition()))));
+		spawn(object(ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE, inChunk(first(SupportedAreas.BOSS_TZHAAR_FIGHT_CAVES.definition()))));
 		monitor().clearPossibleEntranceId(ObjectID.INFERNO_ENTRANCE);
 		assertEquals(List.of(ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE), ids());
 	}
@@ -164,7 +165,7 @@ public class EntranceRemovalTest
 	@Test
 	public void onlyALoadOrTheLoginScreenClearsTheEntrances()
 	{
-		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(RegionDefinition.BOSS_INFERNO))));
+		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(SupportedAreas.BOSS_INFERNO.definition()))));
 		for (GameState state : new GameState[]{GameState.LOGGED_IN, GameState.HOPPING, GameState.LOGGING_IN,
 			GameState.CONNECTION_LOST})
 		{
@@ -173,7 +174,7 @@ public class EntranceRemovalTest
 		}
 		monitor().onGameStateChanged(GameState.LOADING);
 		assertEquals(0, count(possible()));
-		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(RegionDefinition.BOSS_INFERNO))));
+		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(SupportedAreas.BOSS_INFERNO.definition()))));
 		monitor().onGameStateChanged(GameState.LOGIN_SCREEN);
 		assertEquals(0, count(possible()));
 	}
@@ -183,13 +184,13 @@ public class EntranceRemovalTest
 	{
 		List<Set<RegionDefinition>> told = new ArrayList<>();
 		monitor().setNearbyBossesListener(told::add);
-		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(RegionDefinition.BOSS_INFERNO))));
+		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(SupportedAreas.BOSS_INFERNO.definition()))));
 		monitor().getValidEntrances().add(possible().get(0));
 		try
 		{
 			java.lang.reflect.Field field = EntranceMonitor.class.getDeclaredField("nearbyBosses");
 			field.setAccessible(true);
-			field.set(monitor(), Set.of(RegionDefinition.BOSS_INFERNO));
+			field.set(monitor(), Set.of(SupportedAreas.BOSS_INFERNO.definition()));
 		}
 		catch (ReflectiveOperationException e)
 		{
@@ -210,7 +211,7 @@ public class EntranceRemovalTest
 	@Test
 	public void npcsStandingAfterALoadAreRecheckedOnce() throws Exception
 	{
-		int chunk = RegionDefinition.BOSS_NIGHTMARE.getRegionEntrance().getFoundInChunkIds().get(0);
+		int chunk = SupportedAreas.BOSS_NIGHTMARE.definition().getRegionEntrance().getFoundInChunkIds().get(0);
 		NPC entry = npc(NpcID.NIGHTMARE_ENTRY_READY, inChunk(chunk));
 		NPC whisperer = npc(NpcID.WHISPERER_SPAWN, inRegion(10595));
 		NPC fight = npc(NpcID.DT2_PURSUER_HIDEOUT_COMBAT, inRegion(12432));
@@ -243,7 +244,7 @@ public class EntranceRemovalTest
 	@Test
 	public void aFightStillUnderWayAfterAReloadEndsItsEntranceAgain() throws Exception
 	{
-		WorldPoint altar = inRegion(RegionDefinition.BOSS_MYSTERIOUS_FIGURE.getRegionIds()[0]);
+		WorldPoint altar = inRegion(SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition().getRegionIds()[0]);
 		NPC fight = npc(NpcID.DT2_PURSUER_HIDEOUT_COMBAT, altar.dx(3));
 		sceneNpcs.add(fight);
 		monitor().onGameStateChanged(GameState.LOADING);
@@ -257,7 +258,7 @@ public class EntranceRemovalTest
 	@Test
 	public void eachTickRebuildsTheValidEntrances() throws Exception
 	{
-		WorldPoint at = inChunk(first(RegionDefinition.BOSS_INFERNO));
+		WorldPoint at = inChunk(first(SupportedAreas.BOSS_INFERNO.definition()));
 		spawn(object(ObjectID.INFERNO_ENTRANCE, at));
 		int[] whispererId = {NpcID.WHISPERER_SPAWN};
 		NPC whisperer = (NPC) Proxy.newProxyInstance(NPC.class.getClassLoader(), new Class<?>[]{NPC.class},

@@ -1,9 +1,9 @@
-package com.escapecrystalnotify.entrance.thresholds.ui;
+package com.escapecrystalnotify.location.entrances.thresholds.ui;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.ImageCache;
-import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
-import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
+import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
+import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import java.util.Set;
 import javax.inject.Inject;

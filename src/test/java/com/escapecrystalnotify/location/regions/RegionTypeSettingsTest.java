@@ -1,4 +1,4 @@
-package com.escapecrystalnotify.location;
+package com.escapecrystalnotify.location.regions;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;

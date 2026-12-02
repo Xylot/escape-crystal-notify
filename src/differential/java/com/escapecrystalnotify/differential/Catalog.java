@@ -64,10 +64,9 @@ public final class Catalog
 	public static Catalog of(PluginVersion version)
 	{
 		Catalog catalog = new Catalog();
-		Class<?> table = version.loadAny("com.escapecrystalnotify.location.regions.RegionDefinition",
-			"com.escapecrystalnotify.EscapeCrystalNotifyRegion");
+		List<?> table = regionTable(version);
 		if (table == null) throw new IllegalStateException(version + " has no region table");
-		for (Object region : table.getEnumConstants())
+		for (Object region : table)
 		{
 			catalog.regions.addAll(intsNamed(region, "regionid"));
 			catalog.chunks.addAll(intsNamed(region, "chunk"));
@@ -176,6 +175,19 @@ public final class Catalog
 				collect(entry.getValue(), into);
 			}
 		}
+	}
+
+	/**
+	 * The region table's entries, in table order, or null when a version has none. Later versions list them in
+	 * SupportedAreas, each a RegionDefinition; earlier ones made the table itself an enum.
+	 */
+	static List<?> regionTable(PluginVersion version)
+	{
+		Class<?> areas = version.loadAny("com.escapecrystalnotify.location.SupportedAreas");
+		if (areas != null) return (List<?>) staticCall(areas, "definitions");
+		Class<?> table = version.loadAny("com.escapecrystalnotify.location.regions.RegionDefinition",
+			"com.escapecrystalnotify.EscapeCrystalNotifyRegion");
+		return table != null && table.isEnum() ? Arrays.asList(table.getEnumConstants()) : null;
 	}
 
 	private static Object staticCall(Class<?> type, String name)

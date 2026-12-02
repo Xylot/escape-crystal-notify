@@ -3,7 +3,7 @@ package com.escapecrystalnotify.location.monitors;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.util.Chunks;
-import com.escapecrystalnotify.location.RegionTargets;
+import com.escapecrystalnotify.location.regions.RegionTargets;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import java.util.List;

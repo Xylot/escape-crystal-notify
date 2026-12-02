@@ -71,7 +71,7 @@ public class ConfigRoutingTest
 	public void aMaximumCrystalSettingOnlyRefreshesTheSidePanel() throws Exception
 	{
 		Fixture f = new Fixture();
-		f.change(com.escapecrystalnotify.entrance.thresholds.WarningThresholds.PREFIX + "BOSS_ZULRAH");
+		f.change(com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds.PREFIX + "BOSS_ZULRAH");
 		assertEquals(0, f.settings.regionReads);
 		assertEquals(0, f.settings.notificationReads);
 	}

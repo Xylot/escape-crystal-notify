@@ -1,12 +1,13 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.location.SupportedAreas;
+import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
-import com.escapecrystalnotify.entrance.LocatedEntrance;
+import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
-import com.escapecrystalnotify.location.regions.EntranceDefinition;
-import com.escapecrystalnotify.location.regions.EntranceTargetType;
-import com.escapecrystalnotify.location.regions.RegionDeathType;
+import com.escapecrystalnotify.location.entrances.EntranceDefinition;
+import com.escapecrystalnotify.location.entrances.EntranceTargetType;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.RegionType;
@@ -24,8 +25,8 @@ public class DebugSpawnTest
 	public void ignoresKnownIdsSpawnedOutsideTheirEntranceArea() throws Exception
 	{
 		EscapeCrystalNotifyPlugin plugin = plugin(false);
-		int objectId = RegionDefinition.BOSS_ARAXXOR.getRegionEntrance().getEntranceIds()[0];
-		int npcId = RegionDefinition.BOSS_NIGHTMARE.getRegionEntrance().getEntranceIds()[0];
+		int objectId = SupportedAreas.BOSS_ARAXXOR.definition().getRegionEntrance().getEntranceIds()[0];
+		int npcId = SupportedAreas.BOSS_NIGHTMARE.definition().getRegionEntrance().getEntranceIds()[0];
 		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, objectId)));
 		plugin.onDecorativeObjectSpawned(event(DecorativeObjectSpawned.class, target(DecorativeObject.class, objectId)));
 		plugin.onWallObjectSpawned(event(WallObjectSpawned.class, target(WallObject.class, objectId)));
@@ -40,7 +41,7 @@ public class DebugSpawnTest
 	public void resolvesShellbaneEntranceOutsideTheUndergroundArena() throws Exception
 	{
 		EscapeCrystalNotifyPlugin plugin = plugin(false);
-		RegionDefinition region = RegionDefinition.BOSS_SHELLBANE_GRYPHON;
+		RegionDefinition region = SupportedAreas.BOSS_SHELLBANE_GRYPHON.definition();
 		int id = region.getRegionEntrance().getEntranceIds()[0];
 		WorldPoint location = new WorldPoint(3176, 2477, 0);
 		assertEquals(12582, location.getRegionID());
@@ -52,7 +53,7 @@ public class DebugSpawnTest
 		assertTrue(PluginTestSupport.location(plugin).isAtEntranceLocation());
 		assertEquals(1, PluginTestSupport.entrance(plugin).getValidEntrances().size());
 		assertSame(region.getRegionEntrance(), PluginTestSupport.entrance(plugin).getValidEntrances().get(0).getDefinition());
-		assertEquals(java.util.Set.of(RegionDefinition.BOSS_SHELLBANE_GRYPHON), PluginTestSupport.entrance(plugin).getNearbyBosses());
+		assertEquals(java.util.Set.of(SupportedAreas.BOSS_SHELLBANE_GRYPHON.definition()), PluginTestSupport.entrance(plugin).getNearbyBosses());
 		java.util.Set<RegionDefinition> nearby = PluginTestSupport.entrance(plugin).getNearbyBosses();
 		computeEntrances(plugin, location, false);
 		assertSame(nearby, PluginTestSupport.entrance(plugin).getNearbyBosses()); // Unchanged ticks don't publish another panel update.
@@ -74,14 +75,14 @@ public class DebugSpawnTest
 	public void chunkLookupMatchesTheEntranceIdAndType() throws Exception
 	{
 		EscapeCrystalNotifyPlugin plugin = plugin(false);
-		EntranceDefinition definition = RegionDefinition.BOSS_ARAXXOR.getRegionEntrance();
+		EntranceDefinition definition = SupportedAreas.BOSS_ARAXXOR.definition().getRegionEntrance();
 		int chunkId = definition.getFoundInChunkIds().get(0);
 		WorldPoint location = new WorldPoint((chunkId >> 11) * 8, (chunkId & 2047) * 8, 0);
 		int id = definition.getEntranceIds()[0];
-		int otherId = RegionDefinition.BOSS_AMOXLIATL.getRegionEntrance().getEntranceIds()[0];
+		int otherId = SupportedAreas.BOSS_AMOXLIATL.definition().getRegionEntrance().getEntranceIds()[0];
 		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, otherId, location)));
 		assertTrue(PluginTestSupport.entrance(plugin).getPossibleEntrances().isEmpty());
-		assertNull(RegionIndex.findEntrance(id, location, EntranceTargetType.NPC));
+		assertNull(EntranceIndex.findEntrance(id, location, EntranceTargetType.NPC));
 		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
 		computeEntrances(plugin, location);
 		assertEquals(1, PluginTestSupport.entrance(plugin).getValidEntrances().size());
@@ -150,7 +151,7 @@ public class DebugSpawnTest
 		assertFalse(RegionIndex.regionIds(bosses, unsafe).contains(12582));
 		assertTrue(RegionIndex.regionIds(bosses, unsafe).contains(12682));
 		assertTrue(RegionIndex.entranceOnlyRegionIds(bosses, unsafe).contains(12582));
-		assertTrue(RegionIndex.entranceIds(
+		assertTrue(EntranceIndex.entranceIds(
 			java.util.List.of(EntranceTargetType.GAME_OBJECT)).contains(58439));
 	}
 
@@ -158,7 +159,7 @@ public class DebugSpawnTest
 	public void nearbyEncountersGroupEntrancesAndClearOnLeavingOrLoading() throws Exception
 	{
 		EscapeCrystalNotifyPlugin plugin = plugin(false);
-		RegionDefinition region = RegionDefinition.RAIDS_TOMBS_OF_AMASCUT;
+		RegionDefinition region = SupportedAreas.RAIDS_TOMBS_OF_AMASCUT.definition();
 		EntranceDefinition definition = region.getRegionEntrance();
 		int chunk = definition.getFoundInChunkIds().get(0);
 		WorldPoint location = new WorldPoint((chunk >> 11) * 8, (chunk & 2047) * 8, 0);
@@ -167,7 +168,7 @@ public class DebugSpawnTest
 		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
 		computeEntrances(plugin, location);
 		assertEquals(2, PluginTestSupport.entrance(plugin).getValidEntrances().size());
-		assertEquals(java.util.Set.of(RegionDefinition.RAIDS_TOMBS_OF_AMASCUT), PluginTestSupport.entrance(plugin).getNearbyBosses());
+		assertEquals(java.util.Set.of(SupportedAreas.RAIDS_TOMBS_OF_AMASCUT.definition()), PluginTestSupport.entrance(plugin).getNearbyBosses());
 		set(plugin, "inWarningRegion", false);
 		PluginTestSupport.entrance(plugin).update();
 		assertTrue(PluginTestSupport.entrance(plugin).getNearbyBosses().isEmpty());
@@ -183,7 +184,7 @@ public class DebugSpawnTest
 	@Test
 	public void indexedLookupResolvesEveryConfiguredEntranceIdAndLocation()
 	{
-		for (RegionDefinition region : RegionDefinition.values())
+		for (RegionDefinition region : SupportedAreas.definitions())
 		{
 			EntranceDefinition definition = region.getRegionEntrance();
 			if (definition == null) continue;
@@ -206,16 +207,16 @@ public class DebugSpawnTest
 			{
 				for (WorldPoint location : locations)
 				{
-					assertSame(region.name() + " ID " + id + " at " + location, definition,
-						RegionIndex.findEntrance(id, location, definition.getObjectType()));
+					assertSame(region.getKey() + " ID " + id + " at " + location, definition,
+						EntranceIndex.findEntrance(id, location, definition.getObjectType()));
 				}
 				// Entrances matched from any region are found wherever they are seen.
 				WorldPoint elsewhere = new WorldPoint(0, 0, 0);
-				if (definition.isFromAnyRegion()) assertSame(definition, RegionIndex.findEntrance(id, elsewhere, definition.getObjectType()));
-				else assertNull(RegionIndex.findEntrance(id, elsewhere, definition.getObjectType()));
+				if (definition.isFromAnyRegion()) assertSame(definition, EntranceIndex.findEntrance(id, elsewhere, definition.getObjectType()));
+				else assertNull(EntranceIndex.findEntrance(id, elsewhere, definition.getObjectType()));
 			}
 		}
-		assertNull(RegionIndex.findEntrance(-1, new WorldPoint(3200, 3200, 0), EntranceTargetType.GAME_OBJECT));
+		assertNull(EntranceIndex.findEntrance(-1, new WorldPoint(3200, 3200, 0), EntranceTargetType.GAME_OBJECT));
 	}
 
 	@Test

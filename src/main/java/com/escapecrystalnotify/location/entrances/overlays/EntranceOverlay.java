@@ -1,11 +1,11 @@
-package com.escapecrystalnotify.entrance.overlays;
+package com.escapecrystalnotify.location.entrances.overlays;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
 import com.escapecrystalnotify.ImageCache;
-import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.entrance.monitors.EntranceMonitor;
-import com.escapecrystalnotify.entrance.warnings.EntranceWarnings;
+import com.escapecrystalnotify.location.entrances.LocatedEntrance;
+import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
+import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import java.awt.Color;
 import java.awt.Dimension;

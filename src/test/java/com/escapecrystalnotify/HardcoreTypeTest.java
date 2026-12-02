@@ -1,7 +1,7 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.account.HardcoreType;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
@@ -15,8 +15,8 @@ import static org.junit.Assert.*;
 
 public class HardcoreTypeTest
 {
-	private static final SafeguardDefinition LEVIATHAN = RegionDefinition.BOSS_THE_LEVIATHAN.getSafeguard();
-	private static final SafeguardDefinition DOOM = RegionDefinition.BOSS_DOOM_OF_MOKHAIOTL.getSafeguard();
+	private static final SafeguardDefinition LEVIATHAN = SupportedAreas.BOSS_THE_LEVIATHAN.definition().getSafeguard();
+	private static final SafeguardDefinition DOOM = SupportedAreas.BOSS_DOOM_OF_MOKHAIOTL.definition().getSafeguard();
 	@Test
 	public void hardcoreMainUsesGroupHardcorePolicyWithoutReadingAccountVarbit() throws Exception
 	{
@@ -144,7 +144,7 @@ public class HardcoreTypeTest
 					assertEquals("options=" + mask + ", diary=" + diary + ", " + cache,
 						get(group.plugin, cache), get(main.plugin, cache));
 				}
-				for (int region : java.util.Arrays.stream(RegionDefinition.values()).flatMapToInt(r -> java.util.Arrays.stream(r.getRegionIds())).toArray())
+				for (int region : SupportedAreas.definitions().stream().flatMapToInt(r -> java.util.Arrays.stream(r.getRegionIds())).toArray())
 				{
 					assertEquals("options=" + mask + ", region=" + region,
 						PluginTestSupport.location(group.plugin).isRegionSafe(region), PluginTestSupport.location(main.plugin).isRegionSafe(region));

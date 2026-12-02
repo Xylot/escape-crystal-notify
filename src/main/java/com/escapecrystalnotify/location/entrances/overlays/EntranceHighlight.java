@@ -1,8 +1,8 @@
-package com.escapecrystalnotify.entrance.overlays;
+package com.escapecrystalnotify.location.entrances.overlays;
 
-import com.escapecrystalnotify.location.regions.EntranceDefinition;
-import com.escapecrystalnotify.entrance.EntranceTarget;
-import com.escapecrystalnotify.entrance.LocatedEntrance;
+import com.escapecrystalnotify.location.entrances.EntranceDefinition;
+import com.escapecrystalnotify.location.entrances.EntranceTarget;
+import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import java.awt.Color;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;

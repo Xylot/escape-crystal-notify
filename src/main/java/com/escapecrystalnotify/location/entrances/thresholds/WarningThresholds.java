@@ -1,4 +1,4 @@
-package com.escapecrystalnotify.entrance.thresholds;
+package com.escapecrystalnotify.location.entrances.thresholds;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
@@ -67,6 +67,6 @@ public final class WarningThresholds
 
 	public static String key(RegionDefinition encounter)
 	{
-		return PREFIX + encounter.name();
+		return PREFIX + encounter.getKey();
 	}
 }

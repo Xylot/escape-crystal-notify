@@ -1,15 +1,15 @@
-package com.escapecrystalnotify.entrance.warnings;
+package com.escapecrystalnotify.location.entrances.warnings;
 
+import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.CrystalTestSupport;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
 import com.escapecrystalnotify.PluginTestSupport;
-import com.escapecrystalnotify.entrance.EntranceTarget;
-import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
-import com.escapecrystalnotify.entrance.warnings.EntranceWarnings.Kind;
-import com.escapecrystalnotify.location.regions.EntranceDefinition;
-import com.escapecrystalnotify.location.regions.RegionDefinition;
+import com.escapecrystalnotify.location.entrances.EntranceTarget;
+import com.escapecrystalnotify.location.entrances.LocatedEntrance;
+import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
+import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings.Kind;
+import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.Map;
@@ -36,7 +36,7 @@ public class EntranceWarningsTest
 	@Test
 	public void whereTheCrystalDoesNotWorkThatIsTheWarningWhateverItsState() throws Exception
 	{
-		LocatedEntrance altar = located(RegionDefinition.BOSS_MYSTERIOUS_FIGURE.getRegionEntrance());
+		LocatedEntrance altar = located(SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition().getRegionEntrance());
 		assertEquals(Kind.CRYSTAL_DOES_NOT_WORK, warnings().warningFor(altar).getKind());
 		crystal(false, 10);
 		assertEquals(Kind.CRYSTAL_DOES_NOT_WORK, warnings().warningFor(altar).getKind());
@@ -45,7 +45,7 @@ public class EntranceWarningsTest
 	@Test
 	public void anInactiveCrystalComesBeforeItsSetting() throws Exception
 	{
-		LocatedEntrance araxxor = located(RegionDefinition.BOSS_ARAXXOR.getRegionEntrance());
+		LocatedEntrance araxxor = located(SupportedAreas.BOSS_ARAXXOR.definition().getRegionEntrance());
 		crystal(false, 100);
 		assertEquals(Kind.CRYSTAL_INACTIVE, warnings().warningFor(araxxor).getKind());
 	}
@@ -53,13 +53,13 @@ public class EntranceWarningsTest
 	@Test
 	public void aSettingAboveTheMaximumWarnsWithBothNumbers() throws Exception
 	{
-		LocatedEntrance araxxor = located(RegionDefinition.BOSS_ARAXXOR.getRegionEntrance());
+		LocatedEntrance araxxor = located(SupportedAreas.BOSS_ARAXXOR.definition().getRegionEntrance());
 		EntranceWarnings.Warning warning = warnings().warningFor(araxxor);
 		assertEquals(Kind.SETTING_TOO_HIGH, warning.getKind());
 		assertEquals(6, warning.getCurrentSeconds());
 		assertEquals(2, warning.getMaximumSeconds());
 
-		saved.put(WarningThresholds.key(RegionDefinition.BOSS_ARAXXOR), "6");
+		saved.put(WarningThresholds.key(SupportedAreas.BOSS_ARAXXOR.definition()), "6");
 		assertNull("At the maximum the crystal is ready", warnings().warningFor(araxxor));
 	}
 

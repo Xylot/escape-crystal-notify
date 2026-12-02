@@ -1,12 +1,12 @@
-package com.escapecrystalnotify.entrance.warnings;
+package com.escapecrystalnotify.location.entrances.warnings;
 
+import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
-import com.escapecrystalnotify.entrance.LocatedEntrance;
-import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
+import com.escapecrystalnotify.location.entrances.LocatedEntrance;
+import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
-import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
@@ -102,7 +102,7 @@ public class EntranceWarnings
 	{
 		CrystalState state = crystal.getState();
 		if (!state.isInactivityTeleportActive() || located.getDefinition().isEscapeCrystalDisabled()) return 0;
-		RegionDefinition encounter = RegionIndex.encounterOf(located.getDefinition());
+		RegionDefinition encounter = EntranceIndex.encounterOf(located.getDefinition());
 		if (encounter == null) return 0;
 		int maximum = thresholds.get(encounter);
 		return state.getInactivitySeconds() > maximum ? maximum : 0;

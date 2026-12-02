@@ -1,4 +1,4 @@
-package com.escapecrystalnotify.location.regions;
+package com.escapecrystalnotify.location.entrances;
 
 import lombok.RequiredArgsConstructor;
 import net.runelite.api.coords.WorldPoint;

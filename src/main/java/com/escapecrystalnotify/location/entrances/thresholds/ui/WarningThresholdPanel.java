@@ -1,6 +1,6 @@
-package com.escapecrystalnotify.entrance.thresholds.ui;
+package com.escapecrystalnotify.location.entrances.thresholds.ui;
 
-import com.escapecrystalnotify.entrance.thresholds.WarningThresholds;
+import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import com.escapecrystalnotify.location.regions.RegionType;

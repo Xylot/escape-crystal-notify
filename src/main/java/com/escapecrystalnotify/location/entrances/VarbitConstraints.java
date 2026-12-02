@@ -1,4 +1,4 @@
-package com.escapecrystalnotify.entrance;
+package com.escapecrystalnotify.location.entrances;
 
 import java.util.HashMap;
 import java.util.Map;

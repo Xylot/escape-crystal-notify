@@ -1,6 +1,7 @@
-package com.escapecrystalnotify.entrance.thresholds;
+package com.escapecrystalnotify.location.entrances.thresholds;
 
-import com.escapecrystalnotify.entrance.thresholds.ui.WarningThresholdPanel;
+import com.escapecrystalnotify.location.SupportedAreas;
+import com.escapecrystalnotify.location.entrances.thresholds.ui.WarningThresholdPanel;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.location.regions.RegionDefinition;
 import java.awt.Container;
@@ -16,10 +17,10 @@ public class WarningThresholdDefaultsTest
 	/** Bosses with no entrance keep the defaults they had before the table held thresholds. */
 	@Test public void bossesWithoutAnEntranceKeepTheirOwnDefault()
 	{
-		assertEquals(5, RegionDefinition.BOSS_BARROWS.getDefaultMaximumSeconds());
-		assertEquals(2, RegionDefinition.BOSS_CRAZY_ARCHAEOLOGIST.getDefaultMaximumSeconds());
-		assertEquals(2, RegionDefinition.BOSS_SKOTIZO.getDefaultMaximumSeconds());
-		assertEquals(RegionDefinition.DEFAULT_MAXIMUM_SECONDS, RegionDefinition.BOSS_GIANT_MOLE.getDefaultMaximumSeconds());
+		assertEquals(5, SupportedAreas.BOSS_BARROWS.definition().getDefaultMaximumSeconds());
+		assertEquals(2, SupportedAreas.BOSS_CRAZY_ARCHAEOLOGIST.definition().getDefaultMaximumSeconds());
+		assertEquals(2, SupportedAreas.BOSS_SKOTIZO.definition().getDefaultMaximumSeconds());
+		assertEquals(RegionDefinition.DEFAULT_MAXIMUM_SECONDS, SupportedAreas.BOSS_GIANT_MOLE.definition().getDefaultMaximumSeconds());
 	}
 
 	@Test public void everyBossAndRaidUsesItsDefaultUnlessOverridden()
@@ -27,17 +28,17 @@ public class WarningThresholdDefaultsTest
 		Map<String, String> saved = new HashMap<>();
 		WarningThresholds thresholds = new WarningThresholds(
 			saved::get, (key, value) -> saved.put(key, value.toString()), () -> saved);
-		for (RegionDefinition region : RegionDefinition.values())
+		for (RegionDefinition region : SupportedAreas.definitions())
 		{
 			if (!region.isEncounter()) continue;
 			int expected = region.getDefaultMaximumSeconds();
-			assertTrue(region.name(), expected >= WarningThresholds.MIN_SECONDS);
+			assertTrue(region.getKey(), expected >= WarningThresholds.MIN_SECONDS);
 			saved.clear();
 			assertEquals(expected, thresholds.get(region));
 			for (String invalid : new String[]{"", " ", "1", "-2", "2.5", "invalid", "999999999999"})
 			{
 				saved.put(WarningThresholds.key(region), invalid);
-				assertEquals(region.name(), expected, thresholds.get(region));
+				assertEquals(region.getKey(), expected, thresholds.get(region));
 			}
 			int override = expected == 9 ? 10 : 9;
 			thresholds.set(region, override, saved);

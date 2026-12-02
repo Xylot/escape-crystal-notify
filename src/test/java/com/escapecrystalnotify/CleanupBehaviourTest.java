@@ -1,8 +1,9 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.regions.RegionIndex;
 import com.escapecrystalnotify.account.HardcoreType;
-import com.escapecrystalnotify.location.RegionTargets;
+import com.escapecrystalnotify.location.regions.RegionTargets;
 import java.lang.reflect.Proxy;
 import java.util.EnumSet;
 import net.runelite.api.Client;
@@ -22,7 +23,7 @@ public class CleanupBehaviourTest
 		targets.refresh(HardcoreType.STANDARD_HARDCORE);
 		assertThrows(UnsupportedOperationException.class, () -> targets.getTargetRegionIds().add(1));
 		assertThrows(UnsupportedOperationException.class, () -> targets.getEntranceOnlyRegionIds().clear());
-		assertThrows(UnsupportedOperationException.class, () -> com.escapecrystalnotify.location.regions.RegionIndex.OBJECT_ENTRANCE_IDS.add(1));
+		assertThrows(UnsupportedOperationException.class, () -> com.escapecrystalnotify.location.entrances.EntranceIndex.OBJECT_ENTRANCE_IDS.add(1));
 		assertFalse(targets.getTargetRegionIds().isEmpty());
 	}
 
