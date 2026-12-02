@@ -266,11 +266,13 @@ public enum SupportedAreas
 	DUNGEON_CRANDOR(dungeon("Crandor Dungeon").regions(11414)),
 	DUNGEON_CRASH_SITE_CAVERN(dungeon("Crash Site Cavern").regions(8280, 8536)),
 	DUNGEON_DARKMEYER(dungeon("Darkmeyer").regions(14388)),
+	DUNGEON_DONTKNOWWHAT_FIGHT(dungeon("Making Friends WIth My Arm Don't Know What Fight").teleportDisabled().unlessQuestCompleted(Quest.MAKING_FRIENDS_WITH_MY_ARM).regions(11425)),
 	DUNGEON_DORGESHKAAN(dungeon("Dorgesh-Kaan South Dungeon").regions(10833)),
 	DUNGEON_DORGESHUUN_MINES(dungeon("Dorgeshuun Mines").regions(12950, 13206).excludeChunks(822449, 822450, 822451, 824497, 824498)), // The Lumbridge Castle basement.
 	DUNGEON_EDGEVILLE(dungeon("Edgeville Dungeon").regions(12441, 12442, 12443, 12698).excludeChunks(787666, 787667, 787668, 787669, 789714, 789715, 789716, 789717)), // Evil Dave's basement.
 	DUNGEON_ELEMENTAL_WORKSHOP(dungeon("Elemental Workshop").regions(10906, 7760)),
 	DUNGEON_ELVEN_RABBIT_CAVE(dungeon("Elven rabbit cave").regions(13252)),
+	DUNGEON_EMISSARY_ENFORCER(dungeon("Emissary Enforcer").teleportDisabled().unlessQuestCompleted(Quest.THE_FINAL_DAWN).regions(6807)),
 	DUNGEON_EVIL_CHICKENS_LAIR(dungeon("Evil Chicken's Lair").regions(9796)),
 	DUNGEON_EXPERIMENT_CAVE(dungeon("Experiment Cave").regions(14235, 13979)),
 	DUNGEON_FORTHOS(dungeon("Forthos Dungeon").regions(7323)),
@@ -294,9 +296,11 @@ public enum SupportedAreas
 	DUNGEON_LIZARDMAN_CAVES(dungeon("Lizardman Caves").regions(5275)),
 	DUNGEON_LIZARDMAN_TEMPLE(dungeon("Lizardman Temple").regions(5277)),
 	DUNGEON_LUMBRIDGE_SWAMP_CAVES(dungeon("Lumbridge Swamp Caves").regions(12693, 12949)),
+	DUNGEON_LUNAR_DREAMS(dungeon("Lunar Dreams").teleportDisabled().regions(7247, 7248)),
 	DUNGEON_LUNAR_ISLE_MINE(dungeon("Lunar Isle Mine").regions(9377)),
 	DUNGEON_MOS_LE_HARMLESS_CAVES(dungeon("Mos Le'Harmless Caves").regions(14994, 14995, 15251)),
 	DUNGEON_MOURNER_TUNNELS(dungeon("Mourner Tunnels").regions(7752, 8008)),
+	DUNGEON_MOVARIOS_BASE(dungeon("Movario's Base").teleportDisabled().regions(16461, 16717)),
 	DUNGEON_MYREDITCH_LABORATORIES(dungeon("Myreditch Laboratories").regions(14232, 14233, 14487, 14488)),
 	DUNGEON_MYTHS_GUILD(dungeon("Myths' Guild Dungeon").regions(7564, 7820, 7821)),
 	DUNGEON_OBSERVATORY(dungeon("Observatory Dungeon").regions(9362)),
@@ -348,11 +352,7 @@ public enum SupportedAreas
 	MG_PEST_CONTROL(minigame("Pest Control").groupHardcoreOnly().regions(10536)),
 	MG_PYRAMID_PLUNDER(minigame("Pyramid Plunder").regions(7749)),
 	MG_TEMPLE_TREKKING(minigame("Temple Trekking").regions(8014, 8270, 8256, 8782, 9038, 9294, 9550, 9806)),
-	MG_VOLCANIC_MINE(minigame("Volcanic Mine").regions(15263, 15262)),
-	TD_DONTKNOWWHAT_FIGHT(teleportDisabled("Making Friends WIth My Arm Don't Know What Fight").unlessQuestCompleted(Quest.MAKING_FRIENDS_WITH_MY_ARM).regions(11425)),
-	TD_EMISSARY_ENFORCER(teleportDisabled("Emissary Enforcer").unlessQuestCompleted(Quest.THE_FINAL_DAWN).regions(6807)),
-	TD_LUNAR_DREAMS(teleportDisabled("Lunar Dreams").regions(7247, 7248)),
-	TD_MOVARIOS_BASE(teleportDisabled("Movario's Base").regions(16461, 16717));
+	MG_VOLCANIC_MINE(minigame("Volcanic Mine").regions(15263, 15262));
 
 	/** IDs that more than one rule needs. A nested class, since enum entries cannot read the enum's own constants. */
 	private static final class Ids

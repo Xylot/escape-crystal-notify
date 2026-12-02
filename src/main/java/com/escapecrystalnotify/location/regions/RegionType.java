@@ -6,5 +6,4 @@ public enum RegionType
 	RAIDS,
 	DUNGEONS,
 	MINIGAMES,
-	TELEPORT_DISABLED,
 }

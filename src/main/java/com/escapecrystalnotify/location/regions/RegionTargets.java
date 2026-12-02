@@ -48,16 +48,16 @@ public class RegionTargets
 		if (config.displayRaids()) targetRegions.add(RegionType.RAIDS);
 		if (config.displayDungeons()) targetRegions.add(RegionType.DUNGEONS);
 		if (config.displayMinigames()) targetRegions.add(RegionType.MINIGAMES);
-		if (config.displayTeleportDisabled()) targetRegions.add(RegionType.TELEPORT_DISABLED);
+		boolean teleportDisabled = config.displayTeleportDisabled();
 
-		Set<Integer> regionIds = new HashSet<>(RegionIndex.regionIds(targetRegions, accountType));
+		Set<Integer> regionIds = new HashSet<>(RegionIndex.regionIds(targetRegions, teleportDisabled, accountType));
 		Set<Integer> includeRegionIds = IdParser.parseIds(config.includeRegionIds());
 		Set<Integer> excludeRegionIds = IdParser.parseIds(config.excludeRegionIds());
-		Set<Integer> entranceOnly = RegionIndex.entranceOnlyRegionIds(targetRegions, accountType);
+		Set<Integer> entranceOnly = RegionIndex.entranceOnlyRegionIds(targetRegions, teleportDisabled, accountType);
 		entranceOnly.removeAll(excludeRegionIds);
-		Set<Integer> instancedOnly = RegionIndex.instancedOnlyRegionIds(targetRegions, accountType);
+		Set<Integer> instancedOnly = RegionIndex.instancedOnlyRegionIds(targetRegions, teleportDisabled, accountType);
 		instancedOnly.removeAll(includeRegionIds);
-		Map<Integer, List<Integer>> chunks = RegionIndex.chunkRequirements(targetRegions, accountType);
+		Map<Integer, List<Integer>> chunks = RegionIndex.chunkRequirements(targetRegions, teleportDisabled, accountType);
 		chunks.keySet().removeAll(includeRegionIds);
 		regionIds.addAll(includeRegionIds);
 		regionIds.removeAll(excludeRegionIds);

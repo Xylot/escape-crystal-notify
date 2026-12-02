@@ -148,9 +148,9 @@ public class DebugSpawnTest
 	{
 		java.util.List<RegionType> bosses = java.util.List.of(RegionType.BOSSES);
 		com.escapecrystalnotify.account.HardcoreType unsafe = com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE;
-		assertFalse(RegionIndex.regionIds(bosses, unsafe).contains(12582));
-		assertTrue(RegionIndex.regionIds(bosses, unsafe).contains(12682));
-		assertTrue(RegionIndex.entranceOnlyRegionIds(bosses, unsafe).contains(12582));
+		assertFalse(RegionIndex.regionIds(bosses, false, unsafe).contains(12582));
+		assertTrue(RegionIndex.regionIds(bosses, false, unsafe).contains(12682));
+		assertTrue(RegionIndex.entranceOnlyRegionIds(bosses, false, unsafe).contains(12582));
 		assertTrue(EntranceIndex.entranceIds(
 			java.util.List.of(EntranceTargetType.GAME_OBJECT)).contains(58439));
 	}

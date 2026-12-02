@@ -45,7 +45,7 @@ public final class RegionIndex
 		.filter(region -> region.getRegionDeathType() == RegionDeathType.UNSAFE_HCGIM)
 		.flatMap(region -> Arrays.stream(region.getRegionIds()).boxed())
 		.collect(Collectors.toUnmodifiableSet());
-	/** The first teleport-disabled entry covering each region. */
+	/** The first entry marked teleportDisabled() covering each region. */
 	public static final Map<Integer, RegionDefinition> TELEPORT_DISABLED_REGIONS = teleportDisabledRegions();
 	/** The regions of the Fight Caves' and the Inferno's entrances. */
 	public static final Set<Integer> TZHAAR_ENTRANCE_REGION_IDS = Stream.of(SupportedAreas.BOSS_TZHAAR_FIGHT_CAVES, SupportedAreas.BOSS_INFERNO).map(SupportedAreas::definition)
@@ -80,7 +80,7 @@ public final class RegionIndex
 		Map<Integer, RegionDefinition> regions = new HashMap<>();
 		for (RegionDefinition region : SupportedAreas.definitions())
 		{
-			if (region.getRegionType() != RegionType.TELEPORT_DISABLED) continue;
+			if (!region.isTeleportDisabled()) continue;
 			for (int regionId : region.getRegionIds()) regions.putIfAbsent(regionId, region);
 		}
 		return Map.copyOf(regions);
@@ -88,23 +88,27 @@ public final class RegionIndex
 
 	// ---- The regions the settings select ----
 
-	/** Entries of the selected region types whose deaths cost this account type its status. */
-	private static Stream<RegionDefinition> selected(List<RegionType> types, HardcoreType accountType)
+	/**
+	 * Entries whose deaths cost this account type its status and that the settings select: those of the selected
+	 * region types and, when {@code teleportDisabled} is on, every entry marked teleportDisabled().
+	 */
+	private static Stream<RegionDefinition> selected(List<RegionType> types, boolean teleportDisabled, HardcoreType accountType)
 	{
 		return SupportedAreas.definitions().stream()
-			.filter(region -> region.getRegionDeathType().countsFor(accountType) && types.contains(region.getRegionType()));
+			.filter(region -> region.getRegionDeathType().countsFor(accountType)
+				&& (types.contains(region.getRegionType()) || teleportDisabled && region.isTeleportDisabled()));
 	}
 
 	/** The regions where simply being there warns. */
-	public static List<Integer> regionIds(List<RegionType> types, HardcoreType accountType)
+	public static List<Integer> regionIds(List<RegionType> types, boolean teleportDisabled, HardcoreType accountType)
 	{
-		return selected(types, accountType).flatMap(region -> region.getWarningRegionIds().stream()).collect(Collectors.toList());
+		return selected(types, teleportDisabled, accountType).flatMap(region -> region.getWarningRegionIds().stream()).collect(Collectors.toList());
 	}
 
 	/** The regions of selected entries where only the entrance warns, or where a boss is only dangerous in its instance. */
-	public static Set<Integer> entranceOnlyRegionIds(List<RegionType> types, HardcoreType accountType)
+	public static Set<Integer> entranceOnlyRegionIds(List<RegionType> types, boolean teleportDisabled, HardcoreType accountType)
 	{
-		return selected(types, accountType)
+		return selected(types, teleportDisabled, accountType)
 			.filter(region -> region.getRegionEntrance() != null)
 			.flatMap(region -> Arrays.stream(region.getRegionIds()).boxed()
 				.filter(regionId -> !region.warnsIn(regionId) || region.getRegionEntrance().isBossInstanced()))
@@ -115,11 +119,11 @@ public final class RegionIndex
 	 * The regions that only warn inside an instance: those of instanced bosses, unless another selected entry
 	 * makes the ordinary region dangerous too.
 	 */
-	public static Set<Integer> instancedOnlyRegionIds(List<RegionType> types, HardcoreType accountType)
+	public static Set<Integer> instancedOnlyRegionIds(List<RegionType> types, boolean teleportDisabled, HardcoreType accountType)
 	{
 		Set<Integer> instanced = new HashSet<>();
 		Set<Integer> unrestricted = new HashSet<>();
-		selected(types, accountType).forEach(region ->
+		selected(types, teleportDisabled, accountType).forEach(region ->
 		{
 			Set<Integer> destination = region.getRegionEntrance() != null && region.getRegionEntrance().isBossInstanced()
 				? instanced : unrestricted;
@@ -135,11 +139,11 @@ public final class RegionIndex
 	 * across the whole region, as Edgeville Dungeon does around the Bryophyta entrance's chunk.
 	 * No region may have two chunk rules.
 	 */
-	public static Map<Integer, List<Integer>> chunkRequirements(List<RegionType> types, HardcoreType accountType)
+	public static Map<Integer, List<Integer>> chunkRequirements(List<RegionType> types, boolean teleportDisabled, HardcoreType accountType)
 	{
 		Map<Integer, List<Integer>> requirements = new HashMap<>();
 		Set<Integer> unrestricted = new HashSet<>();
-		selected(types, accountType).forEach(region ->
+		selected(types, teleportDisabled, accountType).forEach(region ->
 		{
 			for (int regionId : region.getRegionIds())
 			{

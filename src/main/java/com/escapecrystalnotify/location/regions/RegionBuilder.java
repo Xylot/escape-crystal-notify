@@ -23,6 +23,8 @@ public final class RegionBuilder
 	List<Integer> warnChunkIds;
 	int[] excludedChunkIds = new int[0];
 	Quest questNotCompleted;
+	/** True where the escape crystal cannot teleport the player out. */
+	boolean teleportDisabled;
 	EntranceDefinition entrance;
 	SafeguardDefinition safeguard;
 	/** The floor the player must be on to count, or null for any floor. */
@@ -38,7 +40,6 @@ public final class RegionBuilder
 	public static RegionBuilder raid(String name) { return new RegionBuilder(name, RegionType.RAIDS); }
 	public static RegionBuilder dungeon(String name) { return new RegionBuilder(name, RegionType.DUNGEONS); }
 	public static RegionBuilder minigame(String name) { return new RegionBuilder(name, RegionType.MINIGAMES); }
-	public static RegionBuilder teleportDisabled(String name) { return new RegionBuilder(name, RegionType.TELEPORT_DISABLED); }
 
 	public RegionBuilder regions(int... regionIds)
 	{
@@ -79,6 +80,16 @@ public final class RegionBuilder
 	public RegionBuilder unlessQuestCompleted(Quest quest)
 	{
 		this.questNotCompleted = quest;
+		return this;
+	}
+
+	/**
+	 * The escape crystal cannot teleport the player out of here. Shows the teleport disabled warning, and the
+	 * Teleport Disabled setting selects the area even with its own type's setting off.
+	 */
+	public RegionBuilder teleportDisabled()
+	{
+		this.teleportDisabled = true;
 		return this;
 	}
 

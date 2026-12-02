@@ -47,6 +47,9 @@ public final class RegionDefinition
 	private final EntranceDefinition regionEntrance;
 	@Getter
 	private final Quest questNotCompleted;
+	/** True where the escape crystal cannot teleport the player out. */
+	@Getter
+	private final boolean teleportDisabled;
 	/** The boss's logout safeguard, or null. */
 	@Getter
 	private final SafeguardDefinition safeguard;
@@ -68,6 +71,7 @@ public final class RegionDefinition
 		this.regionType = region.type;
 		this.regionDeathType = region.deathType;
 		this.questNotCompleted = region.questNotCompleted;
+		this.teleportDisabled = region.teleportDisabled;
 		this.icon = region.icon;
 		this.warnThreshold = region.warnThreshold;
 		this.regionEntrance = region.entrance;

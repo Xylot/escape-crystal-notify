@@ -8,14 +8,17 @@ import java.util.function.BooleanSupplier;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
-/** Each "display" setting adds exactly its own kind of region to the warning regions. */
+/**
+ * Each "display" setting adds exactly its own kind of region to the warning regions. Teleport-disabled areas are
+ * dungeons, selected by either the dungeon or the teleport disabled setting.
+ */
 public class RegionTypeSettingsTest
 {
 	private static final int BOSS = 4883;          // Cerberus
 	private static final int RAID = 12611;         // Theatre of Blood
 	private static final int DUNGEON = 6483;       // Ancient Cavern
 	private static final int MINIGAME = 10536;     // Pest Control, group hardcore only
-	private static final int TELEPORT_DISABLED = 7247; // Lunar Dreams
+	private static final int TELEPORT_DISABLED = 7247; // Lunar Dreams, a dungeon marked teleportDisabled()
 	private static final BooleanSupplier NO_ZULRAH_DEATH = () -> false;
 
 	private final Settings settings = new Settings();
@@ -61,7 +64,18 @@ public class RegionTypeSettingsTest
 		assertTargets(Map.of(BOSS, true, RAID, true, DUNGEON, true, MINIGAME, false, TELEPORT_DISABLED, true));
 		settings.minigames = true;
 		settings.teleportDisabled = false;
-		assertTargets(Map.of(BOSS, true, RAID, true, DUNGEON, true, MINIGAME, true, TELEPORT_DISABLED, false));
+		assertTargets(Map.of(BOSS, true, RAID, true, DUNGEON, true, MINIGAME, true, TELEPORT_DISABLED, true));
+	}
+
+	@Test
+	public void eitherTheDungeonOrTheTeleportDisabledSettingSelectsATeleportDisabledDungeon()
+	{
+		settings.dungeons = false;
+		assertTargets(Map.of(DUNGEON, false, TELEPORT_DISABLED, true));
+		settings.teleportDisabled = false;
+		assertTargets(Map.of(DUNGEON, false, TELEPORT_DISABLED, false));
+		settings.dungeons = true;
+		assertTargets(Map.of(DUNGEON, true, TELEPORT_DISABLED, true));
 	}
 
 	private void assertTargets(Map<Integer, Boolean> expected)
