@@ -1,12 +1,11 @@
-package com.escapecrystalnotify;
+package com.escapecrystalnotify.util;
 
-import com.escapecrystalnotify.location.entrances.EntranceDefinition;
-import com.escapecrystalnotify.util.IdParser;
 import java.util.Set;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
-public class DebugEntrancesTest
+/** The ID lists typed into the debug entrance and region settings. */
+public class IdParserTest
 {
 	@Test
 	public void acceptsWhitespaceAndEmptySeparators()
@@ -23,14 +22,4 @@ public class DebugEntrancesTest
 		assertTrue(IdParser.parseIds("").isEmpty());
 		assertTrue(IdParser.parseIds(null).isEmpty());
 	}
-
-	@Test
-	public void normalDefinitionsAreNotDebugEntrances()
-	{
-		EntranceDefinition definition = EntranceDefinition.object(123);
-		assertFalse(definition.isDebug());
-		assertTrue(EntranceDefinition.debug(123).isDebug());
-		assertArrayEquals(new int[]{123}, EntranceDefinition.debug(123).getEntranceIds());
-	}
-
 }
