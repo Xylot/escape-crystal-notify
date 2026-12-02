@@ -17,37 +17,52 @@ final class Report
 	static final class Result
 	{
 		final String scenario;
-		final List<Differ.Difference> differences;
 		final Set<String> unstable;
 		final String note;
 		final long millis;
 		/** How much the scenario exercised, so a sweep that silently did nothing shows up. */
 		String activity = "";
+		/**
+		 * Only the unexpected differences are kept. The expected ones are counted by reason when the result is made:
+		 * against a baseline far behind the working tree there are too many to hold for every scenario until the
+		 * report is written.
+		 */
+		private final List<Differ.Difference> unexpected = new ArrayList<>();
+		private final Map<String, Integer> expectedByReason = new TreeMap<>();
+		private long expected;
+		private long cosmetic;
 
 		Result(String scenario, List<Differ.Difference> differences, Set<String> unstable, String note, long millis)
 		{
 			this.scenario = scenario;
-			this.differences = differences;
 			this.unstable = unstable;
 			this.note = note;
 			this.millis = millis;
+			for (Differ.Difference d : differences)
+			{
+				if (d.expected())
+				{
+					expected++;
+					expectedByReason.merge(d.expectedBecause, 1, Integer::sum);
+				}
+				else if (Report.cosmetic(d)) cosmetic++;
+				else unexpected.add(d);
+			}
 		}
 
 		List<Differ.Difference> unexpected()
 		{
-			List<Differ.Difference> unexpected = new ArrayList<>();
-			for (Differ.Difference d : differences) if (!d.expected() && !Report.cosmetic(d)) unexpected.add(d);
 			return unexpected;
 		}
 
 		long expected()
 		{
-			return differences.stream().filter(Differ.Difference::expected).count();
+			return expected;
 		}
 
 		long cosmetic()
 		{
-			return differences.stream().filter(d -> !d.expected() && Report.cosmetic(d)).count();
+			return cosmetic;
 		}
 	}
 
@@ -128,7 +143,7 @@ final class Report
 
 		md.append("\n## Expected differences, by reason\n\n");
 		Map<String, Integer> reasons = new TreeMap<>();
-		for (Result r : RESULTS) for (Differ.Difference d : r.differences) if (d.expected()) reasons.merge(d.expectedBecause, 1, Integer::sum);
+		for (Result r : RESULTS) r.expectedByReason.forEach((reason, count) -> reasons.merge(reason, count, Integer::sum));
 		if (reasons.isEmpty()) md.append("None.\n");
 		reasons.forEach((reason, count) -> md.append("- ").append(reason).append(": ").append(count).append('\n'));
 		List<String> unused = Suite.EXPECTED.unused();

@@ -86,8 +86,11 @@ public final class Catalog
 			spec.regions.addAll(intsNamed(region, "regionid"));
 			catalog.chunks.addAll(spec.chunks);
 			catalog.regions.addAll(spec.regions);
+			// Later versions give the floor number, or null for any; earlier ones an EntrancePlane enum.
+			Object floor = Snapshots.call(entrance, "getPlane");
 			Object plane = Snapshots.call(entrance, "getPlaneLevel");
-			if (plane instanceof Enum) spec.plane = floor(((Enum<?>) plane).name());
+			if (floor instanceof Integer) spec.plane = (Integer) floor;
+			else if (plane instanceof Enum) spec.plane = floor(plane);
 		}
 		// The plane map moved from the table to its index; the first of these a version has is where it is.
 		Class<?> planeSource = version.loadAny("com.escapecrystalnotify.location.regions.RegionIndex",
@@ -124,14 +127,14 @@ public final class Catalog
 		return union;
 	}
 
-	/** EntrancePlane names to floors: ANY is -1, then ground, second, third and fourth floor. */
-	private static int floor(String name)
+	/**
+	 * An EntrancePlane's floor: its own planeLevel where it has one (GROUND is 0, FIRST_FLOOR 1 and so on, ANY
+	 * null), or -1 for any floor.
+	 */
+	private static int floor(Object plane)
 	{
-		if (name.contains("GROUND") || name.contains("FIRST")) return 0;
-		if (name.contains("SECOND")) return 1;
-		if (name.contains("THIRD")) return 2;
-		if (name.contains("FOURTH")) return 3;
-		return -1;
+		Object level = Snapshots.call(plane, "getPlaneLevel");
+		return level instanceof Integer ? (Integer) level : -1;
 	}
 
 	/** Every int in fields whose lowercased name contains the word: int arrays, int lists, and maps of them. */

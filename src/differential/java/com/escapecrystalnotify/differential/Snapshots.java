@@ -67,17 +67,18 @@ final class Snapshots
 		probe("account.typeEnabled", "isAccountTypeEnabled()");
 		// Master counts ticks; the working tree measures the login on the clock (fix 1e).
 		probe("session.ticksSinceLogin", "ticksSinceLogin", "getTicksSinceLogin()");
-		probe("location.point", "currentWorldPoint");
-		probe("location.region", "currentRegionId");
-		probe("location.plane", "currentPlaneId");
-		probe("location.chunk", "currentChunkId");
-		probe("location.z", "currentZ");
-		probe("location.atNotifyRegion", "atNotifyRegionId", "inWarningRegion");
+		// The working tree publishes these on a LocationState snapshot.
+		probe("location.point", "currentWorldPoint", "state:LocationState.worldPoint");
+		probe("location.region", "currentRegionId", "state:LocationState.regionId");
+		probe("location.plane", "currentPlaneId", "state:LocationState.planeId");
+		probe("location.chunk", "currentChunkId", "state:LocationState.chunkId");
+		probe("location.z", "currentZ", "state:LocationState.z");
+		probe("location.atNotifyRegion", "atNotifyRegionId", "state:LocationState.inWarningRegion", "inWarningRegion");
 		// location.enteredNotifyRegion is gone: the notification monitor decides when warnings start.
-		probe("location.atSafeRegion", "atSafeRegionId", "inSafeRegion");
-		probe("location.requirementsMet", "regionLocationRequirementsMet", "chunkAndFloorRulesMet");
-		probe("location.inTzhaarEntranceRegion", "inTzhaarEntranceRegion");
-		probe("location.atTeleportDisabledRegion", "atTeleportDisabledRegion", "inTeleportDisabledRegion");
+		probe("location.atSafeRegion", "atSafeRegionId", "state:LocationState.inSafeRegion", "inSafeRegion");
+		probe("location.requirementsMet", "regionLocationRequirementsMet", "state:LocationState.chunkAndFloorRulesMet", "chunkAndFloorRulesMet");
+		probe("location.inTzhaarEntranceRegion", "state:LocationState.inTzhaarEntranceRegion", "inTzhaarEntranceRegion");
+		probe("location.atTeleportDisabledRegion", "atTeleportDisabledRegion", "state:LocationState.inTeleportDisabledRegion", "inTeleportDisabledRegion");
 		probe("location.atEntranceLocation", "isAtEntranceLocation()");
 		probe("location.teleportDisabledPanel", "isTeleportDisabledPanelEnabled()");
 		probe("targets.regions", "targetRegionIds");

@@ -88,11 +88,24 @@ chunk 780884
 chunk 780886
 chunk 785665
 chunk 785666
+chunk 787666
+chunk 787667
+chunk 787668
+chunk 787669
+chunk 789714
+chunk 789715
+chunk 789716
+chunk 789717
 chunk 791757
 chunk 797131
 chunk 812245
 chunk 813516
 chunk 815572
+chunk 822449
+chunk 822450
+chunk 822451
+chunk 824497
+chunk 824498
 chunk 829849
 chunk 829850
 chunk 829851
@@ -258,7 +271,7 @@ entrance GAME_OBJECT [30282, 30352] region 9808
 entrance GAME_OBJECT [31673, 31681] chunk 876986
 entrance GAME_OBJECT [31673, 31681] chunk 876987
 entrance GAME_OBJECT [31673, 31681] owner Grotesque Guardians
-entrance GAME_OBJECT [31673, 31681] plane 1
+entrance GAME_OBJECT [31673, 31681] plane 2
 entrance GAME_OBJECT [31673, 31681] region 13623
 entrance GAME_OBJECT [31673, 31681] region 6727
 entrance GAME_OBJECT [31842] chunk 942544
@@ -300,7 +313,7 @@ entrance GAME_OBJECT [34553, 34554] plane -1
 entrance GAME_OBJECT [34553, 34554] region 5536
 entrance GAME_OBJECT [34733] chunk 420286
 entrance GAME_OBJECT [34733] owner The Mimic
-entrance GAME_OBJECT [34733] plane 0
+entrance GAME_OBJECT [34733] plane 1
 entrance GAME_OBJECT [34733] region 10819
 entrance GAME_OBJECT [34733] region 6455
 entrance GAME_OBJECT [34858, 47178] chunk 472279
