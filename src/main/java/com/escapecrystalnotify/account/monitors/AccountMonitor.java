@@ -12,7 +12,7 @@ import net.runelite.api.QuestState;
 import net.runelite.api.WorldType;
 import net.runelite.api.gameval.VarbitID;
 
-/** Tracks which account rules apply: hardcore status, the Western elite diary, Zulrah deaths and quests. */
+/** Tracks which account rules apply: hardcore status and quests. */
 @Singleton
 public class AccountMonitor
 {
@@ -30,17 +30,12 @@ public class AccountMonitor
 
 	@Getter
 	private HardcoreType accountType = HardcoreType.NON_HARDCORE;
-	@Getter
-	private boolean completedWesternEliteDiary = false;
 
 	/** Runs once per game tick. Returns true when the account type changed. */
 	public boolean update()
 	{
 		HardcoreType previousAccountType = this.accountType;
 		this.accountType = determineAccountType();
-		Boolean diaryOverride = debugMode.diaryCompletedOverride();
-		this.completedWesternEliteDiary = diaryOverride != null ? diaryOverride
-			: client.getVarbitValue(VarbitID.WESTERN_DIARY_ELITE_COMPLETE) == 1;
 		return this.accountType != previousAccountType;
 	}
 
@@ -91,13 +86,6 @@ public class AccountMonitor
 			default:
 				return false;
 		}
-	}
-
-	public boolean hasDiedAtZulrah()
-	{
-		Boolean override = debugMode.zulrahReviveUsedOverride();
-		if (override != null) return override;
-		return client.getVarbitValue(VarbitID.ZULRAH_REVIVE) == 1;
 	}
 
 	public boolean isQuestCompleted(Quest quest)

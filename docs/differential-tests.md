@@ -50,7 +50,7 @@ Results:
 
 **Internal state.** The restructure kept most field names and only moved them into monitors, so each key is found by name anywhere in the plugin's object graph. `Snapshots.PROBES` lists each key and the names it may have. The keys cover:
 
-- account type and diary
+- account type
 - location and region flags
 - the selected region and entrance ID sets
 - possible and valid entrances, each with its owning boss and highlight flags

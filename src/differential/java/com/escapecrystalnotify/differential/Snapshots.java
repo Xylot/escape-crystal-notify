@@ -63,7 +63,7 @@ final class Snapshots
 	{
 		probe("account.type", "accountType");
 		probe("account.hardcore", "hardcoreAccountType", "isHardcoreAccountType()");
-		probe("account.westernEliteDiary", "completedWesternEliteDiary");
+		// account.westernEliteDiary is gone: Zulrah's area safe rule reads the diary varbit live.
 		probe("account.typeEnabled", "isAccountTypeEnabled()");
 		// Master counts ticks; the working tree measures the login on the clock (fix 1e).
 		probe("session.ticksSinceLogin", "ticksSinceLogin", "getTicksSinceLogin()");

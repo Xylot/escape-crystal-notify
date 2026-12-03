@@ -1,7 +1,6 @@
 package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.TestingAccountType;
-import com.escapecrystalnotify.EscapeCrystalNotifyConfig.TestingZulrahDiary;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.account.monitors.SessionMonitor;
@@ -19,7 +18,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * The account rules (hardcore type, the elite diary, the Zulrah revive and quests), when a login starts a new
+ * The account rules (hardcore type and quests), when a login starts a new
  * session, and the teleport-disabled regions that a quest can lift.
  */
 public class AccountAndLocationRulesTest
@@ -34,11 +33,9 @@ public class AccountAndLocationRulesTest
 	private static final class Overrides implements EscapeCrystalNotifyConfig
 	{
 		TestingAccountType accountType = TestingAccountType.DEFAULT;
-		TestingZulrahDiary diary = TestingZulrahDiary.DEFAULT;
 		boolean displayTeleportDisabled = true;
 
 		@Override public TestingAccountType testingAccountTypeOverride() { return accountType; }
-		@Override public TestingZulrahDiary testingZulrahDiaryOverride() { return diary; }
 		@Override public boolean displayTeleportDisabled() { return displayTeleportDisabled; }
 	}
 
@@ -88,46 +85,21 @@ public class AccountAndLocationRulesTest
 		assertTrue(account().update());
 	}
 
-	@Test
-	public void theDiaryAndReviveAreReadFromTheirVarbits()
-	{
-		account().update();
-		assertFalse(account().isCompletedWesternEliteDiary());
-		assertFalse(account().hasDiedAtZulrah());
-		varbits.put(VarbitID.WESTERN_DIARY_ELITE_COMPLETE, 1);
-		varbits.put(VarbitID.ZULRAH_REVIVE, 1);
-		account().update();
-		assertTrue(account().isCompletedWesternEliteDiary());
-		assertTrue(account().hasDiedAtZulrah());
-	}
-
 	/** The testing overrides only apply in a developer build; elsewhere the real values are read. */
 	@Test
 	public void testingOverridesOnlyApplyInDeveloperMode() throws Exception
 	{
 		config.accountType = TestingAccountType.GROUP_HARDCORE;
-		config.diary = TestingZulrahDiary.REVIVE_USED;
 		account().update();
 		assertEquals(HardcoreType.NON_HARDCORE, account().getAccountType());
-		assertFalse(account().isCompletedWesternEliteDiary());
-		assertFalse(account().hasDiedAtZulrah());
 
 		PluginTestSupport.set(plugin, "developerMode", true);
 		account().update();
 		assertEquals(HardcoreType.GROUP_HARDCORE, account().getAccountType());
 		assertTrue(account().isHardcoreAccountType());
-		assertTrue(account().isCompletedWesternEliteDiary());
-		assertTrue(account().hasDiedAtZulrah());
 
-		config.diary = TestingZulrahDiary.REVIVE_UNUSED;
-		varbits.put(VarbitID.ZULRAH_REVIVE, 1);
-		account().update();
-		assertFalse("The override wins over the varbit", account().hasDiedAtZulrah());
-
-		config.diary = TestingZulrahDiary.DEFAULT;
 		config.accountType = TestingAccountType.DEFAULT;
 		account().update();
-		assertTrue("Back to the real revive", account().hasDiedAtZulrah());
 		assertEquals(HardcoreType.NON_HARDCORE, account().getAccountType());
 	}
 

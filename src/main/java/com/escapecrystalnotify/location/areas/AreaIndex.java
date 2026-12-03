@@ -53,8 +53,8 @@ public final class AreaIndex
 		.filter(AreaDefinition::isEntranceAlwaysTracked)
 		.flatMap(area -> Arrays.stream(area.getEntrance().getRegionIds()).boxed())
 		.collect(Collectors.toUnmodifiableSet());
-	/** Zulrah's regions and its entrance's. */
-	public static final Set<Integer> ZULRAH_REGION_IDS = SupportedAreas.BOSS_ZULRAH.definition().getRegionIdSet();
+	/** The safe rule of each region whose area has one, its entrance's regions included. */
+	public static final Map<Integer, AreaSafeRule> SAFE_RULES = safeRules();
 	/** Chunks that never warn, whatever region they are in. */
 	public static final Set<Integer> EXCLUDED_CHUNK_IDS = SupportedAreas.definitions().stream()
 		.flatMap(area -> Arrays.stream(area.getExcludedChunkIds()).boxed())
@@ -86,6 +86,23 @@ public final class AreaIndex
 			for (int regionId : area.getRegionIds()) regions.putIfAbsent(regionId, area);
 		}
 		return Map.copyOf(regions);
+	}
+
+	private static Map<Integer, AreaSafeRule> safeRules()
+	{
+		Map<Integer, AreaSafeRule> rules = new HashMap<>();
+		for (AreaDefinition area : SupportedAreas.definitions())
+		{
+			if (area.getSafeRule() == null) continue;
+			for (int regionId : area.getRegionIds())
+			{
+				if (rules.put(regionId, area.getSafeRule()) != null)
+				{
+					throw new IllegalStateException("Region " + regionId + " has two safe rules");
+				}
+			}
+		}
+		return Map.copyOf(rules);
 	}
 
 	// ---- The regions the settings select ----

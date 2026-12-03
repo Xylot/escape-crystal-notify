@@ -54,6 +54,9 @@ public final class AreaDefinition
 	/** True when the entrance is tracked even where it does not warn; see {@link AreaBuilder#alwaysTrackEntrance}. */
 	@Getter
 	private final boolean entranceAlwaysTracked;
+	/** When the area counts as safe although selected, or null for never; see {@link AreaBuilder#safeWhileVarbits}. */
+	@Getter
+	private final AreaSafeRule safeRule;
 	/** The boss's logout safeguard, or null. */
 	@Getter
 	private final SafeguardDefinition safeguard;
@@ -77,6 +80,7 @@ public final class AreaDefinition
 		this.questNotCompleted = builder.questNotCompleted;
 		this.teleportDisabled = builder.teleportDisabled;
 		this.entranceAlwaysTracked = builder.entranceAlwaysTracked;
+		this.safeRule = builder.safeRule;
 		if (builder.entranceAlwaysTracked && builder.entrance == null)
 		{
 			throw new IllegalStateException(builder.name + " always tracks its entrance but has none");

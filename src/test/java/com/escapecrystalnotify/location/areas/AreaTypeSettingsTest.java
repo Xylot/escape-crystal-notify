@@ -4,7 +4,6 @@ import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
 import java.lang.reflect.Field;
 import java.util.Map;
-import java.util.function.BooleanSupplier;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -19,7 +18,6 @@ public class AreaTypeSettingsTest
 	private static final int DUNGEON = 6483;       // Ancient Cavern
 	private static final int MINIGAME = 10536;     // Pest Control, group hardcore only
 	private static final int TELEPORT_DISABLED = 7247; // Lunar Dreams, a dungeon marked teleportDisabled()
-	private static final BooleanSupplier NO_ZULRAH_DEATH = () -> false;
 
 	private final Settings settings = new Settings();
 	private final RegionTargets targets = new RegionTargets();
@@ -82,6 +80,6 @@ public class AreaTypeSettingsTest
 	{
 		targets.refresh(HardcoreType.GROUP_HARDCORE);
 		expected.forEach((region, included) ->
-			assertEquals("Region " + region, included, targets.isTargetRegion(region, false, NO_ZULRAH_DEATH)));
+			assertEquals("Region " + region, included, targets.isTargetRegion(region)));
 	}
 }

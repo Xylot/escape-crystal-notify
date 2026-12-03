@@ -131,24 +131,19 @@ public class HardcoreTypeTest
 				@Override public String includeRegionIds() { return (options & 128) != 0 ? "9043,13107,12345" : ""; }
 				@Override public String excludeRegionIds() { return (options & 128) != 0 ? "9043,12582" : ""; }
 			};
-			for (boolean diary : new boolean[]{false, true})
+			for (Fixture f : new Fixture[]{main, group})
 			{
-				for (Fixture f : new Fixture[]{main, group})
-				{
-					set(f.plugin, "config", config);
-					set(f.plugin, "completedWesternEliteDiary", diary);
-					f.plugin.onConfigChanged(null);
-				}
-				for (String cache : new String[]{"targetRegionIds",
-					"entranceOnlyRegionIds", "instancedOnlyRegionIds", "chunkRequirements", "manuallyExcludedRegionIds"}) {
-					assertEquals("options=" + mask + ", diary=" + diary + ", " + cache,
-						get(group.plugin, cache), get(main.plugin, cache));
-				}
-				for (int region : SupportedAreas.definitions().stream().flatMapToInt(r -> java.util.Arrays.stream(r.getRegionIds())).toArray())
-				{
-					assertEquals("options=" + mask + ", region=" + region,
-						PluginTestSupport.location(group.plugin).isRegionSafe(region), PluginTestSupport.location(main.plugin).isRegionSafe(region));
-				}
+				set(f.plugin, "config", config);
+				f.plugin.onConfigChanged(null);
+			}
+			for (String cache : new String[]{"targetRegionIds",
+				"entranceOnlyRegionIds", "instancedOnlyRegionIds", "chunkRequirements", "manuallyExcludedRegionIds"}) {
+				assertEquals("options=" + mask + ", " + cache, get(group.plugin, cache), get(main.plugin, cache));
+			}
+			for (int region : SupportedAreas.definitions().stream().flatMapToInt(r -> java.util.Arrays.stream(r.getRegionIds())).toArray())
+			{
+				assertEquals("options=" + mask + ", region=" + region,
+					PluginTestSupport.location(group.plugin).isRegionSafe(region), PluginTestSupport.location(main.plugin).isRegionSafe(region));
 			}
 		}
 	}

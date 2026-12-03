@@ -60,18 +60,6 @@ public class DebugMode
 		return developerMode ? config.testingAccountTypeOverride().getAccountType() : null;
 	}
 
-	/** Whether to treat the Western elite diary as completed, or null to read it. */
-	public Boolean diaryCompletedOverride()
-	{
-		return developerMode ? config.testingZulrahDiaryOverride().getDiaryCompleted() : null;
-	}
-
-	/** Whether to treat the Zulrah revive as used, or null to read it. */
-	public Boolean zulrahReviveUsedOverride()
-	{
-		return developerMode ? config.testingZulrahDiaryOverride().getReviveUsed() : null;
-	}
-
 	/** How long to treat this login as having lasted, or null to measure it. */
 	public Duration timeSinceLoginOverride()
 	{

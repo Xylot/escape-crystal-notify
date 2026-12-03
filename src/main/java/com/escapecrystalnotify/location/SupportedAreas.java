@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.location;
 
+import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.location.areas.AreaBuilder;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
@@ -7,6 +8,7 @@ import com.escapecrystalnotify.location.entrances.EntranceDirection;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.runelite.api.Quest;
@@ -250,7 +252,13 @@ public enum SupportedAreas
 		object(ObjectID.ZALCANO_BARRIER).foundInChunks(776949).insideWhen(EntranceDirection.SOUTHWARD)
 	),
 	BOSS_ZULRAH(
-		boss("Zulrah").icon(ItemID.SNAKEPET).warnThreshold(2).regions(9007, 9008),
+		boss("Zulrah").icon(ItemID.SNAKEPET).warnThreshold(2).regions(9007, 9008)
+			// The elite diary's free revive makes a death safe until it is used.
+			.safeWhileVarbits(Map.of(VarbitID.WESTERN_DIARY_ELITE_COMPLETE, 1, VarbitID.ZULRAH_REVIVE, 0))
+				.onlyWithSetting(
+						EscapeCrystalNotifyConfig::excludeZulrahWithEliteDiary,
+						config -> config.testingZulrahDiaryOverride().getSafe()
+				),
 		object(ObjectID.SNAKEBOSS_BOAT, ObjectID.SNAKEBOSS_BOAT_2OPS).regions(8751).warnsInChunks(561533, 561534, 563581, 563582, 565630, 567678).foundInChunks(565630, 567678)
 	),
 	DUNGEON_ANCIENT_CAVERN(dungeon("Ancient Cavern").regions(6483, 6995)),

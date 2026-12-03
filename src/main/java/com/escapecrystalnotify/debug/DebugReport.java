@@ -262,8 +262,6 @@ public class DebugReport
 		}
 		lines.flag("Floor Cleared:", safeguard.isFloorCleared());
 		lines.flag("In Safe Region:", location.getState().isInSafeRegion());
-		lines.flag("Western Elite Diary Done:", account.isCompletedWesternEliteDiary());
-		lines.flag("Zulrah Revive Active:", !account.hasDiedAtZulrah());
 		lines.panel().row("In Always-Tracked Entrance Region:", location.getState().isInAlwaysTrackedEntranceRegion());
 		boolean teleportDisabled = location.getState().isInTeleportDisabledRegion();
 		lines.panel().row("In Teleport Disabled Region:", teleportDisabled, teleportDisabled ? WARNING : Color.WHITE);
@@ -297,7 +295,8 @@ public class DebugReport
 		int regionId = location.getState().getRegionId();
 		lines.row("Regions In Table:", regionNames(regionId));
 		lines.row("Display Everywhere:", config.displayEverywhere(), config.displayEverywhere() ? WARNING : Color.WHITE);
-		lines.flag("Target Region:", targets.isTargetRegion(regionId, account.isCompletedWesternEliteDiary(), account::hasDiedAtZulrah));
+		lines.flag("Target Region:", targets.isTargetRegion(regionId));
+		lines.row("Safe By Area Rule:", targets.isSafeByRule(regionId));
 		lines.row("Entrance Only:", targets.getEntranceOnlyRegionIds().contains(regionId));
 		boolean instancedOnly = targets.getInstancedOnlyRegionIds().contains(regionId);
 		lines.row("Instanced Only:", instancedOnly);

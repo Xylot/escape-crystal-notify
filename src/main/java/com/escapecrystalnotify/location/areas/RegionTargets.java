@@ -2,6 +2,7 @@ package com.escapecrystalnotify.location.areas;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
+import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.location.areas.AreaIndex;
 import com.escapecrystalnotify.location.areas.AreaType;
 import com.escapecrystalnotify.util.IdParser;
@@ -11,10 +12,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.BooleanSupplier;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
+import net.runelite.api.Client;
 
 /**
  * The regions and entrances the player has chosen to be warned about, for their account type.
@@ -27,6 +28,12 @@ public class RegionTargets
 	@Getter(lombok.AccessLevel.NONE)
 	@Inject
 	private EscapeCrystalNotifyConfig config;
+	@Getter(lombok.AccessLevel.NONE)
+	@Inject
+	private Client client;
+	@Getter(lombok.AccessLevel.NONE)
+	@Inject
+	private DebugMode debugMode;
 
 	// Read-only once built; a refresh replaces each set rather than editing it.
 	private Set<Integer> targetRegionIds = Set.of();
@@ -70,14 +77,18 @@ public class RegionTargets
 	}
 
 	/**
-	 * True when the settings select this region. With the elite diary setting on, Zulrah and its
-	 * entrance are skipped while the diary's free revive is still unused. Diary and death are read
-	 * live, so the target sets never change outside {@link #refresh}.
+	 * True when the settings select this region and its area's {@link AreaSafeRule}, if it has one, does not
+	 * make it safe. The rule is read live, so the target sets never change outside {@link #refresh}.
 	 */
-	public boolean isTargetRegion(int regionId, boolean completedWesternEliteDiary, BooleanSupplier diedAtZulrah)
+	public boolean isTargetRegion(int regionId)
 	{
-		if (!targetRegionIds.contains(regionId)) return false;
-		if (!AreaIndex.ZULRAH_REGION_IDS.contains(regionId)) return true;
-		return !config.excludeZulrahWithEliteDiary() || !completedWesternEliteDiary || diedAtZulrah.getAsBoolean();
+		return targetRegionIds.contains(regionId) && !isSafeByRule(regionId);
+	}
+
+	/** True when this region's area has an {@link AreaSafeRule} that makes it safe right now. */
+	public boolean isSafeByRule(int regionId)
+	{
+		AreaSafeRule rule = AreaIndex.SAFE_RULES.get(regionId);
+		return rule != null && rule.isSafe(config, debugMode.isDeveloperMode(), client::getVarbitValue);
 	}
 }

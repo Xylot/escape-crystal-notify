@@ -1,8 +1,12 @@
 package com.escapecrystalnotify.location.areas;
 
+import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import net.runelite.api.Quest;
@@ -28,6 +32,8 @@ public final class AreaBuilder
 	boolean teleportDisabled;
 	/** True when the entrance is tracked even where it does not warn. */
 	boolean entranceAlwaysTracked;
+	/** When the area counts as safe although selected, or null for never. */
+	AreaSafeRule safeRule;
 	EntranceDefinition entrance;
 	SafeguardDefinition safeguard;
 	/** The floor the player must be on to count, or null for any floor. */
@@ -103,6 +109,34 @@ public final class AreaBuilder
 	public AreaBuilder alwaysTrackEntrance()
 	{
 		this.entranceAlwaysTracked = true;
+		return this;
+	}
+
+	/**
+	 * The area's regions, its entrance's included, count as safe while every one of these varbits has its value.
+	 * Read live, so the area warns again as soon as one of them changes.
+	 */
+	public AreaBuilder safeWhileVarbits(Map<Integer, Integer> varbitValues)
+	{
+		this.safeRule = new AreaSafeRule(varbitValues);
+		return this;
+	}
+
+	/** {@link #safeWhileVarbits} only makes the area safe while this setting is on. */
+	public AreaBuilder onlyWithSetting(Predicate<EscapeCrystalNotifyConfig> setting)
+	{
+		return onlyWithSetting(setting, config -> null);
+	}
+
+	/**
+	 * {@link #safeWhileVarbits} only makes the area safe while this setting is on. In a developer build the debug
+	 * override, when it gives a value, decides whether the area is safe instead of the varbits.
+	 */
+	public AreaBuilder onlyWithSetting(Predicate<EscapeCrystalNotifyConfig> setting,
+		Function<EscapeCrystalNotifyConfig, Boolean> debugOverride)
+	{
+		if (safeRule == null) throw new IllegalStateException(name + " has a safe setting but no safeWhileVarbits");
+		safeRule.setting(setting, debugOverride);
 		return this;
 	}
 

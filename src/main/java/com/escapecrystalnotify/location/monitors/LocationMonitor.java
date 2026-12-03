@@ -82,8 +82,7 @@ public class LocationMonitor
 
 		if (config.displayEverywhere()) return true;
 
-		if (!targets.isTargetRegion(regionId, account.isCompletedWesternEliteDiary(), account::hasDiedAtZulrah))
-			return false;
+		if (!targets.isTargetRegion(regionId)) return false;
 		if (targets.getInstancedOnlyRegionIds().contains(regionId) && !client.isInInstancedRegion()) return false;
 
 		return chunkAndFloorRulesMet;

@@ -1486,15 +1486,15 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@RequiredArgsConstructor
 	enum TestingZulrahDiary {
-		DEFAULT ("Default (Actual Values)", null, null),
-		NOT_COMPLETED ("Diary Not Completed", false, false),
-		REVIVE_UNUSED ("Diary Completed, Revive Unused", true, false),
-		REVIVE_USED ("Diary Completed, Revive Used", true, true);
+		DEFAULT ("Default (Actual Values)", null),
+		NOT_COMPLETED ("Diary Not Completed", false),
+		REVIVE_UNUSED ("Diary Completed, Revive Unused", true),
+		REVIVE_USED ("Diary Completed, Revive Used", false);
 
 		private final String displayName;
-		/** The values to act as, or null to use the real ones. */
+		/** Whether Zulrah counts as safe, as with these values, or null to read the real ones. */
 		@Getter
-		private final Boolean diaryCompleted, reviveUsed;
+		private final Boolean safe;
 
 		public String toString() {
 			return this.displayName;
