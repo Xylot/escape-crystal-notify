@@ -10,6 +10,8 @@ import com.escapecrystalnotify.location.entrances.EntranceTarget;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings.Kind;
+import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
+import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.Map;
@@ -70,6 +72,32 @@ public class EntranceWarningsTest
 		assertNull(warnings().warningFor(debug));
 		crystal(false, 10);
 		assertEquals(Kind.CRYSTAL_INACTIVE, warnings().warningFor(debug).getKind());
+	}
+
+	/** The overlay shows one warning per entrance: any crystal warning outranks the six-hour one. */
+	@Test
+	public void theOverlaysWarningIsTheCrystalsBeforeTheSixHourOne() throws Exception
+	{
+		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig()
+		{
+			@Override public SafeguardAccountType leviathanSixHourMode() { return SafeguardAccountType.ALWAYS; }
+			@Override public int leviathanSixHourWarningTicks() { return 100; }
+		});
+		SafeguardDefinition leviathan = SupportedAreas.BOSS_THE_LEVIATHAN.definition().getSafeguard();
+		PluginTestSupport.set(plugin, "chunkId", leviathan.getLobbyChunkIds().iterator().next());
+		PluginTestSupport.loggedInForTicks(plugin, 100);
+		LocatedEntrance entrance = located(SupportedAreas.BOSS_THE_LEVIATHAN.definition().getEntrance());
+		saved.put(WarningThresholds.key(SupportedAreas.BOSS_THE_LEVIATHAN.definition()), "6");
+
+		assertEquals("The crystal is ready", Kind.LOGOUT_BUG, warnings().highlightWarningFor(entrance, true).getKind());
+		crystal(true, 100);
+		assertEquals(Kind.SETTING_TOO_HIGH, warnings().highlightWarningFor(entrance, true).getKind());
+		crystal(false, 10);
+		assertEquals(Kind.CRYSTAL_INACTIVE, warnings().highlightWarningFor(entrance, true).getKind());
+		assertEquals("Crystal warnings not shown", Kind.LOGOUT_BUG, warnings().highlightWarningFor(entrance, false).getKind());
+
+		PluginTestSupport.set(plugin, "chunkId", 1);
+		assertNull("Outside the lobby", warnings().highlightWarningFor(entrance, false));
 	}
 
 	private EntranceWarnings warnings()

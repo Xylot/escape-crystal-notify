@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.location.entrances.warnings;
 
+import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
@@ -9,7 +10,12 @@ import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
+import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
+import com.escapecrystalnotify.util.ImageCache;
+import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.util.function.Function;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Value;
@@ -21,21 +27,124 @@ import lombok.Value;
  * <p>There are two independent warnings. The crystal warning ({@link #warningFor}) follows the crystal and the
  * encounter's maximum, and only applies where {@link #applyHere()}. The six-hour warning
  * ({@link #logoutBugWarningFor}) is a safeguarded boss's: it applies in its lobby whatever the crystal, the
- * hardcore-only setting or the entrance settings, and in the menu it takes the crystal warning's place.
+ * hardcore-only setting or the entrance settings, and in the menu it takes the crystal warning's place. The
+ * entrance overlay shows one of them per entrance ({@link #highlightWarningFor}), the crystal warning first, drawn
+ * as its {@link Kind} says.
  */
 @Singleton
 public class EntranceWarnings
 {
+	/**
+	 * Declared in the entrance overlay's priority order: an entrance shows only the first that applies. Each kind
+	 * also says how the overlay draws it: its fill, icon, and text and text colour.
+	 */
 	public enum Kind
 	{
 		/** The crystal cannot teleport from past this entrance, whatever its state. */
-		CRYSTAL_DOES_NOT_WORK,
+		CRYSTAL_DOES_NOT_WORK(
+				Kind::entranceFill,
+				ImageCache::getEntranceIcon,
+				config(EscapeCrystalNotifyConfig::escapeCrystalDisabledTextColor),
+				text("ESCAPE CRYSTAL", "DOES NOT WORK HERE")
+		),
 		/** The crystal is missing or its inactivity teleport is switched off. */
-		CRYSTAL_INACTIVE,
+		CRYSTAL_INACTIVE(
+				Kind::entranceFill,
+				ImageCache::getEntranceIcon,
+				config(EscapeCrystalNotifyConfig::escapeCrystalDisabledTextColor),
+				text()
+		),
 		/** The crystal's inactivity setting is above the maximum chosen for this encounter. */
-		SETTING_TOO_HIGH,
+		SETTING_TOO_HIGH(
+				config(EscapeCrystalNotifyConfig::highSettingOverlayFillColor),
+				ImageCache::getEntranceIcon,
+				config(EscapeCrystalNotifyConfig::highSettingOverlayTextColor),
+				highlight -> new String[]{
+					"ESCAPE CRYSTAL SETTING TOO HIGH", "Current: " + highlight.warning.getCurrentSeconds() + "s · Maximum: " + highlight.warning.getMaximumSeconds() + "s"
+				}
+		),
 		/** Close to the six-hour logout at a safeguarded boss, whose logout bug a relog avoids. */
-		LOGOUT_BUG
+		LOGOUT_BUG(
+				Kind::bossFill,
+				ImageCache::getSixHourIcon,
+				highlight -> bossFill(highlight).brighter(),
+				highlight -> new String[]{highlight.safeguard.logoutBugMessage(highlight.warning.getBoss())}
+		);
+
+		/** An icon at a scale, from the image cache; null while it loads. */
+		private interface Icon
+		{
+			BufferedImage get(ImageCache images, double scale);
+		}
+
+		private final Function<Highlight, Color> fill;
+		private final Icon icon;
+		private final Function<Highlight, Color> textColor;
+		private final Function<Highlight, String[]> lines;
+
+		Kind(Function<Highlight, Color> fill, Icon icon, Function<Highlight, Color> textColor,
+			Function<Highlight, String[]> lines)
+		{
+			this.fill = fill;
+			this.icon = icon;
+			this.textColor = textColor;
+			this.lines = lines;
+		}
+
+		public Color fill(Highlight highlight)
+		{
+			return fill.apply(highlight);
+		}
+
+		public BufferedImage icon(ImageCache images, double scale)
+		{
+			return icon.get(images, scale);
+		}
+
+		public Color textColor(Highlight highlight)
+		{
+			return textColor.apply(highlight);
+		}
+
+		public String[] lines(Highlight highlight)
+		{
+			return lines.apply(highlight);
+		}
+
+		/** A colour straight from a setting. */
+		private static Function<Highlight, Color> config(Function<EscapeCrystalNotifyConfig, Color> setting)
+		{
+			return highlight -> setting.apply(highlight.config);
+		}
+
+		/** Fixed text, or none. */
+		private static Function<Highlight, String[]> text(String... lines)
+		{
+			return highlight -> lines;
+		}
+
+		/** The entrance's own fill: the prioritized colour for a prioritized entrance. */
+		private static Color entranceFill(Highlight highlight)
+		{
+			return highlight.entrance.getDefinition().isPrioritized()
+				? highlight.config.prioritizedEntranceOverlayFillColor() : highlight.config.entranceOverlayFillColor();
+		}
+
+		/** The safeguarded boss's highlight colour. */
+		private static Color bossFill(Highlight highlight)
+		{
+			return highlight.safeguard.highlightColor(highlight.warning.getBoss());
+		}
+	}
+
+	/** What a {@link Kind} needs to work out its colours and text for one entrance's warning. */
+	@Value
+	public static class Highlight
+	{
+		EscapeCrystalNotifyConfig config;
+		SafeguardSettings safeguard;
+		LocatedEntrance entrance;
+		Warning warning;
 	}
 
 	/**
@@ -71,6 +180,17 @@ public class EntranceWarnings
 	public boolean applyHere()
 	{
 		return account.isAccountTypeEnabled() && location.isAtEntranceLocation();
+	}
+
+	/**
+	 * The one warning the entrance overlay shows at this entrance, or null: the crystal warning where
+	 * {@code crystalWarningsShown}, and otherwise or without one the six-hour warning. Every crystal warning
+	 * outranks the six-hour one, as {@link Kind}'s order says.
+	 */
+	public Warning highlightWarningFor(LocatedEntrance located, boolean crystalWarningsShown)
+	{
+		Warning warning = crystalWarningsShown ? warningFor(located) : null;
+		return warning != null ? warning : logoutBugWarningFor(located);
 	}
 
 	/** The warning for this entrance, or null when the crystal is ready for it. */
