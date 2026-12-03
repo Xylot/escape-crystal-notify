@@ -58,8 +58,8 @@ public class MenuController
 	public void onMenuOpened(MenuOpened event)
 	{
 		addFixConfirmationMenuEntry(event);
-		// Only the account gate, not EntranceWarnings.applyHere: valid entrances also stay in the TzHaar entrance
-		// regions where no warning applies, and the maximum can still be set there.
+		// Only the account gate, not EntranceWarnings.applyHere: valid entrances also stay in the entrance regions
+		// of areas marked alwaysTrackEntrance() where no warning applies, and the maximum can still be set there.
 		if (!config.showSetCrystalMaximumOption() || !account.isAccountTypeEnabled()
 			|| entrance.getValidEntrances().isEmpty()) return;
 		Set<AreaDefinition> added = new HashSet<>();

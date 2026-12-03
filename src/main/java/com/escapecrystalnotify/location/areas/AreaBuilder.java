@@ -26,6 +26,8 @@ public final class AreaBuilder
 	Quest questNotCompleted;
 	/** True where the escape crystal cannot teleport the player out. */
 	boolean teleportDisabled;
+	/** True when the entrance is tracked even where it does not warn. */
+	boolean entranceAlwaysTracked;
 	EntranceDefinition entrance;
 	SafeguardDefinition safeguard;
 	/** The floor the player must be on to count, or null for any floor. */
@@ -91,6 +93,16 @@ public final class AreaBuilder
 	public AreaBuilder teleportDisabled()
 	{
 		this.teleportDisabled = true;
+		return this;
+	}
+
+	/**
+	 * The entrance is tracked in its regions even where it does not warn, such as for an account type it does not
+	 * warn for or with its area type switched off, so "Set crystal maximum" and the side panel still find it.
+	 */
+	public AreaBuilder alwaysTrackEntrance()
+	{
+		this.entranceAlwaysTracked = true;
 		return this;
 	}
 

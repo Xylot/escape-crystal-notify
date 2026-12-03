@@ -77,7 +77,8 @@ final class Snapshots
 		// location.enteredNotifyRegion is gone: the notification monitor decides when warnings start.
 		probe("location.atSafeRegion", "atSafeRegionId", "state:LocationState.inSafeRegion", "inSafeRegion");
 		probe("location.requirementsMet", "regionLocationRequirementsMet", "state:LocationState.chunkAndFloorRulesMet", "chunkAndFloorRulesMet");
-		probe("location.inTzhaarEntranceRegion", "state:LocationState.inTzhaarEntranceRegion", "inTzhaarEntranceRegion");
+		probe("location.inTzhaarEntranceRegion", "state:LocationState.inTzhaarEntranceRegion", "inTzhaarEntranceRegion",
+			"state:LocationState.inAlwaysTrackedEntranceRegion");
 		probe("location.atTeleportDisabledRegion", "atTeleportDisabledRegion", "state:LocationState.inTeleportDisabledRegion", "inTeleportDisabledRegion");
 		probe("location.atEntranceLocation", "isAtEntranceLocation()");
 		probe("location.teleportDisabledPanel", "isTeleportDisabledPanelEnabled()");

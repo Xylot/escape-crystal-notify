@@ -71,7 +71,7 @@ public class LocationMonitor
 			.chunkAndFloorRulesMet(chunkAndFloorRulesMet)
 			.inSafeRegion(inSafeRegion)
 			.inWarningRegion(this.isWarningRegion(regionId, inSafeRegion, chunkAndFloorRulesMet))
-			.inTzhaarEntranceRegion(AreaIndex.TZHAAR_ENTRANCE_REGION_IDS.contains(regionId))
+			.inAlwaysTrackedEntranceRegion(AreaIndex.ALWAYS_TRACKED_ENTRANCE_REGION_IDS.contains(regionId))
 			.inTeleportDisabledRegion(this.isRegionTeleportDisabled(regionId))
 			.build();
 	}

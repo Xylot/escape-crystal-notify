@@ -140,7 +140,7 @@ public enum SupportedAreas
 		object(ObjectID.KARUULM_HYDRA_ROOM_DOOR, ObjectID.KARUULM_HYDRA_ROOM_DOOR_M).insideWhen(EntranceDirection.EASTWARD).fromAnyRegion().sharedText()
 	),
 	BOSS_INFERNO(
-		boss("The Inferno").icon(ItemID.INFERNOPET).warnThreshold(2).groupHardcoreOnly().regions(9043),
+		boss("The Inferno").icon(ItemID.INFERNOPET).warnThreshold(2).groupHardcoreOnly().alwaysTrackEntrance().regions(9043),
 		object(ObjectID.INFERNO_ENTRANCE_OP, ObjectID.INFERNO_ENTRANCE).regions(9807, 9808, 10063, 10064).foundInChunks(637567, 637568, 637569, 639615, 639616, 639617).respawnsInPlace(ObjectID.INFERNO_ENTRANCE)
 	),
 	BOSS_KING_BLACK_DRAGON(
@@ -226,7 +226,7 @@ public enum SupportedAreas
 		npc(NpcID.WHISPERER_SPAWN).fromAnyRegion().goneWhenChanged()
 	),
 	BOSS_TZHAAR_FIGHT_CAVES(
-		boss("Tzhaar Fight Caves").icon(ItemID.JAD_PET).warnThreshold(2).groupHardcoreOnly().regions(9551),
+		boss("Tzhaar Fight Caves").icon(ItemID.JAD_PET).warnThreshold(2).groupHardcoreOnly().alwaysTrackEntrance().regions(9551),
 		object(ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE).regions(9808).foundInChunks(623237).respawnsInPlace()
 	),
 	BOSS_VARDORVIS(

@@ -48,8 +48,9 @@ public final class AreaIndex
 		.collect(Collectors.toUnmodifiableSet());
 	/** The first entry marked teleportDisabled() covering each region. */
 	public static final Map<Integer, AreaDefinition> TELEPORT_DISABLED_REGIONS = teleportDisabledRegions();
-	/** The regions of the Fight Caves' and the Inferno's entrances. */
-	public static final Set<Integer> TZHAAR_ENTRANCE_REGION_IDS = Stream.of(SupportedAreas.BOSS_TZHAAR_FIGHT_CAVES, SupportedAreas.BOSS_INFERNO).map(SupportedAreas::definition)
+	/** The entrance regions of the areas marked alwaysTrackEntrance(), where entrances are tracked even without a warning. */
+	public static final Set<Integer> ALWAYS_TRACKED_ENTRANCE_REGION_IDS = SupportedAreas.definitions().stream()
+		.filter(AreaDefinition::isEntranceAlwaysTracked)
 		.flatMap(area -> Arrays.stream(area.getEntrance().getRegionIds()).boxed())
 		.collect(Collectors.toUnmodifiableSet());
 	/** Zulrah's regions and its entrance's. */

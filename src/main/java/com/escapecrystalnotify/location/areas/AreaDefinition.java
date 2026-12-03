@@ -51,6 +51,9 @@ public final class AreaDefinition
 	/** True where the escape crystal cannot teleport the player out. */
 	@Getter
 	private final boolean teleportDisabled;
+	/** True when the entrance is tracked even where it does not warn; see {@link AreaBuilder#alwaysTrackEntrance}. */
+	@Getter
+	private final boolean entranceAlwaysTracked;
 	/** The boss's logout safeguard, or null. */
 	@Getter
 	private final SafeguardDefinition safeguard;
@@ -73,6 +76,11 @@ public final class AreaDefinition
 		this.deathType = builder.deathType;
 		this.questNotCompleted = builder.questNotCompleted;
 		this.teleportDisabled = builder.teleportDisabled;
+		this.entranceAlwaysTracked = builder.entranceAlwaysTracked;
+		if (builder.entranceAlwaysTracked && builder.entrance == null)
+		{
+			throw new IllegalStateException(builder.name + " always tracks its entrance but has none");
+		}
 		this.icon = builder.icon;
 		this.warnThreshold = builder.warnThreshold;
 		this.entrance = builder.entrance;

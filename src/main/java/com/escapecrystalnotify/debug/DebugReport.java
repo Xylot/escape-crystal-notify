@@ -264,7 +264,7 @@ public class DebugReport
 		lines.flag("In Safe Region:", location.getState().isInSafeRegion());
 		lines.flag("Western Elite Diary Done:", account.isCompletedWesternEliteDiary());
 		lines.flag("Zulrah Revive Active:", !account.hasDiedAtZulrah());
-		lines.panel().row("In TzHaar Entrance Region:", location.getState().isInTzhaarEntranceRegion());
+		lines.panel().row("In Always-Tracked Entrance Region:", location.getState().isInAlwaysTrackedEntranceRegion());
 		boolean teleportDisabled = location.getState().isInTeleportDisabledRegion();
 		lines.panel().row("In Teleport Disabled Region:", teleportDisabled, teleportDisabled ? WARNING : Color.WHITE);
 		return "Special Region Status";

@@ -237,7 +237,7 @@ public class EntranceMonitor
 	{
 		removeChangedEntrances();
 
-		if (!location.isAtEntranceLocation() && !location.getState().isInTzhaarEntranceRegion())
+		if (!location.isAtEntranceLocation() && !location.getState().isInAlwaysTrackedEntranceRegion())
 		{
 			resetLocatedEntrance();
 			return;

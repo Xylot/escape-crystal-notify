@@ -26,6 +26,7 @@ public class LocationState
 	boolean chunkAndFloorRulesMet;
 	boolean inWarningRegion;
 	boolean inSafeRegion;
-	boolean inTzhaarEntranceRegion;
+	/** True in the entrance regions of an area marked alwaysTrackEntrance(). */
+	boolean inAlwaysTrackedEntranceRegion;
 	boolean inTeleportDisabledRegion;
 }
