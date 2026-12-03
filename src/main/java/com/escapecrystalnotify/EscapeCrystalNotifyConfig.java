@@ -1361,7 +1361,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "showDebugPanel",
 		name = "Show Debug Panel",
-		description = "While Enable Testing Mode is on, adds a side panel with every overlay section and more: region rules, crystal limits, safeguards, region targets, client state and a log of recent changes",
+		description = "While Enable Testing Mode is on, adds a side panel with every overlay section and more: region rules, crystal limits, safeguards, selected regions, client state and a log of recent changes",
 		section = "debugSettings",
 		position = 3
 	)

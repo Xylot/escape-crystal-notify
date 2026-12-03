@@ -1,9 +1,10 @@
-package com.escapecrystalnotify.location.areas;
+package com.escapecrystalnotify.location.monitors;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.location.areas.AreaIndex;
+import com.escapecrystalnotify.location.areas.AreaSafeRule;
 import com.escapecrystalnotify.location.areas.AreaType;
 import com.escapecrystalnotify.util.IdParser;
 import java.util.ArrayList;
@@ -24,7 +25,7 @@ import net.runelite.api.Quest;
  */
 @Singleton
 @Getter
-public class RegionTargets
+public class SelectedRegions
 {
 	@Getter(lombok.AccessLevel.NONE)
 	@Inject
@@ -37,7 +38,7 @@ public class RegionTargets
 	private DebugMode debugMode;
 
 	// Read-only once built; a refresh replaces each set rather than editing it.
-	private Set<Integer> targetRegionIds = Set.of();
+	private Set<Integer> selectedRegionIds = Set.of();
 	private Set<Integer> entranceOnlyRegionIds = Set.of();
 	private Set<Integer> instancedOnlyRegionIds = Set.of();
 	private Set<Integer> manuallyExcludedRegionIds = Set.of();
@@ -74,16 +75,16 @@ public class RegionTargets
 		this.entranceOnlyRegionIds = Collections.unmodifiableSet(entranceOnly);
 		this.instancedOnlyRegionIds = Collections.unmodifiableSet(instancedOnly);
 		this.chunkRequirements = Map.copyOf(chunks);
-		this.targetRegionIds = Collections.unmodifiableSet(regionIds);
+		this.selectedRegionIds = Collections.unmodifiableSet(regionIds);
 	}
 
 	/**
 	 * True when the settings select this region and its area's {@link AreaSafeRule}, if it has one, does not
 	 * make it safe. The rule is read live, so the target sets never change outside {@link #refresh}.
 	 */
-	public boolean isTargetRegion(int regionId)
+	public boolean isSelected(int regionId)
 	{
-		return targetRegionIds.contains(regionId) && !isSafeByRule(regionId);
+		return selectedRegionIds.contains(regionId) && !isSafeByRule(regionId);
 	}
 
 	/** True when this region's area has an {@link AreaSafeRule} that makes it safe right now. */

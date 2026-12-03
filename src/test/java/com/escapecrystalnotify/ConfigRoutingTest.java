@@ -36,7 +36,7 @@ public class ConfigRoutingTest
 	{
 		Fixture f = new Fixture();
 		f.change("includeRegionIds");
-		assertTrue(((java.util.Set<?>) get(f.plugin, "targetRegionIds")).contains(12345));
+		assertTrue(((java.util.Set<?>) get(f.plugin, "selectedRegionIds")).contains(12345));
 		assertEquals("Your escape crystal will teleport you in 42 ticks!",
 			get(f.plugin, "notifyTimeRemainingThresholdMessage"));
 	}
@@ -63,7 +63,7 @@ public class ConfigRoutingTest
 		queued.get(0).run();
 		assertTrue(f.settings.regionReads > 0);
 		assertTrue(f.settings.notificationReads > 0);
-		assertTrue(((java.util.Set<?>) get(f.plugin, "targetRegionIds")).contains(12345));
+		assertTrue(((java.util.Set<?>) get(f.plugin, "selectedRegionIds")).contains(12345));
 	}
 
 	/** A crystal limit changes with every spinner step; only the side panel needs it. */

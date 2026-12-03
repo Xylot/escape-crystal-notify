@@ -5,8 +5,8 @@ import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.location.areas.AreaBuilder;
-import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
+import com.escapecrystalnotify.location.monitors.SelectedRegions;
 import java.lang.reflect.Proxy;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -129,14 +129,14 @@ public class AccountAndLocationRulesTest
 	public void aCompletedQuestRemovesItsArea()
 	{
 		LocationMonitor location = PluginTestSupport.location(plugin);
-		RegionTargets targets = PluginTestSupport.component(plugin, RegionTargets.class);
+		SelectedRegions selectedRegions = PluginTestSupport.component(plugin, SelectedRegions.class);
 		account().watchQuests(Set.of(Quest.THE_FINAL_DAWN));
 		questState = 2;
 		assertFalse("No local player yet", account().update());
 		assertTrue(account().getCompletedQuests().isEmpty());
-		targets.refresh(HardcoreType.STANDARD_HARDCORE, account().getCompletedQuests());
+		selectedRegions.refresh(HardcoreType.STANDARD_HARDCORE, account().getCompletedQuests());
 		assertTrue("Emissary Enforcer before The Final Dawn", location.isRegionTeleportDisabled(6807));
-		assertTrue(targets.getTargetRegionIds().contains(6807));
+		assertTrue(selectedRegions.getSelectedRegionIds().contains(6807));
 		assertTrue("Lunar Dreams", location.isRegionTeleportDisabled(7247));
 		assertFalse("An ordinary region", location.isRegionTeleportDisabled(12850));
 
@@ -147,11 +147,11 @@ public class AccountAndLocationRulesTest
 		assertFalse("Not read again until told to", account().update());
 		assertEquals(Set.of(Quest.THE_FINAL_DAWN), account().getCompletedQuests());
 		questState = 2;
-		targets.refresh(HardcoreType.STANDARD_HARDCORE, account().getCompletedQuests());
+		selectedRegions.refresh(HardcoreType.STANDARD_HARDCORE, account().getCompletedQuests());
 		assertFalse("Emissary Enforcer after The Final Dawn", location.isRegionTeleportDisabled(6807));
-		assertFalse("No longer selected", targets.getTargetRegionIds().contains(6807));
+		assertFalse("No longer selected", selectedRegions.getSelectedRegionIds().contains(6807));
 		assertTrue("Lunar Dreams has no quest", location.isRegionTeleportDisabled(7247));
-		assertTrue(targets.getTargetRegionIds().contains(7247));
+		assertTrue(selectedRegions.getSelectedRegionIds().contains(7247));
 
 		questState = 1;
 		account().readQuestsSoon();

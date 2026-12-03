@@ -3,9 +3,9 @@ package com.escapecrystalnotify;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
-import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
+import com.escapecrystalnotify.location.monitors.SelectedRegions;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,8 +46,8 @@ public class EntranceRemovalTest
 		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig() {});
 		PluginTestSupport.set(plugin, "developerMode", false);
 		PluginTestSupport.set(plugin, "client", client());
-		RegionTargets targets = PluginTestSupport.component(plugin, RegionTargets.class);
-		targets.refresh(HardcoreType.GROUP_HARDCORE, Set.of());
+		SelectedRegions selectedRegions = PluginTestSupport.component(plugin, SelectedRegions.class);
+		selectedRegions.refresh(HardcoreType.GROUP_HARDCORE, Set.of());
 		PluginTestSupport.set(plugin, "accountType", HardcoreType.GROUP_HARDCORE);
 	}
 

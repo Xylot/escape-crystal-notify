@@ -1,4 +1,4 @@
-package com.escapecrystalnotify.location.areas;
+package com.escapecrystalnotify.location.monitors;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
@@ -21,7 +21,7 @@ public class AreaTypeSettingsTest
 	private static final int TELEPORT_DISABLED = 7247; // Lunar Dreams, a dungeon marked teleportDisabled()
 
 	private final Settings settings = new Settings();
-	private final RegionTargets targets = new RegionTargets();
+	private final SelectedRegions selectedRegions = new SelectedRegions();
 
 	private static final class Settings implements EscapeCrystalNotifyConfig
 	{
@@ -36,9 +36,9 @@ public class AreaTypeSettingsTest
 
 	public AreaTypeSettingsTest() throws ReflectiveOperationException
 	{
-		Field config = RegionTargets.class.getDeclaredField("config");
+		Field config = SelectedRegions.class.getDeclaredField("config");
 		config.setAccessible(true);
-		config.set(targets, settings);
+		config.set(selectedRegions, settings);
 	}
 
 	@Test
@@ -79,8 +79,8 @@ public class AreaTypeSettingsTest
 
 	private void assertTargets(Map<Integer, Boolean> expected)
 	{
-		targets.refresh(HardcoreType.GROUP_HARDCORE, Set.of());
+		selectedRegions.refresh(HardcoreType.GROUP_HARDCORE, Set.of());
 		expected.forEach((region, included) ->
-			assertEquals("Region " + region, included, targets.isTargetRegion(region)));
+			assertEquals("Region " + region, included, selectedRegions.isSelected(region)));
 	}
 }

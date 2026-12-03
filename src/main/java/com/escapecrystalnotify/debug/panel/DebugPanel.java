@@ -93,7 +93,7 @@ public final class DebugPanel extends PluginPanel
 		add(logView);
 		// Some sections are long and rarely needed; start them closed.
 		collapsed.add(DebugTopic.SAFEGUARDS);
-		collapsed.add(DebugTopic.REGION_TARGETS);
+		collapsed.add(DebugTopic.SELECTED_REGIONS);
 	}
 
 	/** Takes a new tick's snapshot. Draws it now when the panel is on screen and not frozen. */

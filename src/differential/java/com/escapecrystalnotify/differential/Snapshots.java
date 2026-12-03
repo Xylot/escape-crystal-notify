@@ -82,7 +82,7 @@ final class Snapshots
 		probe("location.atTeleportDisabledRegion", "atTeleportDisabledRegion", "state:LocationState.inTeleportDisabledRegion", "inTeleportDisabledRegion");
 		probe("location.atEntranceLocation", "isAtEntranceLocation()");
 		probe("location.teleportDisabledPanel", "isTeleportDisabledPanelEnabled()");
-		probe("targets.regions", "targetRegionIds");
+		probe("targets.regions", "targetRegionIds", "selectedRegionIds");
 		probe("targets.entranceOnlyRegions", "entranceOnlyRegionIds");
 		probe("targets.instancedOnlyRegions", "instancedOnlyRegionIds");
 		probe("targets.excludedRegions", "manuallyExcludedRegionIds");

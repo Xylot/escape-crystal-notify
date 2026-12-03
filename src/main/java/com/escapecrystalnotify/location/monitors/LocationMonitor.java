@@ -3,7 +3,7 @@ package com.escapecrystalnotify.location.monitors;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.location.areas.AreaIndex;
-import com.escapecrystalnotify.location.areas.RegionTargets;
+import com.escapecrystalnotify.location.monitors.SelectedRegions;
 import com.escapecrystalnotify.util.Chunks;
 import java.util.List;
 import javax.inject.Inject;
@@ -28,7 +28,7 @@ public class LocationMonitor
 	@Inject
 	private AccountMonitor account;
 	@Inject
-	private RegionTargets targets;
+	private SelectedRegions selectedRegions;
 
 	/** The local player as of the last update, kept while there is none, such as while logging in. */
 	@Getter
@@ -81,8 +81,8 @@ public class LocationMonitor
 
 		if (config.displayEverywhere()) return true;
 
-		if (!targets.isTargetRegion(regionId)) return false;
-		if (targets.getInstancedOnlyRegionIds().contains(regionId) && !client.isInInstancedRegion()) return false;
+		if (!selectedRegions.isSelected(regionId)) return false;
+		if (selectedRegions.getInstancedOnlyRegionIds().contains(regionId) && !client.isInInstancedRegion()) return false;
 
 		return chunkAndFloorRulesMet;
 	}
@@ -91,7 +91,7 @@ public class LocationMonitor
 	{
 		if (AreaIndex.EXCLUDED_CHUNK_IDS.contains(chunkId)) return false;
 
-		List<Integer> chunks = targets.getChunkRequirements().get(regionId);
+		List<Integer> chunks = selectedRegions.getChunkRequirements().get(regionId);
 		if (chunks != null && !chunks.contains(chunkId)) return false;
 
 		return planeId == AreaIndex.PLANE_REQUIREMENTS.getOrDefault(regionId, planeId);
@@ -104,7 +104,7 @@ public class LocationMonitor
 	public boolean isAtEntranceLocation()
 	{
 		return state.isInWarningRegion() || (!state.isInSafeRegion()
-			&& targets.getEntranceOnlyRegionIds().contains(state.getRegionId()) && state.isChunkAndFloorRulesMet());
+			&& selectedRegions.getEntranceOnlyRegionIds().contains(state.getRegionId()) && state.isChunkAndFloorRulesMet());
 	}
 
 	/** True where the crystal cannot teleport: an area marked teleportDisabled() and still considered covers it. */
@@ -118,7 +118,7 @@ public class LocationMonitor
 		boolean atExcludedSafeForRegularHardcoreRegion = this.config.excludeSafeForRegularHardcoreRegions()
 			&& AreaIndex.SAFE_FOR_REGULAR_HARDCORE_REGION_IDS.contains(regionId)
 			&& !account.getAccountType().isAtRiskInGroupHardcoreRegions();
-		boolean atManuallyExcludedConfigRegion = targets.getManuallyExcludedRegionIds().contains(regionId);
+		boolean atManuallyExcludedConfigRegion = selectedRegions.getManuallyExcludedRegionIds().contains(regionId);
 		return atExcludedSafeForRegularHardcoreRegion || atManuallyExcludedConfigRegion;
 	}
 

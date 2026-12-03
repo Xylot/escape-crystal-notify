@@ -57,11 +57,11 @@ public class HarnessSelfTest
 		Scenario broken = sample();
 		broken.mutation = session ->
 		{
-			for (Object owner : new Snapshots(session).graph()) setIfPresent(owner, "targetRegionIds", Set.of());
+			for (Object owner : new Snapshots(session).graph()) setIfPresent(owner, "selectedRegionIds", Set.of());
 		};
 		List<Differ.Difference> differences = Differ.compare(Runner.run(Suite.CANDIDATE, normal), Runner.run(Suite.CANDIDATE, broken));
-		assertTrue("Clearing the target regions changed nothing", differences.stream().anyMatch(d -> d.key.equals("location.atNotifyRegion")));
-		assertTrue("Clearing the target regions sent no different notifications", differences.stream().anyMatch(d -> d.key.equals("out")));
+		assertTrue("Clearing the selected regions changed nothing", differences.stream().anyMatch(d -> d.key.equals("location.atNotifyRegion")));
+		assertTrue("Clearing the selected regions sent no different notifications", differences.stream().anyMatch(d -> d.key.equals("out")));
 	}
 
 	@Test

@@ -33,7 +33,7 @@ public class HardcoreTypeTest
 		assertEquals(HardcoreType.HARDCORE_MAIN, PluginTestSupport.account(main.plugin).getAccountType());
 		assertTrue(PluginTestSupport.account(main.plugin).isHardcoreAccountType());
 		assertTrue(PluginTestSupport.account(main.plugin).isAccountTypeEnabled());
-		for (String cache : new String[]{"targetRegionIds",
+		for (String cache : new String[]{"selectedRegionIds",
 			"entranceOnlyRegionIds", "instancedOnlyRegionIds", "chunkRequirements"}) {
 			assertEquals(cache, get(group.plugin, cache), get(main.plugin, cache));
 		}
@@ -104,7 +104,7 @@ public class HardcoreTypeTest
 		Fixture group = new Fixture();
 		group.accountVarbit = 5;
 		group.refresh();
-		assertEquals(get(group.plugin, "targetRegionIds"), get(f.plugin, "targetRegionIds"));
+		assertEquals(get(group.plugin, "selectedRegionIds"), get(f.plugin, "selectedRegionIds"));
 	}
 
 	@Test
@@ -136,7 +136,7 @@ public class HardcoreTypeTest
 				set(f.plugin, "config", config);
 				f.plugin.onConfigChanged(null);
 			}
-			for (String cache : new String[]{"targetRegionIds",
+			for (String cache : new String[]{"selectedRegionIds",
 				"entranceOnlyRegionIds", "instancedOnlyRegionIds", "chunkRequirements", "manuallyExcludedRegionIds"}) {
 				assertEquals("options=" + mask + ", " + cache, get(group.plugin, cache), get(main.plugin, cache));
 			}

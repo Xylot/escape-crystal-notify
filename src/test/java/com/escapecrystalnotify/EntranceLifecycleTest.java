@@ -2,9 +2,9 @@ package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.SupportedAreas;
-import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
+import com.escapecrystalnotify.location.monitors.SelectedRegions;
 import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.Map;
@@ -35,8 +35,8 @@ public class EntranceLifecycleTest
 		CrystalTestSupport.installDefault(plugin);
 		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig() {});
 		PluginTestSupport.set(plugin, "developerMode", false);
-		RegionTargets targets = PluginTestSupport.component(plugin, RegionTargets.class);
-		targets.refresh(HardcoreType.STANDARD_HARDCORE, Set.of());
+		SelectedRegions selectedRegions = PluginTestSupport.component(plugin, SelectedRegions.class);
+		selectedRegions.refresh(HardcoreType.STANDARD_HARDCORE, Set.of());
 	}
 
 	@Test

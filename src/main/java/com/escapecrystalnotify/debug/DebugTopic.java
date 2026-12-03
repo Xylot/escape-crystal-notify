@@ -21,7 +21,7 @@ public enum DebugTopic
 	REGION_RULES(null),
 	CRYSTAL_LIMITS(null),
 	SAFEGUARDS(null),
-	REGION_TARGETS(null),
+	SELECTED_REGIONS(null),
 	CLIENT(null);
 
 	/** The setting that shows this section on the overlay, or null for a panel-only section. */

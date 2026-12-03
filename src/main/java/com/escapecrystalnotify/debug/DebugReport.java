@@ -8,13 +8,13 @@ import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
-import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.monitors.LocationState;
+import com.escapecrystalnotify.location.monitors.SelectedRegions;
 import com.escapecrystalnotify.notification.NotificationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
@@ -65,7 +65,7 @@ public class DebugReport
 	@Inject
 	private LocationMonitor location;
 	@Inject
-	private RegionTargets targets;
+	private SelectedRegions selectedRegions;
 	@Inject
 	private EntranceMonitor entranceMonitor;
 	@Inject
@@ -101,7 +101,7 @@ public class DebugReport
 			case REGION_RULES: title = regionRules(lines); break;
 			case CRYSTAL_LIMITS: title = crystalLimits(lines); break;
 			case SAFEGUARDS: title = safeguards(lines); break;
-			case REGION_TARGETS: title = regionTargets(lines); break;
+			case SELECTED_REGIONS: title = selectedRegions(lines); break;
 			case CLIENT: title = clientState(lines); break;
 			default: throw new IllegalArgumentException(String.valueOf(topic));
 		}
@@ -295,15 +295,15 @@ public class DebugReport
 		int regionId = location.getState().getRegionId();
 		lines.row("Regions In Table:", regionNames(regionId));
 		lines.row("Display Everywhere:", config.displayEverywhere(), config.displayEverywhere() ? WARNING : Color.WHITE);
-		lines.flag("Target Region:", targets.isTargetRegion(regionId));
-		lines.row("Safe By Area Rule:", targets.isSafeByRule(regionId));
-		lines.row("Entrance Only:", targets.getEntranceOnlyRegionIds().contains(regionId));
-		boolean instancedOnly = targets.getInstancedOnlyRegionIds().contains(regionId);
+		lines.flag("Selected Region:", selectedRegions.isSelected(regionId));
+		lines.row("Safe By Area Rule:", selectedRegions.isSafeByRule(regionId));
+		lines.row("Entrance Only:", selectedRegions.getEntranceOnlyRegionIds().contains(regionId));
+		boolean instancedOnly = selectedRegions.getInstancedOnlyRegionIds().contains(regionId);
 		lines.row("Instanced Only:", instancedOnly);
 		lines.row("In Instance:", client.isInInstancedRegion(), instancedOnly && !client.isInInstancedRegion() ? Color.RED : Color.WHITE);
-		boolean excluded = targets.getManuallyExcludedRegionIds().contains(regionId);
+		boolean excluded = selectedRegions.getManuallyExcludedRegionIds().contains(regionId);
 		lines.row("Manually Excluded:", excluded, excluded ? WARNING : Color.WHITE);
-		List<Integer> chunks = targets.getChunkRequirements().get(regionId);
+		List<Integer> chunks = selectedRegions.getChunkRequirements().get(regionId);
 		lines.row("Required Chunks:", chunks == null ? "Any" : chunks);
 		if (chunks != null) lines.flag("In Required Chunk:", chunks.contains(location.getState().getChunkId()));
 		lines.row("Teleport Disabled Panel:", location.isTeleportDisabledPanelEnabled());
@@ -347,18 +347,18 @@ public class DebugReport
 		return "Safeguards";
 	}
 
-	private String regionTargets(Lines lines)
+	private String selectedRegions(Lines lines)
 	{
-		lines.row("Target Regions:", targets.getTargetRegionIds().size());
-		lines.row("Entrance-Only Regions:", targets.getEntranceOnlyRegionIds().size());
-		lines.row("Instanced-Only Regions:", targets.getInstancedOnlyRegionIds().size());
-		lines.row("Manually Excluded:", sorted(targets.getManuallyExcludedRegionIds()));
-		lines.row("Chunk-Limited Regions:", targets.getChunkRequirements().size());
+		lines.row("Selected Regions:", selectedRegions.getSelectedRegionIds().size());
+		lines.row("Entrance-Only Regions:", selectedRegions.getEntranceOnlyRegionIds().size());
+		lines.row("Instanced-Only Regions:", selectedRegions.getInstancedOnlyRegionIds().size());
+		lines.row("Manually Excluded:", sorted(selectedRegions.getManuallyExcludedRegionIds()));
+		lines.row("Chunk-Limited Regions:", selectedRegions.getChunkRequirements().size());
 		lines.row("Object Entrance IDs:", EntranceIndex.OBJECT_ENTRANCE_IDS.size());
 		lines.row("NPC Entrance IDs:", EntranceIndex.NPC_ENTRANCE_IDS.size());
 		lines.row("Debug Object IDs:", sorted(debugMode.getDebugGameObjectEntranceIds()));
 		lines.row("Debug NPC IDs:", sorted(debugMode.getDebugNpcEntranceIds()));
-		return "Region Targets";
+		return "Selected Regions";
 	}
 
 	private String clientState(Lines lines)

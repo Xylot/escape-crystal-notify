@@ -2,8 +2,8 @@ package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.areas.AreaIndex;
-import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
+import com.escapecrystalnotify.location.monitors.SelectedRegions;
 import java.lang.reflect.Proxy;
 import java.util.EnumSet;
 import java.util.Set;
@@ -20,12 +20,12 @@ public class CleanupBehaviourTest
 	{
 		EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
 		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig() {});
-		RegionTargets targets = PluginTestSupport.component(plugin, RegionTargets.class);
-		targets.refresh(HardcoreType.STANDARD_HARDCORE, Set.of());
-		assertThrows(UnsupportedOperationException.class, () -> targets.getTargetRegionIds().add(1));
-		assertThrows(UnsupportedOperationException.class, () -> targets.getEntranceOnlyRegionIds().clear());
+		SelectedRegions selectedRegions = PluginTestSupport.component(plugin, SelectedRegions.class);
+		selectedRegions.refresh(HardcoreType.STANDARD_HARDCORE, Set.of());
+		assertThrows(UnsupportedOperationException.class, () -> selectedRegions.getSelectedRegionIds().add(1));
+		assertThrows(UnsupportedOperationException.class, () -> selectedRegions.getEntranceOnlyRegionIds().clear());
 		assertThrows(UnsupportedOperationException.class, () -> com.escapecrystalnotify.location.entrances.EntranceIndex.OBJECT_ENTRANCE_IDS.add(1));
-		assertFalse(targets.getTargetRegionIds().isEmpty());
+		assertFalse(selectedRegions.getSelectedRegionIds().isEmpty());
 	}
 
 	@Test

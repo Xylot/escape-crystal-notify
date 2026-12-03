@@ -6,7 +6,7 @@ import com.escapecrystalnotify.EscapeCrystalNotifyConfig.TestingZulrahDiary;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.crystal.overlays.CrystalStatusText;
 import com.escapecrystalnotify.crystal.overlays.infobox.CrystalInfoBox;
-import com.escapecrystalnotify.location.areas.RegionTargets;
+import com.escapecrystalnotify.location.monitors.SelectedRegions;
 import com.escapecrystalnotify.notification.NotificationMonitor;
 import com.escapecrystalnotify.util.Ticks;
 import java.lang.reflect.Proxy;
@@ -75,34 +75,34 @@ public class DisplayAndRegionFixesTest
 	@Test
 	public void zulrahWithTheDiaryIsSafeUntilTheFreeReviveIsUsed() throws Exception
 	{
-		RegionTargets targets = targets(true, true, "");
+		SelectedRegions selectedRegions = selectedRegions(true, true, "");
 		for (int region : new int[]{ZULRAH, ZULRAH_ENTRANCE})
 		{
 			zulrah(true, false);
-			assertFalse(targets.isTargetRegion(region));
+			assertFalse(selectedRegions.isSelected(region));
 			zulrah(true, true);
-			assertTrue(targets.isTargetRegion(region));
+			assertTrue(selectedRegions.isSelected(region));
 			zulrah(false, false);
-			assertTrue("Without the diary the region is dangerous", targets.isTargetRegion(region));
+			assertTrue("Without the diary the region is dangerous", selectedRegions.isSelected(region));
 		}
 		zulrah(true, false);
-		assertTrue("With the setting off", targets(false, true, "").isTargetRegion(ZULRAH));
+		assertTrue("With the setting off", selectedRegions(false, true, "").isSelected(ZULRAH));
 	}
 
 	@Test
 	public void usedZulrahReviveNeverOverridesTheRegionSettings() throws Exception
 	{
 		zulrah(true, true);
-		assertFalse("Bosses switched off", targets(true, false, "").isTargetRegion(ZULRAH));
-		RegionTargets excluded = targets(true, true, ZULRAH + "," + ZULRAH_ENTRANCE);
-		assertFalse(excluded.isTargetRegion(ZULRAH));
-		assertFalse(excluded.isTargetRegion(ZULRAH_ENTRANCE));
-		// Checking the region must not change the settings-based targets.
-		RegionTargets targets = targets(true, true, "");
-		targets.isTargetRegion(ZULRAH);
+		assertFalse("Bosses switched off", selectedRegions(true, false, "").isSelected(ZULRAH));
+		SelectedRegions excluded = selectedRegions(true, true, ZULRAH + "," + ZULRAH_ENTRANCE);
+		assertFalse(excluded.isSelected(ZULRAH));
+		assertFalse(excluded.isSelected(ZULRAH_ENTRANCE));
+		// Checking the region must not change the settings-based selectedRegions.
+		SelectedRegions selectedRegions = selectedRegions(true, true, "");
+		selectedRegions.isSelected(ZULRAH);
 		zulrah(true, false);
-		targets.isTargetRegion(ZULRAH);
-		assertTrue(targets.getTargetRegionIds().contains(ZULRAH));
+		selectedRegions.isSelected(ZULRAH);
+		assertTrue(selectedRegions.getSelectedRegionIds().contains(ZULRAH));
 	}
 
 	/** The testing override stands in for the varbits, but only in a developer build. */
@@ -111,15 +111,15 @@ public class DisplayAndRegionFixesTest
 	{
 		zulrah(false, false);
 		diaryOverride = TestingZulrahDiary.REVIVE_UNUSED;
-		RegionTargets targets = targets(true, true, "");
-		assertTrue("Not a developer build", targets.isTargetRegion(ZULRAH));
+		SelectedRegions selectedRegions = selectedRegions(true, true, "");
+		assertTrue("Not a developer build", selectedRegions.isSelected(ZULRAH));
 		PluginTestSupport.set(targetsPlugin, "developerMode", true);
-		assertFalse(targets.isTargetRegion(ZULRAH));
+		assertFalse(selectedRegions.isSelected(ZULRAH));
 		diaryOverride = TestingZulrahDiary.REVIVE_USED;
 		zulrah(true, false);
-		assertTrue("The override wins over the varbits", targets.isTargetRegion(ZULRAH));
+		assertTrue("The override wins over the varbits", selectedRegions.isSelected(ZULRAH));
 		diaryOverride = TestingZulrahDiary.DEFAULT;
-		assertFalse("Back to the varbits", targets.isTargetRegion(ZULRAH));
+		assertFalse("Back to the varbits", selectedRegions.isSelected(ZULRAH));
 	}
 
 	private void zulrah(boolean diary, boolean reviveUsed)
@@ -145,7 +145,7 @@ public class DisplayAndRegionFixesTest
 			PluginTestSupport.get(plugin, "notifyTimeRemainingThresholdMessage"));
 	}
 
-	private RegionTargets targets(boolean diaryExclusion, boolean bosses, String excluded) throws Exception
+	private SelectedRegions selectedRegions(boolean diaryExclusion, boolean bosses, String excluded) throws Exception
 	{
 		EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
 		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig()
@@ -158,9 +158,9 @@ public class DisplayAndRegionFixesTest
 		PluginTestSupport.set(plugin, "developerMode", false);
 		PluginTestSupport.set(plugin, "client", Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class},
 			(proxy, method, args) -> method.getName().equals("getVarbitValue") ? varbits.getOrDefault((Integer) args[0], 0) : null));
-		RegionTargets targets = PluginTestSupport.component(plugin, RegionTargets.class);
-		targets.refresh(HardcoreType.STANDARD_HARDCORE, Set.of());
+		SelectedRegions selectedRegions = PluginTestSupport.component(plugin, SelectedRegions.class);
+		selectedRegions.refresh(HardcoreType.STANDARD_HARDCORE, Set.of());
 		this.targetsPlugin = plugin;
-		return targets;
+		return selectedRegions;
 	}
 }

@@ -18,10 +18,10 @@ import com.escapecrystalnotify.debug.panel.DebugPanelController;
 import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.limits.ui.CrystalLimitPanelController;
 import com.escapecrystalnotify.location.areas.AreaIndex;
-import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.overlays.EntranceOverlay;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
+import com.escapecrystalnotify.location.monitors.SelectedRegions;
 import com.escapecrystalnotify.location.overlays.TeleportDisabledPanel;
 import com.escapecrystalnotify.menu.MenuController;
 import com.escapecrystalnotify.notification.NotificationMonitor;
@@ -86,7 +86,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Inject
 	private SessionMonitor session;
 	@Inject
-	private RegionTargets targets;
+	private SelectedRegions selectedRegions;
 	@Inject
 	private LocationMonitor location;
 	@Inject
@@ -199,7 +199,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	{
 		if (account.update())
 		{
-			refreshRegionTargets();
+			refreshSelectedRegions();
 		}
 	}
 
@@ -386,14 +386,14 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 
 	private void refreshRegionSettings()
 	{
-		refreshRegionTargets();
+		refreshSelectedRegions();
 		debugMode.refresh();
 		entrance.refreshDebugEntrances();
 	}
 
-	private void refreshRegionTargets()
+	private void refreshSelectedRegions()
 	{
-		targets.refresh(account.getAccountType(), account.getCompletedQuests());
+		selectedRegions.refresh(account.getAccountType(), account.getCompletedQuests());
 	}
 
 	private synchronized void refreshOnScreenWidgetSettings()
