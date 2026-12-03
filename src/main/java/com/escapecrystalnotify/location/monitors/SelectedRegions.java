@@ -5,10 +5,11 @@ import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.location.areas.AreaIndex;
 import com.escapecrystalnotify.location.areas.AreaSafeRule;
+import com.escapecrystalnotify.location.areas.AreaSelection;
 import com.escapecrystalnotify.location.areas.AreaType;
 import com.escapecrystalnotify.util.IdParser;
-import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -51,22 +52,21 @@ public class SelectedRegions
 	 */
 	public void refresh(HardcoreType accountType, Set<Quest> completedQuests)
 	{
-		ArrayList<AreaType> targetRegions = new ArrayList<>();
+		Set<AreaType> types = EnumSet.noneOf(AreaType.class);
+		if (config.displayBosses()) types.add(AreaType.BOSSES);
+		if (config.displayRaids()) types.add(AreaType.RAIDS);
+		if (config.displayDungeons()) types.add(AreaType.DUNGEONS);
+		if (config.displayMinigames()) types.add(AreaType.MINIGAMES);
+		AreaSelection selection = new AreaSelection(types, config.displayTeleportDisabled(), accountType, completedQuests);
 
-		if (config.displayBosses()) targetRegions.add(AreaType.BOSSES);
-		if (config.displayRaids()) targetRegions.add(AreaType.RAIDS);
-		if (config.displayDungeons()) targetRegions.add(AreaType.DUNGEONS);
-		if (config.displayMinigames()) targetRegions.add(AreaType.MINIGAMES);
-		boolean teleportDisabled = config.displayTeleportDisabled();
-
-		Set<Integer> regionIds = new HashSet<>(AreaIndex.regionIds(targetRegions, teleportDisabled, accountType, completedQuests));
+		Set<Integer> regionIds = new HashSet<>(AreaIndex.regionIds(selection));
 		Set<Integer> includeRegionIds = IdParser.parseIds(config.includeRegionIds());
 		Set<Integer> excludeRegionIds = IdParser.parseIds(config.excludeRegionIds());
-		Set<Integer> entranceOnly = AreaIndex.entranceOnlyRegionIds(targetRegions, teleportDisabled, accountType, completedQuests);
+		Set<Integer> entranceOnly = AreaIndex.entranceOnlyRegionIds(selection);
 		entranceOnly.removeAll(excludeRegionIds);
-		Set<Integer> instancedOnly = AreaIndex.instancedOnlyRegionIds(targetRegions, teleportDisabled, accountType, completedQuests);
+		Set<Integer> instancedOnly = AreaIndex.instancedOnlyRegionIds(selection);
 		instancedOnly.removeAll(includeRegionIds);
-		Map<Integer, List<Integer>> chunks = AreaIndex.chunkRequirements(targetRegions, teleportDisabled, accountType, completedQuests);
+		Map<Integer, List<Integer>> chunks = AreaIndex.chunkRequirements(selection);
 		chunks.keySet().removeAll(includeRegionIds);
 		regionIds.addAll(includeRegionIds);
 		regionIds.removeAll(excludeRegionIds);

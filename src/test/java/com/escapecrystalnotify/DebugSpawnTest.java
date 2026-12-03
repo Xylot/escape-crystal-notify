@@ -5,6 +5,7 @@ import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.areas.AreaIndex;
+import com.escapecrystalnotify.location.areas.AreaSelection;
 import com.escapecrystalnotify.location.areas.AreaType;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
@@ -13,10 +14,10 @@ import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import java.lang.reflect.Proxy;
 import java.util.HashSet;
+import java.util.Set;
 import net.runelite.api.*;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.*;
-import java.util.Set;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -147,11 +148,11 @@ public class DebugSpawnTest
 	@Test
 	public void entranceOnlyRegionsKeepDestinationDeathTypeFiltering()
 	{
-		java.util.List<AreaType> bosses = java.util.List.of(AreaType.BOSSES);
-		com.escapecrystalnotify.account.HardcoreType unsafe = com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE;
-		assertFalse(AreaIndex.regionIds(bosses, false, unsafe, Set.of()).contains(12582));
-		assertTrue(AreaIndex.regionIds(bosses, false, unsafe, Set.of()).contains(12682));
-		assertTrue(AreaIndex.entranceOnlyRegionIds(bosses, false, unsafe, Set.of()).contains(12582));
+		AreaSelection bosses = new AreaSelection(Set.of(AreaType.BOSSES), false,
+			com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE, Set.of());
+		assertFalse(AreaIndex.regionIds(bosses).contains(12582));
+		assertTrue(AreaIndex.regionIds(bosses).contains(12682));
+		assertTrue(AreaIndex.entranceOnlyRegionIds(bosses).contains(12582));
 		assertTrue(EntranceIndex.entranceIds(
 			java.util.List.of(EntranceTargetType.GAME_OBJECT)).contains(58439));
 	}

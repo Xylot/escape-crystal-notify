@@ -13,25 +13,25 @@ import static org.junit.Assert.*;
 /** An encounter and its entrance share one table entry, each with its own regions and chunk rule. */
 public class EntranceAreaTest
 {
-	private static final List<AreaType> BOSSES = List.of(AreaType.BOSSES);
-	/** A regular hardcore account, for which only the regions dangerous to every hardcore account count. */
-	private static final HardcoreType UNSAFE = HardcoreType.STANDARD_HARDCORE;
+	/** Bosses on a regular hardcore account, for which only the regions dangerous to every hardcore account count. */
+	private static final AreaSelection BOSSES = new AreaSelection(Set.of(AreaType.BOSSES), false,
+		HardcoreType.STANDARD_HARDCORE, Set.of());
 
 	@Test
 	public void aChunkRuleCoversOnlyItsOwnArea()
 	{
-		Map<Integer, List<Integer>> chunks = AreaIndex.chunkRequirements(BOSSES, false, UNSAFE, Set.of());
+		Map<Integer, List<Integer>> chunks = AreaIndex.chunkRequirements(BOSSES);
 		assertEquals(List.of(561533, 561534, 563581, 563582, 565630, 567678), chunks.get(8751));
 		assertFalse(chunks.containsKey(9007));
 		assertFalse(chunks.containsKey(9008));
-		assertTrue(AreaIndex.regionIds(BOSSES, false, UNSAFE, Set.of()).containsAll(List.of(9007, 9008, 8751)));
+		assertTrue(AreaIndex.regionIds(BOSSES).containsAll(List.of(9007, 9008, 8751)));
 	}
 
 	@Test
 	public void aSafeEntranceAreaOnlyWarnsAtTheEntrance()
 	{
-		List<Integer> warning = AreaIndex.regionIds(BOSSES, false, UNSAFE, Set.of());
-		Set<Integer> entranceOnly = AreaIndex.entranceOnlyRegionIds(BOSSES, false, UNSAFE, Set.of());
+		List<Integer> warning = AreaIndex.regionIds(BOSSES);
+		Set<Integer> entranceOnly = AreaIndex.entranceOnlyRegionIds(BOSSES);
 		assertTrue(warning.contains(12682));
 		assertFalse(warning.contains(12582));
 		assertTrue(entranceOnly.contains(12582));

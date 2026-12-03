@@ -1,6 +1,5 @@
 package com.escapecrystalnotify.location.areas;
 
-import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.util.ArrayList;
@@ -120,28 +119,24 @@ public final class AreaIndex
 	// ---- The regions the settings select ----
 
 	/**
-	 * Entries whose deaths cost this account type its status and that the settings select: those of the selected
-	 * area types and, when {@code teleportDisabled} is on, every entry marked teleportDisabled(). Entries whose
-	 * quest is completed are left out, so another entry covering the same region decides it.
+	 * The areas the selection includes. Areas whose quest is completed are left out, so another area covering the
+	 * same region decides it.
 	 */
-	private static Stream<AreaDefinition> selected(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType,
-		Set<Quest> completedQuests)
+	private static Stream<AreaDefinition> selected(AreaSelection selection)
 	{
-		return SupportedAreas.definitions().stream()
-			.filter(area -> area.isConsidered(completedQuests) && area.getDeathType().countsFor(accountType)
-				&& (types.contains(area.getType()) || teleportDisabled && area.isTeleportDisabled()));
+		return SupportedAreas.definitions().stream().filter(selection::includes);
 	}
 
 	/** The regions where simply being there warns. */
-	public static List<Integer> regionIds(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType, Set<Quest> completedQuests)
+	public static List<Integer> regionIds(AreaSelection selection)
 	{
-		return selected(types, teleportDisabled, accountType, completedQuests).flatMap(area -> area.getWarningRegionIds().stream()).collect(Collectors.toList());
+		return selected(selection).flatMap(area -> area.getWarningRegionIds().stream()).collect(Collectors.toList());
 	}
 
 	/** The regions of selected entries where only the entrance warns, or where a boss is only dangerous in its instance. */
-	public static Set<Integer> entranceOnlyRegionIds(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType, Set<Quest> completedQuests)
+	public static Set<Integer> entranceOnlyRegionIds(AreaSelection selection)
 	{
-		return selected(types, teleportDisabled, accountType, completedQuests)
+		return selected(selection)
 			.filter(area -> area.getEntrance() != null)
 			.flatMap(area -> Arrays.stream(area.getRegionIds()).boxed()
 				.filter(regionId -> !area.warnsIn(regionId) || area.getEntrance().isBossInstanced()))
@@ -152,11 +147,11 @@ public final class AreaIndex
 	 * The regions that only warn inside an instance: those of instanced bosses, unless another selected entry
 	 * makes the ordinary region dangerous too.
 	 */
-	public static Set<Integer> instancedOnlyRegionIds(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType, Set<Quest> completedQuests)
+	public static Set<Integer> instancedOnlyRegionIds(AreaSelection selection)
 	{
 		Set<Integer> instanced = new HashSet<>();
 		Set<Integer> unrestricted = new HashSet<>();
-		selected(types, teleportDisabled, accountType, completedQuests).forEach(area ->
+		selected(selection).forEach(area ->
 		{
 			Set<Integer> destination = area.getEntrance() != null && area.getEntrance().isBossInstanced()
 				? instanced : unrestricted;
@@ -172,11 +167,11 @@ public final class AreaIndex
 	 * across the whole region, as Edgeville Dungeon does around the Bryophyta entrance's chunk.
 	 * No region may have two chunk rules.
 	 */
-	public static Map<Integer, List<Integer>> chunkRequirements(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType, Set<Quest> completedQuests)
+	public static Map<Integer, List<Integer>> chunkRequirements(AreaSelection selection)
 	{
 		Map<Integer, List<Integer>> requirements = new HashMap<>();
 		Set<Integer> unrestricted = new HashSet<>();
-		selected(types, teleportDisabled, accountType, completedQuests).forEach(area ->
+		selected(selection).forEach(area ->
 		{
 			for (int regionId : area.getRegionIds())
 			{
