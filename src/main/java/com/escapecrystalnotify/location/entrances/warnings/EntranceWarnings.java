@@ -27,15 +27,14 @@ import lombok.Value;
  * <p>There are two independent warnings. The crystal warning ({@link #warningFor}) follows the crystal and the
  * encounter's maximum, and only applies where {@link #applyHere()}. The six-hour warning
  * ({@link #logoutBugWarningFor}) is a safeguarded boss's: it applies in its lobby whatever the crystal, the
- * hardcore-only setting or the entrance settings, and in the menu it takes the crystal warning's place. The
- * entrance overlay shows one of them per entrance ({@link #highlightWarningFor}), the crystal warning first, drawn
- * as its {@link Kind} says.
+ * hardcore-only setting or the entrance settings. The entrance overlay and the menu each show one of them per
+ * entrance ({@link #topWarningFor}), the crystal warning first; the overlay draws it as its {@link Kind} says.
  */
 @Singleton
 public class EntranceWarnings
 {
 	/**
-	 * Declared in the entrance overlay's priority order: an entrance shows only the first that applies. Each kind
+	 * Declared in priority order: an entrance's overlay and menu show only the first that applies. Each kind
 	 * also says how the overlay draws it: its fill, icon, and text and text colour.
 	 */
 	public enum Kind
@@ -183,11 +182,11 @@ public class EntranceWarnings
 	}
 
 	/**
-	 * The one warning the entrance overlay shows at this entrance, or null: the crystal warning where
-	 * {@code crystalWarningsShown}, and otherwise or without one the six-hour warning. Every crystal warning
-	 * outranks the six-hour one, as {@link Kind}'s order says.
+	 * The one warning the entrance overlay or menu shows at this entrance, or null: the crystal warning where
+	 * {@code crystalWarningsShown}, each under its own settings, and otherwise or without one the six-hour
+	 * warning. Every crystal warning outranks the six-hour one, as {@link Kind}'s order says.
 	 */
-	public Warning highlightWarningFor(LocatedEntrance located, boolean crystalWarningsShown)
+	public Warning topWarningFor(LocatedEntrance located, boolean crystalWarningsShown)
 	{
 		Warning warning = crystalWarningsShown ? warningFor(located) : null;
 		return warning != null ? warning : logoutBugWarningFor(located);

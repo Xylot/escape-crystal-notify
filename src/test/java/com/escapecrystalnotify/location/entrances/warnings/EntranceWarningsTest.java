@@ -89,15 +89,15 @@ public class EntranceWarningsTest
 		LocatedEntrance entrance = located(SupportedAreas.BOSS_THE_LEVIATHAN.definition().getEntrance());
 		saved.put(WarningThresholds.key(SupportedAreas.BOSS_THE_LEVIATHAN.definition()), "6");
 
-		assertEquals("The crystal is ready", Kind.LOGOUT_BUG, warnings().highlightWarningFor(entrance, true).getKind());
+		assertEquals("The crystal is ready", Kind.LOGOUT_BUG, warnings().topWarningFor(entrance, true).getKind());
 		crystal(true, 100);
-		assertEquals(Kind.SETTING_TOO_HIGH, warnings().highlightWarningFor(entrance, true).getKind());
+		assertEquals(Kind.SETTING_TOO_HIGH, warnings().topWarningFor(entrance, true).getKind());
 		crystal(false, 10);
-		assertEquals(Kind.CRYSTAL_INACTIVE, warnings().highlightWarningFor(entrance, true).getKind());
-		assertEquals("Crystal warnings not shown", Kind.LOGOUT_BUG, warnings().highlightWarningFor(entrance, false).getKind());
+		assertEquals(Kind.CRYSTAL_INACTIVE, warnings().topWarningFor(entrance, true).getKind());
+		assertEquals("Crystal warnings not shown", Kind.LOGOUT_BUG, warnings().topWarningFor(entrance, false).getKind());
 
 		PluginTestSupport.set(plugin, "chunkId", 1);
-		assertNull("Outside the lobby", warnings().highlightWarningFor(entrance, false));
+		assertNull("Outside the lobby", warnings().topWarningFor(entrance, false));
 	}
 
 	private EntranceWarnings warnings()

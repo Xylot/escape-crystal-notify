@@ -143,6 +143,10 @@ godwars door REGULAR | menu | Set crystal maximum is only offered while the acco
 godwars door REGULAR | out | Set crystal maximum is only offered while the account type is enabled (Require Hardcore Account Type): the prompt is never opened
 fuzz seed 20 HARDCORE | menu | Set crystal maximum is only offered while the account type is enabled (Require Hardcore Account Type)
 fuzz seed 40 REGULAR @ right-click menu | menu | Set crystal maximum is only offered while the account type is enabled (Require Hardcore Account Type)
+# ---- Crystal warning before the six-hour warning in the menu ----
+* safeguard * HARDCORE @ hover entrance | menu | The menu shows a crystal warning before the six-hour one, as the overlay does | *Crystal setting too high*
+edge stacked warnings * HARDCORE crystal INACTIVE | menu | The menu shows a crystal warning before the six-hour one, as the overlay does | *Where's Your Crystal?*
+edge stacked warnings * HARDCORE crystal ACTIVE | menu | The menu shows a crystal warning before the six-hour one, as the overlay does | *Crystal setting too high*
 # ---- Six-hour warning on the clock (fix 1e) ----
 edge six-hour warning after a lost connection | session.ticksSinceLogin | The login is measured on the clock, so time disconnected counts (fix 1e)
 edge six-hour warning after a lost connection | render.SafeguardPanel* | The six-hour warning counts time disconnected, so it shows on time (fix 1e) | *6-hour*

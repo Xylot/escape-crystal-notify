@@ -189,18 +189,16 @@ public class MenuController
 
 	/**
 	 * The text of the warning entry placed above a valid entrance's "Enter" option, or null for none. Valid
-	 * entrances are only those the player is not already past. The six-hour warning takes priority and does not
-	 * depend on the crystal reminder setting; where the crystal does not work, "Enter" keeps its place.
+	 * entrances are only those the player is not already past. A crystal warning takes priority, as on the
+	 * overlay; the six-hour warning does not depend on the crystal reminder setting or PvP worlds. Where the
+	 * crystal does not work, "Enter" keeps its place.
 	 */
 	public String getEntranceMenuWarning(LocatedEntrance located)
 	{
 		if (!located.getDefinition().canDeprioritize()) return null;
-		EntranceWarnings.Warning warning = warnings.logoutBugWarningFor(located);
-		if (warning == null && config.deprioritizeEntranceEnterOption() && warnings.applyHere()
-			&& !WorldType.isPvpWorld(client.getWorldType()))
-		{
-			warning = warnings.warningFor(located);
-		}
+		boolean crystalWarningsShown = config.deprioritizeEntranceEnterOption() && warnings.applyHere()
+			&& !WorldType.isPvpWorld(client.getWorldType());
+		EntranceWarnings.Warning warning = warnings.topWarningFor(located, crystalWarningsShown);
 		if (warning == null) return null;
 		switch (warning.getKind())
 		{

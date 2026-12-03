@@ -22,17 +22,27 @@ public class ConsolidationPinsTest
 		return Safeguards.all().stream().filter(boss -> boss.key.equals(key)).findFirst().orElseThrow();
 	}
 
-	/** The six-hour warning takes the Enter option's place whatever the crystal settings, PvP or account type. */
+	/**
+	 * A crystal warning comes before the six-hour one in the menu, as on the overlay. Where the crystal warning
+	 * is switched off, in a PvP world or for an account the plugin is off for, the six-hour warning still shows.
+	 */
 	@Test
-	public void theSixHourWarningKeepsItsOwnSwitches() throws Exception
+	public void theCrystalWarningComesBeforeTheSixHourOne() throws Exception
 	{
 		for (Scenario.Account account : new Scenario.Account[]{Scenario.Account.REGULAR, Scenario.Account.HARDCORE})
 		{
 			for (Scenarios.Crystal crystal : new Scenarios.Crystal[]{Scenarios.Crystal.INACTIVE, Scenarios.Crystal.ACTIVE})
 			{
 				Trace trace = play(EdgeCases.stackedEntranceWarnings(boss("leviathan"), account, crystal));
-				for (String label : new String[]{"hover entrance", "hover entrance without the entrance overlay",
-					"hover entrance without deprioritizing", "hover entrance in a pvp world"})
+				boolean hardcore = account == Scenario.Account.HARDCORE;
+				for (String label : new String[]{"hover entrance", "hover entrance without the entrance overlay"})
+				{
+					String top = top(value(trace, label, "menu"));
+					String context = account + " " + crystal + " " + label + ": " + top;
+					assertTrue(context, top.contains("|CANCEL|"));
+					assertEquals(context, !hardcore, top.contains(SIX_HOUR));
+				}
+				for (String label : new String[]{"hover entrance without deprioritizing", "hover entrance in a pvp world"})
 				{
 					String top = top(value(trace, label, "menu"));
 					assertTrue(account + " " + crystal + " " + label + ": " + top, top.contains(SIX_HOUR));

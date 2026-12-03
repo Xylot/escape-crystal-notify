@@ -427,7 +427,7 @@ public class WarningThresholdsTest
 		assertTrue(reads[0] > 0);
 	}
 
-	@Test public void menuUsesHoveredBossAndKeepsLogoutPriority() throws Exception
+	@Test public void menuUsesHoveredBossAndPutsTheCrystalWarningFirst() throws Exception
 	{
 		thresholds.set(SupportedAreas.BOSS_ARAXXOR.definition(), 4, profile); // Explicit boundary for this behavior test.
 		EscapeCrystalNotifyPlugin plugin = plugin();
@@ -491,8 +491,9 @@ public class WarningThresholdsTest
 		});
 		menu[0] = new MenuEntry[]{menuEntry(doom.getTarget().getId())};
 		plugin.onPostMenuSort(new PostMenuSort());
-		assertTrue(menu[0][1].getOption().contains("Relog"));
-		assertTrue(reads.isEmpty());
+		assertTrue("The crystal warning comes first", menu[0][1].getOption().contains("too high"));
+		assertEquals("Checking it reads only Doom's maximum", 1, reads.size());
+		reads.clear();
 		set(plugin, "config", new EscapeCrystalNotifyConfig()
 		{
 			@Override public boolean deprioritizeEntranceEnterOption() { return false; }
