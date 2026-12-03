@@ -53,10 +53,10 @@ public class SelectedRegions
 	public void refresh(HardcoreType accountType, Set<Quest> completedQuests)
 	{
 		Set<AreaType> types = EnumSet.noneOf(AreaType.class);
-		if (config.displayBosses()) types.add(AreaType.BOSSES);
-		if (config.displayRaids()) types.add(AreaType.RAIDS);
-		if (config.displayDungeons()) types.add(AreaType.DUNGEONS);
-		if (config.displayMinigames()) types.add(AreaType.MINIGAMES);
+		if (config.displayBosses()) types.add(AreaType.BOSS);
+		if (config.displayRaids()) types.add(AreaType.RAID);
+		if (config.displayDungeons()) types.add(AreaType.DUNGEON);
+		if (config.displayMinigames()) types.add(AreaType.MINIGAME);
 		AreaSelection selection = new AreaSelection(types, config.displayTeleportDisabled(), accountType, completedQuests);
 
 		Set<Integer> regionIds = new HashSet<>(AreaIndex.regionIds(selection));

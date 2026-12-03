@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
 public class EntranceAreaTest
 {
 	/** Bosses on a regular hardcore account, for which only the regions dangerous to every hardcore account count. */
-	private static final AreaSelection BOSSES = new AreaSelection(Set.of(AreaType.BOSSES), false,
+	private static final AreaSelection BOSSES = new AreaSelection(Set.of(AreaType.BOSS), false,
 		HardcoreType.STANDARD_HARDCORE, Set.of());
 
 	@Test
@@ -41,7 +41,7 @@ public class EntranceAreaTest
 	@Test
 	public void theEncounterRegionsLeaveOutTheEntrance()
 	{
-		assertEquals(Set.of(8291), SupportedAreas.BOSS_THE_LEVIATHAN.definition().getEncounterRegionIdSet());
+		assertEquals(Set.of(8291), SupportedAreas.BOSS_THE_LEVIATHAN.definition().getOwnRegionIdSet());
 		assertEquals(Set.of(8291, 8292), SupportedAreas.BOSS_THE_LEVIATHAN.definition().getRegionIdSet());
 	}
 

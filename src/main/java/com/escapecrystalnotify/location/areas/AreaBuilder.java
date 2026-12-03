@@ -46,10 +46,10 @@ public final class AreaBuilder
 	/** The default crystal limit of a boss or raid, or -1 for the usual default. */
 	int crystalLimit = -1;
 
-	public static AreaBuilder boss(String name) { return new AreaBuilder(name, AreaType.BOSSES); }
-	public static AreaBuilder raid(String name) { return new AreaBuilder(name, AreaType.RAIDS); }
-	public static AreaBuilder dungeon(String name) { return new AreaBuilder(name, AreaType.DUNGEONS); }
-	public static AreaBuilder minigame(String name) { return new AreaBuilder(name, AreaType.MINIGAMES); }
+	public static AreaBuilder boss(String name) { return new AreaBuilder(name, AreaType.BOSS); }
+	public static AreaBuilder raid(String name) { return new AreaBuilder(name, AreaType.RAID); }
+	public static AreaBuilder dungeon(String name) { return new AreaBuilder(name, AreaType.DUNGEON); }
+	public static AreaBuilder minigame(String name) { return new AreaBuilder(name, AreaType.MINIGAME); }
 
 	public AreaBuilder regions(int... regionIds)
 	{

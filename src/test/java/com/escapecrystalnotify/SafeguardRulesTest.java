@@ -308,7 +308,7 @@ public class SafeguardRulesTest
 		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
 			for (int chunk : boss.getLobbyChunkIds()) assertTrue(boss + " shares lobby chunk " + chunk, lobbies.add(chunk));
-			for (int region : boss.getArea().getEncounterRegionIdSet())
+			for (int region : boss.getArea().getOwnRegionIdSet())
 			{
 				assertTrue(boss + " shares encounter region " + region, encounters.add(region));
 			}
@@ -326,7 +326,7 @@ public class SafeguardRulesTest
 	/** A chunk of one of the boss's encounter regions that is not in its lobby, or null if there is none. */
 	static Integer fightChunk(SafeguardDefinition boss)
 	{
-		for (int region : new java.util.TreeSet<>(boss.getArea().getEncounterRegionIdSet()))
+		for (int region : new java.util.TreeSet<>(boss.getArea().getOwnRegionIdSet()))
 		{
 			for (int x = 0; x < 8; x++)
 			{

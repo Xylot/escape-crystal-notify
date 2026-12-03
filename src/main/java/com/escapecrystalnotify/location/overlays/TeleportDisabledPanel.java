@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.location.overlays;
 
+import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.util.PanelText;
@@ -8,6 +9,7 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import javax.inject.Inject;
+import javax.inject.Singleton;
 import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.JagexColors;
@@ -16,6 +18,8 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.OverlayPriority;
 import net.runelite.client.ui.overlay.components.LineComponent;
 
+/** The "escape crystal does not work here" warning, shown where it cannot teleport when its setting is on. */
+@Singleton
 public class TeleportDisabledPanel extends OverlayPanel
 {
 	private static final Font OVERLAY_PANEL_FONT = FontManager.getRunescapeFont();
@@ -24,9 +28,11 @@ public class TeleportDisabledPanel extends OverlayPanel
 	private static final String TELEPORT_DISABLED_WARNING_TEXT = "WARNING: THE ESCAPE CRYSTAL DOES NOT WORK HERE";
 
 	private final LocationMonitor location;
+	private final EscapeCrystalNotifyConfig config;
 
 	@Inject
-	TeleportDisabledPanel(EscapeCrystalNotifyPlugin plugin, LocationMonitor location) throws PluginInstantiationException
+	TeleportDisabledPanel(EscapeCrystalNotifyPlugin plugin, LocationMonitor location, EscapeCrystalNotifyConfig config)
+		throws PluginInstantiationException
 	{
 		super(plugin);
 
@@ -34,12 +40,19 @@ public class TeleportDisabledPanel extends OverlayPanel
 		setPriority(OverlayPriority.HIGH);
 
 		this.location = location;
+		this.config = config;
+	}
+
+	/** True where the crystal cannot teleport the player out, with the Teleport Disabled setting on. */
+	public boolean isWarningShown()
+	{
+		return location.getState().isInTeleportDisabledRegion() && config.displayTeleportDisabled();
 	}
 
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{
-		if (!location.isTeleportDisabledPanelEnabled()) return null;
+		if (!isWarningShown()) return null;
 
 		final FontMetrics metrics = graphics.getFontMetrics(OVERLAY_PANEL_FONT);
 

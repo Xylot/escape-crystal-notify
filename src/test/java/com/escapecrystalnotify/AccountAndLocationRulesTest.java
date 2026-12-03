@@ -168,24 +168,12 @@ public class AccountAndLocationRulesTest
 		{
 			AreaBuilder.dungeon("Quest and floor").untilQuestCompleted(Quest.THE_FINAL_DAWN).onPlane(1).regions(1)
 				.build("QUEST_AND_FLOOR", null, null);
-			fail("A floor rule is a fixed table");
+			fail("A plane rule is a fixed table");
 		}
 		catch (IllegalStateException expected)
 		{
-			assertTrue(expected.getMessage(), expected.getMessage().contains("a floor rule"));
+			assertTrue(expected.getMessage(), expected.getMessage().contains("a plane rule"));
 		}
-	}
-
-	@Test
-	public void theTeleportDisabledPanelFollowsItsSetting() throws Exception
-	{
-		LocationMonitor location = PluginTestSupport.location(plugin);
-		assertFalse(location.isTeleportDisabledPanelEnabled());
-		PluginTestSupport.set(plugin, "inTeleportDisabledRegion", true);
-		assertTrue(location.getState().isInTeleportDisabledRegion());
-		assertTrue(location.isTeleportDisabledPanelEnabled());
-		config.displayTeleportDisabled = false;
-		assertFalse(location.isTeleportDisabledPanelEnabled());
 	}
 
 	@Test

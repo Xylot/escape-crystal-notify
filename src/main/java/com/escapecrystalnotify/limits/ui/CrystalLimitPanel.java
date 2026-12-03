@@ -53,8 +53,8 @@ public final class CrystalLimitPanel extends PluginPanel
 		addHeader();
 		addSearchField();
 		addNearbySection();
-		addEncounterSection(AreaType.BOSSES, "Bosses", loadIcon);
-		addEncounterSection(AreaType.RAIDS, "Raids", loadIcon);
+		addEncounterSection(AreaType.BOSS, "Bosses", loadIcon);
+		addEncounterSection(AreaType.RAID, "Raids", loadIcon);
 		noMatches.setVisible(false);
 		add(noMatches);
 		refresh();
@@ -131,7 +131,7 @@ public final class CrystalLimitPanel extends PluginPanel
 		{
 			boolean isNearby = nearbyBosses.contains(row.encounter);
 			JPanel parent = isNearby ? nearbyRows : sections.get(row.encounter.getType());
-			int index = isNearby ? nearbyIndex++ : row.encounter.getType() == AreaType.BOSSES
+			int index = isNearby ? nearbyIndex++ : row.encounter.getType() == AreaType.BOSS
 				? bossIndex++ : raidIndex++;
 			if (row.getParent() != parent) parent.add(row);
 			parent.setComponentZOrder(row, index);
@@ -159,14 +159,14 @@ public final class CrystalLimitPanel extends PluginPanel
 			if (visible)
 			{
 				if (nearbyBosses.contains(row.encounter)) nearbyVisible = true;
-				else if (row.encounter.getType() == AreaType.BOSSES) bossesVisible = true;
+				else if (row.encounter.getType() == AreaType.BOSS) bossesVisible = true;
 				else raidsVisible = true;
 			}
 		}
-		headings.get(AreaType.BOSSES).setVisible(bossesVisible);
-		headings.get(AreaType.RAIDS).setVisible(raidsVisible);
-		sections.get(AreaType.BOSSES).setVisible(bossesVisible);
-		sections.get(AreaType.RAIDS).setVisible(raidsVisible);
+		headings.get(AreaType.BOSS).setVisible(bossesVisible);
+		headings.get(AreaType.RAID).setVisible(raidsVisible);
+		sections.get(AreaType.BOSS).setVisible(bossesVisible);
+		sections.get(AreaType.RAID).setVisible(raidsVisible);
 		nearbyRows.setVisible(nearbyVisible);
 		nearbyEmpty.setText(nearbyBosses.isEmpty() ? "No supported entrances nearby" : "No nearby matches");
 		nearbyEmpty.setVisible(!nearbyVisible);

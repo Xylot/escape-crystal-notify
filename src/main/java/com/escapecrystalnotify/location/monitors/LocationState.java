@@ -23,7 +23,7 @@ public class LocationState
 	/** Height of the ground under the player, in local units. */
 	int z;
 	/** True when the region's chunk and floor requirements, if any, are met. */
-	boolean chunkAndFloorRulesMet;
+	boolean chunkAndPlaneRulesMet;
 	boolean inWarningRegion;
 	boolean inSafeRegion;
 	/** True in the entrance regions of an area marked alwaysTrackEntrance(). */

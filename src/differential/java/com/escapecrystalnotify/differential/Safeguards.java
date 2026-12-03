@@ -39,7 +39,7 @@ final class Safeguards
 			key = Character.toLowerCase(name.charAt(0)) + name.substring(1);
 			List<Integer> lobby = sorted(Snapshots.call(safeguard, "getLobbyChunkIds"));
 			lobbyChunk = lobby.get(0);
-			fight = fightPoint(sorted(Snapshots.call(region, "getEncounterRegionIdSet")), lobby);
+			fight = fightPoint(sorted(Snapshots.callFirst(region, "getOwnRegionIdSet", "getEncounterRegionIdSet")), lobby);
 			entranceId = ((int[]) Snapshots.call(entrance, "getEntranceIds"))[0];
 			entranceIsNpc = Catalog.typeName(Snapshots.callFirst(entrance, "getKind", "getObjectType")).equals("NPC");
 			entranceChunk = sorted(Snapshots.call(entrance, "getFoundInChunkIds")).get(0);

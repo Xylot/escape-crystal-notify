@@ -59,7 +59,7 @@ public class LocationMonitor
 		int regionId = point.getRegionID();
 		int planeId = point.getPlane();
 		int chunkId = Chunks.id(point);
-		boolean chunkAndFloorRulesMet = this.meetsChunkAndFloorRules(regionId, planeId, chunkId);
+		boolean chunkAndPlaneRulesMet = this.meetsChunkAndPlaneRules(regionId, planeId, chunkId);
 		boolean inSafeRegion = this.isRegionSafe(regionId);
 		return LocationState.builder()
 			.worldPoint(point)
@@ -67,15 +67,15 @@ public class LocationMonitor
 			.planeId(planeId)
 			.chunkId(chunkId)
 			.z(z)
-			.chunkAndFloorRulesMet(chunkAndFloorRulesMet)
+			.chunkAndPlaneRulesMet(chunkAndPlaneRulesMet)
 			.inSafeRegion(inSafeRegion)
-			.inWarningRegion(this.isWarningRegion(regionId, inSafeRegion, chunkAndFloorRulesMet))
+			.inWarningRegion(this.isWarningRegion(regionId, inSafeRegion, chunkAndPlaneRulesMet))
 			.inAlwaysTrackedEntranceRegion(AreaIndex.ALWAYS_TRACKED_ENTRANCE_REGION_IDS.contains(regionId))
 			.inTeleportDisabledRegion(this.isRegionTeleportDisabled(regionId))
 			.build();
 	}
 
-	private boolean isWarningRegion(int regionId, boolean inSafeRegion, boolean chunkAndFloorRulesMet)
+	private boolean isWarningRegion(int regionId, boolean inSafeRegion, boolean chunkAndPlaneRulesMet)
 	{
 		if (inSafeRegion) return false;
 
@@ -84,10 +84,10 @@ public class LocationMonitor
 		if (!selectedRegions.isSelected(regionId)) return false;
 		if (selectedRegions.getInstancedOnlyRegionIds().contains(regionId) && !client.isInInstancedRegion()) return false;
 
-		return chunkAndFloorRulesMet;
+		return chunkAndPlaneRulesMet;
 	}
 
-	private boolean meetsChunkAndFloorRules(int regionId, int planeId, int chunkId)
+	private boolean meetsChunkAndPlaneRules(int regionId, int planeId, int chunkId)
 	{
 		if (AreaIndex.EXCLUDED_CHUNK_IDS.contains(chunkId)) return false;
 
@@ -104,7 +104,7 @@ public class LocationMonitor
 	public boolean isAtEntranceLocation()
 	{
 		return state.isInWarningRegion() || (!state.isInSafeRegion()
-			&& selectedRegions.getEntranceOnlyRegionIds().contains(state.getRegionId()) && state.isChunkAndFloorRulesMet());
+			&& selectedRegions.getEntranceOnlyRegionIds().contains(state.getRegionId()) && state.isChunkAndPlaneRulesMet());
 	}
 
 	/** True where the crystal cannot teleport: an area marked teleportDisabled() and still considered covers it. */
@@ -120,10 +120,5 @@ public class LocationMonitor
 			&& !account.getAccountType().isAtRiskInGroupHardcoreRegions();
 		boolean atManuallyExcludedConfigRegion = selectedRegions.getManuallyExcludedRegionIds().contains(regionId);
 		return atExcludedSafeForRegularHardcoreRegion || atManuallyExcludedConfigRegion;
-	}
-
-	public boolean isTeleportDisabledPanelEnabled()
-	{
-		return state.isInTeleportDisabledRegion() && config.displayTeleportDisabled();
 	}
 }

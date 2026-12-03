@@ -76,12 +76,12 @@ final class Snapshots
 		probe("location.atNotifyRegion", "atNotifyRegionId", "state:LocationState.inWarningRegion", "inWarningRegion");
 		// location.enteredNotifyRegion is gone: the notification monitor decides when warnings start.
 		probe("location.atSafeRegion", "atSafeRegionId", "state:LocationState.inSafeRegion", "inSafeRegion");
-		probe("location.requirementsMet", "regionLocationRequirementsMet", "state:LocationState.chunkAndFloorRulesMet", "chunkAndFloorRulesMet");
+		probe("location.requirementsMet", "regionLocationRequirementsMet", "state:LocationState.chunkAndFloorRulesMet", "chunkAndFloorRulesMet", "state:LocationState.chunkAndPlaneRulesMet");
 		probe("location.inTzhaarEntranceRegion", "state:LocationState.inTzhaarEntranceRegion", "inTzhaarEntranceRegion",
 			"state:LocationState.inAlwaysTrackedEntranceRegion");
 		probe("location.atTeleportDisabledRegion", "atTeleportDisabledRegion", "state:LocationState.inTeleportDisabledRegion", "inTeleportDisabledRegion");
 		probe("location.atEntranceLocation", "isAtEntranceLocation()");
-		probe("location.teleportDisabledPanel", "isTeleportDisabledPanelEnabled()");
+		probe("location.teleportDisabledPanel", "isTeleportDisabledPanelEnabled()", "isWarningShown()");
 		probe("targets.regions", "targetRegionIds", "selectedRegionIds");
 		probe("targets.entranceOnlyRegions", "entranceOnlyRegionIds");
 		probe("targets.instancedOnlyRegions", "instancedOnlyRegionIds");

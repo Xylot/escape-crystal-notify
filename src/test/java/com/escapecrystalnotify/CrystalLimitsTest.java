@@ -612,7 +612,7 @@ public class CrystalLimitsTest
 		plugin.onConfigChanged(null);
 		set(plugin, "inWarningRegion", false);
 		set(plugin, "regionId", 12582);
-		set(plugin, "chunkAndFloorRulesMet", true);
+		set(plugin, "chunkAndPlaneRulesMet", true);
 		set(plugin, "worldPoint", new WorldPoint(3176, 2477, 0));
 		set(plugin, "entranceIcon", new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB));
 		PluginTestSupport.entrance(plugin).getValidEntrances().add(entrance(SupportedAreas.BOSS_SHELLBANE_GRYPHON.definition()));

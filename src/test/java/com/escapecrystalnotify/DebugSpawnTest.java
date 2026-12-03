@@ -148,7 +148,7 @@ public class DebugSpawnTest
 	@Test
 	public void entranceOnlyRegionsKeepDestinationDeathTypeFiltering()
 	{
-		AreaSelection bosses = new AreaSelection(Set.of(AreaType.BOSSES), false,
+		AreaSelection bosses = new AreaSelection(Set.of(AreaType.BOSS), false,
 			com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE, Set.of());
 		assertFalse(AreaIndex.regionIds(bosses).contains(12582));
 		assertTrue(AreaIndex.regionIds(bosses).contains(12682));

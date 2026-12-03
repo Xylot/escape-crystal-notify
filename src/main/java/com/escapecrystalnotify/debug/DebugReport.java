@@ -15,6 +15,7 @@ import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.monitors.LocationState;
 import com.escapecrystalnotify.location.monitors.SelectedRegions;
+import com.escapecrystalnotify.location.overlays.TeleportDisabledPanel;
 import com.escapecrystalnotify.notification.NotificationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
@@ -67,6 +68,8 @@ public class DebugReport
 	@Inject
 	private SelectedRegions selectedRegions;
 	@Inject
+	private TeleportDisabledPanel teleportDisabledPanel;
+	@Inject
 	private EntranceMonitor entranceMonitor;
 	@Inject
 	private SafeguardMonitor safeguard;
@@ -117,7 +120,7 @@ public class DebugReport
 		lines.row("Region ID:", state.getRegionId());
 		lines.row("Plane:", state.getPlaneId());
 		lines.row("Chunk ID:", state.getChunkId());
-		lines.flag("Chunk And Floor Rules Met:", state.isChunkAndFloorRulesMet());
+		lines.flag("Chunk And Plane Rules Met:", state.isChunkAndPlaneRulesMet());
 		lines.flag("In Warning Region:", state.isInWarningRegion());
 		lines.flag("At Entrance Location:", location.isAtEntranceLocation());
 		return "Player Location";
@@ -306,7 +309,7 @@ public class DebugReport
 		List<Integer> chunks = selectedRegions.getChunkRequirements().get(regionId);
 		lines.row("Required Chunks:", chunks == null ? "Any" : chunks);
 		if (chunks != null) lines.flag("In Required Chunk:", chunks.contains(location.getState().getChunkId()));
-		lines.row("Teleport Disabled Panel:", location.isTeleportDisabledPanelEnabled());
+		lines.row("Teleport Disabled Panel:", teleportDisabledPanel.isWarningShown());
 		return "Region Rules";
 	}
 

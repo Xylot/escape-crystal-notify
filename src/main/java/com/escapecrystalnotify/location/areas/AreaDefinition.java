@@ -29,14 +29,14 @@ public final class AreaDefinition
 	private final String name;
 	@Getter
 	private final AreaType type;
-	/** The encounter's regions, then its entrance's. */
+	/** The area's own regions, then its entrance's. */
 	@Getter
 	private final int[] regionIds;
-	/** The regions of the encounter itself, without its entrance's. */
-	private final int[] encounterRegionIds;
+	/** The area's own regions, without its entrance's. */
+	private final int[] ownRegionIds;
 	/** The chunks each region is limited to, for regions with a chunk rule. */
 	private final Map<Integer, List<Integer>> chunkRules;
-	/** Chunks of the encounter's regions that never warn. */
+	/** Chunks of the area's own regions that never warn. */
 	@Getter(AccessLevel.PACKAGE)
 	private final int[] excludedChunkIds;
 	/** The regions where simply being there warns, rather than only at the entrance. */
@@ -98,7 +98,7 @@ public final class AreaDefinition
 			builder.entrance.logoutBug();
 			builder.safeguard.attach(this, builder.regionIds);
 		}
-		this.encounterRegionIds = builder.regionIds;
+		this.ownRegionIds = builder.regionIds;
 		this.plane = builder.plane;
 		this.planeRegionIds = builder.planeRegionIds != null ? builder.planeRegionIds : builder.regionIds;
 		for (int chunkId : builder.excludedChunkIds)
@@ -116,7 +116,7 @@ public final class AreaDefinition
 		{
 			if (Arrays.stream(builder.regionIds).anyMatch(id -> id == regionId))
 			{
-				throw new IllegalStateException(builder.name + " lists region " + regionId + " for both the encounter and its entrance");
+				throw new IllegalStateException(builder.name + " lists region " + regionId + " for both the area and its entrance");
 			}
 		}
 		Map<Integer, List<Integer>> chunkRules = new HashMap<>();
@@ -142,7 +142,7 @@ public final class AreaDefinition
 			: builder.safeguard != null ? "a safeguard"
 			: builder.safeRule != null ? "a safe rule"
 			: builder.entranceAlwaysTracked ? "alwaysTrackEntrance()"
-			: builder.plane != null ? "a floor rule"
+			: builder.plane != null ? "a plane rule"
 			: builder.excludedChunkIds.length > 0 ? "excluded chunks"
 			: builder.deathType == AreaDeathType.GROUP_HARDCORE_ONLY ? "groupHardcoreOnly()"
 			: null;
@@ -182,7 +182,7 @@ public final class AreaDefinition
 		return chunkRules.get(regionId);
 	}
 
-	/** The encounter's regions and its entrance's. */
+	/** The area's own regions and its entrance's. */
 	public Set<Integer> getRegionIdSet()
 	{
 		return Arrays.stream(regionIds).boxed().collect(Collectors.toUnmodifiableSet());
@@ -194,10 +194,10 @@ public final class AreaDefinition
 		return entrance != null && entrance.getRegionIds().length > 0 ? entrance.getRegionIds() : regionIds;
 	}
 
-	/** The regions of the encounter itself, without its entrance's. */
-	public Set<Integer> getEncounterRegionIdSet()
+	/** The area's own regions, without its entrance's. */
+	public Set<Integer> getOwnRegionIdSet()
 	{
-		return Arrays.stream(encounterRegionIds).boxed().collect(Collectors.toUnmodifiableSet());
+		return Arrays.stream(ownRegionIds).boxed().collect(Collectors.toUnmodifiableSet());
 	}
 
 	// ---- Bosses and raids, which the side panel lists with a crystal limit each ----
@@ -208,7 +208,7 @@ public final class AreaDefinition
 	/** True for a boss or raid. */
 	public boolean isEncounter()
 	{
-		return type == AreaType.BOSSES || type == AreaType.RAIDS;
+		return type == AreaType.BOSS || type == AreaType.RAID;
 	}
 
 	/** The item shown for this boss or raid in the side panel, or the crystal when it has none. */
