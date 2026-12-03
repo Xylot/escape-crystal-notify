@@ -278,7 +278,7 @@ final class Scenarios
 			}
 			scenario.walk(door[0] + 1, door[1], 0)
 				.rightClick("door", cancel(), walkHere(), object("Open", id))
-				.step("click set crystal maximum", d -> d.click("Set crystal maximum"))
+				.step("click set crystal maximum", d -> d.click("Set crystal limit", "Set crystal maximum"))
 				.step("type a bad value", d -> d.submitChatbox("one"))
 				.step("type 1, below the minimum", d -> d.submitChatbox("1"))
 				.step("type 12", d -> d.submitChatbox("12"))
@@ -301,7 +301,7 @@ final class Scenarios
 		return scenarios;
 	}
 
-	/** A maximum typed after switching profile must not be saved to the new profile. */
+	/** A crystal limit typed after switching profile must not be saved to the new profile. */
 	static Scenario thresholdUnderAnotherProfile()
 	{
 		int[] door = chunk(744082);
@@ -313,7 +313,7 @@ final class Scenarios
 			.tick()
 			.hover("door with saved maximum", cancel(), walkHere(), object("Open", id))
 			.rightClick("door", cancel(), walkHere(), object("Open", id))
-			.step("click set crystal maximum", d -> d.click("Set crystal maximum"))
+			.step("click set crystal maximum", d -> d.click("Set crystal limit", "Set crystal maximum"))
 			.step("switch profile", d -> d.switchProfile("second"))
 			.step("type 9", d -> d.submitChatbox("9"))
 			.hover("door after profile switch", cancel(), walkHere(), object("Open", id));

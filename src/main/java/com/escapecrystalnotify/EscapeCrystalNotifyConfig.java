@@ -107,7 +107,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "showSidePanel",
 		name = "Show Side Panel",
-		description = "Show the sidebar icon and panel for configuring crystal warning thresholds",
+		description = "Show the sidebar icon and panel for configuring crystal limits",
 		position = 2
 	)
 	default boolean showSidePanel() { return true; }
@@ -221,7 +221,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "deprioritizeEntranceEnterOption",
 			name = "Deprioritize Entrance Enter Option",
-			description = "Deprioritize the enter menu option when your Escape Crystal is missing, inactive, or above the maximum set in the sidebar panel",
+			description = "Deprioritize the enter menu option when your Escape Crystal is missing, inactive, or above the limit set in the sidebar panel",
 			section = "entranceOverlaySettings",
 			position = 1
 	)
@@ -230,7 +230,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "displayEntranceOverlay",
 			name = "Display Entrance Overlay",
-			description = "Display entrance reminders when your Escape Crystal is missing, inactive, or above the maximum set in the sidebar panel",
+			description = "Display entrance reminders when your Escape Crystal is missing, inactive, or above the limit set in the sidebar panel",
 			section = "entranceOverlaySettings",
 			position = 2
 	)
@@ -301,7 +301,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "highSettingOverlayFillColor",
 			name = "High Setting Overlay Fill Color",
-			description = "Entrance fill color when your Escape Crystal setting exceeds the encounter's maximum",
+			description = "Entrance fill color when your Escape Crystal setting exceeds the encounter's limit",
 			section = "entranceOverlaySettings",
 			position = 9
 	)
@@ -311,7 +311,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "highSettingOverlayTextColor",
 			name = "High Setting Overlay Text Color",
-			description = "Color of the excessive-setting warning and current/maximum values above an entrance",
+			description = "Color of the excessive-setting warning and current/limit values above an entrance",
 			section = "entranceOverlaySettings",
 			position = 10
 	)
@@ -320,7 +320,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "highSettingMenuTextColor",
 			name = "High Setting Menu Text Color",
-			description = "Color of the entrance menu reminder when your Escape Crystal setting exceeds the encounter's maximum",
+			description = "Color of the entrance menu reminder when your Escape Crystal setting exceeds the encounter's limit",
 			section = "entranceOverlaySettings",
 			position = 11
 	)
@@ -328,8 +328,8 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigItem(
 			keyName = "showSetCrystalMaximumOption",
-			name = "Show Set Crystal Maximum Option",
-			description = "Add Set crystal maximum to supported entrances' right-click menus to edit their warning threshold",
+			name = "Show Set Crystal Limit Option",
+			description = "Add Set crystal limit to supported entrances' right-click menus to edit their crystal limit",
 			section = "entranceOverlaySettings",
 			position = 12
 	)
@@ -1361,7 +1361,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "showDebugPanel",
 		name = "Show Debug Panel",
-		description = "While Enable Testing Mode is on, adds a side panel with every overlay section and more: region rules, warning thresholds, safeguards, region targets, client state and a log of recent changes",
+		description = "While Enable Testing Mode is on, adds a side panel with every overlay section and more: region rules, crystal limits, safeguards, region targets, client state and a log of recent changes",
 		section = "debugSettings",
 		position = 3
 	)

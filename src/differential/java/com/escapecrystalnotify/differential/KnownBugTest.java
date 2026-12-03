@@ -68,8 +68,8 @@ public class KnownBugTest
 	{
 		Trace trace = play(EdgeCases.groundItemWithAnEntrancesId());
 		assertNotWarned(trace, "hover the item");
-		assertFalse("Set crystal maximum was offered on the item",
-			value(trace, "right-click the item", "menu").contains("Set crystal maximum"));
+		assertFalse("Set crystal limit was offered on the item",
+			value(trace, "right-click the item", "menu").contains("Set crystal limit"));
 	}
 
 	@Test
@@ -83,8 +83,8 @@ public class KnownBugTest
 	{
 		Trace trace = play(EdgeCases.anotherLadderWithTheEntrancesId());
 		assertNotWarned(trace, "hover the other ladder");
-		assertFalse("Set crystal maximum was offered on the other ladder",
-			value(trace, "right-click the other ladder", "menu").contains("Set crystal maximum"));
+		assertFalse("Set crystal limit was offered on the other ladder",
+			value(trace, "right-click the other ladder", "menu").contains("Set crystal limit"));
 	}
 
 	// ---- Bug 4: "Switch" entries without a widget (fixed) ----

@@ -425,12 +425,15 @@ public final class Driver
 		session.flush();
 	}
 
-	/** Clicks the menu entry with this option, running the click handler the plugin gave it, if any. */
-	public void click(String option)
+	/**
+	 * Clicks the first menu entry with one of these options, running the click handler the plugin gave it, if any.
+	 * Give each name the option has had, so the same step clicks it in both versions.
+	 */
+	public void click(String... options)
 	{
 		for (MenuEntry entry : game.menu())
 		{
-			if (!option.equals(entry.getOption())) continue;
+			if (!java.util.Arrays.asList(options).contains(entry.getOption())) continue;
 			Object handler = game.onClick(entry);
 			if (handler instanceof java.util.function.Consumer)
 			{

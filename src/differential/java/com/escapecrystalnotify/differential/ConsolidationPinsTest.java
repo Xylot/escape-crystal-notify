@@ -66,13 +66,13 @@ public class ConsolidationPinsTest
 		assertFalse(regular, regular.contains("|CANCEL|"));
 	}
 
-	/** In the TzHaar entrance regions the maximum can be set even where no warning applies. */
+	/** In the TzHaar entrance regions the crystal limit can be set even where no warning applies. */
 	@Test
-	public void theInfernoMaximumCanBeSetWithBossesSwitchedOff() throws Exception
+	public void theInfernoLimitCanBeSetWithBossesSwitchedOff() throws Exception
 	{
 		Trace trace = play(EdgeCases.tzhaarEntranceOutsideTheSelectedRegions());
 		assertFalse(top(value(trace, "hover the entrance", "menu")).contains("|CANCEL|"));
-		assertTrue(value(trace, "right-click the entrance", "menu").contains("Set crystal maximum"));
+		assertTrue(value(trace, "right-click the entrance", "menu").contains("Set crystal limit"));
 		assertTrue(top(value(trace, "hover the entrance with bosses on", "menu")).contains("|CANCEL|"));
 	}
 

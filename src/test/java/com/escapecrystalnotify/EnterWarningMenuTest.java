@@ -23,7 +23,7 @@ import static com.escapecrystalnotify.MenuEntries.entry;
 import static org.junit.Assert.*;
 
 /**
- * The warning put above a valid entrance's left-click option, and the "Set crystal maximum" right-click option.
+ * The warning put above a valid entrance's left-click option, and the "Set crystal limit" right-click option.
  * The rest of the menu is kept, in order, under the warning.
  */
 public class EnterWarningMenuTest
@@ -39,10 +39,10 @@ public class EnterWarningMenuTest
 	private static final class Settings implements EscapeCrystalNotifyConfig
 	{
 		boolean deprioritize = true;
-		boolean setMaximumOption = true;
+		boolean setLimitOption = true;
 
 		@Override public boolean deprioritizeEntranceEnterOption() { return deprioritize; }
-		@Override public boolean showSetCrystalMaximumOption() { return setMaximumOption; }
+		@Override public boolean showSetCrystalMaximumOption() { return setLimitOption; }
 		@Override public String deprioritizedMenuText() { return "Crystal off"; }
 	}
 
@@ -132,31 +132,31 @@ public class EnterWarningMenuTest
 	}
 
 	@Test
-	public void setCrystalMaximumIsOfferedOnceOnTheEntrance() throws Exception
+	public void setCrystalLimitIsOfferedOnceOnTheEntrance() throws Exception
 	{
 		open(entry("Cancel", MenuAction.CANCEL, 0, null), onTile(entry("Jump-in", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null)),
 			onTile(entry("Examine", MenuAction.EXAMINE_OBJECT, INFERNO, null)));
-		long offered = menu.stream().filter(e -> "Set crystal maximum".equals(e.getOption())).count();
+		long offered = menu.stream().filter(e -> "Set crystal limit".equals(e.getOption())).count();
 		assertEquals(1, offered);
-		assertEquals("Placed second from the bottom", "Set crystal maximum", menu.get(1).getOption());
+		assertEquals("Placed second from the bottom", "Set crystal limit", menu.get(1).getOption());
 		assertEquals(MenuAction.RUNELITE, menu.get(1).getType());
 
 		open(entry("Cancel", MenuAction.CANCEL, 0, null), onTile(entry("Open", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO + 1, null)));
-		assertTrue("Not on another object", menu.stream().noneMatch(e -> "Set crystal maximum".equals(e.getOption())));
+		assertTrue("Not on another object", menu.stream().noneMatch(e -> "Set crystal limit".equals(e.getOption())));
 
-		settings.setMaximumOption = false;
+		settings.setLimitOption = false;
 		open(entry("Cancel", MenuAction.CANCEL, 0, null), onTile(entry("Jump-in", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null)));
-		assertTrue("Setting off", menu.stream().noneMatch(e -> "Set crystal maximum".equals(e.getOption())));
-		settings.setMaximumOption = true;
+		assertTrue("Setting off", menu.stream().noneMatch(e -> "Set crystal limit".equals(e.getOption())));
+		settings.setLimitOption = true;
 
 		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.NON_HARDCORE);
 		open(entry("Cancel", MenuAction.CANCEL, 0, null), onTile(entry("Jump-in", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null)));
-		assertTrue("Account type off", menu.stream().noneMatch(e -> "Set crystal maximum".equals(e.getOption())));
+		assertTrue("Account type off", menu.stream().noneMatch(e -> "Set crystal limit".equals(e.getOption())));
 	}
 
 	/** The Mysterious Figure's altar is where the crystal does not work, so a limit there would do nothing. */
 	@Test
-	public void setCrystalMaximumIsNotOfferedWhereTheCrystalDoesNotWork()
+	public void setCrystalLimitIsNotOfferedWhereTheCrystalDoesNotWork()
 	{
 		List<LocatedEntrance> valid = PluginTestSupport.entrance(plugin).getValidEntrances();
 		LocatedEntrance inferno = valid.get(0);
@@ -165,7 +165,7 @@ public class EnterWarningMenuTest
 		valid.set(0, new LocatedEntrance(inferno.getTarget(), altar, inferno.getInitialWorldPoint(), INFERNO));
 
 		open(entry("Cancel", MenuAction.CANCEL, 0, null), onTile(entry("Search", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null)));
-		assertTrue(menu.stream().noneMatch(e -> "Set crystal maximum".equals(e.getOption())));
+		assertTrue(menu.stream().noneMatch(e -> "Set crystal limit".equals(e.getOption())));
 	}
 
 	/** Puts an object option on the entrance's tile, as the client does for options on the object there. */

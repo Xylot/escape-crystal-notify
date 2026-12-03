@@ -7,7 +7,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import net.runelite.client.game.chatbox.ChatboxPanelManager;
 
-/** The chatbox prompt opened by the "Set crystal maximum" menu option. */
+/** The chatbox prompt opened by the "Set crystal limit" menu option. */
 @Singleton
 public class CrystalLimitInput
 {
@@ -19,7 +19,7 @@ public class CrystalLimitInput
 	public void openLimitInput(AreaDefinition encounter)
 	{
 		Object editedProfile = limits.profile();
-		chatboxPanelManager.openTextInput(encounter.getName() + ": maximum crystal setting (whole seconds, at least "
+		chatboxPanelManager.openTextInput(encounter.getName() + ": crystal limit (whole seconds, at least "
 				+ CrystalLimits.MIN_SECONDS + ")")
 			.value(Integer.toString(limits.get(encounter)))
 			.onDone((Predicate<String>) text -> saveLimitInput(encounter, text, editedProfile)).build();

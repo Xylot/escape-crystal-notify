@@ -19,6 +19,8 @@ import java.util.Set;
  * candidate may list an NPC entrance the baseline lost at a load (9a323db for the Yama throne, fix 1a for the
  * rest). Only entrances whose ID is an NPC entrance's in the sample space count; any extra object entrance is
  * still a difference.</li>
+ * <li>Text the candidate renamed, in {@link #RENAMED_TEXT}: a menu or output is expected when renaming the
+ * baseline's text gives exactly the candidate's, so anything else that changed there is still a difference.</li>
  * </ul>
  *
  * A difference in something that follows from the entrances, such as the nearby bosses, the menu or the
@@ -32,6 +34,12 @@ final class KnownChanges
 	/** IDs of entrances that can be NPCs, from the sample space. */
 	private static final Set<String> NPC_ENTRANCE_IDS = npcEntranceIds();
 	private static final Set<String> ENTRANCE_KEYS = Set.of("entrances.possible", "entrances.valid");
+	static final String RENAMED = "The crystal maximum is called the crystal limit";
+	/** Player-facing text renamed in the candidate: the baseline's text, then the candidate's. */
+	private static final Map<String, String> RENAMED_TEXT = Map.of(
+		"Set crystal maximum|", "Set crystal limit|",
+		": maximum crystal setting (whole seconds", ": crystal limit (whole seconds");
+	private static final Set<String> RENAMED_TEXT_KEYS = Set.of("menu", "out");
 
 	private KnownChanges()
 	{
@@ -39,6 +47,14 @@ final class KnownChanges
 
 	static void apply(List<Differ.Difference> differences)
 	{
+		for (Differ.Difference difference : differences)
+		{
+			if (!difference.expected() && RENAMED_TEXT_KEYS.contains(difference.key)
+				&& renamed(difference.baseline).equals(difference.candidate))
+			{
+				difference.expectedBecause = RENAMED;
+			}
+		}
 		Map<String, Boolean> stepIsKnown = new LinkedHashMap<>();
 		for (Differ.Difference difference : differences)
 		{
@@ -55,6 +71,14 @@ final class KnownChanges
 				difference.expectedBecause = FOLLOWS;
 			}
 		}
+	}
+
+	/** The baseline's value with the renamed text replaced by the candidate's. */
+	static String renamed(String baseline)
+	{
+		String value = baseline;
+		for (Map.Entry<String, String> rename : RENAMED_TEXT.entrySet()) value = value.replace(rename.getKey(), rename.getValue());
+		return value;
 	}
 
 	private static boolean follows(String key)

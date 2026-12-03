@@ -64,7 +64,7 @@ public class CrystalLimitsTest
 		plugin.onMenuOpened(event);
 		assertEquals(4, menu[0].length);
 		assertSame(enter, menu[0][3]);
-		assertEquals("Set crystal maximum", menu[0][1].getOption());
+		assertEquals("Set crystal limit", menu[0][1].getOption());
 		assertTrue(menu[0][1].getTarget().contains("Araxxor"));
 		assertEquals(MenuAction.RUNELITE, menu[0][1].getType());
 		menu[0][1].onClick().accept(menu[0][1]);
@@ -88,7 +88,7 @@ public class CrystalLimitsTest
 		event.setMenuEntries(menu[0]);
 		plugin.onMenuOpened(event);
 		assertEquals(2, menu[0].length);
-		assertEquals("Set crystal maximum", menu[0][1].getOption());
+		assertEquals("Set crystal limit", menu[0][1].getOption());
 		assertTrue(menu[0][1].getTarget().contains("Nightmare"));
 	}
 

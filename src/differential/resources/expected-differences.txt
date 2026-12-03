@@ -20,6 +20,14 @@ table settings | setting.debugTeleportNpcOnAnyTeleport.position | Debug settings
 table settings | setting.testingZulrahDiaryOverride.* | New "Testing Zulrah Diary Override" setting
 table settings | setting.enableDebugMode.description | Describes the new debug side panel (e26bb9c) | *side panel*
 table settings | setting.inactiveCrystalWidgetScale.default | Inactive widget defaults to size 5, larger than the active one (72da1b9) | 5
+table settings | setting.showSidePanel.description | The crystal maximum is called the crystal limit | Show the sidebar icon and panel for configuring crystal limits
+table settings | setting.deprioritizeEntranceEnterOption.description | The crystal maximum is called the crystal limit | *above the limit set in the sidebar panel
+table settings | setting.displayEntranceOverlay.description | The crystal maximum is called the crystal limit | *above the limit set in the sidebar panel
+table settings | setting.highSettingOverlayFillColor.description | The crystal maximum is called the crystal limit | *exceeds the encounter's limit
+table settings | setting.highSettingOverlayTextColor.description | The crystal maximum is called the crystal limit | *current/limit values above an entrance
+table settings | setting.highSettingMenuTextColor.description | The crystal maximum is called the crystal limit | *exceeds the encounter's limit
+table settings | setting.showSetCrystalMaximumOption.name | The crystal maximum is called the crystal limit; its key is unchanged | Show Set Crystal Limit Option
+table settings | setting.showSetCrystalMaximumOption.description | The crystal maximum is called the crystal limit | Add Set crystal limit to *
 
 # ---- Crystal display ----
 * | render.InactiveCrystalOverlay | Inactive widget defaults to size 5 (72da1b9) | 53x150

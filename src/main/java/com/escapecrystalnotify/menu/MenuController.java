@@ -72,7 +72,7 @@ public class MenuController
 			{
 				if (!located.getTarget().matches(entry)) continue;
 				// Only add this after right-click opens the menu; preserve normal left-click and safeguards.
-				client.createMenuEntry(1).setOption("Set crystal maximum")
+				client.createMenuEntry(1).setOption("Set crystal limit")
 					.setTarget(ColorUtil.wrapWithColorTag(encounter.getName(), Color.ORANGE))
 					.setType(MenuAction.RUNELITE).onClick(e -> limitInput.openLimitInput(encounter));
 				added.add(encounter);

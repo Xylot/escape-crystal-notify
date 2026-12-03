@@ -108,7 +108,7 @@ public final class AreaBuilder
 
 	/**
 	 * The entrance is tracked in its regions even where it does not warn, such as for an account type it does not
-	 * warn for or with its area type switched off, so "Set crystal maximum" and the side panel still find it.
+	 * warn for or with its area type switched off, so "Set crystal limit" and the side panel still find it.
 	 */
 	public AreaBuilder alwaysTrackEntrance()
 	{

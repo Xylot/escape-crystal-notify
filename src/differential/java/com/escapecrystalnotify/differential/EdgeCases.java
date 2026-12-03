@@ -217,7 +217,7 @@ final class EdgeCases
 
 	/**
 	 * At a safeguarded boss's entrance with the six-hour warning showing, the crystal warning applies too: the
-	 * crystal is inactive, or active with a delay above the boss's maximum. Each warning keeps its own switches:
+	 * crystal is inactive, or active with a delay above the boss's crystal limit. Each warning keeps its own switches:
 	 * the six-hour one ignores the entrance overlay and Enter settings, PvP worlds and the hardcore-only setting.
 	 */
 	static Scenario stackedEntranceWarnings(Safeguards.Boss boss, Scenario.Account account, Scenarios.Crystal crystal)
@@ -252,7 +252,7 @@ final class EdgeCases
 	}
 
 	/**
-	 * Entrances stay valid in the TzHaar entrance regions even where no warning applies, so "Set crystal maximum"
+	 * Entrances stay valid in the TzHaar entrance regions even where no warning applies, so "Set crystal limit"
 	 * and the side panel's nearby bosses still find the Inferno with bosses switched off.
 	 */
 	static Scenario tzhaarEntranceOutsideTheSelectedRegions()

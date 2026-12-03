@@ -240,7 +240,7 @@ public class DebugReport
 				lines.group(group).panel().row("Prioritized:", entrance.getDefinition().isPrioritized());
 				lines.group(group).panel().row("Logout Bug:", entrance.getDefinition().shouldDeprioritizeForLogoutBug());
 				int exceeded = warnings.getExceededLimitSeconds(entrance);
-				lines.group(group).panel().row("Threshold Exceeded:", exceeded == 0 ? "No" : "Yes (max " + exceeded + "s)",
+				lines.group(group).panel().row("Limit Exceeded:", exceeded == 0 ? "No" : "Yes (max " + exceeded + "s)",
 					exceeded == 0 ? Color.WHITE : Color.RED);
 			}
 			return lines.lines;
@@ -324,7 +324,7 @@ public class DebugReport
 			lines.group("Nearby").row(boss.getName() + ":", "max " + limit + "s (default " + boss.getDefaultLimitSeconds() + "s)",
 				over ? Color.RED : Color.WHITE);
 		}
-		return "Warning Thresholds (" + nearby.size() + " nearby)";
+		return "Crystal Limits (" + nearby.size() + " nearby)";
 	}
 
 	private String safeguards(Lines lines)

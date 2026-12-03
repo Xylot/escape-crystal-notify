@@ -62,7 +62,7 @@ public final class CrystalLimitPanel extends PluginPanel
 
 	private void addHeader()
 	{
-		add(new JLabel("<html><div style='width:150px'><b>Maximum crystal settings</b><br>All values are in seconds.</div></html>"));
+		add(new JLabel("<html><div style='width:150px'><b>Crystal limits</b><br>All values are in seconds.</div></html>"));
 	}
 
 	private void addSearchField()
@@ -292,7 +292,7 @@ public final class CrystalLimitPanel extends PluginPanel
 			}));
 			((DefaultFormatter) input.getFormatter()).setOverwriteMode(false);
 			input.setFocusLostBehavior(JFormattedTextField.PERSIST);
-			input.setToolTipText("Maximum inactivity setting in seconds (minimum: " + CrystalLimits.MIN_SECONDS
+			input.setToolTipText("Crystal limit in seconds (minimum: " + CrystalLimits.MIN_SECONDS
 				+ ", default: " + encounter.getDefaultLimitSeconds() + ")");
 			input.addActionListener(e -> commit());
 			input.addFocusListener(new FocusAdapter()

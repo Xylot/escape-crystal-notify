@@ -87,7 +87,7 @@ Results:
 - **Teleport-disabled regions,** with quest states
 - **Entrances:**
   - the Godwars door from each side, including its own tile
-  - "Set crystal maximum": invalid input, a value below the minimum, and a value typed after switching profile
+  - "Set crystal limit" (called "Set crystal maximum" in master): invalid input, a value below the minimum, and a value typed after switching profile
   - with deprioritising turned off, with the crystal inactive, and in PvP worlds
 - **Special cases:** Hydra, the Inferno and Fight Caves, the Whisperer, Nightmare, Yama (including the throne after a reload in each Yama region), and the Mysterious Figure
 - **Safeguards** for every boss given a `safeguard(...)` in the working tree's `SupportedAreas` (read by `Safeguards`), in every mode on a regular and a hardcore account, with six-hour warnings and, for a boss with floors, its floors. A newly safeguarded boss gets these scenarios at once; they report "no golden trace" until recorded with `-Ponly=safeguard`
@@ -143,6 +143,7 @@ All choices are made from the seed when the scenario is built, so both versions 
   - changed NPCs are dropped straight away
   - NPC entrances still in view are rechecked after every load, so the working tree may list one that master lost at a load (only entrances whose ID is an NPC entrance's count)
   - possible entrances are compared as one list, whichever region master filed them under, since the working tree keeps them in one list
+  - renamed text ("Set crystal maximum" is now "Set crystal limit"): a menu or output is expected only when renaming master's text gives exactly the working tree's
 
   A difference in the nearby bosses, menu, side panel or entrance drawing on the same step is expected only when every entrance difference on that step was one of these.
 - "Pixels" differences only fail with `-PstrictPixels`, because small drawing changes are common. They are still counted in the report.

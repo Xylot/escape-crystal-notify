@@ -59,7 +59,7 @@ public class EntranceWarnings
 				ImageCache::getEntranceIcon,
 				config(EscapeCrystalNotifyConfig::highSettingOverlayTextColor),
 				highlight -> new String[]{
-					"ESCAPE CRYSTAL SETTING TOO HIGH", "Current: " + highlight.warning.getCurrentSeconds() + "s · Maximum: " + highlight.warning.getLimitSeconds() + "s"
+					"ESCAPE CRYSTAL SETTING TOO HIGH", "Current: " + highlight.warning.getCurrentSeconds() + "s · Limit: " + highlight.warning.getLimitSeconds() + "s"
 				}
 		),
 		/** Close to the six-hour logout at a safeguarded boss, whose logout bug a relog avoids. */
