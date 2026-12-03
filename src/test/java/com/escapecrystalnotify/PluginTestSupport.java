@@ -11,11 +11,11 @@ import com.escapecrystalnotify.crystal.overlays.player.PlayerOutlineOverlay;
 import com.escapecrystalnotify.crystal.teleport.TeleportNpcTrigger;
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.debug.panel.DebugPanelController;
+import com.escapecrystalnotify.limits.ui.CrystalLimitInput;
+import com.escapecrystalnotify.limits.ui.CrystalLimitPanelController;
 import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.overlays.EntranceOverlay;
-import com.escapecrystalnotify.location.entrances.thresholds.ui.SidePanelController;
-import com.escapecrystalnotify.location.entrances.thresholds.ui.WarningThresholdInput;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.monitors.LocationState;
@@ -59,8 +59,8 @@ public final class PluginTestSupport
 		SafeguardSettings.class,
 		NotificationMonitor.class,
 		EntranceWarnings.class,
-		WarningThresholdInput.class,
-		SidePanelController.class,
+		CrystalLimitInput.class,
+		CrystalLimitPanelController.class,
 		MenuController.class,
 		CrystalStatusText.class,
 		CrystalVisibility.class,
@@ -306,9 +306,9 @@ public final class PluginTestSupport
 		return component(plugin, EntranceWarnings.class);
 	}
 
-	public static WarningThresholdInput thresholdInput(EscapeCrystalNotifyPlugin plugin)
+	public static CrystalLimitInput limitInput(EscapeCrystalNotifyPlugin plugin)
 	{
-		return component(plugin, WarningThresholdInput.class);
+		return component(plugin, CrystalLimitInput.class);
 	}
 
 	public static CrystalStatusText statusText(EscapeCrystalNotifyPlugin plugin)

@@ -19,7 +19,7 @@ public enum DebugTopic
 	SPECIAL_REGIONS(EscapeCrystalNotifyConfig::showSpecialRegionSection),
 	NOTIFICATIONS(EscapeCrystalNotifyConfig::showNotificationSection),
 	REGION_RULES(null),
-	WARNING_THRESHOLDS(null),
+	CRYSTAL_LIMITS(null),
 	SAFEGUARDS(null),
 	REGION_TARGETS(null),
 	CLIENT(null);

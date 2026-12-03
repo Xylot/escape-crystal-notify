@@ -2,11 +2,11 @@ package com.escapecrystalnotify.menu;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
+import com.escapecrystalnotify.limits.ui.CrystalLimitInput;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
-import com.escapecrystalnotify.location.entrances.thresholds.ui.WarningThresholdInput;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
@@ -51,7 +51,7 @@ public class MenuController
 	@Inject
 	private EntranceWarnings warnings;
 	@Inject
-	private WarningThresholdInput thresholdInput;
+	private CrystalLimitInput limitInput;
 	@Inject
 	private SafeguardPanel safeguardPanel;
 
@@ -59,7 +59,7 @@ public class MenuController
 	{
 		addFixConfirmationMenuEntry(event);
 		// Only the account gate, not EntranceWarnings.applyHere: valid entrances also stay in the entrance regions
-		// of areas marked alwaysTrackEntrance() where no warning applies, and the maximum can still be set there.
+		// of areas marked alwaysTrackEntrance() where no warning applies, and the limit can still be set there.
 		if (!config.showSetCrystalMaximumOption() || !account.isAccountTypeEnabled()
 			|| entrance.getValidEntrances().isEmpty()) return;
 		Set<AreaDefinition> added = new HashSet<>();
@@ -67,14 +67,14 @@ public class MenuController
 		{
 			AreaDefinition encounter = EntranceIndex.encounterOf(located.getDefinition());
 			// Offered only where the side panel has a spinner, so never where the crystal does not work.
-			if (encounter == null || !encounter.hasMaximumSetting() || added.contains(encounter)) continue;
+			if (encounter == null || !encounter.hasCrystalLimit() || added.contains(encounter)) continue;
 			for (MenuEntry entry : event.getMenuEntries())
 			{
 				if (!located.getTarget().matches(entry)) continue;
 				// Only add this after right-click opens the menu; preserve normal left-click and safeguards.
 				client.createMenuEntry(1).setOption("Set crystal maximum")
 					.setTarget(ColorUtil.wrapWithColorTag(encounter.getName(), Color.ORANGE))
-					.setType(MenuAction.RUNELITE).onClick(e -> thresholdInput.openThresholdInput(encounter));
+					.setType(MenuAction.RUNELITE).onClick(e -> limitInput.openLimitInput(encounter));
 				added.add(encounter);
 				break;
 			}
@@ -210,7 +210,7 @@ public class MenuController
 				return ColorUtil.wrapWithColorTag(config.deprioritizedMenuText(), config.deprioritizedMenuTextColor().brighter());
 			case SETTING_TOO_HIGH:
 				return ColorUtil.wrapWithColorTag("Crystal setting too high (" + warning.getCurrentSeconds() + "s > "
-					+ warning.getMaximumSeconds() + "s)", config.highSettingMenuTextColor());
+					+ warning.getLimitSeconds() + "s)", config.highSettingMenuTextColor());
 			default:
 				return null;
 		}

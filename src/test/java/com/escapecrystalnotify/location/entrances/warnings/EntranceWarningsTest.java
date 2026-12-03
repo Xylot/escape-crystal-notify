@@ -2,15 +2,15 @@ package com.escapecrystalnotify.location.entrances.warnings;
 
 import com.escapecrystalnotify.CrystalTestSupport;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
+import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
 import com.escapecrystalnotify.PluginTestSupport;
+import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceTarget;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
-import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings.Kind;
-import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.lang.reflect.Proxy;
 import java.util.HashMap;
@@ -30,7 +30,7 @@ public class EntranceWarningsTest
 	{
 		CrystalTestSupport.installDefault(plugin);
 		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig() {});
-		PluginTestSupport.set(plugin, "thresholds", new WarningThresholds(saved::get,
+		PluginTestSupport.set(plugin, "limits", new CrystalLimits(saved::get,
 			(key, value) -> saved.put(key, value.toString()), () -> saved));
 		crystal(true, 10); // 6 seconds.
 	}
@@ -53,16 +53,16 @@ public class EntranceWarningsTest
 	}
 
 	@Test
-	public void aSettingAboveTheMaximumWarnsWithBothNumbers() throws Exception
+	public void aSettingAboveTheLimitWarnsWithBothNumbers() throws Exception
 	{
 		LocatedEntrance araxxor = located(SupportedAreas.BOSS_ARAXXOR.definition().getEntrance());
 		EntranceWarnings.Warning warning = warnings().warningFor(araxxor);
 		assertEquals(Kind.SETTING_TOO_HIGH, warning.getKind());
 		assertEquals(6, warning.getCurrentSeconds());
-		assertEquals(2, warning.getMaximumSeconds());
+		assertEquals(2, warning.getLimitSeconds());
 
-		saved.put(WarningThresholds.key(SupportedAreas.BOSS_ARAXXOR.definition()), "6");
-		assertNull("At the maximum the crystal is ready", warnings().warningFor(araxxor));
+		saved.put(CrystalLimits.key(SupportedAreas.BOSS_ARAXXOR.definition()), "6");
+		assertNull("At the limit the crystal is ready", warnings().warningFor(araxxor));
 	}
 
 	@Test
@@ -87,7 +87,7 @@ public class EntranceWarningsTest
 		PluginTestSupport.set(plugin, "chunkId", leviathan.getLobbyChunkIds().iterator().next());
 		PluginTestSupport.loggedInForTicks(plugin, 100);
 		LocatedEntrance entrance = located(SupportedAreas.BOSS_THE_LEVIATHAN.definition().getEntrance());
-		saved.put(WarningThresholds.key(SupportedAreas.BOSS_THE_LEVIATHAN.definition()), "6");
+		saved.put(CrystalLimits.key(SupportedAreas.BOSS_THE_LEVIATHAN.definition()), "6");
 
 		assertEquals("The crystal is ready", Kind.LOGOUT_BUG, warnings().topWarningFor(entrance, true).getKind());
 		crystal(true, 100);

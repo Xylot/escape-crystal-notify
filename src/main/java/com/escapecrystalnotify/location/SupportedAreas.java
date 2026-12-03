@@ -29,7 +29,7 @@ import static com.escapecrystalnotify.safeguard.SafeguardDefinition.safeguard;
  * {@link com.escapecrystalnotify.location.areas.AreaIndex} and
  * {@link com.escapecrystalnotify.location.entrances.EntranceIndex}.
  * <p>
- * An entry's name is saved in the player's settings as the key of its maximum crystal setting, so renaming a boss
+ * An entry's name is saved in the player's settings as the key of its crystal limit, so renaming a boss
  * or raid here loses that setting.
  */
 public enum SupportedAreas
@@ -42,23 +42,23 @@ public enum SupportedAreas
 	 */
 
 	BOSS_BRUTUS(
-		boss("Brutus").icon(ItemID.COWBOSSPET).warnThreshold(5).regions(12850, 12851, 13106, 13107).warnsInChunks(829849, 829850, 829851, 829852, 831894, 831895, 831896, 831897, 831898, 831899, 831900, 833942, 833943, 833944, 833945, 833946, 833947, 833948, 835990, 835991, 835992, 835993, 835994, 835995, 835996),
+		boss("Brutus").icon(ItemID.COWBOSSPET).crystalLimit(5).regions(12850, 12851, 13106, 13107).warnsInChunks(829849, 829850, 829851, 829852, 831894, 831895, 831896, 831897, 831898, 831899, 831900, 833942, 833943, 833944, 833945, 833946, 833947, 833948, 835990, 835991, 835992, 835993, 835994, 835995, 835996),
 		object(ObjectID.FENCEGATE_R_COWBOSS_START, ObjectID.FENCEGATE_L_COWBOSS_START).foundInChunks(833947).instancedBoss().sharedText()
 	),
 	BOSS_SHELLBANE_GRYPHON(
-		boss("Shellbane Gryphon").icon(ItemID.GRYPHONBOSSPET).warnThreshold(3).regions(12682),
+		boss("Shellbane Gryphon").icon(ItemID.GRYPHONBOSSPET).crystalLimit(3).regions(12682),
 		object(58439).regions(12582).safe()
 	),
 	BOSS_MAGGOT_KING(
-		boss("Maggot King").icon(ItemID.MAGGOTKINGPET).warnThreshold(2).regions(11645),
+		boss("Maggot King").icon(ItemID.MAGGOTKINGPET).crystalLimit(2).regions(11645),
 		object(ObjectID.DARKWOOD_TREE_DOORWAY01_4X3).regions(10618).foundInChunks(685013)
 	),
 	BOSS_MAD_ANGEL(
-		boss("Mad Angel").icon(ItemID.MADANGELPET).warnThreshold(2).regions(10018),
+		boss("Mad Angel").icon(ItemID.MADANGELPET).crystalLimit(2).regions(10018),
 		object(62250).foundInChunks(649492, 649493).insideWhen(EntranceDirection.WESTWARD)
 	),
 	BOSS_ABYSSAL_SIRE(
-		boss("Abyssal Sire").icon(ItemID.ABYSSALSIRE_PET).warnThreshold(2).regions(11851, 11850, 12106, 12363, 12362),
+		boss("Abyssal Sire").icon(ItemID.ABYSSALSIRE_PET).crystalLimit(2).regions(11851, 11850, 12106, 12363, 12362),
 		object(ObjectID.NEXUS_EYE_YELLOW_MIDDLE, ObjectID.NEXUS_EYE_YELLOW_LEFT, ObjectID.NEXUS_EYE_YELLOW_RIGHT, ObjectID.NEXUS_EYE_GREEN_MIDDLE, ObjectID.NEXUS_EYE_GREEN_LEFT, ObjectID.NEXUS_EYE_GREEN_RIGHT).prioritized().foundInChunks(774740, 774742, 780884, 780886)
 	),
 	BOSS_AMOXLIATL(
@@ -66,67 +66,67 @@ public enum SupportedAreas
 		object(ObjectID.VMQ3_RUINS_DOOR_MULTI).foundInChunks(410803, 410804)
 	),
 	BOSS_ARAXXOR(
-		boss("Araxxor").icon(ItemID.ARAXXORPET).warnThreshold(2).regions(14489, 14745),
+		boss("Araxxor").icon(ItemID.ARAXXORPET).crystalLimit(2).regions(14489, 14745),
 		object(ObjectID.ARAXXOR_BOSS_TUNNEL_MULTI).foundInChunks(935114, 935115, 937162, 937163)
 	),
 	BOSS_ARTIO(
-		boss("Artio").icon(ItemID.CALLISTO_PET).warnThreshold(2).regions(7092, 12345),
+		boss("Artio").icon(ItemID.CALLISTO_PET).crystalLimit(2).regions(7092, 12345),
 		object(ObjectID.WILD_CALLISTO_SINGLES_ENTRANCE01).prioritized().foundInChunks(797131)
 	),
-	BOSS_BARROWS(boss("Barrows").icon(ItemID.BARROWS_DHAROK_HEAD).warnThreshold(5).regions(14131, 14231)),
+	BOSS_BARROWS(boss("Barrows").icon(ItemID.BARROWS_DHAROK_HEAD).crystalLimit(5).regions(14131, 14231)),
 	BOSS_BRYOPHYTA(
 		boss("Bryophyta").icon(ItemID.GB_MOSS_ESSENCE).regions(12955),
 		object(ObjectID.GB_MOSS_DOOR_IN).regions(12698).warnsInChunks(812245).foundInChunks(812245)
 	),
 	BOSS_CALVARION(
-		boss("Calvar'ion").icon(ItemID.VETION_PET).warnThreshold(2).regions(7604, 12601),
+		boss("Calvar'ion").icon(ItemID.VETION_PET).crystalLimit(2).regions(7604, 12601),
 		object(ObjectID.WILD_VETION_SINGLES_ENTRANCE01).prioritized().foundInChunks(813516)
 	),
 	BOSS_CERBERUS(
-		boss("Cerberus").icon(ItemID.HELL_PET).warnThreshold(2).regions(4883, 5139, 5140, 5395),
+		boss("Cerberus").icon(ItemID.HELL_PET).crystalLimit(2).regions(4883, 5139, 5140, 5395),
 		object(ObjectID.HELLHOUND_WINCH).foundInChunks(329884, 333982, 340124)
 	),
 	BOSS_COMMANDER_ZILYANA(
-		boss("Commander Zilyana").icon(ItemID.SARADOMINPET).warnThreshold(2).regions(11601, 11602, 11858),
+		boss("Commander Zilyana").icon(ItemID.SARADOMINPET).crystalLimit(2).regions(11601, 11602, 11858),
 		object(ObjectID.GODWARS_DUNGEON_DOOR_SARADOMIN).foundInChunks(744082).insideWhen(EntranceDirection.WESTWARD_INCLUSIVE).onPlane(0)
 	),
 	BOSS_CORP(
-		boss("Corporeal Beast").icon(ItemID.COREPET).warnThreshold(2).regions(11842, 11844),
+		boss("Corporeal Beast").icon(ItemID.COREPET).crystalLimit(2).regions(11842, 11844),
 		object(ObjectID.CORP_BEAST_ENTRANCE).foundInChunks(760339, 760340).insideWhen(EntranceDirection.EASTWARD)
 	),
-	BOSS_CRAZY_ARCHAEOLOGIST(boss("Crazy Archaeologist").icon(ItemID.FEDORA).warnThreshold(2).regions(11833)),
+	BOSS_CRAZY_ARCHAEOLOGIST(boss("Crazy Archaeologist").icon(ItemID.FEDORA).crystalLimit(2).regions(11833)),
 	BOSS_DERANGED_ARCHAEOLOGIST(
-		boss("Deranged Archaeologist").icon(ItemID.FEDORA).warnThreshold(2).regions(14650, 14649),
+		boss("Deranged Archaeologist").icon(ItemID.FEDORA).crystalLimit(2).regions(14650, 14649),
 		object(ObjectID.FOSSIL_FLORA_SWAMP_FALLEN_TRUNK).foundInChunks(942544).insideWhen(EntranceDirection.SOUTHWARD)
 	),
 	BOSS_DKS(
-		boss("Dagannoth Kings").icon(ItemID.REXPET).warnThreshold(2).regions(7492, 11588, 11589),
+		boss("Dagannoth Kings").icon(ItemID.REXPET).crystalLimit(2).regions(7492, 11588, 11589),
 		object(ObjectID.DAGEXP_BOSSROOMLADDER_DOWN).foundInChunks(487969)
 	),
 	BOSS_DOOM_OF_MOKHAIOTL(
-		boss("Doom of Mokhaiotl").icon(ItemID.DOMPET).warnThreshold(2).regions(5268, 5269, 13668, 14180),
+		boss("Doom of Mokhaiotl").icon(ItemID.DOMPET).crystalLimit(2).regions(5268, 5269, 13668, 14180),
 		object(ObjectID.DOM_ENTRANCE).foundInChunks(335018, 337066),
 		safeguard("Doom").lobby(335016, 335017, 335018, 337064, 337065, 337066).unblockedBetweenFloors(Ids.DOOM_BOSS_NPCS, ObjectID.DOM_DESCEND_HOLE, ObjectID.DOM_DESCEND_HOLE_UNIQUE)
 	),
 	BOSS_DUKE_SUCELLUS(
-		boss("Duke Sucellus").icon(ItemID.DUKESUCELLUSPET).warnThreshold(2).regions(12132),
+		boss("Duke Sucellus").icon(ItemID.DUKESUCELLUSPET).crystalLimit(2).regions(12132),
 		object(ObjectID.DT2_GHORROCK_GATE_BOSS).foundInChunks(776996).insideWhen(EntranceDirection.NORTHWARD)
 	),
 	BOSS_GAUNTLET(
-		boss("The Gauntlet").icon(ItemID.GAUNTLETPET).warnThreshold(2).regions(7512, 7768),
+		boss("The Gauntlet").icon(ItemID.GAUNTLETPET).crystalLimit(2).regions(7512, 7768),
 		object(ObjectID.GAUNTLET_ENTRANCE_HM_ENABLED, ObjectID.GAUNTLET_ENTRANCE).regions(12127).foundInChunks(776958)
 	),
 	BOSS_FORTIS_COLOSSEUM(
-		boss("Fortis Colosseum").icon(ItemID.SOLHEREDITPET).warnThreshold(2).regions(7216, 7316),
+		boss("Fortis Colosseum").icon(ItemID.SOLHEREDITPET).crystalLimit(2).regions(7216, 7316),
 		object(ObjectID.COLOSSEUM_ENTRANCE).foundInChunks(464036)
 	),
 	BOSS_GENERAL_GRAARDOR(
-		boss("General Graardor").icon(ItemID.BANDOSPET).warnThreshold(2).regions(11347),
+		boss("General Graardor").icon(ItemID.BANDOSPET).crystalLimit(2).regions(11347),
 		object(ObjectID.GODWARS_DUNGEON_DOOR_BANDOS).foundInChunks(731805).insideWhen(EntranceDirection.EASTWARD_INCLUSIVE)
 	),
 	BOSS_GIANT_MOLE(boss("Giant Mole").icon(ItemID.MOLEPET).regions(6993, 6992)),
 	BOSS_GROTESQUE_GUARDIANS(
-		boss("Grotesque Guardians").icon(ItemID.DAWNPET).warnThreshold(2).regions(6727, 13623),
+		boss("Grotesque Guardians").icon(ItemID.DAWNPET).crystalLimit(2).regions(6727, 13623),
 		object(ObjectID.SLAYER_ROOF_ENTRANCE_UNLOCKED, ObjectID.SLAYER_ROOF_ENTRANCE).foundInChunks(876986, 876987).onPlane(2)
 	),
 	BOSS_HESPORI(
@@ -138,19 +138,19 @@ public enum SupportedAreas
 		object(ObjectID.HUEY_FIGHT_ENTRANCE_OUTAREA, ObjectID.HUEY_FIGHT_ENTRANCE).foundInChunks(389530, 391578).insideWhen(EntranceDirection.SOUTHWARD)
 	),
 	BOSS_HYDRA(
-		boss("Alchemical Hydra").icon(ItemID.HYDRAPET).warnThreshold(2).regions(5536),
+		boss("Alchemical Hydra").icon(ItemID.HYDRAPET).crystalLimit(2).regions(5536),
 		object(ObjectID.KARUULM_HYDRA_ROOM_DOOR, ObjectID.KARUULM_HYDRA_ROOM_DOOR_M).insideWhen(EntranceDirection.EASTWARD).fromAnyRegion().sharedText()
 	),
 	BOSS_INFERNO(
-		boss("The Inferno").icon(ItemID.INFERNOPET).warnThreshold(2).groupHardcoreOnly().alwaysTrackEntrance().regions(9043),
+		boss("The Inferno").icon(ItemID.INFERNOPET).crystalLimit(2).groupHardcoreOnly().alwaysTrackEntrance().regions(9043),
 		object(ObjectID.INFERNO_ENTRANCE_OP, ObjectID.INFERNO_ENTRANCE).regions(9807, 9808, 10063, 10064).foundInChunks(637567, 637568, 637569, 639615, 639616, 639617).respawnsInPlace(ObjectID.INFERNO_ENTRANCE)
 	),
 	BOSS_KING_BLACK_DRAGON(
-		boss("King Black Dragon").icon(ItemID.KBDPET).warnThreshold(2).regions(9033, 12448),
+		boss("King Black Dragon").icon(ItemID.KBDPET).crystalLimit(2).regions(9033, 12448),
 		object(ObjectID.DRAGONKINGINLEVER).regions(12192).warnsInChunks(785665, 785666).prioritized().foundInChunks(785665)
 	),
 	BOSS_KQ(
-		boss("Kalphite Queen").icon(ItemID.KQPET_WALKING).warnThreshold(2).regions(13972),
+		boss("Kalphite Queen").icon(ItemID.KQPET_WALKING).crystalLimit(2).regions(13972),
 		object(ObjectID.KALPHITE_CHAMBER_ENTRANCE_UPDATE, ObjectID.KALPHITE_CHAMBER_ENTRANCE_WITHROPE_NORMAL).foundInChunks(898211)
 	),
 	BOSS_KRAKEN(
@@ -158,27 +158,27 @@ public enum SupportedAreas
 		object(ObjectID.SLAYER_CAVE_KRAKEN_BOSS_ENTRANCE).foundInChunks(584932).insideWhen(EntranceDirection.NORTHWARD)
 	),
 	BOSS_KREEARRA(
-		boss("Kree'arra").icon(ItemID.ARMADYLPET).warnThreshold(2).regions(11346),
+		boss("Kree'arra").icon(ItemID.ARMADYLPET).crystalLimit(2).regions(11346),
 		object(ObjectID.GODWARS_DUNGEON_DOOR_ARMADYL).foundInChunks(725653).insideWhen(EntranceDirection.NORTHWARD_INCLUSIVE)
 	),
 	BOSS_KRIL_TSUTSAROTH(
-		boss("K'ril Tsutsaroth").icon(ItemID.ZAMORAKPET).warnThreshold(2).regions(11603),
+		boss("K'ril Tsutsaroth").icon(ItemID.ZAMORAKPET).crystalLimit(2).regions(11603),
 		object(ObjectID.GODWARS_DUNGEON_DOOR_ZAMORAK).foundInChunks(748186).insideWhen(EntranceDirection.SOUTHWARD_INCLUSIVE)
 	),
 	BOSS_MIMIC(
-		boss("The Mimic").icon(ItemID.TRAIL_MIMIC_CASKET).warnThreshold(2).regions(10819),
+		boss("The Mimic").icon(ItemID.TRAIL_MIMIC_CASKET).crystalLimit(2).regions(10819),
 		object(ObjectID.TRAIL_MIMIC_ENABLER).regions(6455).warnsInChunks(420286).safe().foundInChunks(420286).onPlane(1)
 	),
 	BOSS_MYSTERIOUS_FIGURE(
-		boss("Mysterious Figure").icon(ItemID.ANCIENT_ICON).warnThreshold(2).regions(12432),
+		boss("Mysterious Figure").icon(ItemID.ANCIENT_ICON).crystalLimit(2).regions(12432),
 		object(ObjectID.DT2_HIDEOUT_ALTAR_OP).crystalDisabled().goneWhenNpcSpawns(NpcID.DT2_PURSUER_HIDEOUT_COMBAT)
 	),
 	BOSS_NEX(
-		boss("Nex").icon(ItemID.NEXPET).warnThreshold(2).regions(11344, 11345, 11600, 11601),
+		boss("Nex").icon(ItemID.NEXPET).crystalLimit(2).regions(11344, 11345, 11600, 11601),
 		object(ObjectID.NEX_FIGHT_BARRIER, ObjectID.NEX_FIGHT_BARRIER_BUSY).foundInChunks(744074).insideWhen(EntranceDirection.EASTWARD)
 	),
 	BOSS_NIGHTMARE(
-		boss("Nightmare of Ashihama").icon(ItemID.NIGHTMAREPET).warnThreshold(2).regions(15515),
+		boss("Nightmare of Ashihama").icon(ItemID.NIGHTMAREPET).crystalLimit(2).regions(15515),
 		objectOrNpc(Ids.NIGHTMARE_ENTRY_PORTAL_AND_NPCS).regions(15256).foundInChunks(974019, 974020, 974022, 976067, 976068, 976070).clearedOnDespawn(Ids.NIGHTMARE_ENTRY_NPCS)
 	),
 	BOSS_OBOR(
@@ -186,32 +186,32 @@ public enum SupportedAreas
 		object(ObjectID.HILLGIANT_BOSS_ENTRANCE_R, ObjectID.HILLGIANT_BOSS_ENTRANCE_L).foundInChunks(791757)
 	),
 	BOSS_PERILOUS_MOONS(
-		boss("Perilous Moons").icon(ItemID.DUAL_MACUAHUITL).warnThreshold(3).regions(5525, 5526, 5527, 5528, 5782, 5783, 6037, 6038, 6039).onPlane(0, 5525, 5526, 5527, 5528, 5783, 6037, 6038, 6039),
+		boss("Perilous Moons").icon(ItemID.DUAL_MACUAHUITL).crystalLimit(3).regions(5525, 5526, 5527, 5528, 5782, 5783, 6037, 6038, 6039).onPlane(0, 5525, 5526, 5527, 5528, 5783, 6037, 6038, 6039),
 		object(ObjectID.PMOON_ENTRY_STATUE_BLOOD, ObjectID.PMOON_ENTRY_STATUE_BLUE, ObjectID.PMOON_ENTRY_STATUE_ECLIPSE).foundInChunks(361652, 369847, 375988).onPlane(0)
 	),
 	BOSS_PHANTOM_MUSPAH(
-		boss("Phantom Muspah").icon(ItemID.MUSPAHPET).warnThreshold(2).regions(11330, 11681),
+		boss("Phantom Muspah").icon(ItemID.MUSPAHPET).crystalLimit(2).regions(11330, 11681),
 		object(ObjectID.GHORROCK_DUNGEON_CAVE_ENTRY).foundInChunks(744713)
 	),
 	BOSS_PRIFDDINAS_RABBIT(
-		boss("Prifddinas Rabbit").icon(ItemID.HUNTING_RABBIT_FOOT).warnThreshold(2).regions(13252),
+		boss("Prifddinas Rabbit").icon(ItemID.HUNTING_RABBIT_FOOT).crystalLimit(2).regions(13252),
 		object(ObjectID.PRIF_RABBIT_CAVE_ENTRANCE).regions(9013).safe().foundInChunks(580011)
 	),
 	BOSS_ROYAL_TITANS(
-		boss("Royal Titans").icon(ItemID.RTBRANDAPET).warnThreshold(3).regions(11669, 11925),
+		boss("Royal Titans").icon(ItemID.RTBRANDAPET).crystalLimit(3).regions(11669, 11925),
 		object(ObjectID.ROYAL_TITANS_ENTRANCE).foundInChunks(754860)
 	),
 	BOSS_SARACHNIS(
-		boss("Sarachnis").icon(ItemID.SARACHNISPET).warnThreshold(3).regions(7322),
+		boss("Sarachnis").icon(ItemID.SARACHNISPET).crystalLimit(3).regions(7322),
 		object(ObjectID.HOSDUN_SARACHNIS_ENTRANCE, ObjectID.HOSDUN_SARACHNIS_ENTRANCE_INSTANCE).foundInChunks(472279).insideWhen(EntranceDirection.SOUTHWARD).sharedText()
 	),
 	BOSS_SCURRIUS(
 		boss("Scurrius").icon(ItemID.SCURRIUSPET).regions(12954, 13210),
 		object(ObjectID.RAT_BOSS_ENTRANCE).foundInChunks(840913).insideWhen(EntranceDirection.EASTWARD)
 	),
-	BOSS_SKOTIZO(boss("Skotizo").icon(ItemID.SKOTIZOPET).warnThreshold(2).regions(9048)),
+	BOSS_SKOTIZO(boss("Skotizo").icon(ItemID.SKOTIZOPET).crystalLimit(2).regions(9048)),
 	BOSS_SPINDEL(
-		boss("Spindel").icon(ItemID.VENENATIS_PET).warnThreshold(2).regions(6580, 12602),
+		boss("Spindel").icon(ItemID.VENENATIS_PET).crystalLimit(2).regions(6580, 12602),
 		object(ObjectID.WILD_VENENATIS_SINGLES_ENTRANCE01).prioritized().foundInChunks(815572)
 	),
 	BOSS_SMOKE_DEVIL(
@@ -219,40 +219,40 @@ public enum SupportedAreas
 		object(ObjectID.SLAYER_CAVE_SMOKEDEVIL_BOSS_ENTRANCE).prioritized().foundInChunks(609437).insideWhen(EntranceDirection.WESTWARD)
 	),
 	BOSS_THE_LEVIATHAN(
-		boss("The Leviathan").icon(ItemID.LEVIATHANPET).warnThreshold(2).regions(8291),
+		boss("The Leviathan").icon(ItemID.LEVIATHANPET).crystalLimit(2).regions(8291),
 		object(ObjectID.DT2_SCAR_BOAT_CAMP).regions(8292).foundInChunks(529188).despawnsAs(ObjectID.DT2_SCAR_BOAT_ISLAND),
 		safeguard("Leviathan").lobby(525092, 525093, 527139, 527140, 527141, 529188)
 	),
 	BOSS_THE_WHISPERER(
-		boss("The Whisperer").icon(ItemID.WHISPERERPET).warnThreshold(2).regions(10595),
+		boss("The Whisperer").icon(ItemID.WHISPERERPET).crystalLimit(2).regions(10595),
 		npc(NpcID.WHISPERER_SPAWN).fromAnyRegion().goneWhenChanged()
 	),
 	BOSS_TZHAAR_FIGHT_CAVES(
-		boss("Tzhaar Fight Caves").icon(ItemID.JAD_PET).warnThreshold(2).groupHardcoreOnly().alwaysTrackEntrance().regions(9551),
+		boss("Tzhaar Fight Caves").icon(ItemID.JAD_PET).crystalLimit(2).groupHardcoreOnly().alwaysTrackEntrance().regions(9551),
 		object(ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE).regions(9808).foundInChunks(623237).respawnsInPlace()
 	),
 	BOSS_VARDORVIS(
-		boss("Vardorvis").icon(ItemID.VARDORVISPET).warnThreshold(2).regions(4405, 4661),
+		boss("Vardorvis").icon(ItemID.VARDORVISPET).crystalLimit(2).regions(4405, 4661),
 		object(ObjectID.DT2_STRANGLEWOOD_BOSS_ENTRY_OP, ObjectID.DT2_STRANGLEWOOD_BOSS_ENTRY).foundInChunks(285100)
 	),
 	BOSS_VORKATH(
-		boss("Vorkath").icon(ItemID.VORKATHPET).warnThreshold(2).regions(9023),
+		boss("Vorkath").icon(ItemID.VORKATHPET).crystalLimit(2).regions(9023),
 		object(ObjectID.UNGAEL_CRATER_ENTRANCE).foundInChunks(582138).insideWhen(EntranceDirection.NORTHWARD)
 	),
 	BOSS_WINTERTODT(
-		boss("Wintertodt").icon(ItemID.PHOENIXPET).warnThreshold(8).regions(6462),
+		boss("Wintertodt").icon(ItemID.PHOENIXPET).crystalLimit(8).regions(6462),
 		object(ObjectID.WINT_DOOR).regions(6461).safe().prioritized().foundInChunks(416239, 418287)
 	),
 	BOSS_YAMA(
-		boss("Yama").icon(ItemID.YAMAPET).warnThreshold(2).regions(5789, 6045),
+		boss("Yama").icon(ItemID.YAMAPET).crystalLimit(2).regions(5789, 6045),
 		npc(NpcID.YAMA_THRONE_OCCUPIED, NpcID.VOICE_OF_YAMA_3OP).foundInChunks(367851, 367852, 369899, 369900, 384237).clearedOnDespawn(NpcID.VOICE_OF_YAMA_3OP).goneWhenChanged(NpcID.YAMA_THRONE_OCCUPIED)
 	),
 	BOSS_ZALCANO(
-		boss("Zalcano").icon(ItemID.ZALCANOPET).warnThreshold(2).regions(12126),
+		boss("Zalcano").icon(ItemID.ZALCANOPET).crystalLimit(2).regions(12126),
 		object(ObjectID.ZALCANO_BARRIER).foundInChunks(776949).insideWhen(EntranceDirection.SOUTHWARD)
 	),
 	BOSS_ZULRAH(
-		boss("Zulrah").icon(ItemID.SNAKEPET).warnThreshold(2).regions(9007, 9008)
+		boss("Zulrah").icon(ItemID.SNAKEPET).crystalLimit(2).regions(9007, 9008)
 			// The elite diary's free revive makes a death safe until it is used.
 			.safeWhileVarbits(Map.of(VarbitID.WESTERN_DIARY_ELITE_COMPLETE, 1, VarbitID.ZULRAH_REVIVE, 0))
 				.onlyWithSetting(
@@ -343,16 +343,16 @@ public enum SupportedAreas
 	DUNGEON_YANILLE_AGILITY(dungeon("Yanille Agility Dungeon").regions(10388)),
 	DUNGEON_ZEMOUREGALS_BASE(dungeon("Zemouregal's Base").regions(14151, 14407)),
 	RAIDS_CHAMBERS_OF_XERIC(
-		raid("Chambers of Xeric").icon(ItemID.OLMPET).warnThreshold(2).groupHardcoreOnly().regions(12889, 13136, 13137, 13138, 13139, 13140, 13141, 13145, 13393, 13394, 13395, 13396, 13397, 13401),
+		raid("Chambers of Xeric").icon(ItemID.OLMPET).crystalLimit(2).groupHardcoreOnly().regions(12889, 13136, 13137, 13138, 13139, 13140, 13141, 13145, 13393, 13394, 13395, 13396, 13397, 13401),
 		object(ObjectID.RAIDS_DOORWAY).closest().whenVarbit(VarbitID.RAIDS_CLIENT_PROGRESS, 0).whenVarbit(VarbitID.RAIDS_TIMER, 0)
 	),
 	RAIDS_THEATRE_OF_BLOOD(
-		raid("Theatre of Blood").icon(ItemID.VERZIKPET).warnThreshold(2).regions(12611, 12612, 12613, 12867, 12869, 13122, 13123, 13125, 13379),
+		raid("Theatre of Blood").icon(ItemID.VERZIKPET).crystalLimit(2).regions(12611, 12612, 12613, 12867, 12869, 13122, 13123, 13125, 13379),
 		object(ObjectID.TOB_SURFACE_RAID_ENTRANCE).regions(14642).safe().foundInChunks(940434)
 	),
 	// 14672 is Osmumten's Burial Chamber.
 	RAIDS_TOMBS_OF_AMASCUT(
-		raid("Tombs of Amascut").icon(ItemID.WARDENPET_TUMEKEN).warnThreshold(2).regions(14160, 14162, 14164, 14672, 14674, 14676, 15184, 15186, 15188, 15696, 15698, 15700),
+		raid("Tombs of Amascut").icon(ItemID.WARDENPET_TUMEKEN).crystalLimit(2).regions(14160, 14162, 14164, 14672, 14674, 14676, 15184, 15186, 15188, 15696, 15698, 15700),
 		object(ObjectID.TOA_LOBBY_RAID_ENTRY).regions(13454).foundInChunks(859251, 861299)
 	),
 	MG_BARBARIAN_ASSAULT(minigame("Barbarian Assault").groupHardcoreOnly().regions(7508, 7509, 10322)),

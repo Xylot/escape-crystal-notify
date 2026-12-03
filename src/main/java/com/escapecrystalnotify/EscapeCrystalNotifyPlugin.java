@@ -15,12 +15,12 @@ import com.escapecrystalnotify.crystal.teleport.TeleportNpcTrigger;
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.debug.DebugOverlay;
 import com.escapecrystalnotify.debug.panel.DebugPanelController;
+import com.escapecrystalnotify.limits.CrystalLimits;
+import com.escapecrystalnotify.limits.ui.CrystalLimitPanelController;
 import com.escapecrystalnotify.location.areas.AreaIndex;
 import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.overlays.EntranceOverlay;
-import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
-import com.escapecrystalnotify.location.entrances.thresholds.ui.SidePanelController;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.overlays.TeleportDisabledPanel;
 import com.escapecrystalnotify.menu.MenuController;
@@ -100,7 +100,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Inject
 	private MenuController menus;
 	@Inject
-	private SidePanelController sidePanel;
+	private CrystalLimitPanelController limitPanel;
 	@Inject
 	private InfoBoxController infoBoxes;
 	@Inject
@@ -142,7 +142,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	{
 		account.watchQuests(AreaIndex.AREA_QUESTS);
 		session.startUp();
-		sidePanel.startUp();
+		limitPanel.startUp();
 		refreshRegionSettings();
 		notifications.refreshNotificationSettings();
 		entrance.reset();
@@ -167,7 +167,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 			teleportNpc.shutDown();
 			entrance.reset();
 		});
-		sidePanel.shutDown();
+		limitPanel.shutDown();
 		debugPanel.shutDown();
 		infoBoxes.removeInfoBoxes();
 	}
@@ -344,10 +344,10 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		if (event != null) crystal.onConfigChanged(event.getGroup(), event.getKey());
 		if (event != null && !EscapeCrystalNotifyConfig.GROUP.equals(event.getGroup())) return;
 		String key = event == null ? null : event.getKey();
-		// A maximum crystal setting changes with every step of its spinner and only the side panel shows it.
-		if (key != null && key.startsWith(WarningThresholds.PREFIX))
+		// A crystal limit changes with every step of its spinner and only the side panel shows it.
+		if (key != null && key.startsWith(CrystalLimits.PREFIX))
 		{
-			sidePanel.refreshThresholds(key);
+			limitPanel.refreshLimits(key);
 			return;
 		}
 		refreshSettings();
@@ -365,7 +365,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	 */
 	private void refreshSettings()
 	{
-		sidePanel.refreshNavigation();
+		limitPanel.refreshNavigation();
 		debugPanel.refreshNavigation();
 		refreshOnScreenWidgetSettings();
 		clientThread.invoke(() ->
@@ -381,7 +381,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	{
 		crystal.onProfileChanged();
 		refreshSettings();
-		sidePanel.refreshThresholds(null);
+		limitPanel.refreshLimits(null);
 	}
 
 	private void refreshRegionSettings()

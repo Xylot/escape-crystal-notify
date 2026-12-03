@@ -1,9 +1,9 @@
-package com.escapecrystalnotify.location.entrances.thresholds.ui;
+package com.escapecrystalnotify.limits.ui;
 
+import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.areas.AreaIndex;
 import com.escapecrystalnotify.location.areas.AreaType;
-import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Insets;
@@ -33,9 +33,9 @@ import net.runelite.client.ui.DynamicGridLayout;
 import net.runelite.client.ui.PluginPanel;
 import net.runelite.client.ui.components.IconTextField;
 
-public final class WarningThresholdPanel extends PluginPanel
+public final class CrystalLimitPanel extends PluginPanel
 {
-	private final WarningThresholds thresholds;
+	private final CrystalLimits limits;
 	private final Map<String, EncounterRow> rows = new LinkedHashMap<>();
 	private final Map<AreaType, JLabel> headings = new EnumMap<>(AreaType.class);
 	private final Map<AreaType, JPanel> sections = new EnumMap<>(AreaType.class);
@@ -47,9 +47,9 @@ public final class WarningThresholdPanel extends PluginPanel
 	private Object displayedProfile;
 	private String lastQuery = "";
 
-	public WarningThresholdPanel(WarningThresholds thresholds, BiConsumer<Integer, JLabel> loadIcon)
+	public CrystalLimitPanel(CrystalLimits limits, BiConsumer<Integer, JLabel> loadIcon)
 	{
-		this.thresholds = thresholds;
+		this.limits = limits;
 		addHeader();
 		addSearchField();
 		addNearbySection();
@@ -177,7 +177,7 @@ public final class WarningThresholdPanel extends PluginPanel
 
 	private boolean ensureCurrentProfile()
 	{
-		if (displayedProfile == thresholds.profile()) return true;
+		if (displayedProfile == limits.profile()) return true;
 		refresh();
 		return false;
 	}
@@ -189,7 +189,7 @@ public final class WarningThresholdPanel extends PluginPanel
 
 	public void refresh(String key)
 	{
-		Object profile = thresholds.profile();
+		Object profile = limits.profile();
 		boolean refreshAll = key == null || displayedProfile != profile;
 		refreshing = true;
 		try
@@ -223,11 +223,11 @@ public final class WarningThresholdPanel extends PluginPanel
 		{
 			super(new BorderLayout(6, 0));
 			this.encounter = encounter;
-			key = WarningThresholds.key(encounter);
+			key = CrystalLimits.key(encounter);
 			searchName = encounter.getName().toLowerCase(Locale.ROOT);
 			setBackground(ColorScheme.DARKER_GRAY_COLOR);
 			setBorder(new EmptyBorder(8, 6, 8, 8));
-			spinner = encounter.hasMaximumSetting() ? createSpinner() : null;
+			spinner = encounter.hasCrystalLimit() ? createSpinner() : null;
 			input = spinner == null ? null : ((JSpinner.NumberEditor) spinner.getEditor()).getTextField();
 			if (input != null) configureInput();
 			add(createIcon(loadIcon), BorderLayout.WEST);
@@ -267,8 +267,8 @@ public final class WarningThresholdPanel extends PluginPanel
 
 		private JSpinner createSpinner()
 		{
-			JSpinner spinner = new JSpinner(new SpinnerNumberModel(encounter.getDefaultMaximumSeconds(),
-				WarningThresholds.MIN_SECONDS, Integer.MAX_VALUE, 1));
+			JSpinner spinner = new JSpinner(new SpinnerNumberModel(encounter.getDefaultLimitSeconds(),
+				CrystalLimits.MIN_SECONDS, Integer.MAX_VALUE, 1));
 			spinner.setEditor(new JSpinner.NumberEditor(spinner, "0"));
 			spinner.setPreferredSize(new Dimension(68, 24));
 			return spinner;
@@ -282,18 +282,18 @@ public final class WarningThresholdPanel extends PluginPanel
 				{
 					try
 					{
-						return WarningThresholds.parseSeconds(text);
+						return CrystalLimits.parseSeconds(text);
 					}
 					catch (NumberFormatException e)
 					{
-						throw new ParseException("Enter whole seconds, at least " + WarningThresholds.MIN_SECONDS, 0);
+						throw new ParseException("Enter whole seconds, at least " + CrystalLimits.MIN_SECONDS, 0);
 					}
 				}
 			}));
 			((DefaultFormatter) input.getFormatter()).setOverwriteMode(false);
 			input.setFocusLostBehavior(JFormattedTextField.PERSIST);
-			input.setToolTipText("Maximum inactivity setting in seconds (minimum: " + WarningThresholds.MIN_SECONDS
-				+ ", default: " + encounter.getDefaultMaximumSeconds() + ")");
+			input.setToolTipText("Maximum inactivity setting in seconds (minimum: " + CrystalLimits.MIN_SECONDS
+				+ ", default: " + encounter.getDefaultLimitSeconds() + ")");
 			input.addActionListener(e -> commit());
 			input.addFocusListener(new FocusAdapter()
 			{
@@ -312,7 +312,7 @@ public final class WarningThresholdPanel extends PluginPanel
 			reset.setBorderPainted(false);
 			reset.setContentAreaFilled(false);
 			reset.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
-			reset.setToolTipText("Reset to " + encounter.getDefaultMaximumSeconds() + " seconds");
+			reset.setToolTipText("Reset to " + encounter.getDefaultLimitSeconds() + " seconds");
 			reset.addActionListener(e -> resetToDefault());
 			editor.add(reset, BorderLayout.EAST);
 			return editor;
@@ -322,14 +322,14 @@ public final class WarningThresholdPanel extends PluginPanel
 		{
 			if (!refreshing && ensureCurrentProfile())
 			{
-				thresholds.set(encounter, (Integer) spinner.getValue(), displayedProfile);
+				limits.set(encounter, (Integer) spinner.getValue(), displayedProfile);
 			}
 		}
 
 		private void resetToDefault()
 		{
 			if (!ensureCurrentProfile()) return;
-			spinner.setValue(encounter.getDefaultMaximumSeconds());
+			spinner.setValue(encounter.getDefaultLimitSeconds());
 			input.setValue(spinner.getValue());
 		}
 
@@ -349,7 +349,7 @@ public final class WarningThresholdPanel extends PluginPanel
 		private void refresh(boolean force)
 		{
 			if (spinner == null) return;
-			int value = thresholds.get(encounter);
+			int value = limits.get(encounter);
 			if (force || !spinner.getValue().equals(value))
 			{
 				spinner.setValue(value);

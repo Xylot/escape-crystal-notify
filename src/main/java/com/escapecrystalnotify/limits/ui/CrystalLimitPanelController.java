@@ -1,9 +1,9 @@
-package com.escapecrystalnotify.location.entrances.thresholds.ui;
+package com.escapecrystalnotify.limits.ui;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
+import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
-import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import com.escapecrystalnotify.util.ImageCache;
 import java.util.Set;
 import javax.inject.Inject;
@@ -16,11 +16,11 @@ import net.runelite.client.util.AsyncBufferedImage;
 import net.runelite.client.util.ImageUtil;
 
 /**
- * Creates the warning threshold side panel and its toolbar button, and keeps them in step with the settings
+ * Creates the crystal limit side panel and its toolbar button, and keeps them in step with the settings
  * and the bosses nearby. Every change to the panel happens on the Swing thread.
  */
 @Singleton
-public class SidePanelController
+public class CrystalLimitPanelController
 {
 	@Inject
 	private EscapeCrystalNotifyConfig config;
@@ -31,16 +31,16 @@ public class SidePanelController
 	@Inject
 	private ImageCache images;
 	@Inject
-	private WarningThresholds thresholds;
+	private CrystalLimits limits;
 	@Inject
 	private EntranceMonitor entrance;
 
-	private WarningThresholdPanel panel;
+	private CrystalLimitPanel panel;
 	private NavigationButton navigation;
 
 	public void startUp()
 	{
-		WarningThresholdPanel created = new WarningThresholdPanel(thresholds, (id, label) -> itemManager.getImage(id).addTo(label));
+		CrystalLimitPanel created = new CrystalLimitPanel(limits, (id, label) -> itemManager.getImage(id).addTo(label));
 		created.setNearbyBosses(entrance.getNearbyBosses());
 		panel = created;
 		entrance.setNearbyBossesListener(this::showNearbyBosses);
@@ -69,8 +69,8 @@ public class SidePanelController
 		SwingUtilities.invokeLater(this::updateNavigation);
 	}
 
-	/** Redraws the panel after a threshold setting changes, or every threshold when the key is null. */
-	public void refreshThresholds(String key)
+	/** Redraws the panel after a crystal limit changes, or every limit when the key is null. */
+	public void refreshLimits(String key)
 	{
 		SwingUtilities.invokeLater(() ->
 		{
@@ -93,7 +93,7 @@ public class SidePanelController
 
 	private void showNearbyBosses(Set<AreaDefinition> nearby)
 	{
-		WarningThresholdPanel current = panel;
+		CrystalLimitPanel current = panel;
 		if (current == null) return;
 		SwingUtilities.invokeLater(() ->
 		{

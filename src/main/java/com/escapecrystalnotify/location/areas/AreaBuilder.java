@@ -43,8 +43,8 @@ public final class AreaBuilder
 	int[] planeRegionIds;
 	/** The side panel icon, or -1 for none. */
 	int icon = -1;
-	/** The default maximum crystal setting of a boss or raid, or -1 for the usual default. */
-	int warnThreshold = -1;
+	/** The default crystal limit of a boss or raid, or -1 for the usual default. */
+	int crystalLimit = -1;
 
 	public static AreaBuilder boss(String name) { return new AreaBuilder(name, AreaType.BOSSES); }
 	public static AreaBuilder raid(String name) { return new AreaBuilder(name, AreaType.RAIDS); }
@@ -151,10 +151,10 @@ public final class AreaBuilder
 		return this;
 	}
 
-	/** The maximum crystal setting in seconds to warn above at this boss or raid, until the player chooses their own. */
-	public AreaBuilder warnThreshold(int seconds)
+	/** The crystal limit in seconds to warn above at this boss or raid, until the player chooses their own. */
+	public AreaBuilder crystalLimit(int seconds)
 	{
-		this.warnThreshold = seconds;
+		this.crystalLimit = seconds;
 		return this;
 	}
 

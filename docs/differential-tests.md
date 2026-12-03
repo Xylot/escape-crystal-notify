@@ -73,9 +73,9 @@ Results:
   - the player outline and ground circle
   - the inventory overlay, which is drawn item by item
 - The objects the plugin places in the scene: whether each is shown, its model and animation, and its tile
-- What the threshold side panel shows: its labels, buttons, fields, spinner values and nearby-boss list
+- What the crystal limit side panel shows: its labels, buttons, fields, spinner values and nearby-boss list
 
-**Fixed tables.** Every setting's key, type, default, name, description and position. Every side-panel boss's icon, default warning threshold and saved threshold key.
+**Fixed tables.** Every setting's key, type, default, name, description and position. Every side-panel boss's icon, default crystal limit and saved crystal limit key.
 
 ### Inputs
 
@@ -115,7 +115,7 @@ Results:
   - spawn every entrance where the tables say it is, as an object, a wall object or an NPC as its type allows
   - stand the player on it and one tile to each side, hovering its menu each time
   - run three ways: spawned after the region loads, spawned while it is still loading (as the client sends scene objects), and inside a rotated instance
-  - set the crystal higher than any warning threshold, so threshold warnings show
+  - set the crystal higher than any crystal limit, so the setting-too-high warnings show
 
 `Fuzzer` plays 40 seeded random sequences of 80 steps around entrances from the tables. Each sequence mixes:
 

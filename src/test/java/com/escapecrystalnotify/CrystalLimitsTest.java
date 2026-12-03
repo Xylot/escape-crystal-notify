@@ -1,6 +1,9 @@
 package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
+import com.escapecrystalnotify.limits.CrystalLimits;
+import com.escapecrystalnotify.limits.ui.CrystalLimitInput;
+import com.escapecrystalnotify.limits.ui.CrystalLimitPanel;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.areas.AreaIndex;
@@ -9,9 +12,6 @@ import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.EntranceTarget;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.overlays.EntranceOverlay;
-import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
-import com.escapecrystalnotify.location.entrances.thresholds.ui.WarningThresholdInput;
-import com.escapecrystalnotify.location.entrances.thresholds.ui.WarningThresholdPanel;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.awt.Container;
 import java.awt.Rectangle;
@@ -28,21 +28,21 @@ import net.runelite.client.ui.components.IconTextField;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
-public class WarningThresholdsTest
+public class CrystalLimitsTest
 {
 	private static final SafeguardDefinition LEVIATHAN = SupportedAreas.BOSS_THE_LEVIATHAN.definition().getSafeguard();
 	private static final SafeguardDefinition DOOM = SupportedAreas.BOSS_DOOM_OF_MOKHAIOTL.definition().getSafeguard();
 	private Map<String, String> profile = new HashMap<>();
-	private final WarningThresholds thresholds = new WarningThresholds(
+	private final CrystalLimits limits = new CrystalLimits(
 		key -> profile.get(key), (key, value) -> profile.put(key, value.toString()), () -> profile);
 
 	@Test public void rightClickAddsOneActionForTheHoveredEntranceAndOpensItsPrompt() throws Exception
 	{
 		List<AreaDefinition> opened = new ArrayList<>();
 		EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
-		set(plugin, "thresholdInput", new WarningThresholdInput()
+		set(plugin, "limitInput", new CrystalLimitInput()
 		{
-			@Override public void openThresholdInput(AreaDefinition encounter) { opened.add(encounter); }
+			@Override public void openLimitInput(AreaDefinition encounter) { opened.add(encounter); }
 		});
 		set(plugin, "config", new EscapeCrystalNotifyConfig() {});
 		LocatedEntrance entrance = entrance(SupportedAreas.BOSS_ARAXXOR.definition());
@@ -95,44 +95,44 @@ public class WarningThresholdsTest
 	@Test public void chatboxInputRejectsInvalidValuesAndDoesNotSaveToAnotherProfile() throws Exception
 	{
 		EscapeCrystalNotifyPlugin plugin = plugin();
-		assertTrue(PluginTestSupport.thresholdInput(plugin).saveThresholdInput(SupportedAreas.BOSS_ARAXXOR.definition(), "7", profile));
-		assertEquals(7, thresholds.get(SupportedAreas.BOSS_ARAXXOR.definition()));
+		assertTrue(PluginTestSupport.limitInput(plugin).saveLimitInput(SupportedAreas.BOSS_ARAXXOR.definition(), "7", profile));
+		assertEquals(7, limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
 		for (String invalid : Arrays.asList("", "0", "1", "-1", "1.5", "word", "999999999999"))
 		{
-			assertFalse(PluginTestSupport.thresholdInput(plugin).saveThresholdInput(SupportedAreas.BOSS_ARAXXOR.definition(), invalid, profile));
-			assertEquals(7, thresholds.get(SupportedAreas.BOSS_ARAXXOR.definition()));
+			assertFalse(PluginTestSupport.limitInput(plugin).saveLimitInput(SupportedAreas.BOSS_ARAXXOR.definition(), invalid, profile));
+			assertEquals(7, limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
 		}
-		assertTrue(PluginTestSupport.thresholdInput(plugin).saveThresholdInput(SupportedAreas.BOSS_ARAXXOR.definition(), "2", profile));
-		assertEquals(2, thresholds.get(SupportedAreas.BOSS_ARAXXOR.definition()));
-		thresholds.set(SupportedAreas.BOSS_ARAXXOR.definition(), 1, profile);
-		assertEquals(2, thresholds.get(SupportedAreas.BOSS_ARAXXOR.definition()));
+		assertTrue(PluginTestSupport.limitInput(plugin).saveLimitInput(SupportedAreas.BOSS_ARAXXOR.definition(), "2", profile));
+		assertEquals(2, limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
+		limits.set(SupportedAreas.BOSS_ARAXXOR.definition(), 1, profile);
+		assertEquals(2, limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
 		Object oldProfile = profile;
 		profile = new HashMap<>();
-		assertTrue(PluginTestSupport.thresholdInput(plugin).saveThresholdInput(SupportedAreas.BOSS_ARAXXOR.definition(), "9", oldProfile));
+		assertTrue(PluginTestSupport.limitInput(plugin).saveLimitInput(SupportedAreas.BOSS_ARAXXOR.definition(), "9", oldProfile));
 		assertTrue(profile.isEmpty());
-		assertEquals(SupportedAreas.BOSS_ARAXXOR.definition().getDefaultMaximumSeconds(), thresholds.get(SupportedAreas.BOSS_ARAXXOR.definition()));
+		assertEquals(SupportedAreas.BOSS_ARAXXOR.definition().getDefaultLimitSeconds(), limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
 	}
 
 	@Test public void profilesPersistIndependentlyAndRejectStaleEdits()
 	{
-		assertEquals(SupportedAreas.BOSS_ARAXXOR.definition().getDefaultMaximumSeconds(), thresholds.get(SupportedAreas.BOSS_ARAXXOR.definition()));
+		assertEquals(SupportedAreas.BOSS_ARAXXOR.definition().getDefaultLimitSeconds(), limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
 		for (String invalid : Arrays.asList("", "-1", "0", "1", "2.5", "bad", "999999999999"))
 		{
 			profile.put("maximumSeconds_BOSS_ARAXXOR", invalid);
-			assertEquals(SupportedAreas.BOSS_ARAXXOR.definition().getDefaultMaximumSeconds(), thresholds.get(SupportedAreas.BOSS_ARAXXOR.definition()));
+			assertEquals(SupportedAreas.BOSS_ARAXXOR.definition().getDefaultLimitSeconds(), limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
 		}
 		Map<String, String> first = profile;
-		thresholds.set(SupportedAreas.BOSS_ARAXXOR.definition(), 8, first);
-		assertEquals(8, thresholds.get(SupportedAreas.BOSS_ARAXXOR.definition()));
-		assertEquals(SupportedAreas.BOSS_AMOXLIATL.definition().getDefaultMaximumSeconds(), thresholds.get(SupportedAreas.BOSS_AMOXLIATL.definition()));
+		limits.set(SupportedAreas.BOSS_ARAXXOR.definition(), 8, first);
+		assertEquals(8, limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
+		assertEquals(SupportedAreas.BOSS_AMOXLIATL.definition().getDefaultLimitSeconds(), limits.get(SupportedAreas.BOSS_AMOXLIATL.definition()));
 		profile = new HashMap<>();
-		thresholds.set(SupportedAreas.BOSS_ARAXXOR.definition(), 9, first);
+		limits.set(SupportedAreas.BOSS_ARAXXOR.definition(), 9, first);
 		assertTrue(profile.isEmpty());
-		assertEquals(SupportedAreas.BOSS_ARAXXOR.definition().getDefaultMaximumSeconds(), thresholds.get(SupportedAreas.BOSS_ARAXXOR.definition()));
-		thresholds.set(SupportedAreas.BOSS_ARAXXOR.definition(), 3, profile);
-		assertEquals(3, thresholds.get(SupportedAreas.BOSS_ARAXXOR.definition()));
+		assertEquals(SupportedAreas.BOSS_ARAXXOR.definition().getDefaultLimitSeconds(), limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
+		limits.set(SupportedAreas.BOSS_ARAXXOR.definition(), 3, profile);
+		assertEquals(3, limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
 		profile = first;
-		assertEquals(8, thresholds.get(SupportedAreas.BOSS_ARAXXOR.definition()));
+		assertEquals(8, limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
 	}
 
 	@Test public void catalogGroupsEntrancesAndCoversEveryBossAndRaid()
@@ -147,8 +147,8 @@ public class WarningThresholdsTest
 				assertSame(area, EntranceIndex.encounterOf(area.getEntrance()));
 			}
 		}
-		assertFalse(SupportedAreas.BOSS_BARROWS.definition().hasMaximumSetting());
-		assertFalse(SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition().hasMaximumSetting());
+		assertFalse(SupportedAreas.BOSS_BARROWS.definition().hasCrystalLimit());
+		assertFalse(SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition().hasCrystalLimit());
 		assertNull(EntranceIndex.encounterOf(EntranceDefinition.debug(123)));
 	}
 
@@ -157,7 +157,7 @@ public class WarningThresholdsTest
 		SwingUtilities.invokeAndWait(() ->
 		{
 			List<Integer> icons = new ArrayList<>();
-			WarningThresholdPanel panel = new WarningThresholdPanel(thresholds, (id, label) -> icons.add(id));
+			CrystalLimitPanel panel = new CrystalLimitPanel(limits, (id, label) -> icons.add(id));
 			assertEquals(AreaIndex.ENCOUNTERS.size(), icons.size());
 			JSpinner spinner = findSpinner(panel);
 			int defaultSeconds = (Integer) spinner.getValue();
@@ -197,49 +197,49 @@ public class WarningThresholdsTest
 
 	@Test public void comparesRoundedSettingNotCountdownAndPreservesInactiveWarnings() throws Exception
 	{
-		thresholds.set(SupportedAreas.BOSS_ARAXXOR.definition(), 4, profile); // Explicit boundary for this behavior test.
+		limits.set(SupportedAreas.BOSS_ARAXXOR.definition(), 4, profile); // Explicit boundary for this behavior test.
 		EscapeCrystalNotifyPlugin plugin = plugin();
 		LocatedEntrance entrance = entrance(SupportedAreas.BOSS_ARAXXOR.definition());
 		PluginTestSupport.entrance(plugin).getValidEntrances().add(entrance);
 		for (int ticks : new int[]{5, 6, 7})
 		{
 			CrystalTestSupport.set(plugin, "escapeCrystalInactivityTicks", ticks);
-			assertEquals(0, PluginTestSupport.warnings(plugin).getExceededMaximumSeconds(entrance));
+			assertEquals(0, PluginTestSupport.warnings(plugin).getExceededLimitSeconds(entrance));
 		}
 		CrystalTestSupport.set(plugin, "escapeCrystalInactivityTicks", 8); // 4.8 seconds displays as 5.
 		CrystalTestSupport.set(plugin, "expectedTicksUntilTeleport", 0);
-		assertEquals(4, PluginTestSupport.warnings(plugin).getExceededMaximumSeconds(entrance));
+		assertEquals(4, PluginTestSupport.warnings(plugin).getExceededLimitSeconds(entrance));
 		assertNotNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
-		thresholds.set(SupportedAreas.BOSS_ARAXXOR.definition(), 5, profile);
-		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededMaximumSeconds(entrance));
+		limits.set(SupportedAreas.BOSS_ARAXXOR.definition(), 5, profile);
+		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededLimitSeconds(entrance));
 		CrystalTestSupport.set(plugin, "escapeCrystalActive", false);
-		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededMaximumSeconds(entrance));
+		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededLimitSeconds(entrance));
 		assertNotNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 		CrystalTestSupport.set(plugin, "escapeCrystalActive", true);
 		CrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", false);
-		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededMaximumSeconds(entrance));
+		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededLimitSeconds(entrance));
 		assertNotNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 		CrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", true);
-		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededMaximumSeconds(entrance(SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition())));
+		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededLimitSeconds(entrance(SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition())));
 		LocatedEntrance araxxor = entrance(SupportedAreas.BOSS_ARAXXOR.definition());
 		LocatedEntrance debug = new LocatedEntrance(araxxor.getTarget(), EntranceDefinition.debug(araxxor.getTarget().getId()),
 			araxxor.getInitialWorldPoint(), araxxor.getInitialTargetId());
-		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededMaximumSeconds(debug));
+		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededLimitSeconds(debug));
 	}
 
 	@Test public void targetedRefreshPreservesOtherDraftsAndResetRespectsProfiles() throws Exception
 	{
 		SwingUtilities.invokeAndWait(() ->
 		{
-			WarningThresholdPanel panel = new WarningThresholdPanel(thresholds, (id, label) -> {});
+			CrystalLimitPanel panel = new CrystalLimitPanel(limits, (id, label) -> {});
 			List<JSpinner> spinners = components(panel, JSpinner.class);
 			JSpinner first = spinners.get(0);
 			int firstDefault = (Integer) first.getValue();
 			int secondDefault = (Integer) spinners.get(1).getValue();
 			JFormattedTextField draft = ((JSpinner.NumberEditor) spinners.get(1).getEditor()).getTextField();
 			draft.setText("12");
-			thresholds.set(SupportedAreas.BOSS_ABYSSAL_SIRE.definition(), 9, profile);
-			panel.refresh(WarningThresholds.key(SupportedAreas.BOSS_ABYSSAL_SIRE.definition()));
+			limits.set(SupportedAreas.BOSS_ABYSSAL_SIRE.definition(), 9, profile);
+			panel.refresh(CrystalLimits.key(SupportedAreas.BOSS_ABYSSAL_SIRE.definition()));
 			assertEquals(9, first.getValue());
 			assertEquals("12", draft.getText());
 			assertEquals(secondDefault, spinners.get(1).getValue());
@@ -248,14 +248,14 @@ public class WarningThresholdsTest
 				.filter(button -> "Reset".equals(button.getText())).findFirst().get();
 			reset.doClick();
 			assertEquals(firstDefault, first.getValue());
-			assertEquals(SupportedAreas.BOSS_ABYSSAL_SIRE.definition().getDefaultMaximumSeconds(), thresholds.get(SupportedAreas.BOSS_ABYSSAL_SIRE.definition()));
+			assertEquals(SupportedAreas.BOSS_ABYSSAL_SIRE.definition().getDefaultLimitSeconds(), limits.get(SupportedAreas.BOSS_ABYSSAL_SIRE.definition()));
 			assertEquals("12", draft.getText());
 
 			profile = new HashMap<>();
-			thresholds.set(SupportedAreas.BOSS_ABYSSAL_SIRE.definition(), 7, profile);
+			limits.set(SupportedAreas.BOSS_ABYSSAL_SIRE.definition(), 7, profile);
 			reset.doClick(); // A stale panel must not reset the newly selected profile.
 			assertEquals(7, first.getValue());
-			assertEquals(7, thresholds.get(SupportedAreas.BOSS_ABYSSAL_SIRE.definition()));
+			assertEquals(7, limits.get(SupportedAreas.BOSS_ABYSSAL_SIRE.definition()));
 			assertEquals(Integer.toString(secondDefault), draft.getText());
 		});
 	}
@@ -264,7 +264,7 @@ public class WarningThresholdsTest
 	{
 		SwingUtilities.invokeAndWait(() ->
 		{
-			WarningThresholdPanel panel = new WarningThresholdPanel(thresholds, (id, label) -> {});
+			CrystalLimitPanel panel = new CrystalLimitPanel(limits, (id, label) -> {});
 			IconTextField search = components(panel, IconTextField.class).get(0);
 			List<JSpinner> spinners = components(panel, JSpinner.class);
 			List<JLabel> labels = components(panel, JLabel.class);
@@ -297,7 +297,7 @@ public class WarningThresholdsTest
 		SwingUtilities.invokeAndWait(() ->
 		{
 			List<Integer> loadedIcons = new ArrayList<>();
-			WarningThresholdPanel panel = new WarningThresholdPanel(thresholds, (id, label) -> loadedIcons.add(id));
+			CrystalLimitPanel panel = new CrystalLimitPanel(limits, (id, label) -> loadedIcons.add(id));
 			List<JSpinner> originalSpinners = components(panel, JSpinner.class);
 			JSpinner boss = originalSpinners.get(0); // Abyssal Sire is the first alphabetically.
 			Container bossRow = boss.getParent().getParent().getParent();
@@ -342,8 +342,8 @@ public class WarningThresholdsTest
 	{
 		SwingUtilities.invokeAndWait(() ->
 		{
-			thresholds.set(SupportedAreas.BOSS_BARROWS.definition(), 9, profile);
-			WarningThresholdPanel panel = new WarningThresholdPanel(thresholds, (id, label) -> {});
+			limits.set(SupportedAreas.BOSS_BARROWS.definition(), 9, profile);
+			CrystalLimitPanel panel = new CrystalLimitPanel(limits, (id, label) -> {});
 			List<JLabel> unavailable = new ArrayList<>();
 			for (JLabel label : components(panel, JLabel.class))
 			{
@@ -356,12 +356,12 @@ public class WarningThresholdsTest
 				}
 			}
 			long editable = AreaIndex.ENCOUNTERS.stream()
-				.filter(AreaDefinition::hasMaximumSetting).count();
+				.filter(AreaDefinition::hasCrystalLimit).count();
 			assertEquals(editable, components(panel, JSpinner.class).size());
 			assertEquals(AreaIndex.ENCOUNTERS.size() - editable, unavailable.size());
-			panel.refresh(WarningThresholds.key(SupportedAreas.BOSS_BARROWS.definition()));
+			panel.refresh(CrystalLimits.key(SupportedAreas.BOSS_BARROWS.definition()));
 			panel.refresh();
-			assertEquals(9, thresholds.get(SupportedAreas.BOSS_BARROWS.definition()));
+			assertEquals(9, limits.get(SupportedAreas.BOSS_BARROWS.definition()));
 			assertEquals(1, profile.size());
 		});
 	}
@@ -372,7 +372,7 @@ public class WarningThresholdsTest
 		{
 			List<String> reads = new ArrayList<>();
 			List<Integer> writes = new ArrayList<>();
-			WarningThresholds settings = new WarningThresholds(key ->
+			CrystalLimits settings = new CrystalLimits(key ->
 			{
 				reads.add(key);
 				return profile.get(key);
@@ -380,7 +380,7 @@ public class WarningThresholdsTest
 				writes.add(value);
 				profile.put(key, value.toString());
 			}, () -> profile);
-			WarningThresholdPanel panel = new WarningThresholdPanel(settings, (id, label) -> {});
+			CrystalLimitPanel panel = new CrystalLimitPanel(settings, (id, label) -> {});
 			JSpinner spinner = findSpinner(panel);
 			int defaultSeconds = (Integer) spinner.getValue();
 			JFormattedTextField input = ((JSpinner.NumberEditor) spinner.getEditor()).getTextField();
@@ -393,7 +393,7 @@ public class WarningThresholdsTest
 			assertEquals(Arrays.asList(defaultSeconds), writes);
 			assertTrue(reads.isEmpty()); // Reset uses the editor's save path without rereading the row.
 			input.setText("12");
-			String key = WarningThresholds.key(SupportedAreas.BOSS_ABYSSAL_SIRE.definition());
+			String key = CrystalLimits.key(SupportedAreas.BOSS_ABYSSAL_SIRE.definition());
 			panel.refresh(key); // The config event for Reset arrives after another edit began.
 			assertEquals(Arrays.asList(key), reads);
 			assertEquals("12", input.getText());
@@ -429,10 +429,10 @@ public class WarningThresholdsTest
 
 	@Test public void menuUsesHoveredBossAndPutsTheCrystalWarningFirst() throws Exception
 	{
-		thresholds.set(SupportedAreas.BOSS_ARAXXOR.definition(), 4, profile); // Explicit boundary for this behavior test.
+		limits.set(SupportedAreas.BOSS_ARAXXOR.definition(), 4, profile); // Explicit boundary for this behavior test.
 		EscapeCrystalNotifyPlugin plugin = plugin();
 		List<String> reads = new ArrayList<>();
-		set(plugin, "thresholds", new WarningThresholds(key ->
+		set(plugin, "limits", new CrystalLimits(key ->
 		{
 			reads.add(key);
 			return profile.get(key);
@@ -440,7 +440,7 @@ public class WarningThresholdsTest
 		LocatedEntrance araxxor = entrance(SupportedAreas.BOSS_ARAXXOR.definition());
 		LocatedEntrance amoxliatl = entrance(SupportedAreas.BOSS_AMOXLIATL.definition());
 		PluginTestSupport.entrance(plugin).getValidEntrances().addAll(Arrays.asList(araxxor, amoxliatl));
-		thresholds.set(SupportedAreas.BOSS_AMOXLIATL.definition(), 10, profile);
+		limits.set(SupportedAreas.BOSS_AMOXLIATL.definition(), 10, profile);
 		MenuEntry[][] menu = {new MenuEntry[]{menuEntry(amoxliatl.getTarget().getId())}};
 		installClient(plugin, menu, EnumSet.noneOf(WorldType.class));
 		plugin.onPostMenuSort(new PostMenuSort());
@@ -492,7 +492,7 @@ public class WarningThresholdsTest
 		menu[0] = new MenuEntry[]{menuEntry(doom.getTarget().getId())};
 		plugin.onPostMenuSort(new PostMenuSort());
 		assertTrue("The crystal warning comes first", menu[0][1].getOption().contains("too high"));
-		assertEquals("Checking it reads only Doom's maximum", 1, reads.size());
+		assertEquals("Checking it reads only Doom's limit", 1, reads.size());
 		reads.clear();
 		set(plugin, "config", new EscapeCrystalNotifyConfig()
 		{
@@ -559,12 +559,12 @@ public class WarningThresholdsTest
 		assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 	}
 
-	@Test public void overlayPaintsOrangeOnlyAboveMaximum() throws Exception
+	@Test public void overlayPaintsOrangeOnlyAboveTheLimit() throws Exception
 	{
-		thresholds.set(SupportedAreas.BOSS_ARAXXOR.definition(), 4, profile); // Explicit boundary for this behavior test.
+		limits.set(SupportedAreas.BOSS_ARAXXOR.definition(), 4, profile); // Explicit boundary for this behavior test.
 		EscapeCrystalNotifyPlugin plugin = plugin();
 		List<String> reads = new ArrayList<>();
-		set(plugin, "thresholds", new WarningThresholds(key ->
+		set(plugin, "limits", new CrystalLimits(key ->
 		{
 			reads.add(key);
 			return profile.get(key);
@@ -596,8 +596,8 @@ public class WarningThresholdsTest
 			@Override public boolean deprioritizeEntranceEnterOption() { return false; }
 		});
 		assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
-		assertEquals(4, PluginTestSupport.warnings(plugin).getExceededMaximumSeconds(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
-		thresholds.set(SupportedAreas.BOSS_ARAXXOR.definition(), 6, profile);
+		assertEquals(4, PluginTestSupport.warnings(plugin).getExceededLimitSeconds(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
+		limits.set(SupportedAreas.BOSS_ARAXXOR.definition(), 6, profile);
 		BufferedImage safe = new BufferedImage(400, 250, BufferedImage.TYPE_INT_ARGB);
 		graphics = safe.createGraphics();
 		overlay.render(graphics);
@@ -629,7 +629,7 @@ public class WarningThresholdsTest
 
 		CrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", true);
 		CrystalTestSupport.set(plugin, "escapeCrystalActive", true);
-		thresholds.set(SupportedAreas.BOSS_SHELLBANE_GRYPHON.definition(), 6, profile);
+		limits.set(SupportedAreas.BOSS_SHELLBANE_GRYPHON.definition(), 6, profile);
 		BufferedImage ready = new BufferedImage(400, 250, BufferedImage.TYPE_INT_ARGB);
 		graphics = ready.createGraphics();
 		overlay.render(graphics);
@@ -642,7 +642,7 @@ public class WarningThresholdsTest
 	{
 		EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
 		set(plugin, "config", new EscapeCrystalNotifyConfig() {});
-		set(plugin, "thresholds", thresholds);
+		set(plugin, "limits", limits);
 		set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
 		set(plugin, "inWarningRegion", true);
 		CrystalTestSupport.set(plugin, "escapeCrystalInactivityTicks", 10);

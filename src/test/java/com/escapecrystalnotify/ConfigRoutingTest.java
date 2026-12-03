@@ -66,12 +66,12 @@ public class ConfigRoutingTest
 		assertTrue(((java.util.Set<?>) get(f.plugin, "targetRegionIds")).contains(12345));
 	}
 
-	/** A maximum crystal setting changes with every spinner step; only the side panel needs it. */
+	/** A crystal limit changes with every spinner step; only the side panel needs it. */
 	@Test
-	public void aMaximumCrystalSettingOnlyRefreshesTheSidePanel() throws Exception
+	public void aCrystalLimitOnlyRefreshesTheSidePanel() throws Exception
 	{
 		Fixture f = new Fixture();
-		f.change(com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds.PREFIX + "BOSS_ZULRAH");
+		f.change(com.escapecrystalnotify.limits.CrystalLimits.PREFIX + "BOSS_ZULRAH");
 		assertEquals(0, f.settings.regionReads);
 		assertEquals(0, f.settings.notificationReads);
 	}

@@ -131,7 +131,7 @@ final class Sweeps
 
 	/**
 	 * Spawns every entrance where the tables say it is and walks the player around it, with an active crystal set
-	 * higher than any warning threshold, hovering the entrance's menu at each spot.
+	 * higher than any crystal limit, hovering the entrance's menu at each spot.
 	 */
 	static Scenario entrances(Catalog catalog, Scenario.Account account, Arrival arrival)
 	{

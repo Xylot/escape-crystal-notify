@@ -11,7 +11,7 @@ import net.runelite.client.config.ConfigSection;
 
 /**
  * Checks that read a version's fixed data instead of playing events: its settings, which players have saved
- * under these keys, and the bosses the side panel lists, whose saved warning thresholds are keyed by name.
+ * under these keys, and the bosses the side panel lists, whose saved crystal limits are keyed by name.
  */
 final class Tables
 {
@@ -77,14 +77,15 @@ final class Tables
 		}
 	}
 
-	/** Each boss and raid the side panel lists: icon, default maximum, whether it has an entrance, and its saved key. */
+	/** Each boss and raid the side panel lists: icon, default crystal limit, whether it has an entrance, and its saved key. */
 	static Map<String, String> encounters(PluginVersion version)
 	{
 		Class<?> encounters = version.loadAny("com.escapecrystalnotify.location.regions.Encounters",
 			"com.escapecrystalnotify.EscapeCrystalNotifyEncounters");
 		Class<?> defaults = version.loadAny("com.escapecrystalnotify.location.regions.Encounters",
 			"com.escapecrystalnotify.EscapeCrystalNotifyThresholdDefaults");
-		Class<?> thresholds = version.loadAny("com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds",
+		Class<?> limits = version.loadAny("com.escapecrystalnotify.limits.CrystalLimits",
+			"com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds",
 			"com.escapecrystalnotify.entrance.thresholds.WarningThresholds",
 			"com.escapecrystalnotify.EscapeCrystalNotifyThresholds");
 		// Later versions keep the list in the region index and ask each table entry the rest.
@@ -98,10 +99,10 @@ final class Tables
 			String name = String.valueOf(Snapshots.callFirst(encounter, "getName", "getRegionName"));
 			Object icon = encounters != null ? staticCall(encounters, "icon", encounter) : Snapshots.call(encounter, "getPanelIcon");
 			Object seconds = firstNonNull(staticCall(defaults, "defaultSeconds", encounter), staticCall(defaults, "seconds", encounter));
-			if (seconds == null) seconds = Snapshots.call(encounter, "getDefaultMaximumSeconds");
-			Object entrance = encounters != null ? staticCall(encounters, "hasEntrance", encounter) : Snapshots.call(encounter, "hasMaximumSetting");
+			if (seconds == null) seconds = Snapshots.callFirst(encounter, "getDefaultLimitSeconds", "getDefaultMaximumSeconds");
+			Object entrance = encounters != null ? staticCall(encounters, "hasEntrance", encounter) : Snapshots.callFirst(encounter, "hasCrystalLimit", "hasMaximumSetting");
 			values.put("encounter." + name, "order " + index++ + " | icon " + icon + " | default " + seconds
-				+ " | entrance " + entrance + " | key " + staticCall(thresholds, "key", encounter));
+				+ " | entrance " + entrance + " | key " + staticCall(limits, "key", encounter));
 		}
 		return values;
 	}

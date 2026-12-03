@@ -1,7 +1,7 @@
-package com.escapecrystalnotify.location.entrances.thresholds.ui;
+package com.escapecrystalnotify.limits.ui;
 
+import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
-import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import java.util.function.Predicate;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -9,28 +9,28 @@ import net.runelite.client.game.chatbox.ChatboxPanelManager;
 
 /** The chatbox prompt opened by the "Set crystal maximum" menu option. */
 @Singleton
-public class WarningThresholdInput
+public class CrystalLimitInput
 {
 	@Inject
 	private ChatboxPanelManager chatboxPanelManager;
 	@Inject
-	private WarningThresholds thresholds;
+	private CrystalLimits limits;
 
-	public void openThresholdInput(AreaDefinition encounter)
+	public void openLimitInput(AreaDefinition encounter)
 	{
-		Object editedProfile = thresholds.profile();
+		Object editedProfile = limits.profile();
 		chatboxPanelManager.openTextInput(encounter.getName() + ": maximum crystal setting (whole seconds, at least "
-				+ WarningThresholds.MIN_SECONDS + ")")
-			.value(Integer.toString(thresholds.get(encounter)))
-			.onDone((Predicate<String>) text -> saveThresholdInput(encounter, text, editedProfile)).build();
+				+ CrystalLimits.MIN_SECONDS + ")")
+			.value(Integer.toString(limits.get(encounter)))
+			.onDone((Predicate<String>) text -> saveLimitInput(encounter, text, editedProfile)).build();
 	}
 
 	/** Saves to the profile that was active when the prompt opened. Returns false to keep the prompt open. */
-	public boolean saveThresholdInput(AreaDefinition encounter, String text, Object editedProfile)
+	public boolean saveLimitInput(AreaDefinition encounter, String text, Object editedProfile)
 	{
 		try
 		{
-			thresholds.set(encounter, WarningThresholds.parseSeconds(text), editedProfile);
+			limits.set(encounter, CrystalLimits.parseSeconds(text), editedProfile);
 			return true;
 		}
 		catch (NumberFormatException e)

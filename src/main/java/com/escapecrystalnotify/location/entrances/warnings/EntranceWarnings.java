@@ -4,10 +4,10 @@ import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
+import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
-import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
@@ -25,7 +25,7 @@ import lombok.Value;
  * so they always agree; each only adds its own on/off setting and its own wording.
  *
  * <p>There are two independent warnings. The crystal warning ({@link #warningFor}) follows the crystal and the
- * encounter's maximum, and only applies where {@link #applyHere()}. The six-hour warning
+ * encounter's limit, and only applies where {@link #applyHere()}. The six-hour warning
  * ({@link #logoutBugWarningFor}) is a safeguarded boss's: it applies in its lobby whatever the crystal, the
  * hardcore-only setting or the entrance settings. The entrance overlay and the menu each show one of them per
  * entrance ({@link #topWarningFor}), the crystal warning first; the overlay draws it as its {@link Kind} says.
@@ -53,13 +53,13 @@ public class EntranceWarnings
 				config(EscapeCrystalNotifyConfig::escapeCrystalDisabledTextColor),
 				text()
 		),
-		/** The crystal's inactivity setting is above the maximum chosen for this encounter. */
+		/** The crystal's inactivity setting is above the limit chosen for this encounter. */
 		SETTING_TOO_HIGH(
 				config(EscapeCrystalNotifyConfig::highSettingOverlayFillColor),
 				ImageCache::getEntranceIcon,
 				config(EscapeCrystalNotifyConfig::highSettingOverlayTextColor),
 				highlight -> new String[]{
-					"ESCAPE CRYSTAL SETTING TOO HIGH", "Current: " + highlight.warning.getCurrentSeconds() + "s · Maximum: " + highlight.warning.getMaximumSeconds() + "s"
+					"ESCAPE CRYSTAL SETTING TOO HIGH", "Current: " + highlight.warning.getCurrentSeconds() + "s · Maximum: " + highlight.warning.getLimitSeconds() + "s"
 				}
 		),
 		/** Close to the six-hour logout at a safeguarded boss, whose logout bug a relog avoids. */
@@ -147,7 +147,7 @@ public class EntranceWarnings
 	}
 
 	/**
-	 * A warning, with the crystal's setting and the encounter's maximum in seconds when the setting is too high,
+	 * A warning, with the crystal's setting and the encounter's limit in seconds when the setting is too high,
 	 * or the boss for a logout bug warning.
 	 */
 	@Value
@@ -155,7 +155,7 @@ public class EntranceWarnings
 	{
 		Kind kind;
 		int currentSeconds;
-		int maximumSeconds;
+		int limitSeconds;
 		SafeguardDefinition boss;
 
 		static Warning of(Kind kind)
@@ -171,7 +171,7 @@ public class EntranceWarnings
 	@Inject
 	private CrystalMonitor crystal;
 	@Inject
-	private WarningThresholds thresholds;
+	private CrystalLimits limits;
 	@Inject
 	private SafeguardMonitor safeguard;
 
@@ -198,8 +198,8 @@ public class EntranceWarnings
 		if (located.getDefinition().isEscapeCrystalDisabled()) return Warning.of(Kind.CRYSTAL_DOES_NOT_WORK);
 		CrystalState state = crystal.getState();
 		if (!state.isInactivityTeleportActive()) return Warning.of(Kind.CRYSTAL_INACTIVE);
-		int maximum = getExceededMaximumSeconds(located);
-		return maximum > 0 ? new Warning(Kind.SETTING_TOO_HIGH, state.getInactivitySeconds(), maximum, null) : null;
+		int limit = getExceededLimitSeconds(located);
+		return limit > 0 ? new Warning(Kind.SETTING_TOO_HIGH, state.getInactivitySeconds(), limit, null) : null;
 	}
 
 	/**
@@ -214,16 +214,16 @@ public class EntranceWarnings
 	}
 
 	/**
-	 * The encounter's maximum when the crystal's setting is above it, otherwise zero. Only an active crystal at
+	 * The encounter's limit when the crystal's setting is above it, otherwise zero. Only an active crystal at
 	 * a boss or raid's entrance where it works can be set too high.
 	 */
-	public int getExceededMaximumSeconds(LocatedEntrance located)
+	public int getExceededLimitSeconds(LocatedEntrance located)
 	{
 		CrystalState state = crystal.getState();
 		if (!state.isInactivityTeleportActive() || located.getDefinition().isEscapeCrystalDisabled()) return 0;
 		AreaDefinition encounter = EntranceIndex.encounterOf(located.getDefinition());
 		if (encounter == null) return 0;
-		int maximum = thresholds.get(encounter);
-		return state.getInactivitySeconds() > maximum ? maximum : 0;
+		int limit = limits.get(encounter);
+		return state.getInactivitySeconds() > limit ? limit : 0;
 	}
 }

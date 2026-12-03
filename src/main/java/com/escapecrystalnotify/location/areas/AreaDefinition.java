@@ -22,7 +22,7 @@ import net.runelite.api.gameval.ItemID;
  */
 public final class AreaDefinition
 {
-	/** The area's name in {@code SupportedAreas}, also the key its maximum crystal setting is saved under. */
+	/** The area's name in {@code SupportedAreas}, also the key its crystal limit is saved under. */
 	@Getter
 	private final String key;
 	@Getter
@@ -63,8 +63,8 @@ public final class AreaDefinition
 	private final SafeguardDefinition safeguard;
 	/** The side panel icon, or -1 for none. */
 	private final int icon;
-	/** The default maximum crystal setting of a boss or raid, or -1 for the usual default. */
-	private final int warnThreshold;
+	/** The default crystal limit of a boss or raid, or -1 for the usual default. */
+	private final int crystalLimit;
 	/** The floor the player must be on, or null for any. */
 	@Getter(AccessLevel.PACKAGE)
 	private final Integer plane;
@@ -88,7 +88,7 @@ public final class AreaDefinition
 			throw new IllegalStateException(builder.name + " always tracks its entrance but has none");
 		}
 		this.icon = builder.icon;
-		this.warnThreshold = builder.warnThreshold;
+		this.crystalLimit = builder.crystalLimit;
 		this.entrance = builder.entrance;
 		this.safeguard = builder.safeguard;
 		if (builder.safeguard != null)
@@ -200,10 +200,10 @@ public final class AreaDefinition
 		return Arrays.stream(encounterRegionIds).boxed().collect(Collectors.toUnmodifiableSet());
 	}
 
-	// ---- Bosses and raids, which the side panel lists with a maximum crystal setting each ----
+	// ---- Bosses and raids, which the side panel lists with a crystal limit each ----
 
-	/** The maximum crystal setting of a boss or raid whose entry sets none, in seconds. */
-	public static final int DEFAULT_MAXIMUM_SECONDS = 4;
+	/** The crystal limit of a boss or raid whose entry sets none, in seconds. */
+	public static final int DEFAULT_LIMIT_SECONDS = 4;
 
 	/** True for a boss or raid. */
 	public boolean isEncounter()
@@ -217,17 +217,17 @@ public final class AreaDefinition
 		return isEncounter() && icon != -1 ? icon : ItemID.TOB_TELEPORT;
 	}
 
-	/** The maximum crystal setting in seconds, used until the player chooses their own. */
-	public int getDefaultMaximumSeconds()
+	/** The crystal limit in seconds, used until the player chooses their own. */
+	public int getDefaultLimitSeconds()
 	{
-		return warnThreshold != -1 ? warnThreshold : DEFAULT_MAXIMUM_SECONDS;
+		return crystalLimit != -1 ? crystalLimit : DEFAULT_LIMIT_SECONDS;
 	}
 
 	/**
-	 * True when the player can choose this boss or raid's maximum: it has an entrance and the crystal works
+	 * True when the player can choose this boss or raid's crystal limit: it has an entrance and the crystal works
 	 * there. Others are listed without one.
 	 */
-	public boolean hasMaximumSetting()
+	public boolean hasCrystalLimit()
 	{
 		return isEncounter() && entrance != null && !entrance.isEscapeCrystalDisabled();
 	}

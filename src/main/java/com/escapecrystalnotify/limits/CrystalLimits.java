@@ -1,4 +1,4 @@
-package com.escapecrystalnotify.location.entrances.thresholds;
+package com.escapecrystalnotify.limits;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
@@ -11,7 +11,7 @@ import net.runelite.client.config.ConfigManager;
 
 /** Reads through to RuneLite so overlay and menu checks always use the active profile. */
 @Singleton
-public final class WarningThresholds
+public final class CrystalLimits
 {
 	public static final String PREFIX = "maximumSeconds_";
 	public static final int MIN_SECONDS = 2;
@@ -20,13 +20,13 @@ public final class WarningThresholds
 	private final Supplier<Object> profile;
 
 	@Inject
-	public WarningThresholds(ConfigManager configManager)
+	public CrystalLimits(ConfigManager configManager)
 	{
 		this(key -> configManager.getConfiguration(EscapeCrystalNotifyConfig.GROUP, key),
 			(key, value) -> configManager.setConfiguration(EscapeCrystalNotifyConfig.GROUP, key, value), configManager::getProfile);
 	}
 
-	public WarningThresholds(Function<String, String> read, BiConsumer<String, Integer> write, Supplier<Object> profile)
+	public CrystalLimits(Function<String, String> read, BiConsumer<String, Integer> write, Supplier<Object> profile)
 	{
 		this.read = read;
 		this.write = write;
@@ -38,14 +38,14 @@ public final class WarningThresholds
 	public int get(AreaDefinition encounter)
 	{
 		String saved = read.apply(key(encounter));
-		if (saved == null || saved.trim().isEmpty()) return encounter.getDefaultMaximumSeconds();
+		if (saved == null || saved.trim().isEmpty()) return encounter.getDefaultLimitSeconds();
 		try
 		{
 			return parseSeconds(saved);
 		}
 		catch (NumberFormatException e)
 		{
-			return encounter.getDefaultMaximumSeconds();
+			return encounter.getDefaultLimitSeconds();
 		}
 	}
 

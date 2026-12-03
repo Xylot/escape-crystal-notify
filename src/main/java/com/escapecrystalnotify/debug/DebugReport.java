@@ -5,13 +5,13 @@ import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
+import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
-import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.monitors.LocationState;
@@ -73,7 +73,7 @@ public class DebugReport
 	@Inject
 	private NotificationMonitor notifications;
 	@Inject
-	private WarningThresholds thresholds;
+	private CrystalLimits limits;
 	@Inject
 	private EntranceWarnings warnings;
 
@@ -99,7 +99,7 @@ public class DebugReport
 			case SPECIAL_REGIONS: title = specialRegions(lines); break;
 			case NOTIFICATIONS: title = notificationStatus(lines); break;
 			case REGION_RULES: title = regionRules(lines); break;
-			case WARNING_THRESHOLDS: title = warningThresholds(lines); break;
+			case CRYSTAL_LIMITS: title = crystalLimits(lines); break;
 			case SAFEGUARDS: title = safeguards(lines); break;
 			case REGION_TARGETS: title = regionTargets(lines); break;
 			case CLIENT: title = clientState(lines); break;
@@ -239,7 +239,7 @@ public class DebugReport
 				lines.group(group).panel().row("Can Deprioritize:", entrance.getDefinition().canDeprioritize());
 				lines.group(group).panel().row("Prioritized:", entrance.getDefinition().isPrioritized());
 				lines.group(group).panel().row("Logout Bug:", entrance.getDefinition().shouldDeprioritizeForLogoutBug());
-				int exceeded = warnings.getExceededMaximumSeconds(entrance);
+				int exceeded = warnings.getExceededLimitSeconds(entrance);
 				lines.group(group).panel().row("Threshold Exceeded:", exceeded == 0 ? "No" : "Yes (max " + exceeded + "s)",
 					exceeded == 0 ? Color.WHITE : Color.RED);
 			}
@@ -310,7 +310,7 @@ public class DebugReport
 		return "Region Rules";
 	}
 
-	private String warningThresholds(Lines lines)
+	private String crystalLimits(Lines lines)
 	{
 		CrystalState state = crystal.getState();
 		lines.row("Crystal Setting:", state.getInactivitySeconds() + "s");
@@ -319,9 +319,9 @@ public class DebugReport
 		if (nearby.isEmpty()) lines.note("No supported entrances nearby", Color.WHITE);
 		for (AreaDefinition boss : nearby)
 		{
-			int maximum = thresholds.get(boss);
-			boolean over = state.isInactivityTeleportActive() && state.getInactivitySeconds() > maximum;
-			lines.group("Nearby").row(boss.getName() + ":", "max " + maximum + "s (default " + boss.getDefaultMaximumSeconds() + "s)",
+			int limit = limits.get(boss);
+			boolean over = state.isInactivityTeleportActive() && state.getInactivitySeconds() > limit;
+			lines.group("Nearby").row(boss.getName() + ":", "max " + limit + "s (default " + boss.getDefaultLimitSeconds() + "s)",
 				over ? Color.RED : Color.WHITE);
 		}
 		return "Warning Thresholds (" + nearby.size() + " nearby)";

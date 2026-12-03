@@ -1,11 +1,11 @@
 package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
+import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceTarget;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
-import com.escapecrystalnotify.location.entrances.thresholds.WarningThresholds;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -53,7 +53,7 @@ public class EnterWarningMenuTest
 		PluginTestSupport.set(plugin, "developerMode", false);
 		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
 		PluginTestSupport.set(plugin, "inWarningRegion", true);
-		PluginTestSupport.set(plugin, "thresholds", new WarningThresholds(key -> null, (key, value) -> { }, () -> null));
+		PluginTestSupport.set(plugin, "limits", new CrystalLimits(key -> null, (key, value) -> { }, () -> null));
 		PluginTestSupport.set(plugin, "client", MenuEntries.client(menu,
 			(name, args) -> name.equals("getWorldType") ? EnumSet.copyOf(worldTypes) : null));
 		EntranceDefinition inferno = SupportedAreas.BOSS_INFERNO.definition().getEntrance();
@@ -154,7 +154,7 @@ public class EnterWarningMenuTest
 		assertTrue("Account type off", menu.stream().noneMatch(e -> "Set crystal maximum".equals(e.getOption())));
 	}
 
-	/** The Mysterious Figure's altar is where the crystal does not work, so a maximum there would do nothing. */
+	/** The Mysterious Figure's altar is where the crystal does not work, so a limit there would do nothing. */
 	@Test
 	public void setCrystalMaximumIsNotOfferedWhereTheCrystalDoesNotWork()
 	{
