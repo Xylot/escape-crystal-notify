@@ -6,13 +6,13 @@ import com.escapecrystalnotify.account.HardcoreType;
 public enum AreaDeathType
 {
 	/** Every hardcore account's. */
-	UNSAFE,
+	ALL_HARDCORE,
 	/** Only group hardcore and Hardcore Main accounts': a regular hardcore account keeps its status. */
-	UNSAFE_HCGIM;
+	GROUP_HARDCORE_ONLY;
 
 	/** True when a death here costs this account type its status, so its regions and entrances count. */
 	public boolean countsFor(HardcoreType accountType)
 	{
-		return this == UNSAFE || accountType.isAtRiskInGroupHardcoreRegions();
+		return this == ALL_HARDCORE || accountType.isAtRiskInGroupHardcoreRegions();
 	}
 }

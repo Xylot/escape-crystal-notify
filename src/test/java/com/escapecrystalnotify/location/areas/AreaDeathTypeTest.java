@@ -10,15 +10,15 @@ public class AreaDeathTypeTest
 	@Test
 	public void anUnsafeRegionCountsForEveryAccount()
 	{
-		for (HardcoreType type : HardcoreType.values()) assertTrue(type.name(), AreaDeathType.UNSAFE.countsFor(type));
+		for (HardcoreType type : HardcoreType.values()) assertTrue(type.name(), AreaDeathType.ALL_HARDCORE.countsFor(type));
 	}
 
 	@Test
 	public void aGroupHardcoreRegionCountsOnlyForGroupHardcoreAndHardcoreMain()
 	{
-		assertTrue(AreaDeathType.UNSAFE_HCGIM.countsFor(HardcoreType.GROUP_HARDCORE));
-		assertTrue(AreaDeathType.UNSAFE_HCGIM.countsFor(HardcoreType.HARDCORE_MAIN));
-		assertFalse(AreaDeathType.UNSAFE_HCGIM.countsFor(HardcoreType.STANDARD_HARDCORE));
-		assertFalse(AreaDeathType.UNSAFE_HCGIM.countsFor(HardcoreType.NON_HARDCORE));
+		assertTrue(AreaDeathType.GROUP_HARDCORE_ONLY.countsFor(HardcoreType.GROUP_HARDCORE));
+		assertTrue(AreaDeathType.GROUP_HARDCORE_ONLY.countsFor(HardcoreType.HARDCORE_MAIN));
+		assertFalse(AreaDeathType.GROUP_HARDCORE_ONLY.countsFor(HardcoreType.STANDARD_HARDCORE));
+		assertFalse(AreaDeathType.GROUP_HARDCORE_ONLY.countsFor(HardcoreType.NON_HARDCORE));
 	}
 }

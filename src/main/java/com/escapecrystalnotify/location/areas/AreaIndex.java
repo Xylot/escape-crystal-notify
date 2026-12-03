@@ -44,7 +44,7 @@ public final class AreaIndex
 	public static final Map<Integer, Integer> PLANE_REQUIREMENTS = planeRequirements();
 	/** Regions that are safe for a regular hardcore account but not for group hardcore or Hardcore Main. */
 	public static final Set<Integer> SAFE_FOR_REGULAR_HARDCORE_REGION_IDS = SupportedAreas.definitions().stream()
-		.filter(area -> area.getDeathType() == AreaDeathType.UNSAFE_HCGIM)
+		.filter(area -> area.getDeathType() == AreaDeathType.GROUP_HARDCORE_ONLY)
 		.flatMap(area -> Arrays.stream(area.getRegionIds()).boxed())
 		.collect(Collectors.toUnmodifiableSet());
 	/** The entries marked teleportDisabled() covering each region. */

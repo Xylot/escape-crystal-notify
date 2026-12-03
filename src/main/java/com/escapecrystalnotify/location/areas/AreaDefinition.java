@@ -144,7 +144,7 @@ public final class AreaDefinition
 			: builder.entranceAlwaysTracked ? "alwaysTrackEntrance()"
 			: builder.plane != null ? "a floor rule"
 			: builder.excludedChunkIds.length > 0 ? "excluded chunks"
-			: builder.deathType == AreaDeathType.UNSAFE_HCGIM ? "groupHardcoreOnly()"
+			: builder.deathType == AreaDeathType.GROUP_HARDCORE_ONLY ? "groupHardcoreOnly()"
 			: null;
 		if (unsupported != null)
 		{

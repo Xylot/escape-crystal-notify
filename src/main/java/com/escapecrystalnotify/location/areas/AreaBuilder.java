@@ -23,7 +23,7 @@ public final class AreaBuilder
 {
 	final String name;
 	final AreaType type;
-	AreaDeathType deathType = AreaDeathType.UNSAFE;
+	AreaDeathType deathType = AreaDeathType.ALL_HARDCORE;
 	int[] regionIds = new int[0];
 	List<Integer> warnChunkIds;
 	int[] excludedChunkIds = new int[0];
@@ -82,7 +82,7 @@ public final class AreaBuilder
 	/** Deaths here only cost group hardcore and Hardcore Main accounts their status. */
 	public AreaBuilder groupHardcoreOnly()
 	{
-		this.deathType = AreaDeathType.UNSAFE_HCGIM;
+		this.deathType = AreaDeathType.GROUP_HARDCORE_ONLY;
 		return this;
 	}
 
