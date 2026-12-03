@@ -16,6 +16,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
 import net.runelite.api.Client;
+import net.runelite.api.Quest;
 
 /**
  * The regions and entrances the player has chosen to be warned about, for their account type.
@@ -44,10 +45,10 @@ public class RegionTargets
 	private Map<Integer, List<Integer>> chunkRequirements = Map.of();
 
 	/**
-	 * Rebuilds the region sets from the region settings and the account type, whose deaths decide which
-	 * regions are dangerous. Called when either changes.
+	 * Rebuilds the region sets from the region settings, the account type, whose deaths decide which regions are
+	 * dangerous, and the account's completed quests, which remove their areas. Called when any of them changes.
 	 */
-	public void refresh(HardcoreType accountType)
+	public void refresh(HardcoreType accountType, Set<Quest> completedQuests)
 	{
 		ArrayList<AreaType> targetRegions = new ArrayList<>();
 
@@ -57,14 +58,14 @@ public class RegionTargets
 		if (config.displayMinigames()) targetRegions.add(AreaType.MINIGAMES);
 		boolean teleportDisabled = config.displayTeleportDisabled();
 
-		Set<Integer> regionIds = new HashSet<>(AreaIndex.regionIds(targetRegions, teleportDisabled, accountType));
+		Set<Integer> regionIds = new HashSet<>(AreaIndex.regionIds(targetRegions, teleportDisabled, accountType, completedQuests));
 		Set<Integer> includeRegionIds = IdParser.parseIds(config.includeRegionIds());
 		Set<Integer> excludeRegionIds = IdParser.parseIds(config.excludeRegionIds());
-		Set<Integer> entranceOnly = AreaIndex.entranceOnlyRegionIds(targetRegions, teleportDisabled, accountType);
+		Set<Integer> entranceOnly = AreaIndex.entranceOnlyRegionIds(targetRegions, teleportDisabled, accountType, completedQuests);
 		entranceOnly.removeAll(excludeRegionIds);
-		Set<Integer> instancedOnly = AreaIndex.instancedOnlyRegionIds(targetRegions, teleportDisabled, accountType);
+		Set<Integer> instancedOnly = AreaIndex.instancedOnlyRegionIds(targetRegions, teleportDisabled, accountType, completedQuests);
 		instancedOnly.removeAll(includeRegionIds);
-		Map<Integer, List<Integer>> chunks = AreaIndex.chunkRequirements(targetRegions, teleportDisabled, accountType);
+		Map<Integer, List<Integer>> chunks = AreaIndex.chunkRequirements(targetRegions, teleportDisabled, accountType, completedQuests);
 		chunks.keySet().removeAll(includeRegionIds);
 		regionIds.addAll(includeRegionIds);
 		regionIds.removeAll(excludeRegionIds);

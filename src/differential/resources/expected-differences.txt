@@ -188,6 +188,9 @@ plugin turned off and on @ turn off | out | Overlays are removed first, so nothi
 * | account.westernEliteDiary | The account monitor no longer reads the elite diary; Zulrah's safeWhileVarbits rule reads it live
 
 # ---- Teleport-disabled areas ----
+teleport disabled regions quest state 2 | location.atNotifyRegion | A completed quest removes its whole area, so Emissary Enforcer no longer warns after The Final Dawn | false
+teleport disabled regions quest state 2 | location.atEntranceLocation | A completed quest removes its whole area, so Emissary Enforcer no longer warns after The Final Dawn | false
+teleport disabled regions quest state 2 | render.ActiveCrystalOverlay | A completed quest removes its whole area, so Emissary Enforcer no longer warns after The Final Dawn | nothing
 # The scenarios turn the teleport disabled setting off in Emissary Enforcer, with the dungeon setting on.
 teleport disabled regions quest state * | location.atNotifyRegion | Teleport-disabled areas are dungeons marked teleportDisabled(), so the dungeon setting still selects them with the teleport disabled setting off | true
 teleport disabled regions quest state * | location.atEntranceLocation | Teleport-disabled areas are dungeons marked teleportDisabled(), so the dungeon setting still selects them with the teleport disabled setting off | true

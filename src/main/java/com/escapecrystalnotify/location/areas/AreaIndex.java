@@ -3,6 +3,7 @@ package com.escapecrystalnotify.location.areas;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -13,6 +14,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.runelite.api.Quest;
 
 /**
  * The lookups built from {@link SupportedAreas}: the bosses and raids the side panel lists, the floor,
@@ -46,8 +48,11 @@ public final class AreaIndex
 		.filter(area -> area.getDeathType() == AreaDeathType.UNSAFE_HCGIM)
 		.flatMap(area -> Arrays.stream(area.getRegionIds()).boxed())
 		.collect(Collectors.toUnmodifiableSet());
-	/** The first entry marked teleportDisabled() covering each region. */
-	public static final Map<Integer, AreaDefinition> TELEPORT_DISABLED_REGIONS = teleportDisabledRegions();
+	/** The entries marked teleportDisabled() covering each region. */
+	private static final Map<Integer, List<AreaDefinition>> TELEPORT_DISABLED_REGIONS = teleportDisabledRegions();
+	/** The quests whose completion removes an area: the ones the account monitor watches. */
+	public static final Set<Quest> AREA_QUESTS = SupportedAreas.definitions().stream()
+		.map(AreaDefinition::getUntilQuest).filter(Objects::nonNull).collect(Collectors.toUnmodifiableSet());
 	/** The entrance regions of the areas marked alwaysTrackEntrance(), where entrances are tracked even without a warning. */
 	public static final Set<Integer> ALWAYS_TRACKED_ENTRANCE_REGION_IDS = SupportedAreas.definitions().stream()
 		.filter(AreaDefinition::isEntranceAlwaysTracked)
@@ -77,15 +82,22 @@ public final class AreaIndex
 		return Map.copyOf(planes);
 	}
 
-	private static Map<Integer, AreaDefinition> teleportDisabledRegions()
+	private static Map<Integer, List<AreaDefinition>> teleportDisabledRegions()
 	{
-		Map<Integer, AreaDefinition> regions = new HashMap<>();
+		Map<Integer, List<AreaDefinition>> regions = new HashMap<>();
 		for (AreaDefinition area : SupportedAreas.definitions())
 		{
 			if (!area.isTeleportDisabled()) continue;
-			for (int regionId : area.getRegionIds()) regions.putIfAbsent(regionId, area);
+			for (int regionId : area.getRegionIds()) regions.computeIfAbsent(regionId, k -> new ArrayList<>()).add(area);
 		}
 		return Map.copyOf(regions);
+	}
+
+	/** True where an entry marked teleportDisabled() and still considered covers the region. */
+	public static boolean isTeleportDisabled(int regionId, Set<Quest> completedQuests)
+	{
+		return TELEPORT_DISABLED_REGIONS.getOrDefault(regionId, List.of()).stream()
+			.anyMatch(area -> area.isConsidered(completedQuests));
 	}
 
 	private static Map<Integer, AreaSafeRule> safeRules()
@@ -109,25 +121,27 @@ public final class AreaIndex
 
 	/**
 	 * Entries whose deaths cost this account type its status and that the settings select: those of the selected
-	 * area types and, when {@code teleportDisabled} is on, every entry marked teleportDisabled().
+	 * area types and, when {@code teleportDisabled} is on, every entry marked teleportDisabled(). Entries whose
+	 * quest is completed are left out, so another entry covering the same region decides it.
 	 */
-	private static Stream<AreaDefinition> selected(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType)
+	private static Stream<AreaDefinition> selected(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType,
+		Set<Quest> completedQuests)
 	{
 		return SupportedAreas.definitions().stream()
-			.filter(area -> area.getDeathType().countsFor(accountType)
+			.filter(area -> area.isConsidered(completedQuests) && area.getDeathType().countsFor(accountType)
 				&& (types.contains(area.getType()) || teleportDisabled && area.isTeleportDisabled()));
 	}
 
 	/** The regions where simply being there warns. */
-	public static List<Integer> regionIds(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType)
+	public static List<Integer> regionIds(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType, Set<Quest> completedQuests)
 	{
-		return selected(types, teleportDisabled, accountType).flatMap(area -> area.getWarningRegionIds().stream()).collect(Collectors.toList());
+		return selected(types, teleportDisabled, accountType, completedQuests).flatMap(area -> area.getWarningRegionIds().stream()).collect(Collectors.toList());
 	}
 
 	/** The regions of selected entries where only the entrance warns, or where a boss is only dangerous in its instance. */
-	public static Set<Integer> entranceOnlyRegionIds(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType)
+	public static Set<Integer> entranceOnlyRegionIds(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType, Set<Quest> completedQuests)
 	{
-		return selected(types, teleportDisabled, accountType)
+		return selected(types, teleportDisabled, accountType, completedQuests)
 			.filter(area -> area.getEntrance() != null)
 			.flatMap(area -> Arrays.stream(area.getRegionIds()).boxed()
 				.filter(regionId -> !area.warnsIn(regionId) || area.getEntrance().isBossInstanced()))
@@ -138,11 +152,11 @@ public final class AreaIndex
 	 * The regions that only warn inside an instance: those of instanced bosses, unless another selected entry
 	 * makes the ordinary region dangerous too.
 	 */
-	public static Set<Integer> instancedOnlyRegionIds(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType)
+	public static Set<Integer> instancedOnlyRegionIds(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType, Set<Quest> completedQuests)
 	{
 		Set<Integer> instanced = new HashSet<>();
 		Set<Integer> unrestricted = new HashSet<>();
-		selected(types, teleportDisabled, accountType).forEach(area ->
+		selected(types, teleportDisabled, accountType, completedQuests).forEach(area ->
 		{
 			Set<Integer> destination = area.getEntrance() != null && area.getEntrance().isBossInstanced()
 				? instanced : unrestricted;
@@ -158,11 +172,11 @@ public final class AreaIndex
 	 * across the whole region, as Edgeville Dungeon does around the Bryophyta entrance's chunk.
 	 * No region may have two chunk rules.
 	 */
-	public static Map<Integer, List<Integer>> chunkRequirements(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType)
+	public static Map<Integer, List<Integer>> chunkRequirements(List<AreaType> types, boolean teleportDisabled, HardcoreType accountType, Set<Quest> completedQuests)
 	{
 		Map<Integer, List<Integer>> requirements = new HashMap<>();
 		Set<Integer> unrestricted = new HashSet<>();
-		selected(types, teleportDisabled, accountType).forEach(area ->
+		selected(types, teleportDisabled, accountType, completedQuests).forEach(area ->
 		{
 			for (int regionId : area.getRegionIds())
 			{

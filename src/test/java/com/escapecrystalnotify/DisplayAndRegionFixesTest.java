@@ -12,6 +12,7 @@ import com.escapecrystalnotify.util.Ticks;
 import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import net.runelite.api.Client;
 import net.runelite.api.gameval.VarbitID;
 import org.junit.Test;
@@ -158,7 +159,7 @@ public class DisplayAndRegionFixesTest
 		PluginTestSupport.set(plugin, "client", Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class},
 			(proxy, method, args) -> method.getName().equals("getVarbitValue") ? varbits.getOrDefault((Integer) args[0], 0) : null));
 		RegionTargets targets = PluginTestSupport.component(plugin, RegionTargets.class);
-		targets.refresh(HardcoreType.STANDARD_HARDCORE);
+		targets.refresh(HardcoreType.STANDARD_HARDCORE, Set.of());
 		this.targetsPlugin = plugin;
 		return targets;
 	}

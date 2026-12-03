@@ -36,7 +36,7 @@ public class EntranceLifecycleTest
 		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig() {});
 		PluginTestSupport.set(plugin, "developerMode", false);
 		RegionTargets targets = PluginTestSupport.component(plugin, RegionTargets.class);
-		targets.refresh(HardcoreType.STANDARD_HARDCORE);
+		targets.refresh(HardcoreType.STANDARD_HARDCORE, Set.of());
 	}
 
 	@Test

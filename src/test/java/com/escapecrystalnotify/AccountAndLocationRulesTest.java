@@ -4,13 +4,17 @@ import com.escapecrystalnotify.EscapeCrystalNotifyConfig.TestingAccountType;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.account.monitors.SessionMonitor;
+import com.escapecrystalnotify.location.areas.AreaBuilder;
+import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import java.lang.reflect.Proxy;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
+import net.runelite.api.Player;
 import net.runelite.api.Quest;
 import net.runelite.api.WorldType;
 import net.runelite.api.gameval.VarbitID;
@@ -28,6 +32,7 @@ public class AccountAndLocationRulesTest
 	private final EnumSet<WorldType> worldTypes = EnumSet.of(WorldType.MEMBERS);
 	/** The state the quest script reports: 2 finished, 1 not started, anything else in progress. */
 	private int questState = 1;
+	private boolean localPlayer;
 	private final Overrides config = new Overrides();
 
 	private static final class Overrides implements EscapeCrystalNotifyConfig
@@ -53,8 +58,9 @@ public class AccountAndLocationRulesTest
 					case "getWorldType": return EnumSet.copyOf(worldTypes);
 					case "getIntStack": return new int[]{questState, 0, 0, 0};
 					case "getStringStack": return new String[]{"", "", "", ""};
-					// No local player, as while logging in.
-					case "getLocalPlayer": return null;
+					// No local player, as while logging in, unless a test says otherwise.
+					case "getLocalPlayer": return localPlayer
+						? Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class}, (p, m, a) -> null) : null;
 					default: return null;
 				}
 			}));
@@ -114,17 +120,60 @@ public class AccountAndLocationRulesTest
 		assertFalse(account().isQuestCompleted(null));
 	}
 
-	/** Some regions only block the crystal until a quest is finished; others always do. */
+	/**
+	 * An area marked untilQuestCompleted() is left out once its quest is done: its region stops blocking the
+	 * crystal and stops being selected, while areas without a quest are unchanged. The account reads its watched
+	 * quests only when told to, and only with a local player.
+	 */
 	@Test
-	public void aQuestCanLiftATeleportBlock()
+	public void aCompletedQuestRemovesItsArea()
 	{
 		LocationMonitor location = PluginTestSupport.location(plugin);
+		RegionTargets targets = PluginTestSupport.component(plugin, RegionTargets.class);
+		account().watchQuests(Set.of(Quest.THE_FINAL_DAWN));
+		questState = 2;
+		assertFalse("No local player yet", account().update());
+		assertTrue(account().getCompletedQuests().isEmpty());
+		targets.refresh(HardcoreType.STANDARD_HARDCORE, account().getCompletedQuests());
 		assertTrue("Emissary Enforcer before The Final Dawn", location.isRegionTeleportDisabled(6807));
+		assertTrue(targets.getTargetRegionIds().contains(6807));
 		assertTrue("Lunar Dreams", location.isRegionTeleportDisabled(7247));
 		assertFalse("An ordinary region", location.isRegionTeleportDisabled(12850));
+
+		localPlayer = true;
+		assertTrue("Read once there is a local player", account().update());
+		assertEquals(Set.of(Quest.THE_FINAL_DAWN), account().getCompletedQuests());
+		questState = 1;
+		assertFalse("Not read again until told to", account().update());
+		assertEquals(Set.of(Quest.THE_FINAL_DAWN), account().getCompletedQuests());
 		questState = 2;
+		targets.refresh(HardcoreType.STANDARD_HARDCORE, account().getCompletedQuests());
 		assertFalse("Emissary Enforcer after The Final Dawn", location.isRegionTeleportDisabled(6807));
+		assertFalse("No longer selected", targets.getTargetRegionIds().contains(6807));
 		assertTrue("Lunar Dreams has no quest", location.isRegionTeleportDisabled(7247));
+		assertTrue(targets.getTargetRegionIds().contains(7247));
+
+		questState = 1;
+		account().readQuestsSoon();
+		assertTrue("Another account logged in", account().update());
+		assertTrue(account().getCompletedQuests().isEmpty());
+	}
+
+	/** Only rules worked out from the areas still considered may be combined with a quest. */
+	@Test
+	public void aQuestAreaRejectsRulesThatCannotFollowIt()
+	{
+		AreaBuilder.dungeon("Quest only").untilQuestCompleted(Quest.THE_FINAL_DAWN).regions(1).build("QUEST_ONLY", null, null);
+		try
+		{
+			AreaBuilder.dungeon("Quest and floor").untilQuestCompleted(Quest.THE_FINAL_DAWN).onPlane(1).regions(1)
+				.build("QUEST_AND_FLOOR", null, null);
+			fail("A floor rule is a fixed table");
+		}
+		catch (IllegalStateException expected)
+		{
+			assertTrue(expected.getMessage(), expected.getMessage().contains("a floor rule"));
+		}
 	}
 
 	@Test

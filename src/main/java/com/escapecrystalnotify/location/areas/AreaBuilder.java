@@ -27,7 +27,8 @@ public final class AreaBuilder
 	int[] regionIds = new int[0];
 	List<Integer> warnChunkIds;
 	int[] excludedChunkIds = new int[0];
-	Quest questNotCompleted;
+	/** The quest whose completion removes the area, or null for none. */
+	Quest untilQuest;
 	/** True where the escape crystal cannot teleport the player out. */
 	boolean teleportDisabled;
 	/** True when the entrance is tracked even where it does not warn. */
@@ -85,10 +86,13 @@ public final class AreaBuilder
 		return this;
 	}
 
-	/** The crystal only fails to teleport here until this quest is completed. */
-	public AreaBuilder unlessQuestCompleted(Quest quest)
+	/**
+	 * The area is only considered until this quest is completed. After that it is left out of every region
+	 * lookup, so its regions count only where another area covers them.
+	 */
+	public AreaBuilder untilQuestCompleted(Quest quest)
 	{
-		this.questNotCompleted = quest;
+		this.untilQuest = quest;
 		return this;
 	}
 

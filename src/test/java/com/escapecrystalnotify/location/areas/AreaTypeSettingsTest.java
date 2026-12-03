@@ -4,6 +4,7 @@ import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
 import java.lang.reflect.Field;
 import java.util.Map;
+import java.util.Set;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -78,7 +79,7 @@ public class AreaTypeSettingsTest
 
 	private void assertTargets(Map<Integer, Boolean> expected)
 	{
-		targets.refresh(HardcoreType.GROUP_HARDCORE);
+		targets.refresh(HardcoreType.GROUP_HARDCORE, Set.of());
 		expected.forEach((region, included) ->
 			assertEquals("Region " + region, included, targets.isTargetRegion(region)));
 	}

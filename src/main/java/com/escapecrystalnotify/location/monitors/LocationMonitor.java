@@ -2,7 +2,6 @@ package com.escapecrystalnotify.location.monitors;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
-import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.areas.AreaIndex;
 import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.util.Chunks;
@@ -108,13 +107,10 @@ public class LocationMonitor
 			&& targets.getEntranceOnlyRegionIds().contains(state.getRegionId()) && state.isChunkAndFloorRulesMet());
 	}
 
-	/** True where the crystal cannot teleport. Some regions only block it until a quest is completed. */
+	/** True where the crystal cannot teleport: an area marked teleportDisabled() and still considered covers it. */
 	public boolean isRegionTeleportDisabled(int regionId)
 	{
-		AreaDefinition area = AreaIndex.TELEPORT_DISABLED_REGIONS.get(regionId);
-		if (area == null) return false;
-		// Read the quest each time: completing it lifts the block straight away.
-		return area.getQuestNotCompleted() == null || !account.isQuestCompleted(area.getQuestNotCompleted());
+		return AreaIndex.isTeleportDisabled(regionId, account.getCompletedQuests());
 	}
 
 	public boolean isRegionSafe(int regionId)

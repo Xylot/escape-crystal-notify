@@ -20,18 +20,18 @@ public class EntranceAreaTest
 	@Test
 	public void aChunkRuleCoversOnlyItsOwnArea()
 	{
-		Map<Integer, List<Integer>> chunks = AreaIndex.chunkRequirements(BOSSES, false, UNSAFE);
+		Map<Integer, List<Integer>> chunks = AreaIndex.chunkRequirements(BOSSES, false, UNSAFE, Set.of());
 		assertEquals(List.of(561533, 561534, 563581, 563582, 565630, 567678), chunks.get(8751));
 		assertFalse(chunks.containsKey(9007));
 		assertFalse(chunks.containsKey(9008));
-		assertTrue(AreaIndex.regionIds(BOSSES, false, UNSAFE).containsAll(List.of(9007, 9008, 8751)));
+		assertTrue(AreaIndex.regionIds(BOSSES, false, UNSAFE, Set.of()).containsAll(List.of(9007, 9008, 8751)));
 	}
 
 	@Test
 	public void aSafeEntranceAreaOnlyWarnsAtTheEntrance()
 	{
-		List<Integer> warning = AreaIndex.regionIds(BOSSES, false, UNSAFE);
-		Set<Integer> entranceOnly = AreaIndex.entranceOnlyRegionIds(BOSSES, false, UNSAFE);
+		List<Integer> warning = AreaIndex.regionIds(BOSSES, false, UNSAFE, Set.of());
+		Set<Integer> entranceOnly = AreaIndex.entranceOnlyRegionIds(BOSSES, false, UNSAFE, Set.of());
 		assertTrue(warning.contains(12682));
 		assertFalse(warning.contains(12582));
 		assertTrue(entranceOnly.contains(12582));

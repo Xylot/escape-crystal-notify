@@ -46,8 +46,9 @@ public final class AreaDefinition
 	private final AreaDeathType deathType;
 	@Getter
 	private final EntranceDefinition entrance;
+	/** The quest whose completion removes the area, or null; see {@link AreaBuilder#untilQuestCompleted}. */
 	@Getter
-	private final Quest questNotCompleted;
+	private final Quest untilQuest;
 	/** True where the escape crystal cannot teleport the player out. */
 	@Getter
 	private final boolean teleportDisabled;
@@ -77,7 +78,8 @@ public final class AreaDefinition
 		this.name = builder.name;
 		this.type = builder.type;
 		this.deathType = builder.deathType;
-		this.questNotCompleted = builder.questNotCompleted;
+		this.untilQuest = builder.untilQuest;
+		if (builder.untilQuest != null) checkQuestAware(builder);
 		this.teleportDisabled = builder.teleportDisabled;
 		this.entranceAlwaysTracked = builder.entranceAlwaysTracked;
 		this.safeRule = builder.safeRule;
@@ -128,6 +130,33 @@ public final class AreaDefinition
 		this.regionIds = IntStream.concat(Arrays.stream(builder.regionIds), Arrays.stream(entranceRegionIds)).toArray();
 		this.chunkRules = Map.copyOf(chunkRules);
 		this.warningRegionIds = Set.copyOf(warningRegionIds);
+	}
+
+	/**
+	 * An area removed by a quest may only use rules that are worked out per area, from the areas still
+	 * considered. The others are fixed tables built once, which would keep the area after its quest.
+	 */
+	private static void checkQuestAware(AreaBuilder builder)
+	{
+		String unsupported = builder.entrance != null ? "an entrance"
+			: builder.safeguard != null ? "a safeguard"
+			: builder.safeRule != null ? "a safe rule"
+			: builder.entranceAlwaysTracked ? "alwaysTrackEntrance()"
+			: builder.plane != null ? "a floor rule"
+			: builder.excludedChunkIds.length > 0 ? "excluded chunks"
+			: builder.deathType == AreaDeathType.UNSAFE_HCGIM ? "groupHardcoreOnly()"
+			: null;
+		if (unsupported != null)
+		{
+			throw new IllegalStateException(builder.name + " uses untilQuestCompleted() with " + unsupported
+				+ ", which does not follow the quest yet");
+		}
+	}
+
+	/** True while the area is considered: it has no quest, or its quest is not among these completed ones. */
+	public boolean isConsidered(Set<Quest> completedQuests)
+	{
+		return untilQuest == null || !completedQuests.contains(untilQuest);
 	}
 
 	/** Records one area's chunk rule, if it has one, and whether being in it warns. */

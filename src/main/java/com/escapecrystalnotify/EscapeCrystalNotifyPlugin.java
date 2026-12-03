@@ -15,6 +15,7 @@ import com.escapecrystalnotify.crystal.teleport.TeleportNpcTrigger;
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.debug.DebugOverlay;
 import com.escapecrystalnotify.debug.panel.DebugPanelController;
+import com.escapecrystalnotify.location.areas.AreaIndex;
 import com.escapecrystalnotify.location.areas.RegionTargets;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.overlays.EntranceOverlay;
@@ -48,6 +49,8 @@ import net.runelite.api.events.NpcSpawned;
 import net.runelite.api.events.PostMenuSort;
 import net.runelite.api.events.WallObjectDespawned;
 import net.runelite.api.events.WallObjectSpawned;
+import net.runelite.api.events.WidgetLoaded;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
@@ -137,6 +140,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Override
 	protected void startUp() throws Exception
 	{
+		account.watchQuests(AreaIndex.AREA_QUESTS);
 		session.startUp();
 		sidePanel.startUp();
 		refreshRegionSettings();
@@ -226,6 +230,8 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	public void onGameStateChanged(GameStateChanged event)
 	{
 		GameState state = event.getGameState();
+		// Another account may have logged in, or quests been completed elsewhere.
+		if (state == GameState.LOGGED_IN) account.readQuestsSoon();
 		crystal.onGameStateChanged(state);
 		if (state != GameState.LOGGED_IN)
 		{
@@ -237,6 +243,12 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		notifications.onGameStateChanged(state, newSession);
 
 		entrance.onGameStateChanged(state);
+	}
+
+	@Subscribe
+	public void onWidgetLoaded(WidgetLoaded event)
+	{
+		if (event.getGroupId() == InterfaceID.QUESTSCROLL) account.readQuestsSoon();
 	}
 
 	@Subscribe
@@ -381,7 +393,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 
 	private void refreshRegionTargets()
 	{
-		targets.refresh(account.getAccountType());
+		targets.refresh(account.getAccountType(), account.getCompletedQuests());
 	}
 
 	private synchronized void refreshOnScreenWidgetSettings()

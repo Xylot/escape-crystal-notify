@@ -3,6 +3,8 @@ package com.escapecrystalnotify.account.monitors;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.debug.DebugMode;
+import java.util.Set;
+import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
@@ -30,13 +32,47 @@ public class AccountMonitor
 
 	@Getter
 	private HardcoreType accountType = HardcoreType.NON_HARDCORE;
+	/** The quests whose completion matters, given once at startup by {@link #watchQuests}. */
+	private Set<Quest> watchedQuests = Set.of();
+	/** The watched quests the account has completed, as of the last read. */
+	@Getter
+	private Set<Quest> completedQuests = Set.of();
+	/** True when the watched quests should be read at the next update: after a login or a completed quest. */
+	private boolean questsDue = true;
 
-	/** Runs once per game tick. Returns true when the account type changed. */
+	/** Sets the quests to keep track of, and reads them at the next update. */
+	public void watchQuests(Set<Quest> quests)
+	{
+		this.watchedQuests = Set.copyOf(quests);
+		this.questsDue = true;
+	}
+
+	/** Reads the watched quests again at the next update, such as after a login or when a quest is completed. */
+	public void readQuestsSoon()
+	{
+		this.questsDue = true;
+	}
+
+	/**
+	 * Runs once per game tick. Returns true when the account type or the completed watched quests changed.
+	 * Quests are only read when due, and once there is a local player, as reading one runs a client script.
+	 */
 	public boolean update()
 	{
 		HardcoreType previousAccountType = this.accountType;
 		this.accountType = determineAccountType();
-		return this.accountType != previousAccountType;
+		boolean questsChanged = questsDue && client.getLocalPlayer() != null && readQuests();
+		return this.accountType != previousAccountType || questsChanged;
+	}
+
+	/** Reads the watched quests; returns true when the completed ones changed. */
+	private boolean readQuests()
+	{
+		questsDue = false;
+		Set<Quest> completed = watchedQuests.stream().filter(this::isQuestCompleted).collect(Collectors.toUnmodifiableSet());
+		if (completed.equals(completedQuests)) return false;
+		completedQuests = completed;
+		return true;
 	}
 
 	private HardcoreType determineAccountType()

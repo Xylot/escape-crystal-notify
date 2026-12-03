@@ -16,6 +16,7 @@ import java.util.HashSet;
 import net.runelite.api.*;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.*;
+import java.util.Set;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -148,9 +149,9 @@ public class DebugSpawnTest
 	{
 		java.util.List<AreaType> bosses = java.util.List.of(AreaType.BOSSES);
 		com.escapecrystalnotify.account.HardcoreType unsafe = com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE;
-		assertFalse(AreaIndex.regionIds(bosses, false, unsafe).contains(12582));
-		assertTrue(AreaIndex.regionIds(bosses, false, unsafe).contains(12682));
-		assertTrue(AreaIndex.entranceOnlyRegionIds(bosses, false, unsafe).contains(12582));
+		assertFalse(AreaIndex.regionIds(bosses, false, unsafe, Set.of()).contains(12582));
+		assertTrue(AreaIndex.regionIds(bosses, false, unsafe, Set.of()).contains(12682));
+		assertTrue(AreaIndex.entranceOnlyRegionIds(bosses, false, unsafe, Set.of()).contains(12582));
 		assertTrue(EntranceIndex.entranceIds(
 			java.util.List.of(EntranceTargetType.GAME_OBJECT)).contains(58439));
 	}

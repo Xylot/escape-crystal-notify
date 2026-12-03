@@ -274,13 +274,13 @@ public enum SupportedAreas
 	DUNGEON_CRANDOR(dungeon("Crandor Dungeon").regions(11414)),
 	DUNGEON_CRASH_SITE_CAVERN(dungeon("Crash Site Cavern").regions(8280, 8536)),
 	DUNGEON_DARKMEYER(dungeon("Darkmeyer").regions(14388)),
-	DUNGEON_DONTKNOWWHAT_FIGHT(dungeon("Making Friends WIth My Arm Don't Know What Fight").teleportDisabled().unlessQuestCompleted(Quest.MAKING_FRIENDS_WITH_MY_ARM).regions(11425)),
+	DUNGEON_DONTKNOWWHAT_FIGHT(dungeon("Making Friends WIth My Arm Don't Know What Fight").teleportDisabled().untilQuestCompleted(Quest.MAKING_FRIENDS_WITH_MY_ARM).regions(11425)),
 	DUNGEON_DORGESHKAAN(dungeon("Dorgesh-Kaan South Dungeon").regions(10833)),
 	DUNGEON_DORGESHUUN_MINES(dungeon("Dorgeshuun Mines").regions(12950, 13206).excludeChunks(822449, 822450, 822451, 824497, 824498)), // The Lumbridge Castle basement.
 	DUNGEON_EDGEVILLE(dungeon("Edgeville Dungeon").regions(12441, 12442, 12443, 12698).excludeChunks(787666, 787667, 787668, 787669, 789714, 789715, 789716, 789717)), // Evil Dave's basement.
 	DUNGEON_ELEMENTAL_WORKSHOP(dungeon("Elemental Workshop").regions(10906, 7760)),
 	DUNGEON_ELVEN_RABBIT_CAVE(dungeon("Elven rabbit cave").regions(13252)),
-	DUNGEON_EMISSARY_ENFORCER(dungeon("Emissary Enforcer").teleportDisabled().unlessQuestCompleted(Quest.THE_FINAL_DAWN).regions(6807)),
+	DUNGEON_EMISSARY_ENFORCER(dungeon("Emissary Enforcer").teleportDisabled().untilQuestCompleted(Quest.THE_FINAL_DAWN).regions(6807)),
 	DUNGEON_EVIL_CHICKENS_LAIR(dungeon("Evil Chicken's Lair").regions(9796)),
 	DUNGEON_EXPERIMENT_CAVE(dungeon("Experiment Cave").regions(14235, 13979)),
 	DUNGEON_FORTHOS(dungeon("Forthos Dungeon").regions(7323)),
