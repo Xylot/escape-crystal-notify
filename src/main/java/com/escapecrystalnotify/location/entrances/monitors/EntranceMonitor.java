@@ -6,8 +6,8 @@ import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
+import com.escapecrystalnotify.location.entrances.EntranceKind;
 import com.escapecrystalnotify.location.entrances.EntranceTarget;
-import com.escapecrystalnotify.location.entrances.EntranceTargetType;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.util.RealMap;
@@ -154,7 +154,7 @@ public class EntranceMonitor
 		if (match == Match.NONE) return null;
 		WorldPoint point = RealMap.location(target.getWorldView(), worldPoint, localPoint);
 		EntranceDefinition definition = match == Match.DEBUG ? EntranceDefinition.debug(id)
-			: EntranceIndex.findEntrance(id, point, npc ? EntranceTargetType.NPC : EntranceTargetType.GAME_OBJECT);
+			: EntranceIndex.findEntrance(id, point, npc ? EntranceKind.NPC : EntranceKind.OBJECT);
 		return new Spawn(target, id, point, definition);
 	}
 

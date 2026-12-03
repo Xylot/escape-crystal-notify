@@ -74,10 +74,7 @@ public final class Catalog
 			if (entrance == null) continue;
 			List<Integer> ids = new ArrayList<>(intsNamed(entrance, "entranceids"));
 			if (ids.isEmpty()) continue;
-			Object type = Snapshots.call(entrance, "getObjectType");
-			String typeName = type == null ? "GAME_OBJECT" : ((Enum<?>) type).name();
-			if (typeName.contains("NPC")) typeName = "NPC";
-			else if (!typeName.equals("ANY")) typeName = "GAME_OBJECT";
+			String typeName = typeName(Snapshots.callFirst(entrance, "getKind", "getObjectType"));
 			Entrance spec = catalog.entrances.computeIfAbsent(typeName + " " + ids,
 				k -> new Entrance(String.valueOf(Snapshots.callFirst(region, "getName", "getRegionName")), ids, k.substring(0, k.indexOf(' '))));
 			spec.chunks.addAll(intsNamed(entrance, "chunk"));
@@ -247,6 +244,14 @@ public final class Catalog
 			}
 		}
 		return catalog;
+	}
+
+	/** GAME_OBJECT, NPC or ANY for an entrance's kind, whatever the version calls them. */
+	static String typeName(Object kind)
+	{
+		String name = kind == null ? "GAME_OBJECT" : ((Enum<?>) kind).name();
+		if (name.equals("ANY") || name.equals("OBJECT_OR_NPC")) return "ANY";
+		return name.contains("NPC") ? "NPC" : "GAME_OBJECT";
 	}
 
 	/**

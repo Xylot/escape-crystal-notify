@@ -36,8 +36,8 @@ public final class EntranceIndex
 	 * The IDs recorded as entrances: every entrance in the table, whatever the account type, so an entrance
 	 * that spawns before the account type is known (as when a fresh client logs in) is still recorded.
 	 */
-	public static final Set<Integer> NPC_ENTRANCE_IDS = Set.copyOf(entranceIds(List.of(EntranceTargetType.NPC, EntranceTargetType.ANY)));
-	public static final Set<Integer> OBJECT_ENTRANCE_IDS = Set.copyOf(entranceIds(List.of(EntranceTargetType.GAME_OBJECT, EntranceTargetType.ANY)));
+	public static final Set<Integer> NPC_ENTRANCE_IDS = Set.copyOf(entranceIds(List.of(EntranceKind.NPC, EntranceKind.OBJECT_OR_NPC)));
+	public static final Set<Integer> OBJECT_ENTRANCE_IDS = Set.copyOf(entranceIds(List.of(EntranceKind.OBJECT, EntranceKind.OBJECT_OR_NPC)));
 	/** IDs that respawn in place: a new copy replaces the old one. */
 	public static final Set<Integer> RESPAWN_IDS = idsOfRule(EntranceDefinition::getRespawnIds);
 	/** NPC IDs whose despawn removes every copy. */
@@ -52,7 +52,7 @@ public final class EntranceIndex
 	 * rule must be in one of its chunks; one without must be in one of its regions; one matched from any region
 	 * matches anywhere. When several share an ID, the first in table order that matches wins.
 	 */
-	public static EntranceDefinition findEntrance(int id, WorldPoint location, EntranceTargetType type)
+	public static EntranceDefinition findEntrance(int id, WorldPoint location, EntranceKind kind)
 	{
 		List<AreaDefinition> candidates = BY_ENTRANCE_ID.get(id);
 		if (candidates == null) return null;
@@ -61,7 +61,7 @@ public final class EntranceIndex
 		for (AreaDefinition area : candidates)
 		{
 			EntranceDefinition entrance = area.getEntrance();
-			if (entrance.getObjectType() != type && entrance.getObjectType() != EntranceTargetType.ANY) continue;
+			if (entrance.getKind() != kind && entrance.getKind() != EntranceKind.OBJECT_OR_NPC) continue;
 			if (entrance.isFromAnyRegion()) return entrance;
 			if (entrance.getFoundInChunkIds() != null)
 			{
@@ -85,10 +85,10 @@ public final class EntranceIndex
 	}
 
 	/** The IDs of every entrance in the table of these kinds, whichever accounts it is dangerous for. */
-	public static List<Integer> entranceIds(List<EntranceTargetType> types)
+	public static List<Integer> entranceIds(List<EntranceKind> kinds)
 	{
 		return entrances()
-			.filter(entrance -> types.contains(entrance.getObjectType()))
+			.filter(entrance -> kinds.contains(entrance.getKind()))
 			.flatMap(entrance -> Arrays.stream(entrance.getEntranceIds()).boxed())
 			.collect(Collectors.toList());
 	}

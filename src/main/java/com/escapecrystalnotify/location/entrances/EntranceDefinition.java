@@ -19,7 +19,7 @@ import lombok.Getter;
 @Getter
 public class EntranceDefinition
 {
-	private final EntranceTargetType objectType;
+	private final EntranceKind kind;
 	private final int[] entranceIds;
 	/** Highlighted like any entrance, but its "Enter" option keeps its place instead of being moved down. */
 	private boolean prioritized;
@@ -58,27 +58,27 @@ public class EntranceDefinition
 	/** Copies next to each other, such as the halves of a gate, show one copy of the warning text between them. */
 	private boolean sharedText;
 
-	private EntranceDefinition(EntranceTargetType objectType, int... entranceIds)
+	private EntranceDefinition(EntranceKind kind, int... entranceIds)
 	{
-		this.objectType = objectType;
+		this.kind = kind;
 		this.entranceIds = entranceIds;
 	}
 
 	/** A game, wall or decorative object entrance, deprioritized and highlighted unless told otherwise. */
 	public static EntranceDefinition object(int... objectIds)
 	{
-		return new EntranceDefinition(EntranceTargetType.GAME_OBJECT, objectIds);
+		return new EntranceDefinition(EntranceKind.OBJECT, objectIds);
 	}
 
 	public static EntranceDefinition npc(int... npcIds)
 	{
-		return new EntranceDefinition(EntranceTargetType.NPC, npcIds);
+		return new EntranceDefinition(EntranceKind.NPC, npcIds);
 	}
 
 	/** An entrance whose IDs may be objects or NPCs, such as one that changes form. */
 	public static EntranceDefinition objectOrNpc(int... ids)
 	{
-		return new EntranceDefinition(EntranceTargetType.ANY, ids);
+		return new EntranceDefinition(EntranceKind.OBJECT_OR_NPC, ids);
 	}
 
 	/** An object or NPC ID added in the developer debug settings, highlighted wherever it appears. */

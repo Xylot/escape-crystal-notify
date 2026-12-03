@@ -9,7 +9,7 @@ import com.escapecrystalnotify.location.areas.AreaSelection;
 import com.escapecrystalnotify.location.areas.AreaType;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
-import com.escapecrystalnotify.location.entrances.EntranceTargetType;
+import com.escapecrystalnotify.location.entrances.EntranceKind;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import java.lang.reflect.Proxy;
@@ -84,7 +84,7 @@ public class DebugSpawnTest
 		int otherId = SupportedAreas.BOSS_AMOXLIATL.definition().getEntrance().getEntranceIds()[0];
 		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, otherId, location)));
 		assertTrue(PluginTestSupport.entrance(plugin).getPossibleEntrances().isEmpty());
-		assertNull(EntranceIndex.findEntrance(id, location, EntranceTargetType.NPC));
+		assertNull(EntranceIndex.findEntrance(id, location, EntranceKind.NPC));
 		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
 		computeEntrances(plugin, location);
 		assertEquals(1, PluginTestSupport.entrance(plugin).getValidEntrances().size());
@@ -154,7 +154,7 @@ public class DebugSpawnTest
 		assertTrue(AreaIndex.regionIds(bosses).contains(12682));
 		assertTrue(AreaIndex.entranceOnlyRegionIds(bosses).contains(12582));
 		assertTrue(EntranceIndex.entranceIds(
-			java.util.List.of(EntranceTargetType.GAME_OBJECT)).contains(58439));
+			java.util.List.of(EntranceKind.OBJECT)).contains(58439));
 	}
 
 	@Test
@@ -210,15 +210,15 @@ public class DebugSpawnTest
 				for (WorldPoint location : locations)
 				{
 					assertSame(area.getKey() + " ID " + id + " at " + location, definition,
-						EntranceIndex.findEntrance(id, location, definition.getObjectType()));
+						EntranceIndex.findEntrance(id, location, definition.getKind()));
 				}
 				// Entrances matched from any region are found wherever they are seen.
 				WorldPoint elsewhere = new WorldPoint(0, 0, 0);
-				if (definition.isFromAnyRegion()) assertSame(definition, EntranceIndex.findEntrance(id, elsewhere, definition.getObjectType()));
-				else assertNull(EntranceIndex.findEntrance(id, elsewhere, definition.getObjectType()));
+				if (definition.isFromAnyRegion()) assertSame(definition, EntranceIndex.findEntrance(id, elsewhere, definition.getKind()));
+				else assertNull(EntranceIndex.findEntrance(id, elsewhere, definition.getKind()));
 			}
 		}
-		assertNull(EntranceIndex.findEntrance(-1, new WorldPoint(3200, 3200, 0), EntranceTargetType.GAME_OBJECT));
+		assertNull(EntranceIndex.findEntrance(-1, new WorldPoint(3200, 3200, 0), EntranceKind.OBJECT));
 	}
 
 	@Test

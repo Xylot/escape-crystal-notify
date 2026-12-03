@@ -41,7 +41,7 @@ final class Safeguards
 			lobbyChunk = lobby.get(0);
 			fight = fightPoint(sorted(Snapshots.call(region, "getEncounterRegionIdSet")), lobby);
 			entranceId = ((int[]) Snapshots.call(entrance, "getEntranceIds"))[0];
-			entranceIsNpc = String.valueOf(Snapshots.call(entrance, "getObjectType")).contains("NPC");
+			entranceIsNpc = Catalog.typeName(Snapshots.callFirst(entrance, "getKind", "getObjectType")).equals("NPC");
 			entranceChunk = sorted(Snapshots.call(entrance, "getFoundInChunkIds")).get(0);
 			entranceDespawnId = (Integer) Snapshots.call(entrance, "getDespawnId");
 			floorBossNpcs = sorted(Snapshots.call(safeguard, "getFloorBossNpcIds"));
