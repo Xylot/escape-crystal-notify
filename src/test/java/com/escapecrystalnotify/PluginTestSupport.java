@@ -38,7 +38,6 @@ import java.util.WeakHashMap;
 import java.util.function.UnaryOperator;
 import net.runelite.api.Client;
 import net.runelite.api.coords.WorldPoint;
-import net.runelite.client.config.ConfigItem;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.plugins.PluginInstantiationException;
 
@@ -98,7 +97,8 @@ public final class PluginTestSupport
 				if (component != null && component != owner) field.set(owner, component);
 			}
 		}
-		component(graph, SafeguardSettings.class, "configManager", readingThroughConfig(plugin));
+		// Only written to, by "Confirm fix"; a test that checks the write sets its own.
+		component(graph, SafeguardSettings.class, "configManager", org.mockito.Mockito.mock(ConfigManager.class));
 		if (get(plugin, "crystal") == null) CrystalTestSupport.installDefault(plugin);
 		Field clientThread = EscapeCrystalNotifyPlugin.class.getDeclaredField("clientThread");
 		clientThread.setAccessible(true);
@@ -112,33 +112,6 @@ public final class PluginTestSupport
 		Field field = owner.getDeclaredField(name);
 		field.setAccessible(true);
 		field.set(graph.get(owner), value);
-	}
-
-	/**
-	 * A settings store that answers each key from whatever config the test has set, by calling the config method
-	 * declared with that key, the way RuneLite's config and settings store always agree. Code that reads settings
-	 * by key then sees the same values as code that calls the config. A test that sets its own "configManager"
-	 * replaces this one.
-	 */
-	public static ConfigManager readingThroughConfig(EscapeCrystalNotifyPlugin plugin)
-	{
-		ConfigManager manager = org.mockito.Mockito.mock(ConfigManager.class);
-		org.mockito.Mockito.doAnswer(call -> readThroughConfig(plugin, call.getArgument(1)))
-			.when(manager).getConfiguration(org.mockito.ArgumentMatchers.eq(EscapeCrystalNotifyConfig.GROUP),
-				org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.any(java.lang.reflect.Type.class));
-		return manager;
-	}
-
-	private static Object readThroughConfig(EscapeCrystalNotifyPlugin plugin, String key) throws ReflectiveOperationException
-	{
-		Object config = get(plugin, "config");
-		if (config == null) return null;
-		for (Method method : EscapeCrystalNotifyConfig.class.getDeclaredMethods())
-		{
-			ConfigItem item = method.getAnnotation(ConfigItem.class);
-			if (item != null && item.keyName().equals(key) && method.getParameterCount() == 0) return method.invoke(config);
-		}
-		throw new AssertionError("No setting has the key " + key);
 	}
 
 	/** A client thread that runs each task at once, as the real one does when already on the client thread. */
@@ -190,14 +163,13 @@ public final class PluginTestSupport
 			}
 		}
 		if (!found) throw new NoSuchFieldException(name);
-		// A new config is a settings change, which in RuneLite clears the settings kept from the old one.
+		// A new config is a settings change, which in RuneLite clears the limits kept from the old one.
 		if (name.equals("config")) clearKeptSettings(plugin);
 	}
 
-	/** Clears the safeguard settings and crystal limits kept between reads, as a settings change in RuneLite does. */
+	/** Clears the crystal limits kept between reads, as a settings change in RuneLite does. */
 	public static void clearKeptSettings(EscapeCrystalNotifyPlugin plugin) throws ReflectiveOperationException
 	{
-		safeguard(plugin).getSettings().refresh();
 		((CrystalLimits) get(plugin, "limits")).refresh();
 	}
 

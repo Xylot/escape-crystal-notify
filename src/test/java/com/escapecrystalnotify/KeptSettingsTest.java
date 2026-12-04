@@ -10,34 +10,29 @@ import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
-import com.escapecrystalnotify.safeguard.SafeguardSettings.Setting;
+import java.awt.Color;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.runelite.client.callback.ClientThread;
-import net.runelite.client.config.ConfigManager;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.ProfileChanged;
 import org.junit.Before;
 import org.junit.Test;
 import static org.junit.Assert.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
 
 /**
- * The safeguard settings and crystal limits are read every frame, so each value is kept between reads. A change to
- * the plugin's settings, a profile switch, and the plugin's own writes clear them, so a change is never missed.
+ * Values read every frame are kept between reads. The crystal limits are kept until the plugin clears them on a
+ * change to its settings, a profile switch or its own write. The safeguard settings are read through the config
+ * interface, which RuneLite keeps and clears itself. The crystal time texts are kept for one crystal state.
  */
 public class KeptSettingsTest
 {
-	private static final SafeguardDefinition LEVIATHAN = SupportedAreas.BOSS_THE_LEVIATHAN.definition().getSafeguard();
+	private static final SafeguardDefinition DOOM = SupportedAreas.BOSS_DOOM_OF_MOKHAIOTL.definition().getSafeguard();
 	private static final AreaDefinition ARAXXOR = SupportedAreas.BOSS_ARAXXOR.definition();
 
 	private final EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
-	private final Map<String, Object> saved = new HashMap<>();
-	private final AtomicInteger safeguardReads = new AtomicInteger();
 	private final Map<String, String> limitsSaved = new HashMap<>();
 	private final AtomicInteger limitReads = new AtomicInteger();
 
@@ -45,15 +40,6 @@ public class KeptSettingsTest
 	public void setUp() throws Exception
 	{
 		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig() {});
-		ConfigManager manager = mock(ConfigManager.class);
-		doAnswer(call ->
-		{
-			safeguardReads.incrementAndGet();
-			return saved.get(call.<String>getArgument(1));
-		}).when(manager).getConfiguration(eq(EscapeCrystalNotifyConfig.GROUP), anyString(), any(java.lang.reflect.Type.class));
-		doAnswer(call -> saved.put(call.getArgument(1), call.getArgument(2)))
-			.when(manager).setConfiguration(eq(EscapeCrystalNotifyConfig.GROUP), anyString(), any(Object.class));
-		PluginTestSupport.set(plugin, "configManager", manager);
 		PluginTestSupport.set(plugin, "limits", new CrystalLimits(key ->
 		{
 			limitReads.incrementAndGet();
@@ -62,42 +48,20 @@ public class KeptSettingsTest
 	}
 
 	@Test
-	public void aSafeguardSettingIsReadOnceUntilTheSettingsChange()
+	public void eachSafeguardSettingIsReadThroughItsConfigMethod() throws Exception
 	{
-		saved.put(Setting.LOGOUT_MODE.key(LEVIATHAN), SafeguardAccountType.ALWAYS);
-		assertEquals(SafeguardAccountType.ALWAYS, settings().logoutMode(LEVIATHAN));
-		assertEquals(SafeguardAccountType.ALWAYS, settings().logoutMode(LEVIATHAN));
-		assertEquals(1, safeguardReads.get());
-
-		saved.put(Setting.LOGOUT_MODE.key(LEVIATHAN), SafeguardAccountType.DISABLED);
-		change("anotherPlugin", "something");
-		assertEquals("Another plugin's setting changes nothing here", SafeguardAccountType.ALWAYS, settings().logoutMode(LEVIATHAN));
-		change(EscapeCrystalNotifyConfig.GROUP, Setting.LOGOUT_MODE.key(LEVIATHAN));
-		assertEquals(SafeguardAccountType.DISABLED, settings().logoutMode(LEVIATHAN));
-	}
-
-	@Test
-	public void aProfileSwitchClearsTheKeptSettings() throws Exception
-	{
-		// The crystal monitor hands its own profile reset to the client thread.
-		CrystalTestSupport.install(plugin, new CrystalMonitor(null, mock(ClientThread.class), null, (group, key) -> null));
-		limitsSaved.put(CrystalLimits.key(ARAXXOR), "9");
-		assertEquals(defaultLogoutMode(), settings().logoutMode(LEVIATHAN));
-		assertEquals(9, limits().get(ARAXXOR));
-
-		saved.put(Setting.LOGOUT_MODE.key(LEVIATHAN), SafeguardAccountType.HC_ONLY);
-		limitsSaved.put(CrystalLimits.key(ARAXXOR), "12");
-		plugin.onProfileChanged(new ProfileChanged());
-		assertEquals(SafeguardAccountType.HC_ONLY, settings().logoutMode(LEVIATHAN));
-		assertEquals(12, limits().get(ARAXXOR));
-	}
-
-	@Test
-	public void confirmingAFixHidesItsNoticeStraightAway()
-	{
-		assertTrue(settings().displayFixInfo(LEVIATHAN));
-		settings().hideFixInfo(LEVIATHAN);
-		assertFalse(settings().displayFixInfo(LEVIATHAN));
+		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig()
+		{
+			@Override public SafeguardAccountType doomSixHourMode() { return SafeguardAccountType.ALWAYS; }
+			@Override public int doomSixHourWarningTicks() { return 1234; }
+			@Override public Color doomLogoutBugHighlightColor() { return Color.MAGENTA; }
+		});
+		SafeguardSettings settings = PluginTestSupport.component(plugin, SafeguardSettings.class);
+		assertEquals(SafeguardAccountType.ALWAYS, settings.sixHourMode(DOOM));
+		assertEquals(1234, settings.sixHourWarningTicks(DOOM));
+		assertEquals(Color.MAGENTA, settings.highlightColor(DOOM));
+		assertEquals("Unchanged settings read as the method's default",
+			new EscapeCrystalNotifyConfig() {}.doomLogoutSafeguardMode(), settings.logoutMode(DOOM));
 	}
 
 	@Test
@@ -109,6 +73,8 @@ public class KeptSettingsTest
 		assertEquals(1, limitReads.get());
 
 		limitsSaved.put(CrystalLimits.key(ARAXXOR), "11");
+		change("anotherPlugin", "something");
+		assertEquals("Another plugin's setting changes nothing here", 9, limits().get(ARAXXOR));
 		change(EscapeCrystalNotifyConfig.GROUP, CrystalLimits.key(ARAXXOR));
 		assertEquals("A limit's own change clears the kept limits", 11, limits().get(ARAXXOR));
 
@@ -118,6 +84,19 @@ public class KeptSettingsTest
 		limitsSaved.put(CrystalLimits.key(ARAXXOR), "20");
 		change(EscapeCrystalNotifyConfig.GROUP, "displayBosses");
 		assertEquals("Any other setting of the plugin clears them too", 20, limits().get(ARAXXOR));
+	}
+
+	@Test
+	public void aProfileSwitchClearsTheKeptLimits() throws Exception
+	{
+		// The crystal monitor hands its own profile reset to the client thread.
+		CrystalTestSupport.install(plugin, new CrystalMonitor(null, mock(ClientThread.class), null, (group, key) -> null));
+		limitsSaved.put(CrystalLimits.key(ARAXXOR), "9");
+		assertEquals(9, limits().get(ARAXXOR));
+
+		limitsSaved.put(CrystalLimits.key(ARAXXOR), "12");
+		plugin.onProfileChanged(new ProfileChanged());
+		assertEquals(12, limits().get(ARAXXOR));
 	}
 
 	@Test
@@ -135,16 +114,6 @@ public class KeptSettingsTest
 		CrystalTestSupport.updateState(plugin, s -> s.expectedTicksUntilTeleport(149));
 		assertEquals("01:29", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, ""));
 		assertEquals("149", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.GAME_TICKS, ""));
-	}
-
-	private static SafeguardAccountType defaultLogoutMode()
-	{
-		return (SafeguardAccountType) Setting.LOGOUT_MODE.getDefaultValue();
-	}
-
-	private SafeguardSettings settings()
-	{
-		return PluginTestSupport.component(plugin, SafeguardSettings.class);
 	}
 
 	private CrystalLimits limits()

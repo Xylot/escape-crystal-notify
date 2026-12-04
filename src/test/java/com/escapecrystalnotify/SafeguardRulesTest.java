@@ -205,7 +205,6 @@ public class SafeguardRulesTest
 			ConfigItem item = method.getAnnotation(ConfigItem.class);
 			if (item != null) declared.put(item.keyName(), method);
 		}
-		EscapeCrystalNotifyConfig defaults = new EscapeCrystalNotifyConfig() {};
 		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
 			for (SafeguardSettings.Setting setting : SafeguardSettings.Setting.values())
@@ -214,7 +213,6 @@ public class SafeguardRulesTest
 				Method method = declared.get(key);
 				assertNotNull("No setting has the key " + key, method);
 				assertEquals(key, setting.getType(), Primitives.wrap(method.getReturnType()));
-				assertEquals(key, method.invoke(defaults), setting.getDefaultValue());
 			}
 		}
 		assertEquals("doomSixHourWarningTicks", SafeguardSettings.Setting.SIX_HOUR_WARNING_TICKS.key(DOOM));
@@ -340,10 +338,8 @@ public class SafeguardRulesTest
 		return null;
 	}
 
-	private SafeguardMonitor monitor() throws ReflectiveOperationException
+	private SafeguardMonitor monitor()
 	{
-		// The fake settings change without RuneLite's change event, so what is kept from them is cleared first.
-		PluginTestSupport.clearKeptSettings(plugin);
 		return PluginTestSupport.safeguard(plugin);
 	}
 

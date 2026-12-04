@@ -359,19 +359,18 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	/**
 	 * Rebuilds everything the plugin works out from its settings. Each step is cheap and does nothing when its
 	 * settings are unchanged, so any change to the plugin's settings runs them all, and a new setting cannot be
-	 * missed. Settings read where they are used need nothing here, except the safeguard settings and crystal limits,
-	 * which are read by key every frame and kept until cleared here.
+	 * missed. Settings read where they are used need nothing here, except the crystal limits, which are read by key
+	 * every frame and kept until cleared here.
 	 *
-	 * Settings change on whichever thread changed them, such as the settings panel's. The kept safeguard settings
-	 * and crystal limits are cleared on that thread, as clearing them is safe on any. The region sets and the
+	 * Settings change on whichever thread changed them, such as the settings panel's. The kept crystal limits are
+	 * cleared on that thread, as clearing them is safe on any. The region sets and the
 	 * notification settings are read on the client thread each tick, and refreshing debug entrances edits the
 	 * entrance lists the tick walks, so those are rebuilt on the client thread. The toolbar buttons hand their
 	 * changes to the Swing thread themselves, and the widget overlays are updated under the overlay manager's lock.
 	 */
 	private void refreshSettings()
 	{
-		// First, so nothing after reads a value kept from before the change.
-		safeguard.getSettings().refresh();
+		// First, so nothing after reads a limit kept from before the change.
 		limits.refresh();
 		limitPanel.refreshNavigation();
 		debugPanel.refreshNavigation();
