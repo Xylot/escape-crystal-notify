@@ -353,6 +353,20 @@ public class NotificationTest
 		verifyNoInteractions(notifier);
 	}
 
+	/**
+	 * RuneLite keeps the plugin's parts while it is switched off. Switched on again inside the region it was in, the
+	 * player counts as just entering, so a crystal banked meanwhile is still reported.
+	 */
+	@Test
+	public void startingInsideAWarningRegionCountsAsEntering() throws Exception
+	{
+		stay();
+		crystal(s -> s.withPlayer(false));
+		monitor().reset();
+		stay();
+		assertTrue(monitor().isNotifyMissing());
+	}
+
 	private NotificationMonitor monitor()
 	{
 		return PluginTestSupport.component(plugin, NotificationMonitor.class);

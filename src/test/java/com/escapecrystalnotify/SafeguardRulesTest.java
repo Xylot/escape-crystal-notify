@@ -77,6 +77,15 @@ public class SafeguardRulesTest
 		assertTrue(monitor().isFloorCleared());
 	}
 
+	/** The floor may have changed while the plugin was switched off, so starting it forgets the floor state. */
+	@Test
+	public void startingForgetsAClearedFloor() throws Exception
+	{
+		PluginTestSupport.set(plugin, "floorCleared", true);
+		monitor().reset();
+		assertFalse(monitor().isFloorCleared());
+	}
+
 	/** Outside the Doom regions nothing about Doom is tracked, and any NPC spawn there counts as cleared. */
 	@Test
 	public void outsideDoomItsHoleAndNpcsDoNothing() throws Exception

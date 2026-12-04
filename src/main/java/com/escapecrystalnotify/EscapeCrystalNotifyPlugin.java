@@ -143,7 +143,11 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	protected void startUp() throws Exception
 	{
 		account.watchQuests(AreaIndex.AREA_QUESTS);
+		// RuneLite keeps the plugin's parts while it is switched off, and they heard nothing meanwhile.
 		session.startUp();
+		location.reset();
+		safeguard.reset();
+		notifications.reset();
 		limitPanel.startUp();
 		refreshRegionSettings();
 		notifications.refreshNotificationSettings();

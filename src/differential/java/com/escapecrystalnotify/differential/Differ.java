@@ -20,6 +20,8 @@ public final class Differ
 		final String candidate;
 		/** The reason from expected-differences.txt, or null when the difference is unexpected. */
 		String expectedBecause;
+		/** Everything the candidate recorded on this step, or null when it recorded nothing. */
+		java.util.Map<String, String> candidateStep;
 
 		Difference(String scenario, int step, String label, String key, String baseline, String candidate)
 		{
@@ -71,7 +73,10 @@ public final class Differ
 			{
 				String x = a.values.getOrDefault(key, "(absent)");
 				String y = b.values.getOrDefault(key, "(absent)");
-				if (!x.equals(y)) differences.add(new Difference(baseline.scenario, i, a.label, key, x, y));
+				if (x.equals(y)) continue;
+				Difference difference = new Difference(baseline.scenario, i, a.label, key, x, y);
+				difference.candidateStep = b.values;
+				differences.add(difference);
 			}
 		}
 		return differences;

@@ -22,7 +22,10 @@ import lombok.Value;
 
 /**
  * What each valid entrance warns about. The entrance overlay and the "Enter" menu warning both draw from here,
- * so they always agree; each only adds its own on/off setting and its own wording.
+ * so they never show different warnings for one entrance. Each adds its own on/off setting and wording, and the
+ * menu also leaves out entrances whose "Enter" option keeps its place (prioritized ones, and those where the
+ * crystal does not work) and the crystal warnings on PvP worlds, so the overlay can show a warning the menu does
+ * not.
  *
  * <p>There are two independent warnings. The crystal warning ({@link #warningFor}) follows the crystal and the
  * encounter's limit, and only applies where {@link #applyHere()}. The six-hour warning

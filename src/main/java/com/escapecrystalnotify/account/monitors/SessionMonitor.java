@@ -20,31 +20,39 @@ public class SessionMonitor
 	@com.google.inject.Inject(optional = true)
 	private Clock clock = Clock.systemUTC();
 	/**
-	 * When this login started, as far as the plugin can tell, or null before the plugin starts. RuneLite gives no
-	 * way to read the real login time, so a plugin started part way through a login counts from its own start,
-	 * until the next login or hop.
+	 * When this login started, as far as the plugin can tell, or null before the plugin starts and while logged
+	 * out. RuneLite gives no way to read the real login time, so a plugin started part way through a login counts
+	 * from its own start, until the next login or hop.
 	 */
 	@Getter
 	private Instant loginTime;
 	private boolean ready;
 
 	/**
-	 * Called when the plugin starts. With no login seen yet, the session is counted from now: a login already
-	 * under way began earlier, so the six-hour warning comes late by that much for the rest of it. A login time
-	 * already known, such as when the plugin is switched off and on again, is kept.
+	 * Called when the plugin starts: the session is counted from now. A login already under way began earlier, so
+	 * the six-hour warning comes late by that much for the rest of it. The plugin hears nothing while it is
+	 * switched off, so a time from before then is never kept: the player may have logged out or hopped meanwhile.
 	 */
 	public void startUp()
 	{
-		if (loginTime == null) loginTime = clock.instant();
+		loginTime = clock.instant();
+		ready = false;
 	}
 
-	/** Returns true when this state change starts a new login session. */
+	/**
+	 * Returns true when this state change starts a new login session. Logging out or hopping ends the session, and
+	 * the next one is counted from when its login finishes.
+	 */
 	public boolean onGameStateChanged(GameState state)
 	{
 		switch (state)
 		{
+			case LOGIN_SCREEN:
+				loginTime = null;
+				return false;
 			case LOGGING_IN:
 			case HOPPING:
+				if (state == GameState.HOPPING) loginTime = null;
 				ready = true;
 				return false;
 			case LOGGED_IN:
@@ -57,13 +65,13 @@ public class SessionMonitor
 		}
 	}
 
-	/** How long this login has lasted, or null before the plugin starts. */
+	/** How long this login has lasted, or null before the plugin starts and while logged out or hopping. */
 	public Duration getTimeSinceLogin()
 	{
 		return loginTime == null ? null : Duration.between(loginTime, clock.instant());
 	}
 
-	/** {@link #getTimeSinceLogin()} in whole game ticks, for the debug report, or -1 before the plugin starts. */
+	/** {@link #getTimeSinceLogin()} in whole game ticks, for the debug report, or -1 when there is no session. */
 	public int getTicksSinceLogin()
 	{
 		Duration time = getTimeSinceLogin();

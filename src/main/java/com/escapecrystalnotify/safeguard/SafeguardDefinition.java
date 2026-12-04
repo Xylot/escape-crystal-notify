@@ -2,6 +2,7 @@ package com.escapecrystalnotify.safeguard;
 
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.areas.AreaIndex;
+import com.escapecrystalnotify.util.Lists;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -59,10 +60,10 @@ public final class SafeguardDefinition
 		return new SafeguardDefinition(shortName);
 	}
 
-	/** The chunks of the lobby, where the notice shows and logout is never blocked. */
+	/** The chunks of the lobby, where the notice shows and logout is never blocked. Each call adds to the last. */
 	public SafeguardDefinition lobby(Integer... chunkIds)
 	{
-		this.lobbyChunkIds = Set.of(chunkIds);
+		this.lobbyChunkIds = Lists.append(this.lobbyChunkIds, Set.of(chunkIds));
 		return this;
 	}
 
@@ -72,8 +73,8 @@ public final class SafeguardDefinition
 	 */
 	public SafeguardDefinition unblockedBetweenFloors(int[] bossNpcIds, int... clearedObjectIds)
 	{
-		this.floorBossNpcIds = ids(bossNpcIds);
-		this.floorClearedObjectIds = ids(clearedObjectIds);
+		this.floorBossNpcIds = Lists.append(this.floorBossNpcIds, ids(bossNpcIds));
+		this.floorClearedObjectIds = Lists.append(this.floorClearedObjectIds, ids(clearedObjectIds));
 		return this;
 	}
 
@@ -96,7 +97,10 @@ public final class SafeguardDefinition
 	}
 
 	public boolean isLobbyChunk(int chunkId) { return lobbyChunkIds.contains(chunkId); }
-	/** True for a region of the encounter, lobby included, but not the entrance's own regions. */
+	/**
+	 * True for a region of the encounter itself, not its entrance's. The lobby can be in either: Doom's is in the
+	 * encounter's regions, Leviathan's in its entrance's.
+	 */
 	public boolean isRegion(int regionId) { return encounterRegionIds.contains(regionId); }
 	public boolean hasFloors() { return !floorBossNpcIds.isEmpty(); }
 	public boolean isFloorBoss(int npcId) { return floorBossNpcIds.contains(npcId); }

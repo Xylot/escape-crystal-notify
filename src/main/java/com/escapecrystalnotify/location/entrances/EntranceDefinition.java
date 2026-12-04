@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.location.entrances;
 
+import com.escapecrystalnotify.util.Lists;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -13,7 +14,8 @@ import lombok.Getter;
 /**
  * An entrance the plugin warns about: which objects or NPCs it is, where they count, and how to warn.
  * Area table entries start from {@link #object}, {@link #npc} or {@link #objectOrNpc} and add only
- * the rules that differ from the defaults; the rule methods are only called while the table is built.
+ * the rules that differ from the defaults; the rule methods are only called while the table is built. Each
+ * method that takes a list adds to what earlier calls gave.
  * Every entrance is highlighted, and its "Enter" option moved down unless it is {@link #prioritized}.
  */
 @Getter
@@ -99,14 +101,14 @@ public class EntranceDefinition
 	/** The regions around the entrance, outside the encounter's own, that the player is warned in. */
 	public EntranceDefinition regions(int... regionIds)
 	{
-		this.regionIds = regionIds;
+		this.regionIds = Lists.append(this.regionIds, regionIds);
 		return this;
 	}
 
 	/** Being in the entrance's regions only warns in these chunks of them. */
 	public EntranceDefinition warnsInChunks(Integer... chunkIds)
 	{
-		this.warnChunkIds = List.of(chunkIds);
+		this.warnChunkIds = Lists.append(this.warnChunkIds, chunkIds);
 		return this;
 	}
 
@@ -120,7 +122,7 @@ public class EntranceDefinition
 	/** The entrance itself is only found in these chunks, rather than anywhere in its regions. */
 	public EntranceDefinition foundInChunks(Integer... chunkIds)
 	{
-		this.foundInChunkIds = List.of(chunkIds);
+		this.foundInChunkIds = Lists.append(this.foundInChunkIds, chunkIds);
 		return this;
 	}
 
@@ -165,21 +167,21 @@ public class EntranceDefinition
 	/** These IDs, or all of the entrance's IDs when none are given, respawn in place. */
 	public EntranceDefinition respawnsInPlace(int... ids)
 	{
-		this.respawnIds = idsOrAll(ids);
+		this.respawnIds = Lists.append(this.respawnIds, idsOrAll(ids));
 		return this;
 	}
 
 	/** Each copy of these NPC IDs, or all of them, is removed when one despawns. */
 	public EntranceDefinition clearedOnDespawn(int... ids)
 	{
-		this.despawnClearIds = idsOrAll(ids);
+		this.despawnClearIds = Lists.append(this.despawnClearIds, idsOrAll(ids));
 		return this;
 	}
 
 	/** These IDs, or all of them, stop counting once their NPC changes into something else. */
 	public EntranceDefinition goneWhenChanged(int... ids)
 	{
-		this.goneWhenChangedIds = idsOrAll(ids);
+		this.goneWhenChangedIds = Lists.append(this.goneWhenChangedIds, idsOrAll(ids));
 		return this;
 	}
 

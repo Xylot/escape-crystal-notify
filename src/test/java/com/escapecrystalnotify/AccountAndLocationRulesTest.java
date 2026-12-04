@@ -185,8 +185,9 @@ public class AccountAndLocationRulesTest
 	}
 
 	/**
-	 * A new session starts on the first login after logging in or hopping, and nowhere else. Its length is wall
-	 * time, so time with no ticks, such as a lost connection, still counts.
+	 * A session starts when the plugin starts and on the first login after logging in or hopping, and nowhere else.
+	 * Logging out or hopping ends it. Its length is wall time, so time with no ticks, such as a lost connection,
+	 * still counts.
 	 */
 	@Test
 	public void aSessionStartsOnlyWhenALoginOrHopFinishes() throws Exception
@@ -204,8 +205,8 @@ public class AccountAndLocationRulesTest
 		assertFalse("A load while logged in", session.onGameStateChanged(GameState.LOGGED_IN));
 		clock.advance(java.time.Duration.ofSeconds(30));
 		session.startUp();
-		assertEquals("Switched off and on again: the time already known is kept",
-			java.time.Duration.ofSeconds(30), session.getTimeSinceLogin());
+		assertEquals("Switched off and on again: counted afresh, as the player may have logged out meanwhile",
+			java.time.Duration.ZERO, session.getTimeSinceLogin());
 
 		assertFalse(session.onGameStateChanged(GameState.LOGGING_IN));
 		assertFalse(session.onGameStateChanged(GameState.LOADING));
@@ -222,8 +223,29 @@ public class AccountAndLocationRulesTest
 		assertEquals("The time disconnected counts", java.time.Duration.ofMillis(61300), session.getTimeSinceLogin());
 
 		assertFalse(session.onGameStateChanged(GameState.HOPPING));
+		assertNull("Hopping ends the session", session.getTimeSinceLogin());
+		clock.advance(java.time.Duration.ofSeconds(5));
 		assertTrue("A hop is a new login", session.onGameStateChanged(GameState.LOGGED_IN));
 		assertEquals(java.time.Duration.ZERO, session.getTimeSinceLogin());
+
+		clock.advance(java.time.Duration.ofHours(1));
+		assertFalse(session.onGameStateChanged(GameState.LOGIN_SCREEN));
+		assertNull("Logging out ends the session", session.getTimeSinceLogin());
+		assertEquals(-1, session.getTicksSinceLogin());
+		assertFalse(session.onGameStateChanged(GameState.LOGGING_IN));
+		clock.advance(java.time.Duration.ofSeconds(5));
+		assertTrue(session.onGameStateChanged(GameState.LOGGED_IN));
+		assertEquals("Counted from the new login", java.time.Duration.ZERO, session.getTimeSinceLogin());
+	}
+
+	/** The plugin hears nothing while switched off, so it forgets the player's location when it starts again. */
+	@Test
+	public void startingForgetsTheLocationFromBeforeTheStop() throws Exception
+	{
+		PluginTestSupport.set(plugin, "inWarningRegion", true);
+		PluginTestSupport.location(plugin).reset();
+		assertSame(com.escapecrystalnotify.location.monitors.LocationState.INITIAL, PluginTestSupport.location(plugin).getState());
+		assertNull(PluginTestSupport.location(plugin).getCurrentPlayer());
 	}
 
 	private AccountMonitor account()

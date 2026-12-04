@@ -42,6 +42,12 @@ public class SafeguardMonitor
 	@Getter
 	private boolean floorCleared = false;
 
+	/** Forgets the floor state, as the plugin starts: it may have changed while the plugin was switched off. */
+	public void reset()
+	{
+		this.floorCleared = false;
+	}
+
 	public void onGameObjectSpawned(GameObject spawnedObject)
 	{
 		SafeguardDefinition boss = getRegionBoss();
@@ -74,7 +80,7 @@ public class SafeguardMonitor
 		return false;
 	}
 
-	/** The boss whose lobby the player is in, or null. The lobbies never overlap. */
+	/** The boss whose lobby the player is in, or null. The lobbies never overlap, as {@code AreaTableTest} checks. */
 	public SafeguardDefinition getLobbyBoss()
 	{
 		for (SafeguardDefinition boss : SafeguardDefinition.all())

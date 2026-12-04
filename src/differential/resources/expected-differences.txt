@@ -212,3 +212,14 @@ sweep regions * @ region 9033 at 2272,4704,0 | location.atNotifyRegion | Nightma
 sweep regions * @ region 9033 at 2272,4704,0 | location.atEntranceLocation | Nightmare Zone no longer makes the King Black Dragon's lair safe | true
 sweep regions * @ region 9033 at 2272,4704,0 | notify.inactive | Nightmare Zone no longer makes the King Black Dragon's lair safe | true
 sweep regions * @ region 9033 at 2272,4704,0 | out | Nightmare Zone no longer makes the King Black Dragon's lair safe | *notify You are missing an escape crystal!*
+
+# ---- Session and restart (this branch) ----
+login hop logout @ logout | session.ticksSinceLogin | Logging out ends the session count | -1
+plugin turned off and on @ turn on | session.ticksSinceLogin | Starting the plugin starts the session count afresh | 0
+plugin turned off and on @ tick 1/2 | session.ticksSinceLogin | Starting the plugin starts the session count afresh | 1
+plugin turned off and on @ tick 2/2 | session.ticksSinceLogin | Starting the plugin starts the session count afresh | 2
+plugin turned off and on @ turn on | location.* | Starting the plugin forgets the location from before it stopped, until the next tick
+plugin turned off and on @ turn on | render.ActiveCrystalOverlay | Starting the plugin forgets the location from before it stopped, until the next tick | nothing
+
+# ---- Entrances leave the valid list at once (this branch) ----
+tzhaar entrances GROUP_HARDCORE @ inferno respawns in place | entrances.valid | An entrance that respawns in place leaves the valid list at once; the new copy is picked on the next tick | []

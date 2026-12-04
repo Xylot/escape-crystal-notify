@@ -54,6 +54,16 @@ public class LocationMonitor
 		return true;
 	}
 
+	/**
+	 * Forgets the player and their location, as the plugin starts, so nothing is drawn from where the player was
+	 * when it was switched off. The first tick works them out again.
+	 */
+	public void reset()
+	{
+		this.currentPlayer = null;
+		this.state = LocationState.INITIAL;
+	}
+
 	/** Works out the location and region rules for a player standing on this real-map tile, outside an instance. */
 	public LocationState stateAt(WorldPoint point, int z)
 	{

@@ -78,8 +78,7 @@ public final class AreaIndex
 		Map<Integer, Integer> planes = new HashMap<>();
 		for (AreaDefinition area : SupportedAreas.definitions())
 		{
-			if (area.getPlane() == null) continue;
-			for (int regionId : area.getPlaneRegionIds()) planes.put(regionId, area.getPlane());
+			planes.putAll(area.getPlaneRules());
 		}
 		return Map.copyOf(planes);
 	}
@@ -195,7 +194,7 @@ public final class AreaIndex
 	 * The chunks each selected region is limited to. An encounter's chunk rule covers only its own regions,
 	 * and its entrance's only the entrance's. A chunk rule is dropped where another selected entry warns
 	 * across the whole region, as Edgeville Dungeon does around the Bryophyta entrance's chunk.
-	 * No region may have two chunk rules.
+	 * No region has two chunk rules; {@code AreaTableTest} checks the table for that.
 	 */
 	public static Map<Integer, List<Integer>> chunkRequirements(AreaSelection selection)
 	{
@@ -210,10 +209,7 @@ public final class AreaIndex
 				{
 					if (area.warnsIn(regionId)) unrestricted.add(regionId);
 				}
-				else if (requirements.put(regionId, chunks) != null)
-				{
-					throw new IllegalStateException("Region " + regionId + " has two chunk rules");
-				}
+				else requirements.put(regionId, chunks);
 			}
 		});
 		requirements.keySet().removeAll(unrestricted);

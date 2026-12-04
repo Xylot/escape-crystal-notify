@@ -63,6 +63,17 @@ public class NotificationMonitor
 	 */
 	private boolean watching = false;
 
+	/**
+	 * Forgets everything raised and where the player was, as the plugin starts. It heard nothing while it was
+	 * switched off, so wherever the player is now counts as just entered.
+	 */
+	public void reset()
+	{
+		resetNotificationFlags();
+		this.watching = false;
+		this.lastCombatTime = null;
+	}
+
 	public void refreshNotificationSettings()
 	{
 		// The threshold is entered in the notification section's own time format.

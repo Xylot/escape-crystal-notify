@@ -65,12 +65,9 @@ public final class AreaDefinition
 	private final int icon;
 	/** The default crystal limit of a boss or raid, or -1 for the usual default. */
 	private final int crystalLimit;
-	/** The floor the player must be on, or null for any. */
+	/** The floor the player must be on in each region with a floor rule. */
 	@Getter(AccessLevel.PACKAGE)
-	private final Integer plane;
-	/** The regions the floor rule covers. */
-	@Getter(AccessLevel.PACKAGE)
-	private final int[] planeRegionIds;
+	private final Map<Integer, Integer> planeRules;
 	/** The floors of the scene where the area is safe for regular hardcore accounts, or null for all. */
 	@Getter(AccessLevel.PACKAGE)
 	private final int[] instancePlanes;
@@ -102,8 +99,13 @@ public final class AreaDefinition
 			builder.safeguard.attach(this, builder.regionIds);
 		}
 		this.ownRegionIds = builder.regionIds;
-		this.plane = builder.plane;
-		this.planeRegionIds = builder.planeRegionIds != null ? builder.planeRegionIds : builder.regionIds;
+		Map<Integer, Integer> planeRules = new HashMap<>();
+		for (AreaBuilder.PlaneRule rule : builder.planeRules)
+		{
+			int[] ruled = rule.getRegionIds().length > 0 ? rule.getRegionIds() : builder.regionIds;
+			for (int regionId : ruled) planeRules.put(regionId, rule.getPlane());
+		}
+		this.planeRules = Map.copyOf(planeRules);
 		if (builder.instancePlanes != null && builder.deathType != AreaDeathType.GROUP_HARDCORE_ONLY)
 		{
 			throw new IllegalStateException(builder.name + " has an instance floor rule but is not groupHardcoreOnly()");
@@ -150,7 +152,7 @@ public final class AreaDefinition
 			: builder.safeguard != null ? "a safeguard"
 			: builder.safeRule != null ? "a safe rule"
 			: builder.entranceAlwaysTracked ? "alwaysTrackEntrance()"
-			: builder.plane != null ? "a plane rule"
+			: !builder.planeRules.isEmpty() ? "a plane rule"
 			: builder.instancePlanes != null ? "an instance floor rule"
 			: builder.excludedChunkIds.length > 0 ? "excluded chunks"
 			: builder.deathType == AreaDeathType.GROUP_HARDCORE_ONLY ? "groupHardcoreOnly()"

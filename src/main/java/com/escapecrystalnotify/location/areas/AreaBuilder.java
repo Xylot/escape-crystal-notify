@@ -3,6 +3,8 @@ package com.escapecrystalnotify.location.areas;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
+import com.escapecrystalnotify.util.Lists;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -15,7 +17,8 @@ import net.runelite.api.Quest;
  * Builds the area part of one {@link AreaDefinition}; each entry of
  * {@link com.escapecrystalnotify.location.SupportedAreas} starts with one. Start from the factory for the area's
  * type, then add only what differs from the defaults: dangerous for every hardcore account, and no chunk, floor or
- * quest rules. The entry's entrance and safeguard are written beside it, not chained onto it; an entrance brings
+ * quest rules. Each method that takes a list adds to what earlier calls gave, so a long rule can be split over
+ * several calls. The entry's entrance and safeguard are written beside it, not chained onto it; an entrance brings
  * its own regions and chunk rule for the area around it.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -37,10 +40,8 @@ public final class AreaBuilder
 	AreaSafeRule safeRule;
 	EntranceDefinition entrance;
 	SafeguardDefinition safeguard;
-	/** The floor the player must be on to count, or null for any floor. */
-	Integer plane;
-	/** The regions the floor rule covers, or null for all of them. */
-	int[] planeRegionIds;
+	/** Each floor rule in the order given: the floor, then its regions, or none for all of the area's regions. */
+	final List<PlaneRule> planeRules = new ArrayList<>();
 	/** The floors of the scene where the area counts as safe for regular hardcore accounts, or null for all. */
 	int[] instancePlanes;
 	/** The side panel icon, or -1 for none. */
@@ -55,30 +56,41 @@ public final class AreaBuilder
 
 	public AreaBuilder regions(int... regionIds)
 	{
-		this.regionIds = regionIds;
+		this.regionIds = Lists.append(this.regionIds, regionIds);
 		return this;
 	}
 
 	/** Being in the regions only counts in these chunks of them. */
 	public AreaBuilder warnsInChunks(Integer... chunkIds)
 	{
-		this.warnChunkIds = List.of(chunkIds);
+		this.warnChunkIds = Lists.append(this.warnChunkIds, chunkIds);
 		return this;
 	}
 
 	/** These chunks of the regions never warn, such as a basement below them. */
 	public AreaBuilder excludeChunks(int... chunkIds)
 	{
-		this.excludedChunkIds = chunkIds;
+		this.excludedChunkIds = Lists.append(this.excludedChunkIds, chunkIds);
 		return this;
 	}
 
-	/** The player only counts as here on this floor, in these regions or, when none are given, all of them. */
+	/**
+	 * The player only counts as here on this floor, in these regions or, when none are given, all of the area's
+	 * regions. Calls for different regions can give them different floors.
+	 */
 	public AreaBuilder onPlane(int plane, int... regionIds)
 	{
-		this.plane = plane;
-		this.planeRegionIds = regionIds.length == 0 ? null : regionIds;
+		this.planeRules.add(new PlaneRule(plane, regionIds));
 		return this;
+	}
+
+	/** One {@link #onPlane} call. */
+	@lombok.Value
+	static class PlaneRule
+	{
+		int plane;
+		/** Empty for all of the area's regions. */
+		int[] regionIds;
 	}
 
 	/**
@@ -89,7 +101,7 @@ public final class AreaBuilder
 	 */
 	public AreaBuilder onInstancePlanes(int... planes)
 	{
-		this.instancePlanes = planes;
+		this.instancePlanes = instancePlanes == null ? planes : Lists.append(instancePlanes, planes);
 		return this;
 	}
 

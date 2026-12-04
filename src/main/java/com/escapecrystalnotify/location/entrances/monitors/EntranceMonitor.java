@@ -82,7 +82,7 @@ public class EntranceMonitor
 		EntranceDefinition alias = EntranceIndex.DESPAWN_ALIASES.get(id);
 		if (alias != null && match(id, false) == Match.NONE)
 		{
-			possibleEntrances.removeIf(entrance -> entrance.getDefinition() == alias);
+			remove(entrance -> entrance.getDefinition() == alias);
 			return;
 		}
 		removeDespawned(despawnedObject, id,
@@ -95,7 +95,7 @@ public class EntranceMonitor
 		if (ended != null)
 		{
 			// Such as a fight starting. The NPC is not an entrance itself.
-			possibleEntrances.removeIf(entrance -> entrance.getDefinition() == ended);
+			remove(entrance -> entrance.getDefinition() == ended);
 			return;
 		}
 		add(spawn(new EntranceTarget(spawnedNpc), spawnedNpc.getWorldLocation(), spawnedNpc.getLocalLocation()));
@@ -121,13 +121,25 @@ public class EntranceMonitor
 			clearPossibleEntranceId(id);
 			return;
 		}
-		if (EntranceIndex.RESPAWN_IDS.contains(id) && located != null)
-		{
-			int regionId = located.getRegionID();
-			possibleEntrances.removeIf(entrance -> entrance.getTarget().getId() == id
-				&& entrance.getInitialWorldPoint().getRegionID() == regionId);
-		}
-		possibleEntrances.removeIf(entrance -> entrance.getTarget().refersTo(despawned));
+		if (EntranceIndex.RESPAWN_IDS.contains(id) && located != null) removeCopiesInRegion(id, located);
+		remove(entrance -> entrance.getTarget().refersTo(despawned));
+	}
+
+	/** Removes every copy of this ID recorded in the same region as this point. */
+	private void removeCopiesInRegion(int id, WorldPoint point)
+	{
+		int regionId = point.getRegionID();
+		remove(entrance -> entrance.getTarget().getId() == id && entrance.getInitialWorldPoint().getRegionID() == regionId);
+	}
+
+	/**
+	 * Removes entrances from the possible list and from the valid list too, so the overlay and menu, which read the
+	 * valid list every frame, stop showing one as soon as it goes rather than at the next tick.
+	 */
+	private void remove(Predicate<LocatedEntrance> gone)
+	{
+		possibleEntrances.removeIf(gone);
+		validEntrances.removeIf(gone);
 	}
 
 	public void onNpcChanged(NPC changedNpc)
@@ -138,7 +150,7 @@ public class EntranceMonitor
 	/** Drops entrances whose NPC has changed into something that is no longer an entrance. */
 	private void removeChangedEntrances()
 	{
-		possibleEntrances.removeIf(entrance -> entrance.hasChangedTargetId()
+		remove(entrance -> entrance.hasChangedTargetId()
 			&& entrance.getDefinition().getGoneWhenChangedIds().contains(entrance.getInitialTargetId()));
 	}
 
@@ -183,15 +195,14 @@ public class EntranceMonitor
 	}
 
 	/**
-	 * Records a spawned entrance. One that respawns in place replaces its old copy. An object or NPC already
-	 * recorded is not recorded again, such as an NPC that spawned during a region load and is then rechecked
-	 * after it.
+	 * Records a spawned entrance. One that respawns in place replaces its old copies in the same region; a copy of
+	 * its ID that is no entrance, or is in another region, leaves them alone. An object or NPC already recorded is
+	 * not recorded again, such as an NPC that spawned during a region load and is then rechecked after it.
 	 */
 	private void add(Spawn spawn)
 	{
-		if (spawn == null) return;
-		if (EntranceIndex.RESPAWN_IDS.contains(spawn.id)) clearPossibleEntranceId(spawn.id);
-		if (spawn.definition == null) return;
+		if (spawn == null || spawn.definition == null) return;
+		if (EntranceIndex.RESPAWN_IDS.contains(spawn.id) && spawn.point != null) removeCopiesInRegion(spawn.id, spawn.point);
 		if (possibleEntrances.stream().anyMatch(entrance -> entrance.getTarget().sameAs(spawn.target))) return;
 		possibleEntrances.add(new LocatedEntrance(spawn.target, spawn.definition, spawn.point, spawn.id));
 	}
@@ -353,7 +364,7 @@ public class EntranceMonitor
 
 	public void clearPossibleEntranceId(int entranceId)
 	{
-		possibleEntrances.removeIf(entrance -> entrance.getTarget().getId() == entranceId);
+		remove(entrance -> entrance.getTarget().getId() == entranceId);
 	}
 
 	private void updateNearbyBosses(Set<AreaDefinition> nearby)

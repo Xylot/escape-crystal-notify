@@ -116,6 +116,50 @@ public class EntranceRemovalTest
 		assertEquals("A despawn in another region", 1, count(possible()));
 	}
 
+	/** A copy of a respawning ID that is no entrance, or is in another region, leaves the recorded one alone. */
+	@Test
+	public void aRespawningIdSeenElsewhereKeepsTheRecordedCopy()
+	{
+		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(SupportedAreas.BOSS_INFERNO.definition()))));
+		spawn(object(ObjectID.INFERNO_ENTRANCE, inRegion(12850)));
+		assertEquals(List.of(ObjectID.INFERNO_ENTRANCE), ids());
+	}
+
+	/**
+	 * The overlay and menu read the valid list every frame, so whatever removes an entrance from the possible list
+	 * removes it from the valid list at once, not at the next tick.
+	 */
+	@Test
+	public void everyRemovalAlsoLeavesTheValidList() throws Exception
+	{
+		PluginTestSupport.set(plugin, "inWarningRegion", true);
+		WorldPoint infernoAt = inChunk(first(SupportedAreas.BOSS_INFERNO.definition()));
+		PluginTestSupport.set(plugin, "worldPoint", infernoAt.dx(1));
+
+		GameObject inferno = object(ObjectID.INFERNO_ENTRANCE, infernoAt);
+		spawn(inferno);
+		monitor().update();
+		assertEquals(1, monitor().getValidEntrances().size());
+		despawn(inferno);
+		assertTrue("Despawned", monitor().getValidEntrances().isEmpty());
+
+		WorldPoint altar = inRegion(SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition().getRegionIds()[0]);
+		PluginTestSupport.set(plugin, "worldPoint", altar.dx(1));
+		spawn(object(ObjectID.DT2_HIDEOUT_ALTAR_OP, altar));
+		monitor().update();
+		assertEquals(1, monitor().getValidEntrances().size());
+		plugin.onNpcSpawned(new NpcSpawned(npc(NpcID.DT2_PURSUER_HIDEOUT_COMBAT, altar.dx(3))));
+		assertTrue("Ended by a fight", monitor().getValidEntrances().isEmpty());
+
+		WorldPoint boat = inChunk(first(SupportedAreas.BOSS_THE_LEVIATHAN.definition()));
+		PluginTestSupport.set(plugin, "worldPoint", boat.dx(1));
+		spawn(object(ObjectID.DT2_SCAR_BOAT_CAMP, boat));
+		monitor().update();
+		assertEquals(1, monitor().getValidEntrances().size());
+		despawn(object(ObjectID.DT2_SCAR_BOAT_ISLAND, boat));
+		assertTrue("Despawned under another ID", monitor().getValidEntrances().isEmpty());
+	}
+
 	/** The Leviathan boat despawns under another ID; that removes the boat and nothing else. */
 	@Test
 	public void aDespawnUnderAnotherIdRemovesOnlyItsOwnEntrance()

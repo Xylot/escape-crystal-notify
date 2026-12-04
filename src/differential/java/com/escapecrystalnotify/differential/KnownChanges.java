@@ -19,6 +19,9 @@ import java.util.Set;
  * candidate may list an NPC entrance the baseline lost at a load (9a323db for the Yama throne, fix 1a for the
  * rest). Only entrances whose ID is an NPC entrance's in the sample space count; any extra object entrance is
  * still a difference.</li>
+ * <li>An entrance that despawns, respawns in place or is ended by an NPC leaves the valid list at once, not at
+ * the next tick. The candidate's valid list may then be the baseline's without entrances the candidate no longer
+ * has as possible ones on that step, and nothing else.</li>
  * <li>Text the candidate renamed, in {@link #RENAMED_TEXT}: a menu or output is expected when renaming the
  * baseline's text gives exactly the candidate's, so anything else that changed there is still a difference.</li>
  * </ul>
@@ -31,6 +34,7 @@ final class KnownChanges
 	static final String REASON = "Known entrance change: duplicates recorded once (5a82c6e), changed NPCs dropped "
 		+ "at once (9a323db), and NPC entrances kept through a load by the recheck (9a323db, fix 1a)";
 	static final String FOLLOWS = "Follows from a known entrance change on the same step";
+	static final String LEFT_AT_ONCE = "An entrance that goes leaves the valid list at once, not at the next tick";
 	/** IDs of entrances that can be NPCs, from the sample space. */
 	private static final Set<String> NPC_ENTRANCE_IDS = npcEntranceIds();
 	private static final Set<String> ENTRANCE_KEYS = Set.of("entrances.possible", "entrances.valid");
@@ -61,6 +65,11 @@ final class KnownChanges
 			if (difference.expected() || !ENTRANCE_KEYS.contains(difference.key)) continue;
 			boolean known = explains(difference.baseline, difference.candidate);
 			if (known) difference.expectedBecause = REASON;
+			else if (leftAtOnce(difference))
+			{
+				known = true;
+				difference.expectedBecause = LEFT_AT_ONCE;
+			}
 			stepIsKnown.merge(difference.scenario + "#" + difference.step, known, Boolean::logicalAnd);
 		}
 		for (Differ.Difference difference : differences)
@@ -108,6 +117,36 @@ final class KnownChanges
 		java.util.Collections.sort(expected);
 		java.util.Collections.sort(actual);
 		return expected.equals(actual);
+	}
+
+	/**
+	 * True when the candidate's valid entrances are the baseline's with some removed and none added, and each one
+	 * removed is no longer among the candidate's possible entrances on that step.
+	 */
+	static boolean leftAtOnce(Differ.Difference difference)
+	{
+		if (!difference.key.equals("entrances.valid") || difference.candidateStep == null) return false;
+		Map<String, List<String>> before = parse(difference.baseline);
+		Map<String, List<String>> after = parse(difference.candidate);
+		Map<String, List<String>> possible = parse(difference.candidateStep.getOrDefault("entrances.possible", "[]"));
+		if (before == null || after == null || possible == null) return false;
+		List<String> removed = new ArrayList<>(flatten(before));
+		for (String entry : flatten(after))
+		{
+			if (!removed.remove(entry)) return false;
+		}
+		if (removed.isEmpty()) return false;
+		Set<String> stillPossible = new java.util.HashSet<>();
+		for (String entry : flatten(possible)) stillPossible.add(where(entry));
+		for (String entry : removed) if (stillPossible.contains(where(entry))) return false;
+		return true;
+	}
+
+	/** An entry's ID and tile, such as "26504 at 2908,5268,0". */
+	private static String where(String entry)
+	{
+		String[] parts = entry.split(" ", 4);
+		return parts.length < 3 ? entry : parts[0] + " " + parts[1] + " " + parts[2];
 	}
 
 	/** Every entry once, whichever region it was filed under. */
