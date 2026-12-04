@@ -37,7 +37,7 @@ public class HardcoreTypeTest
 			"entranceOnlyRegionIds", "instancedOnlyRegionIds", "chunkRequirements"}) {
 			assertEquals(cache, get(group.plugin, cache), get(main.plugin, cache));
 		}
-		assertFalse("Inferno remains dangerous on Hardcore Main", PluginTestSupport.location(main.plugin).isRegionSafe(9043));
+		assertFalse("Inferno remains dangerous on Hardcore Main", PluginTestSupport.location(main.plugin).isRegionSafe(9043, 0));
 	}
 
 	@Test
@@ -51,7 +51,7 @@ public class HardcoreTypeTest
 			f.refresh();
 			assertEquals(HardcoreType.HARDCORE_MAIN, PluginTestSupport.account(f.plugin).getAccountType());
 			assertTrue(PluginTestSupport.account(f.plugin).isHardcoreAccountType());
-			assertFalse(PluginTestSupport.location(f.plugin).isRegionSafe(9043));
+			assertFalse(PluginTestSupport.location(f.plugin).isRegionSafe(9043, 0));
 
 			f.worlds.clear();
 			f.refresh();
@@ -61,7 +61,7 @@ public class HardcoreTypeTest
 				: HardcoreType.NON_HARDCORE;
 			assertEquals(expected, PluginTestSupport.account(f.plugin).getAccountType());
 			assertEquals(varbit != 0, PluginTestSupport.account(f.plugin).isHardcoreAccountType());
-			assertEquals(varbit != 5, PluginTestSupport.location(f.plugin).isRegionSafe(9043));
+			assertEquals(varbit != 5, PluginTestSupport.location(f.plugin).isRegionSafe(9043, 0));
 		}
 	}
 
@@ -100,7 +100,7 @@ public class HardcoreTypeTest
 		assertEquals(HardcoreType.HARDCORE_MAIN, PluginTestSupport.account(f.plugin).getAccountType());
 		assertTrue(PluginTestSupport.account(f.plugin).isHardcoreAccountType());
 		assertTrue(PluginTestSupport.account(f.plugin).isAccountTypeEnabled());
-		assertFalse(PluginTestSupport.location(f.plugin).isRegionSafe(9043));
+		assertFalse(PluginTestSupport.location(f.plugin).isRegionSafe(9043, 0));
 		Fixture group = new Fixture();
 		group.accountVarbit = 5;
 		group.refresh();
@@ -142,8 +142,12 @@ public class HardcoreTypeTest
 			}
 			for (int region : SupportedAreas.definitions().stream().flatMapToInt(r -> java.util.Arrays.stream(r.getRegionIds())).toArray())
 			{
-				assertEquals("options=" + mask + ", region=" + region,
-					PluginTestSupport.location(group.plugin).isRegionSafe(region), PluginTestSupport.location(main.plugin).isRegionSafe(region));
+				for (int plane = 0; plane < 4; plane++)
+				{
+					assertEquals("options=" + mask + ", region=" + region + ", plane=" + plane,
+						PluginTestSupport.location(group.plugin).isRegionSafe(region, plane),
+						PluginTestSupport.location(main.plugin).isRegionSafe(region, plane));
+				}
 			}
 		}
 	}

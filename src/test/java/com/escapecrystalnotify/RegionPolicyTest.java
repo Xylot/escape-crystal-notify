@@ -5,6 +5,8 @@ import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
+import com.escapecrystalnotify.location.monitors.LocationMonitor;
+import com.escapecrystalnotify.location.monitors.LocationState;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import net.runelite.api.Client;
@@ -276,6 +278,29 @@ public class RegionPolicyTest
 	private static boolean crystalNotifyLocation(EscapeCrystalNotifyPlugin plugin) throws Exception
 	{
 		return PluginTestSupport.visibility(plugin).isShown(CrystalVisibility.Category.STANDARD, true, false);
+	}
+
+	@Test
+	public void kingBlackDragonLairStaysDangerousWhereNightmareZoneDreamsAreSafe() throws Exception
+	{
+		// Both are region 9033, floor 0 of the real map; the dreams are built on floors 1 to 3 of the scene.
+		WorldPoint point = region(9033, 0);
+		for (HardcoreType account : HardcoreType.values())
+		{
+			LocationMonitor location = PluginTestSupport.location(plugin(account));
+			LocationState lair = location.stateAt(point, 0, 0);
+			assertFalse(account + " in the lair", lair.isInSafeRegion());
+			assertEquals(0, lair.getInstancePlaneId());
+			if (account == HardcoreType.STANDARD_HARDCORE) assertTrue("The lair warns", lair.isInWarningRegion());
+			for (int plane = 1; plane < 4; plane++)
+			{
+				LocationState dream = location.stateAt(point, plane, 0);
+				assertEquals(account + " in a dream on floor " + plane,
+					!account.isAtRiskInGroupHardcoreRegions(), dream.isInSafeRegion());
+				assertEquals(plane, dream.getInstancePlaneId());
+				assertEquals("The real-map floor is unchanged", 0, dream.getPlaneId());
+			}
+		}
 	}
 
 	private static EscapeCrystalNotifyPlugin plugin(HardcoreType account) throws Exception

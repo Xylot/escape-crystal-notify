@@ -41,6 +41,8 @@ public final class AreaBuilder
 	Integer plane;
 	/** The regions the floor rule covers, or null for all of them. */
 	int[] planeRegionIds;
+	/** The floors of the scene where the area counts as safe for regular hardcore accounts, or null for all. */
+	int[] instancePlanes;
 	/** The side panel icon, or -1 for none. */
 	int icon = -1;
 	/** The default crystal limit of a boss or raid, or -1 for the usual default. */
@@ -76,6 +78,18 @@ public final class AreaBuilder
 	{
 		this.plane = plane;
 		this.planeRegionIds = regionIds.length == 0 ? null : regionIds;
+		return this;
+	}
+
+	/**
+	 * A group-hardcore-only area only counts as safe for other accounts on these floors of the scene: the floor
+	 * the game built the instance on, not the floor of the map it was copied from. This tells apart an instance
+	 * that shares its region and floor with another area, such as Nightmare Zone's dreams and the King Black
+	 * Dragon's lair. It only narrows where the area is safe; where it warns is unchanged.
+	 */
+	public AreaBuilder onInstancePlanes(int... planes)
+	{
+		this.instancePlanes = planes;
 		return this;
 	}
 

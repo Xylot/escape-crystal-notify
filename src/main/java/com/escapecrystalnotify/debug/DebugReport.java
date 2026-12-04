@@ -119,6 +119,7 @@ public class DebugReport
 			point.getX(), point.getY(), state.getZ(), point.getPlane()));
 		lines.row("Region ID:", state.getRegionId());
 		lines.row("Plane:", state.getPlaneId());
+		lines.row("Instance Plane:", state.getInstancePlaneId());
 		lines.row("Chunk ID:", state.getChunkId());
 		lines.flag("Chunk And Plane Rules Met:", state.isChunkAndPlaneRulesMet());
 		lines.flag("In Warning Region:", state.isInWarningRegion());

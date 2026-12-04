@@ -356,7 +356,9 @@ public enum SupportedAreas
 		object(ObjectID.TOA_LOBBY_RAID_ENTRY).regions(13454).foundInChunks(859251, 861299)
 	),
 	MG_BARBARIAN_ASSAULT(minigame("Barbarian Assault").groupHardcoreOnly().regions(7508, 7509, 10322)),
-	MG_NIGHTMARE_ZONE(minigame("Nightmare Zone").groupHardcoreOnly().regions(9033)),
+	// The dreams are copied from the floor of region 9033 that the King Black Dragon's lair is on, but the game
+	// builds them on floors 1 to 3, as RuneLite's Nightmare Zone plugin also assumes. Only those floors are safe.
+	MG_NIGHTMARE_ZONE(minigame("Nightmare Zone").groupHardcoreOnly().regions(9033).onInstancePlanes(1, 2, 3)),
 	MG_PEST_CONTROL(minigame("Pest Control").groupHardcoreOnly().regions(10536)),
 	MG_PYRAMID_PLUNDER(minigame("Pyramid Plunder").regions(7749)),
 	MG_TEMPLE_TREKKING(minigame("Temple Trekking").regions(8014, 8270, 8256, 8782, 9038, 9294, 9550, 9806)),

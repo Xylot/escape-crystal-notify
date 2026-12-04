@@ -42,11 +42,14 @@ public final class AreaIndex
 
 	/** The floor each region requires, for regions with a floor rule. */
 	public static final Map<Integer, Integer> PLANE_REQUIREMENTS = planeRequirements();
-	/** Regions that are safe for a regular hardcore account but not for group hardcore or Hardcore Main. */
-	public static final Set<Integer> SAFE_FOR_REGULAR_HARDCORE_REGION_IDS = SupportedAreas.definitions().stream()
-		.filter(area -> area.getDeathType() == AreaDeathType.GROUP_HARDCORE_ONLY)
-		.flatMap(area -> Arrays.stream(area.getRegionIds()).boxed())
-		.collect(Collectors.toUnmodifiableSet());
+	/** The floors of a scene: an instance floor rule can name any of them. */
+	private static final Set<Integer> ALL_PLANES = Set.of(0, 1, 2, 3);
+
+	/**
+	 * Regions that are safe for a regular hardcore account but not for group hardcore or Hardcore Main, with the
+	 * floors of the scene they are safe on.
+	 */
+	private static final Map<Integer, Set<Integer>> SAFE_FOR_REGULAR_HARDCORE_PLANES = safeForRegularHardcorePlanes();
 	/** The entries marked teleportDisabled() covering each region. */
 	private static final Map<Integer, List<AreaDefinition>> TELEPORT_DISABLED_REGIONS = teleportDisabledRegions();
 	/** The quests whose completion removes an area: the ones the account monitor watches. */
@@ -79,6 +82,33 @@ public final class AreaIndex
 			for (int regionId : area.getPlaneRegionIds()) planes.put(regionId, area.getPlane());
 		}
 		return Map.copyOf(planes);
+	}
+
+	private static Map<Integer, Set<Integer>> safeForRegularHardcorePlanes()
+	{
+		Map<Integer, Set<Integer>> planes = new HashMap<>();
+		for (AreaDefinition area : SupportedAreas.definitions())
+		{
+			if (area.getDeathType() != AreaDeathType.GROUP_HARDCORE_ONLY) continue;
+			Set<Integer> areaPlanes = area.getInstancePlanes() == null ? ALL_PLANES
+				: Arrays.stream(area.getInstancePlanes()).boxed().collect(Collectors.toSet());
+			for (int regionId : area.getRegionIds())
+			{
+				planes.computeIfAbsent(regionId, k -> new HashSet<>()).addAll(areaPlanes);
+			}
+		}
+		Map<Integer, Set<Integer>> copy = new HashMap<>();
+		planes.forEach((regionId, regionPlanes) -> copy.put(regionId, Set.copyOf(regionPlanes)));
+		return Map.copyOf(copy);
+	}
+
+	/**
+	 * True where a group-hardcore-only area covers the region on this floor of the scene, so that the region is
+	 * safe for a regular hardcore account but not for group hardcore or Hardcore Main.
+	 */
+	public static boolean isSafeForRegularHardcore(int regionId, int instancePlane)
+	{
+		return SAFE_FOR_REGULAR_HARDCORE_PLANES.getOrDefault(regionId, Set.of()).contains(instancePlane);
 	}
 
 	private static Map<Integer, List<AreaDefinition>> teleportDisabledRegions()

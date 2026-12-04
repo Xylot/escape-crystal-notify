@@ -18,7 +18,13 @@ public class LocationState
 	/** The player's tile, with instances mapped back to the real map. Null before it is first known. */
 	WorldPoint worldPoint;
 	int regionId;
+	/** The floor of the real-map tile, as the region, chunk and entrance rules use it. */
 	int planeId;
+	/**
+	 * The floor the player stands on in the scene. It equals planeId outside instances; inside one it is the floor
+	 * the game built the instance on, which can differ from the floor of the map it was copied from.
+	 */
+	int instancePlaneId;
 	int chunkId;
 	/** Height of the ground under the player, in local units. */
 	int z;

@@ -203,3 +203,12 @@ teleport disabled regions quest state 2 | render.ActiveCrystalOverlay | A comple
 teleport disabled regions quest state * | location.atNotifyRegion | Teleport-disabled areas are dungeons marked teleportDisabled(), so the dungeon setting still selects them with the teleport disabled setting off | true
 teleport disabled regions quest state * | location.atEntranceLocation | Teleport-disabled areas are dungeons marked teleportDisabled(), so the dungeon setting still selects them with the teleport disabled setting off | true
 teleport disabled regions quest state * | render.ActiveCrystalOverlay | Teleport-disabled areas are dungeons marked teleportDisabled(), so the dungeon setting still selects them with the teleport disabled setting off | 42x120
+
+# ---- King Black Dragon and Nightmare Zone ----
+# Both are region 9033, floor 0 of the real map. Nightmare Zone only counts as safe for regular hardcore accounts on
+# floors 1 to 3 of the scene, where its dreams are built, so the King Black Dragon's lair, on floor 0, warns again.
+sweep regions * @ region 9033 at 2272,4704,0 | location.atSafeRegion | Nightmare Zone no longer makes the King Black Dragon's lair safe | false
+sweep regions * @ region 9033 at 2272,4704,0 | location.atNotifyRegion | Nightmare Zone no longer makes the King Black Dragon's lair safe | true
+sweep regions * @ region 9033 at 2272,4704,0 | location.atEntranceLocation | Nightmare Zone no longer makes the King Black Dragon's lair safe | true
+sweep regions * @ region 9033 at 2272,4704,0 | notify.inactive | Nightmare Zone no longer makes the King Black Dragon's lair safe | true
+sweep regions * @ region 9033 at 2272,4704,0 | out | Nightmare Zone no longer makes the King Black Dragon's lair safe | *notify You are missing an escape crystal!*

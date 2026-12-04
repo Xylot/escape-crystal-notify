@@ -47,24 +47,35 @@ public class LocationMonitor
 
 		// The player's own floor is the current floor, so RuneLite's conversion is right here.
 		WorldPoint point = WorldPoint.fromLocalInstance(client, player.getLocalLocation());
-		int z = Perspective.getTileHeight(client, player.getLocalLocation(), player.getWorldLocation().getPlane());
+		int instancePlane = player.getWorldLocation().getPlane();
+		int z = Perspective.getTileHeight(client, player.getLocalLocation(), instancePlane);
 		this.currentPlayer = player;
-		this.state = this.stateAt(point, z);
+		this.state = this.stateAt(point, instancePlane, z);
 		return true;
 	}
 
-	/** Works out the location and region rules for a player standing on this real-map tile at this height. */
+	/** Works out the location and region rules for a player standing on this real-map tile, outside an instance. */
 	public LocationState stateAt(WorldPoint point, int z)
+	{
+		return this.stateAt(point, point.getPlane(), z);
+	}
+
+	/**
+	 * Works out the location and region rules for a player standing on this real-map tile at this height, on this
+	 * floor of the scene: the floor of an instance, which can differ from the tile's.
+	 */
+	public LocationState stateAt(WorldPoint point, int instancePlane, int z)
 	{
 		int regionId = point.getRegionID();
 		int planeId = point.getPlane();
 		int chunkId = Chunks.id(point);
 		boolean chunkAndPlaneRulesMet = this.meetsChunkAndPlaneRules(regionId, planeId, chunkId);
-		boolean inSafeRegion = this.isRegionSafe(regionId);
+		boolean inSafeRegion = this.isRegionSafe(regionId, instancePlane);
 		return LocationState.builder()
 			.worldPoint(point)
 			.regionId(regionId)
 			.planeId(planeId)
+			.instancePlaneId(instancePlane)
 			.chunkId(chunkId)
 			.z(z)
 			.chunkAndPlaneRulesMet(chunkAndPlaneRulesMet)
@@ -113,10 +124,11 @@ public class LocationMonitor
 		return AreaIndex.isTeleportDisabled(regionId, account.getCompletedQuests());
 	}
 
-	public boolean isRegionSafe(int regionId)
+	/** True where the region is safe on this floor of the scene, the instance's floor inside an instance. */
+	public boolean isRegionSafe(int regionId, int instancePlane)
 	{
 		boolean atExcludedSafeForRegularHardcoreRegion = this.config.excludeSafeForRegularHardcoreRegions()
-			&& AreaIndex.SAFE_FOR_REGULAR_HARDCORE_REGION_IDS.contains(regionId)
+			&& AreaIndex.isSafeForRegularHardcore(regionId, instancePlane)
 			&& !account.getAccountType().isAtRiskInGroupHardcoreRegions();
 		boolean atManuallyExcludedConfigRegion = selectedRegions.getManuallyExcludedRegionIds().contains(regionId);
 		return atExcludedSafeForRegularHardcoreRegion || atManuallyExcludedConfigRegion;

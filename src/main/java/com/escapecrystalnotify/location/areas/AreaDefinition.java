@@ -71,6 +71,9 @@ public final class AreaDefinition
 	/** The regions the floor rule covers. */
 	@Getter(AccessLevel.PACKAGE)
 	private final int[] planeRegionIds;
+	/** The floors of the scene where the area is safe for regular hardcore accounts, or null for all. */
+	@Getter(AccessLevel.PACKAGE)
+	private final int[] instancePlanes;
 
 	AreaDefinition(String key, AreaBuilder builder)
 	{
@@ -101,6 +104,11 @@ public final class AreaDefinition
 		this.ownRegionIds = builder.regionIds;
 		this.plane = builder.plane;
 		this.planeRegionIds = builder.planeRegionIds != null ? builder.planeRegionIds : builder.regionIds;
+		if (builder.instancePlanes != null && builder.deathType != AreaDeathType.GROUP_HARDCORE_ONLY)
+		{
+			throw new IllegalStateException(builder.name + " has an instance floor rule but is not groupHardcoreOnly()");
+		}
+		this.instancePlanes = builder.instancePlanes;
 		for (int chunkId : builder.excludedChunkIds)
 		{
 			int regionId = ((chunkId >> 14) << 8) | ((chunkId & 2047) >> 3);
@@ -143,6 +151,7 @@ public final class AreaDefinition
 			: builder.safeRule != null ? "a safe rule"
 			: builder.entranceAlwaysTracked ? "alwaysTrackEntrance()"
 			: builder.plane != null ? "a plane rule"
+			: builder.instancePlanes != null ? "an instance floor rule"
 			: builder.excludedChunkIds.length > 0 ? "excluded chunks"
 			: builder.deathType == AreaDeathType.GROUP_HARDCORE_ONLY ? "groupHardcoreOnly()"
 			: null;
