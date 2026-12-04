@@ -340,8 +340,10 @@ public class SafeguardRulesTest
 		return null;
 	}
 
-	private SafeguardMonitor monitor()
+	private SafeguardMonitor monitor() throws ReflectiveOperationException
 	{
+		// The fake settings change without RuneLite's change event, so what is kept from them is cleared first.
+		PluginTestSupport.clearKeptSettings(plugin);
 		return PluginTestSupport.safeguard(plugin);
 	}
 

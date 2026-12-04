@@ -4,6 +4,7 @@ import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import java.awt.Color;
+import java.util.Arrays;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -15,6 +16,11 @@ public class CrystalStatusText
 	private EscapeCrystalNotifyConfig config;
 	@Inject
 	private CrystalMonitor crystal;
+
+	/** The state the kept time texts were formatted from, and the texts by time format. Client thread only. */
+	private CrystalState formattedState;
+	private final String[] remainingTexts = new String[EscapeCrystalNotifyConfig.InactivityTimeFormat.values().length];
+	private final String[] settingTexts = new String[EscapeCrystalNotifyConfig.InactivityTimeFormat.values().length];
 
 	public String getItemModelDisplayText(EscapeCrystalNotifyConfig.OverlayDisplayType displayFormat,
 		EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat, String timeExpiredText)
@@ -35,15 +41,7 @@ public class CrystalStatusText
 			{
 				return timeExpiredText;
 			}
-			if (timeFormat == EscapeCrystalNotifyConfig.InactivityTimeFormat.SECONDS)
-			{
-				return state.getExpectedSecondsUntilTeleport() + "s";
-			}
-			if (timeFormat == EscapeCrystalNotifyConfig.InactivityTimeFormat.SECONDS_MMSS)
-			{
-				return formatMinutesSeconds(state.getExpectedSecondsUntilTeleport());
-			}
-			return Integer.toString(state.getExpectedTicksUntilTeleport());
+			return formatted(state, remainingTexts, timeFormat);
 		}
 		if (displayFormat == EscapeCrystalNotifyConfig.OverlayDisplayType.CURRENT_SETTING)
 		{
@@ -54,7 +52,42 @@ public class CrystalStatusText
 
 	public String getItemModelCurrentSettingDisplayText(EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat)
 	{
-		CrystalState state = crystal.getState();
+		return formatted(crystal.getState(), settingTexts, timeFormat);
+	}
+
+	/**
+	 * The time text for this state in this format, from the texts kept for the state. The overlays and info box ask
+	 * for it every frame, but the state only changes once per tick, so each text is formatted once per tick.
+	 */
+	private String formatted(CrystalState state, String[] texts, EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat)
+	{
+		if (state != formattedState)
+		{
+			Arrays.fill(remainingTexts, null);
+			Arrays.fill(settingTexts, null);
+			formattedState = state;
+		}
+		String text = texts[timeFormat.ordinal()];
+		if (text == null)
+		{
+			text = texts == remainingTexts ? remainingText(state, timeFormat) : settingText(state, timeFormat);
+			texts[timeFormat.ordinal()] = text;
+		}
+		return text;
+	}
+
+	private static String remainingText(CrystalState state, EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat)
+	{
+		switch (timeFormat)
+		{
+			case SECONDS: return state.getExpectedSecondsUntilTeleport() + "s";
+			case SECONDS_MMSS: return formatMinutesSeconds(state.getExpectedSecondsUntilTeleport());
+			default: return Integer.toString(state.getExpectedTicksUntilTeleport());
+		}
+	}
+
+	private static String settingText(CrystalState state, EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat)
+	{
 		switch (timeFormat)
 		{
 			case GAME_TICKS: return state.getInactivityTicks() + "t";
@@ -62,9 +95,8 @@ public class CrystalStatusText
 			case SECONDS_MMSS:
 				if (state.getInactivitySeconds() < 0) return "00:00";
 				return formatMinutesSeconds(state.getInactivitySeconds());
+			default: return "";
 		}
-
-		return "";
 	}
 
 	public String getInfoBoxTooltip()

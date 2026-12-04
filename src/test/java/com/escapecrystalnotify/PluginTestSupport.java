@@ -11,6 +11,7 @@ import com.escapecrystalnotify.crystal.overlays.player.PlayerOutlineOverlay;
 import com.escapecrystalnotify.crystal.teleport.TeleportNpcTrigger;
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.debug.panel.DebugPanelController;
+import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.limits.ui.CrystalLimitInput;
 import com.escapecrystalnotify.limits.ui.CrystalLimitPanelController;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
@@ -87,6 +88,8 @@ public final class PluginTestSupport
 			constructor.setAccessible(true);
 			graph.put(type, constructor.newInstance());
 		}
+		// Built from functions, so not in COMPONENTS: every limit reads as its default until a test sets its own.
+		graph.put(CrystalLimits.class, new CrystalLimits(key -> null, (key, value) -> {}, () -> null));
 		for (Object owner : graph.values())
 		{
 			for (Field field : fields(owner.getClass()))
@@ -187,6 +190,15 @@ public final class PluginTestSupport
 			}
 		}
 		if (!found) throw new NoSuchFieldException(name);
+		// A new config is a settings change, which in RuneLite clears the settings kept from the old one.
+		if (name.equals("config")) clearKeptSettings(plugin);
+	}
+
+	/** Clears the safeguard settings and crystal limits kept between reads, as a settings change in RuneLite does. */
+	public static void clearKeptSettings(EscapeCrystalNotifyPlugin plugin) throws ReflectiveOperationException
+	{
+		safeguard(plugin).getSettings().refresh();
+		((CrystalLimits) get(plugin, "limits")).refresh();
 	}
 
 	private static Method locationProperty(String name) throws ReflectiveOperationException

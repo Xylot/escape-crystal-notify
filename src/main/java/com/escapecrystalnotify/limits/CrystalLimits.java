@@ -2,6 +2,7 @@ package com.escapecrystalnotify.limits;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
+import com.escapecrystalnotify.util.SettingsCache;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -9,7 +10,10 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import net.runelite.client.config.ConfigManager;
 
-/** Reads through to RuneLite so overlay and menu checks always use the active profile. */
+/**
+ * Reads from RuneLite's active profile. The entrance overlay and menu read a limit every frame, so each is kept
+ * until {@link #refresh()}, which the plugin calls on every change to its settings and on a profile switch.
+ */
 @Singleton
 public final class CrystalLimits
 {
@@ -18,6 +22,7 @@ public final class CrystalLimits
 	private final Function<String, String> read;
 	private final BiConsumer<String, Integer> write;
 	private final Supplier<Object> profile;
+	private final SettingsCache<AreaDefinition, Integer> cache = new SettingsCache<>();
 
 	@Inject
 	public CrystalLimits(ConfigManager configManager)
@@ -37,6 +42,17 @@ public final class CrystalLimits
 
 	public int get(AreaDefinition encounter)
 	{
+		return cache.get(encounter, this::readSaved);
+	}
+
+	/** Forgets every kept limit, so the next read of each goes to the saved settings. Safe on any thread. */
+	public void refresh()
+	{
+		cache.clear();
+	}
+
+	private int readSaved(AreaDefinition encounter)
+	{
 		String saved = read.apply(key(encounter));
 		if (saved == null || saved.trim().isEmpty()) return encounter.getDefaultLimitSeconds();
 		try
@@ -54,6 +70,7 @@ public final class CrystalLimits
 		if (seconds >= MIN_SECONDS && editedProfile == profile())
 		{
 			write.accept(key(encounter), seconds);
+			refresh();
 		}
 	}
 

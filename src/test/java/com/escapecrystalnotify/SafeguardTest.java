@@ -26,6 +26,7 @@ import net.runelite.api.MenuAction;
 import net.runelite.api.MenuEntry;
 import net.runelite.api.events.MenuOpened;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.events.OverlayMenuClicked;
 import net.runelite.client.ui.overlay.OverlayMenuEntry;
@@ -57,12 +58,15 @@ public class SafeguardTest
 			getClass().getClassLoader(), new Class[]{ScheduledExecutorService.class}, (p, m, a) -> null);
 		Constructor<?> constructor = ConfigManager.class.getDeclaredConstructors()[0];
 		constructor.setAccessible(true);
-		manager = (ConfigManager) constructor.newInstance(null, executor, new EventBus(), null, null, null, null, null);
+		EventBus eventBus = new EventBus();
+		manager = (ConfigManager) constructor.newInstance(null, executor, eventBus, null, null, null, null, null);
 		Constructor<?> dataConstructor = Class.forName("net.runelite.client.config.ConfigData").getDeclaredConstructor(File.class);
 		dataConstructor.setAccessible(true);
 		field(ConfigManager.class, "configProfile").set(manager, dataConstructor.newInstance(temporaryFolder.newFile()));
 		config = manager.getConfig(EscapeCrystalNotifyConfig.class);
 		plugin = new EscapeCrystalNotifyPlugin();
+		// Settings writes reach the plugin as they do in RuneLite, which clears the settings it keeps.
+		eventBus.register(ConfigChanged.class, plugin::onConfigChanged, 0);
 		set("config", config);
 		set("configManager", manager);
 		set("accountType", HardcoreType.STANDARD_HARDCORE);

@@ -2,7 +2,10 @@ package com.escapecrystalnotify.safeguard;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
+import com.escapecrystalnotify.util.SettingsCache;
 import java.awt.Color;
+import java.util.EnumMap;
+import java.util.Map;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
@@ -14,6 +17,9 @@ import net.runelite.client.config.ConfigManager;
  * gives for that boss: Doom's {@code {name}SixHourMode} is {@code doomSixHourMode}. The config interface still
  * declares every key, since RuneLite builds the settings screen from it, and a test checks the two agree.
  * A key that has never been saved reads as its default, as the config interface would.
+ *
+ * <p>The panel, entrance overlay and logout menu read these every frame, so each value is kept until
+ * {@link #refresh()}, which the plugin calls on every change to its settings and on a profile switch.
  */
 @Singleton
 public class SafeguardSettings
@@ -43,6 +49,21 @@ public class SafeguardSettings
 	@Inject
 	private ConfigManager configManager;
 
+	private final Map<Setting, SettingsCache<SafeguardDefinition, Object>> cache = caches();
+
+	private static Map<Setting, SettingsCache<SafeguardDefinition, Object>> caches()
+	{
+		Map<Setting, SettingsCache<SafeguardDefinition, Object>> caches = new EnumMap<>(Setting.class);
+		for (Setting setting : Setting.values()) caches.put(setting, new SettingsCache<>());
+		return caches;
+	}
+
+	/** Forgets every kept value, so the next read of each goes to the saved settings. Safe on any thread. */
+	public void refresh()
+	{
+		cache.values().forEach(SettingsCache::clear);
+	}
+
 	public SafeguardAccountType logoutMode(SafeguardDefinition boss) { return read(boss, Setting.LOGOUT_MODE); }
 	public SafeguardAccountType sixHourMode(SafeguardDefinition boss) { return read(boss, Setting.SIX_HOUR_MODE); }
 	public int sixHourWarningTicks(SafeguardDefinition boss) { return read(boss, Setting.SIX_HOUR_WARNING_TICKS); }
@@ -62,12 +83,18 @@ public class SafeguardSettings
 	public void hideFixInfo(SafeguardDefinition boss)
 	{
 		configManager.setConfiguration(EscapeCrystalNotifyConfig.GROUP, Setting.DISPLAY_FIX_INFO.key(boss), false);
+		cache.get(Setting.DISPLAY_FIX_INFO).clear();
 	}
 
 	@SuppressWarnings("unchecked")
 	private <T> T read(SafeguardDefinition boss, Setting setting)
 	{
+		return (T) cache.get(setting).get(boss, b -> readSaved(b, setting));
+	}
+
+	private Object readSaved(SafeguardDefinition boss, Setting setting)
+	{
 		Object saved = configManager.getConfiguration(EscapeCrystalNotifyConfig.GROUP, setting.key(boss), setting.type);
-		return (T) (saved != null ? saved : setting.defaultValue);
+		return saved != null ? saved : setting.defaultValue;
 	}
 }

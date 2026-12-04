@@ -62,6 +62,7 @@ public class EntranceWarningsTest
 		assertEquals(2, warning.getLimitSeconds());
 
 		saved.put(CrystalLimits.key(SupportedAreas.BOSS_ARAXXOR.definition()), "6");
+		PluginTestSupport.clearKeptSettings(plugin); // As the change event for the saved limit would.
 		assertNull("At the limit the crystal is ready", warnings().warningFor(araxxor));
 	}
 

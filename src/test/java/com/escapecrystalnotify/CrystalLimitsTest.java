@@ -119,6 +119,7 @@ public class CrystalLimitsTest
 		for (String invalid : Arrays.asList("", "-1", "0", "1", "2.5", "bad", "999999999999"))
 		{
 			profile.put("maximumSeconds_BOSS_ARAXXOR", invalid);
+			limits.refresh(); // As the change event for the saved limit would.
 			assertEquals(SupportedAreas.BOSS_ARAXXOR.definition().getDefaultLimitSeconds(), limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
 		}
 		Map<String, String> first = profile;
@@ -126,12 +127,14 @@ public class CrystalLimitsTest
 		assertEquals(8, limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
 		assertEquals(SupportedAreas.BOSS_AMOXLIATL.definition().getDefaultLimitSeconds(), limits.get(SupportedAreas.BOSS_AMOXLIATL.definition()));
 		profile = new HashMap<>();
+		limits.refresh(); // As a profile switch would.
 		limits.set(SupportedAreas.BOSS_ARAXXOR.definition(), 9, first);
 		assertTrue(profile.isEmpty());
 		assertEquals(SupportedAreas.BOSS_ARAXXOR.definition().getDefaultLimitSeconds(), limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
 		limits.set(SupportedAreas.BOSS_ARAXXOR.definition(), 3, profile);
 		assertEquals(3, limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
 		profile = first;
+		limits.refresh();
 		assertEquals(8, limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
 	}
 
@@ -184,11 +187,13 @@ public class CrystalLimitsTest
 			assertEquals(7, spinner.getValue());
 			Map<String, String> first = profile;
 			profile = new HashMap<>();
+			limits.refresh(); // As a profile switch would.
 			input.setText("12");
 			input.postActionEvent();
 			assertTrue(profile.isEmpty());
 			assertEquals(defaultSeconds, spinner.getValue());
 			profile = first;
+			limits.refresh();
 			panel.refresh();
 			assertEquals(7, spinner.getValue());
 			assertEquals(1, profile.size());
@@ -598,6 +603,7 @@ public class CrystalLimitsTest
 		assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 		assertEquals(4, PluginTestSupport.warnings(plugin).getExceededLimitSeconds(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 		limits.set(SupportedAreas.BOSS_ARAXXOR.definition(), 6, profile);
+		PluginTestSupport.clearKeptSettings(plugin); // As the change event for the write would.
 		BufferedImage safe = new BufferedImage(400, 250, BufferedImage.TYPE_INT_ARGB);
 		graphics = safe.createGraphics();
 		overlay.render(graphics);

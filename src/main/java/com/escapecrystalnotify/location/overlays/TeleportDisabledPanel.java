@@ -29,6 +29,8 @@ public class TeleportDisabledPanel extends OverlayPanel
 
 	private final LocationMonitor location;
 	private final EscapeCrystalNotifyConfig config;
+	/** The warning padded to sit centred, worked out on the first draw: its text, font and width never change. */
+	private String centeredText;
 
 	@Inject
 	TeleportDisabledPanel(EscapeCrystalNotifyPlugin plugin, LocationMonitor location, EscapeCrystalNotifyConfig config)
@@ -54,13 +56,17 @@ public class TeleportDisabledPanel extends OverlayPanel
 	{
 		if (!isWarningShown()) return null;
 
-		final FontMetrics metrics = graphics.getFontMetrics(OVERLAY_PANEL_FONT);
+		if (centeredText == null)
+		{
+			FontMetrics metrics = graphics.getFontMetrics(OVERLAY_PANEL_FONT);
+			centeredText = PanelText.centered(TELEPORT_DISABLED_WARNING_TEXT, metrics, OVERLAY_PANEL_WIDTH);
+		}
 
 		panelComponent.setPreferredSize(new Dimension(OVERLAY_PANEL_WIDTH, OVERLAY_PANEL_HEIGHT));
 		panelComponent.getChildren().clear();
 
 		panelComponent.getChildren().add(LineComponent.builder()
-				.left(PanelText.centered(TELEPORT_DISABLED_WARNING_TEXT, metrics, OVERLAY_PANEL_WIDTH))
+				.left(centeredText)
 				.leftFont(OVERLAY_PANEL_FONT)
 				.leftColor(JagexColors.CHAT_FC_TEXT_TRANSPARENT_BACKGROUND)
 				.build());
