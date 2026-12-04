@@ -78,6 +78,9 @@ public class LocationMonitor
 		Place place = new Place(regionId, chunkId, point.getPlane(), instancePlane, client.isInInstancedRegion());
 		PlaceMatch match = selectedRegions.match(place);
 		AreaResult result = this.resultAt(regionId, match.getResult());
+		AreaResult entrances = match.getEntranceResult();
+		boolean entranceRegion = !selectedRegions.getExcludedRegionIds().contains(regionId)
+			&& (entrances == AreaResult.DANGEROUS || entrances == AreaResult.ENTRANCE);
 		return LocationState.builder()
 			.worldPoint(point)
 			.regionId(regionId)
@@ -88,7 +91,7 @@ public class LocationMonitor
 			.match(match)
 			.inWarningRegion(result == AreaResult.DANGEROUS)
 			.inSafeRegion(result == AreaResult.SAFE)
-			.inEntranceOnlyRegion(result == AreaResult.ENTRANCE)
+			.inEntranceRegion(entranceRegion)
 			.inAlwaysTrackedEntranceRegion(match.isAlwaysTrackedEntrance())
 			.inTeleportDisabledRegion(match.isTeleportDisabled())
 			.build();
@@ -107,11 +110,11 @@ public class LocationMonitor
 	}
 
 	/**
-	 * True where entrances are warned about: in a warning region, or where only an entrance warns, as in a lobby
-	 * or outside an instanced boss's instance.
+	 * True where entrances are warned about: in a warning region, and wherever an area of any type makes being here
+	 * dangerous or only its entrance warns. The area type settings do not hide entrances.
 	 */
 	public boolean isAtEntranceLocation()
 	{
-		return state.isInWarningRegion() || state.isInEntranceOnlyRegion();
+		return state.isInWarningRegion() || state.isInEntranceRegion();
 	}
 }

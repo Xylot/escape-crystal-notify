@@ -66,12 +66,12 @@ public class ConsolidationPinsTest
 		assertFalse(regular, regular.contains("|CANCEL|"));
 	}
 
-	/** In the TzHaar entrance regions the crystal limit can be set even where no warning applies. */
+	/** The Inferno's entrance warns, and its crystal limit can be set, with bosses switched off. */
 	@Test
 	public void theInfernoLimitCanBeSetWithBossesSwitchedOff() throws Exception
 	{
 		Trace trace = play(EdgeCases.tzhaarEntranceOutsideTheSelectedRegions());
-		assertFalse(top(value(trace, "hover the entrance", "menu")).contains("|CANCEL|"));
+		assertTrue("The area type settings do not hide entrances", top(value(trace, "hover the entrance", "menu")).contains("|CANCEL|"));
 		assertTrue(value(trace, "right-click the entrance", "menu").contains("Set crystal limit"));
 		assertTrue(top(value(trace, "hover the entrance with bosses on", "menu")).contains("|CANCEL|"));
 	}

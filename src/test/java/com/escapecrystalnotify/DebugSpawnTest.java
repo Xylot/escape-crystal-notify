@@ -130,14 +130,16 @@ public class DebugSpawnTest
 		});
 		plugin.onConfigChanged(null);
 		computeEntrances(plugin, entrance, false);
-		assertFalse(PluginTestSupport.location(plugin).isAtEntranceLocation());
+		assertTrue("The area type settings do not hide entrances", PluginTestSupport.location(plugin).isAtEntranceLocation());
+		assertFalse(warnsHere(plugin));
 
 		set(plugin, "config", new EscapeCrystalNotifyConfig()
 		{
 			@Override public String excludeRegionIds() { return "12582"; }
 		});
 		plugin.onConfigChanged(null);
-		assertFalse(PluginTestSupport.location(plugin).isAtEntranceLocation());
+		computeEntrances(plugin, entrance, false);
+		assertFalse("An excluded region hides entrances", PluginTestSupport.location(plugin).isAtEntranceLocation());
 
 		set(plugin, "config", new EscapeCrystalNotifyConfig()
 		{
@@ -173,6 +175,7 @@ public class DebugSpawnTest
 		assertEquals(2, PluginTestSupport.entrance(plugin).getValidEntrances().size());
 		assertEquals(java.util.Set.of(SupportedAreas.RAIDS_TOMBS_OF_AMASCUT.definition()), PluginTestSupport.entrance(plugin).getNearbyBosses());
 		set(plugin, "inWarningRegion", false);
+		set(plugin, "inEntranceRegion", false);
 		PluginTestSupport.entrance(plugin).update();
 		assertTrue(PluginTestSupport.entrance(plugin).getNearbyBosses().isEmpty());
 		assertTrue(PluginTestSupport.entrance(plugin).getValidEntrances().isEmpty());

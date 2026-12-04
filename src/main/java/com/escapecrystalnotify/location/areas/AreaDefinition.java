@@ -152,6 +152,20 @@ public final class AreaDefinition
 	 */
 	public AreaResult resultAt(Place place, AreaSelection selection, Predicate<AreaSafeRule> safeNow)
 	{
+		return resultAt(place, selection, safeNow, false);
+	}
+
+	/**
+	 * As {@link #resultAt}, but as if every area type were switched on: where this area's entrances warn, which the
+	 * area type settings do not change.
+	 */
+	public AreaResult entranceResultAt(Place place, AreaSelection selection, Predicate<AreaSafeRule> safeNow)
+	{
+		return resultAt(place, selection, safeNow, true);
+	}
+
+	private AreaResult resultAt(Place place, AreaSelection selection, Predicate<AreaSafeRule> safeNow, boolean everyType)
+	{
 		if (!selection.considers(this)) return AreaResult.NONE;
 		Part part = partAt(place);
 		if (part == null) return AreaResult.NONE;
@@ -160,7 +174,7 @@ public final class AreaDefinition
 		{
 			return selection.isSafeForRegularHardcore() ? AreaResult.SAFE : AreaResult.NONE;
 		}
-		if (!selection.selectsType(this)) return AreaResult.NONE;
+		if (!everyType && !selection.selectsType(this)) return AreaResult.NONE;
 		if (part == Part.ENTRANCE && entrance.isOnlyEntranceWarns()) return AreaResult.ENTRANCE;
 		if (entrance != null && entrance.isBossInstanced() && !place.isInstanced()) return AreaResult.ENTRANCE;
 		return AreaResult.DANGEROUS;

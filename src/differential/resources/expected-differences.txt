@@ -229,3 +229,20 @@ zulrah diary true exclude true died false | location.atSafeRegion | Zulrah's saf
 sweep regions HARDCORE alternate settings @ region 8751 * | location.atSafeRegion | Zulrah's safe rule makes its regions safe, not just unselected, while the free revive is unused | true
 sweep regions HARDCORE alternate settings @ region 9007 * | location.atSafeRegion | Zulrah's safe rule makes its regions safe, not just unselected, while the free revive is unused | true
 sweep regions HARDCORE alternate settings @ region 9008 * | location.atSafeRegion | Zulrah's safe rule makes its regions safe, not just unselected, while the free revive is unused | true
+
+# ---- Entrances warn whatever the area type settings (this branch) ----
+# Each of these is a scenario that switches bosses off; the entrance it stands at now still warns.
+settings changed in boss region | location.atEntranceLocation | The area type settings no longer hide entrances | true
+edge inferno entrance with bosses switched off | location.atEntranceLocation | The area type settings no longer hide entrances | true
+edge inferno entrance with bosses switched off @ hover the entrance | menu | The area type settings no longer hide entrances | *Where's Your Crystal?*
+sweep regions HARDCORE every type off | location.atEntranceLocation | The area type settings no longer hide entrances | true
+fuzz seed 11 HARDCORE | location.atEntranceLocation | The area type settings no longer hide entrances | true
+fuzz seed 30 GROUP_HARDCORE | location.atEntranceLocation | The area type settings no longer hide entrances | true
+fuzz seed 16 GROUP_HARDCORE | location.atEntranceLocation | The area type settings no longer hide entrances | true
+fuzz seed 16 GROUP_HARDCORE | entrances.* | The area type settings no longer hide entrances: the Mysterious Figure's is found with bosses off | *Mysterious Figure*
+fuzz seed 33 GROUP_HARDCORE | location.atEntranceLocation | The area type settings no longer hide entrances | true
+fuzz seed 33 GROUP_HARDCORE | entrances.* | The area type settings no longer hide entrances: Cerberus's is found with bosses off | *Cerberus*
+fuzz seed 33 GROUP_HARDCORE | entrances.* | The area type settings no longer hide entrances: the Abyssal Sire's is found with bosses off | *Abyssal Sire*
+fuzz seed 33 GROUP_HARDCORE | menu | The area type settings no longer hide entrances: Cerberus's warns with bosses off | *Crystal setting too high*
+fuzz seed 34 HARDCORE_MAIN | location.atEntranceLocation | The area type settings no longer hide entrances | true
+fuzz seed 34 HARDCORE_MAIN | entrances.* | The area type settings no longer hide entrances: the Mysterious Figure's is found with bosses off | *Mysterious Figure*

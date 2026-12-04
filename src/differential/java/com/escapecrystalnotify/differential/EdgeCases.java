@@ -252,8 +252,8 @@ final class EdgeCases
 	}
 
 	/**
-	 * Entrances stay valid in the TzHaar entrance regions even where no warning applies, so "Set crystal limit"
-	 * and the side panel's nearby bosses still find the Inferno with bosses switched off.
+	 * The Inferno's entrance with bosses switched off. The area type settings do not hide entrances, so it still
+	 * warns, and "Set crystal limit" and the side panel's nearby bosses still find it.
 	 */
 	static Scenario tzhaarEntranceOutsideTheSelectedRegions()
 	{

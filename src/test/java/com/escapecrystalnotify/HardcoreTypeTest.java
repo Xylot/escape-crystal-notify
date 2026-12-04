@@ -285,7 +285,7 @@ public class HardcoreTypeTest
 				WorldPoint centre = Places.centre(region);
 				LocationState state = PluginTestSupport.location(plugin).stateAt(new WorldPoint(centre.getX(), centre.getY(), plane), 0);
 				policies.add(region + "/" + plane + ": warning=" + state.isInWarningRegion() + " safe=" + state.isInSafeRegion()
-					+ " entrance=" + state.isInEntranceOnlyRegion());
+					+ " entrance=" + state.isInEntranceRegion());
 			}
 		}
 		return policies;

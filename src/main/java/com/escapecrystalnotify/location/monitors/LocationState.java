@@ -36,8 +36,11 @@ public class LocationState
 	boolean inWarningRegion;
 	/** True where the place is safe: the player excluded its region, or an area makes it safe and none dangerous. */
 	boolean inSafeRegion;
-	/** True where only an entrance warns, as in a lobby or outside an instanced boss's instance. */
-	boolean inEntranceOnlyRegion;
+	/**
+	 * True where the table warns about entrances, whatever the area type settings: where an area of any type makes
+	 * being here dangerous, or only its entrance warns. False in a region the player excluded.
+	 */
+	boolean inEntranceRegion;
 	/** True in the entrance regions of an area marked alwaysTrackEntrance(). */
 	boolean inAlwaysTrackedEntranceRegion;
 	boolean inTeleportDisabledRegion;
