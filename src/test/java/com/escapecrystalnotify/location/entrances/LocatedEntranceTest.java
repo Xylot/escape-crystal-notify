@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.location.entrances;
 
+import com.escapecrystalnotify.PluginTestSupport;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceDirection;
 import com.escapecrystalnotify.util.Chunks;
@@ -134,8 +135,7 @@ public class LocatedEntranceTest
 	public void varbitRulesMustAllMatch()
 	{
 		Map<Integer, Integer> varbits = new java.util.HashMap<>(Map.of(10, 0, 11, 0));
-		Client client = (Client) Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class},
-			(proxy, method, args) -> method.getName().equals("getVarbitValue") ? varbits.getOrDefault((Integer) args[0], 0) : null);
+		Client client = PluginTestSupport.fakeClient((proxy, method, args) -> method.getName().equals("getVarbitValue") ? varbits.getOrDefault((Integer) args[0], 0) : null);
 		EntranceDefinition definition = EntranceDefinition.object(1).whenVarbit(10, 0).whenVarbit(11, 0);
 		assertEquals(Set.of(10, 11), definition.getConstraintVarbitIds());
 		assertTrue(VarbitConstraints.matches(client, definition.getVarbitConstraints()));

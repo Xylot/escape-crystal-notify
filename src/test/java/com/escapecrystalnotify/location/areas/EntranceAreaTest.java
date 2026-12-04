@@ -4,9 +4,9 @@ import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+
 import java.util.Set;
+import net.runelite.api.coords.WorldPoint;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -20,22 +20,22 @@ public class EntranceAreaTest
 	@Test
 	public void aChunkRuleCoversOnlyItsOwnArea()
 	{
-		Map<Integer, List<Integer>> chunks = AreaIndex.chunkRequirements(BOSSES);
-		assertEquals(List.of(561533, 561534, 563581, 563582, 565630, 567678), chunks.get(8751));
-		assertFalse(chunks.containsKey(9007));
-		assertFalse(chunks.containsKey(9008));
-		assertTrue(AreaIndex.regionIds(BOSSES).containsAll(List.of(9007, 9008, 8751)));
+		AreaDefinition zulrah = SupportedAreas.BOSS_ZULRAH.definition();
+		assertEquals(Set.of(561533, 561534, 563581, 563582, 565630, 567678), zulrah.chunkRule(8751));
+		assertNull(zulrah.chunkRule(9007));
+		assertNull(zulrah.chunkRule(9008));
+		assertEquals(AreaResult.DANGEROUS, Places.result(9007, BOSSES));
+		assertEquals(AreaResult.DANGEROUS, Places.result(9008, BOSSES));
+		assertEquals("Outside the boat's chunks", AreaResult.NONE, Places.result(8751, BOSSES));
+		Place boat = Places.at(new WorldPoint(274 * 8 + 4, 381 * 8 + 4, 0));
+		assertEquals(AreaResult.DANGEROUS, AreaIndex.match(boat, BOSSES, rule -> false).getResult());
 	}
 
 	@Test
-	public void aSafeEntranceAreaOnlyWarnsAtTheEntrance()
+	public void anEntranceWhereOnlyItWarnsOnlyWarnsAtTheEntrance()
 	{
-		List<Integer> warning = AreaIndex.regionIds(BOSSES);
-		Set<Integer> entranceOnly = AreaIndex.entranceOnlyRegionIds(BOSSES);
-		assertTrue(warning.contains(12682));
-		assertFalse(warning.contains(12582));
-		assertTrue(entranceOnly.contains(12582));
-		assertFalse(entranceOnly.contains(12682));
+		assertEquals(AreaResult.DANGEROUS, Places.result(12682, BOSSES));
+		assertEquals(AreaResult.ENTRANCE, Places.result(12582, BOSSES));
 	}
 
 	@Test

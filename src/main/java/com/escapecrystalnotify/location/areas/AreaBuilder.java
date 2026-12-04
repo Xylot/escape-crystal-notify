@@ -36,13 +36,13 @@ public final class AreaBuilder
 	boolean teleportDisabled;
 	/** True when the entrance is tracked even where it does not warn. */
 	boolean entranceAlwaysTracked;
-	/** When the area counts as safe although selected, or null for never. */
+	/** When the area counts as safe instead of dangerous, or null for never. */
 	AreaSafeRule safeRule;
 	EntranceDefinition entrance;
 	SafeguardDefinition safeguard;
 	/** Each floor rule in the order given: the floor, then its regions, or none for all of the area's regions. */
 	final List<PlaneRule> planeRules = new ArrayList<>();
-	/** The floors of the scene where the area counts as safe for regular hardcore accounts, or null for all. */
+	/** The floors of the scene where the area applies, or null for all. */
 	int[] instancePlanes;
 	/** The side panel icon, or -1 for none. */
 	int icon = -1;
@@ -94,10 +94,10 @@ public final class AreaBuilder
 	}
 
 	/**
-	 * A group-hardcore-only area only counts as safe for other accounts on these floors of the scene: the floor
-	 * the game built the instance on, not the floor of the map it was copied from. This tells apart an instance
-	 * that shares its region and floor with another area, such as Nightmare Zone's dreams and the King Black
-	 * Dragon's lair. It only narrows where the area is safe; where it warns is unchanged.
+	 * The area only applies on these floors of the scene: the floor the game built an instance on, not the floor of
+	 * the map it was copied from. Outside an instance the two are the same. This tells apart an instance that
+	 * shares its region and floor with another area, such as Nightmare Zone's dreams and the King Black Dragon's
+	 * lair.
 	 */
 	public AreaBuilder onInstancePlanes(int... planes)
 	{
@@ -113,8 +113,8 @@ public final class AreaBuilder
 	}
 
 	/**
-	 * The area is only considered until this quest is completed. After that it is left out of every region
-	 * lookup, so its regions count only where another area covers them.
+	 * The area is only considered until this quest is completed. After that none of its rules apply, so its
+	 * regions count only where another area covers them.
 	 */
 	public AreaBuilder untilQuestCompleted(Quest quest)
 	{
@@ -143,29 +143,41 @@ public final class AreaBuilder
 	}
 
 	/**
-	 * The area's regions, its entrance's included, count as safe while every one of these varbits has its value.
-	 * Read live, so the area warns again as soon as one of them changes.
+	 * The area, its entrance's regions included, is safe: being here never warns, unless another area makes the
+	 * place dangerous. It is safe whatever the settings select. {@link #safeWhileVarbits} and
+	 * {@link #onlyWithSetting} narrow when; otherwise it is always safe.
 	 */
-	public AreaBuilder safeWhileVarbits(Map<Integer, Integer> varbitValues)
+	public AreaBuilder safe()
 	{
-		this.safeRule = new AreaSafeRule(varbitValues);
+		if (safeRule == null) safeRule = new AreaSafeRule();
 		return this;
 	}
 
-	/** {@link #safeWhileVarbits} only makes the area safe while this setting is on. */
+	/**
+	 * The area is only safe while every one of these varbits has its value, and dangerous otherwise. Read live,
+	 * so the area warns again as soon as one of them changes.
+	 */
+	public AreaBuilder safeWhileVarbits(Map<Integer, Integer> varbitValues)
+	{
+		safe();
+		safeRule.varbits(varbitValues);
+		return this;
+	}
+
+	/** The area is only safe while this setting is on, and dangerous otherwise. */
 	public AreaBuilder onlyWithSetting(Predicate<EscapeCrystalNotifyConfig> setting)
 	{
 		return onlyWithSetting(setting, config -> null);
 	}
 
 	/**
-	 * {@link #safeWhileVarbits} only makes the area safe while this setting is on. In a developer build the debug
+	 * The area is only safe while this setting is on, and dangerous otherwise. In a developer build the debug
 	 * override, when it gives a value, decides whether the area is safe instead of the varbits.
 	 */
 	public AreaBuilder onlyWithSetting(Predicate<EscapeCrystalNotifyConfig> setting,
 		Function<EscapeCrystalNotifyConfig, Boolean> debugOverride)
 	{
-		if (safeRule == null) throw new IllegalStateException(name + " has a safe setting but no safeWhileVarbits");
+		safe();
 		safeRule.setting(setting, debugOverride);
 		return this;
 	}

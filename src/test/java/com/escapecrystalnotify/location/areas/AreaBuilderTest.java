@@ -19,8 +19,8 @@ public class AreaBuilderTest
 			.excludeChunks(787666).excludeChunks(787667)
 			.build("SPLIT", null, null);
 		assertArrayEquals(new int[]{12441, 12442}, area.getRegionIds());
-		assertEquals(List.of(787600, 787601), area.chunkRule(12441));
-		assertArrayEquals(new int[]{787666, 787667}, area.getExcludedChunkIds());
+		assertEquals(Set.of(787600, 787601), area.chunkRule(12441));
+		assertEquals(Set.of(787666, 787667), area.getExcludedChunkIds());
 	}
 
 	@Test
@@ -37,9 +37,9 @@ public class AreaBuilderTest
 	@Test
 	public void instanceFloorsAddUp()
 	{
-		AreaDefinition area = AreaBuilder.minigame("Dreams").groupHardcoreOnly().regions(1).onInstancePlanes(1)
+		AreaDefinition area = AreaBuilder.minigame("Dreams").regions(1).onInstancePlanes(1)
 			.onInstancePlanes(2, 3).build("DREAMS", null, null);
-		assertArrayEquals(new int[]{1, 2, 3}, area.getInstancePlanes());
+		assertEquals(Set.of(1, 2, 3), area.getInstancePlanes());
 	}
 
 	@Test

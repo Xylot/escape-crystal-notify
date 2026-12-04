@@ -76,16 +76,15 @@ final class Snapshots
 		probe("location.atNotifyRegion", "atNotifyRegionId", "state:LocationState.inWarningRegion", "inWarningRegion");
 		// location.enteredNotifyRegion is gone: the notification monitor decides when warnings start.
 		probe("location.atSafeRegion", "atSafeRegionId", "state:LocationState.inSafeRegion", "inSafeRegion");
-		probe("location.requirementsMet", "regionLocationRequirementsMet", "state:LocationState.chunkAndFloorRulesMet", "chunkAndFloorRulesMet", "state:LocationState.chunkAndPlaneRulesMet");
+		// location.requirementsMet is gone: each area checks its own chunk and floor rules.
 		probe("location.inTzhaarEntranceRegion", "state:LocationState.inTzhaarEntranceRegion", "inTzhaarEntranceRegion",
 			"state:LocationState.inAlwaysTrackedEntranceRegion");
 		probe("location.atTeleportDisabledRegion", "atTeleportDisabledRegion", "state:LocationState.inTeleportDisabledRegion", "inTeleportDisabledRegion");
 		probe("location.atEntranceLocation", "isAtEntranceLocation()");
 		probe("location.teleportDisabledPanel", "isTeleportDisabledPanelEnabled()", "isWarningShown()");
-		probe("targets.regions", "targetRegionIds", "selectedRegionIds");
-		probe("targets.entranceOnlyRegions", "entranceOnlyRegionIds");
-		probe("targets.instancedOnlyRegions", "instancedOnlyRegionIds");
-		probe("targets.excludedRegions", "manuallyExcludedRegionIds");
+		// targets.regions, targets.entranceOnlyRegions and targets.instancedOnlyRegions are gone: each area decides
+		// where it warns, so there are no region sets to compare. What they decided shows in location.* instead.
+		probe("targets.excludedRegions", "manuallyExcludedRegionIds", "excludedRegionIds");
 		probe("targets.npcEntrances", "npcEntranceIds", "getNpcEntranceIds()", "static:location.entrances.EntranceIndex.NPC_ENTRANCE_IDS",
 			"static:location.regions.RegionIndex.NPC_ENTRANCE_IDS");
 		probe("targets.objectEntrances", "gameObjectEntranceIds", "getGameObjectEntranceIds()", "static:location.entrances.EntranceIndex.OBJECT_ENTRANCE_IDS",

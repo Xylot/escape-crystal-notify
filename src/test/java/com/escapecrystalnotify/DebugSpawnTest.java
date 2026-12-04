@@ -5,7 +5,9 @@ import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.areas.AreaIndex;
+import com.escapecrystalnotify.location.areas.AreaResult;
 import com.escapecrystalnotify.location.areas.AreaSelection;
+import com.escapecrystalnotify.location.areas.Places;
 import com.escapecrystalnotify.location.areas.AreaType;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
@@ -150,9 +152,8 @@ public class DebugSpawnTest
 	{
 		AreaSelection bosses = new AreaSelection(Set.of(AreaType.BOSS), false,
 			com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE, Set.of());
-		assertFalse(AreaIndex.regionIds(bosses).contains(12582));
-		assertTrue(AreaIndex.regionIds(bosses).contains(12682));
-		assertTrue(AreaIndex.entranceOnlyRegionIds(bosses).contains(12582));
+		assertEquals(AreaResult.ENTRANCE, Places.result(12582, bosses));
+		assertEquals(AreaResult.DANGEROUS, Places.result(12682, bosses));
 		assertTrue(EntranceIndex.entranceIds(
 			java.util.List.of(EntranceKind.OBJECT)).contains(58439));
 	}
@@ -353,8 +354,7 @@ public class DebugSpawnTest
 	{
 		EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
 		EscapeCrystalNotifyConfig config = debugConfig(enabled);
-		Client client = (Client) Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class},
-			(proxy, method, args) -> method.getName().equals("isInInstancedRegion") ? false : null);
+		Client client = PluginTestSupport.fakeClient((proxy, method, args) -> method.getName().equals("isInInstancedRegion") ? false : null);
 		CrystalTestSupport.installDefault(plugin);
 		set(plugin, "config", config);
 		set(plugin, "developerMode", developerMode);

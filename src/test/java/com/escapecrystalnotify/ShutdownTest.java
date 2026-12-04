@@ -78,8 +78,7 @@ public class ShutdownTest
 			@Override
 			protected void configure()
 			{
-				bind(Client.class).toInstance((Client) Proxy.newProxyInstance(Client.class.getClassLoader(),
-					new Class<?>[]{Client.class}, (p, m, a) -> null));
+				bind(Client.class).toInstance(PluginTestSupport.fakeClient((p, m, a) -> null));
 				bind(EscapeCrystalNotifyConfig.class).toInstance(new EscapeCrystalNotifyConfig() {});
 				bind(boolean.class).annotatedWith(Names.named("developerMode")).toInstance(false);
 				bind(ClientThread.class).toInstance(clientThread);

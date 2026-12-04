@@ -618,7 +618,7 @@ public class CrystalLimitsTest
 		plugin.onConfigChanged(null);
 		set(plugin, "inWarningRegion", false);
 		set(plugin, "regionId", 12582);
-		set(plugin, "chunkAndPlaneRulesMet", true);
+		set(plugin, "inEntranceOnlyRegion", true);
 		set(plugin, "worldPoint", new WorldPoint(3176, 2477, 0));
 		set(plugin, "entranceIcon", new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB));
 		PluginTestSupport.entrance(plugin).getValidEntrances().add(entrance(SupportedAreas.BOSS_SHELLBANE_GRYPHON.definition()));
@@ -699,7 +699,7 @@ public class CrystalLimitsTest
 
 	private void installClient(EscapeCrystalNotifyPlugin plugin, MenuEntry[][] menu, EnumSet<WorldType> worlds) throws Exception
 	{
-		set(plugin, "client", Proxy.newProxyInstance(Client.class.getClassLoader(), new Class[]{Client.class}, (p, m, a) ->
+		set(plugin, "client", PluginTestSupport.fakeClient((p, m, a) ->
 		{
 			switch (m.getName())
 			{

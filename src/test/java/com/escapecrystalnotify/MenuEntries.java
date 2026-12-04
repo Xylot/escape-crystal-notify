@@ -63,7 +63,7 @@ final class MenuEntries
 		};
 		Menu menuApi = (Menu) Proxy.newProxyInstance(Menu.class.getClassLoader(), new Class<?>[]{Menu.class},
 			(proxy, method, args) -> method.getName().equals("createMenuEntry") ? create.apply((Integer) args[0]) : null);
-		return (Client) Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class}, (proxy, method, args) ->
+		return PluginTestSupport.fakeClient((proxy, method, args) ->
 		{
 			switch (method.getName())
 			{

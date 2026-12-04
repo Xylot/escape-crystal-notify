@@ -31,8 +31,8 @@ public class EntranceDefinition
 	private int[] regionIds = new int[0];
 	/** Only these chunks of the entrance's regions warn, or null for all of them. */
 	private List<Integer> warnChunkIds;
-	/** Being in the entrance's regions is safe: only the entrance itself is warned about there. */
-	private boolean safe;
+	/** Being in the entrance's regions does not warn: only the entrance itself is warned about there. */
+	private boolean onlyEntranceWarns;
 	/** The side of the entrance that counts as already inside, or null when there is none. */
 	private EntranceDirection entranceDirection;
 	/** The floor the player must be on for the entrance to count, or null for any floor. */
@@ -112,10 +112,13 @@ public class EntranceDefinition
 		return this;
 	}
 
-	/** Being in the entrance's regions is safe: only the entrance itself is warned about there. */
-	public EntranceDefinition safe()
+	/**
+	 * Being in the entrance's regions does not warn: only the entrance itself is warned about there, as in a lobby.
+	 * This does not make them safe; another area can still warn there.
+	 */
+	public EntranceDefinition onlyEntranceWarns()
 	{
-		this.safe = true;
+		this.onlyEntranceWarns = true;
 		return this;
 	}
 

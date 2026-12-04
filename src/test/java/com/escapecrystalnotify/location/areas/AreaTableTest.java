@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.location.areas;
 
+import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
@@ -22,82 +23,81 @@ import static org.junit.Assert.*;
 public class AreaTableTest
 {
 	/**
-	 * A group-hardcore-only area makes its regions safe for regular hardcore accounts, so one sharing a region with
-	 * an area dangerous to every hardcore account must say where it is, or that area would count as safe too.
+	 * Where an area dangerous to every hardcore account shares a region with one that can be safe, the dangerous one
+	 * wins wherever both apply. So the two must be told apart by their instance floors, floors or chunks, or the
+	 * safe one would never be safe there, as Nightmare Zone's dreams would warn as the King Black Dragon's lair.
 	 */
 	@Test
-	public void groupHardcoreOnlyAreasSharingARegionWithADangerousAreaHaveAnInstanceFloorRule()
+	public void areasThatCanBeSafeAreToldApartFromDangerousOnesInTheirRegions()
 	{
 		for (AreaDefinition safe : SupportedAreas.definitions())
 		{
-			if (safe.getDeathType() != AreaDeathType.GROUP_HARDCORE_ONLY || safe.getInstancePlanes() != null) continue;
+			if (safe.getDeathType() != AreaDeathType.GROUP_HARDCORE_ONLY && safe.getSafeRule() == null) continue;
 			for (AreaDefinition dangerous : SupportedAreas.definitions())
 			{
-				if (dangerous.getDeathType() != AreaDeathType.ALL_HARDCORE) continue;
-				for (int regionId : safe.getRegionIds())
+				if (dangerous == safe || dangerous.getDeathType() != AreaDeathType.ALL_HARDCORE || dangerous.getSafeRule() != null) continue;
+				for (int regionId : safe.getRegionIdSet())
 				{
-					assertFalse(safe.getName() + " would make " + dangerous.getName() + " safe in region " + regionId,
-						Arrays.stream(dangerous.getRegionIds()).anyMatch(id -> id == regionId));
+					if (!dangerous.getRegionIdSet().contains(regionId)) continue;
+					assertTrue(dangerous.getName() + " would make " + safe.getName() + " dangerous in region " + regionId,
+						toldApart(safe, dangerous, regionId));
 				}
 			}
 		}
 	}
 
-	/** Each region has one floor rule, so two areas giving the same region different floors would lose one. */
-	@Test
-	public void noRegionHasTwoDifferentFloorRules()
+	/** True when no place in this region is in both areas: their instance floors, floors or chunks never meet. */
+	private static boolean toldApart(AreaDefinition a, AreaDefinition b, int regionId)
 	{
-		Map<Integer, AreaDefinition> ruled = new HashMap<>();
+		Set<Integer> aFloors = a.getInstancePlanes(), bFloors = b.getInstancePlanes();
+		if (aFloors != null && bFloors != null && aFloors.stream().noneMatch(bFloors::contains)) return true;
+		Integer aPlane = a.getPlaneRules().get(regionId), bPlane = b.getPlaneRules().get(regionId);
+		if (aPlane != null && bPlane != null && !aPlane.equals(bPlane)) return true;
+		Set<Integer> aChunks = a.chunkRule(regionId), bChunks = b.chunkRule(regionId);
+		return aChunks != null && bChunks != null && aChunks.stream().noneMatch(bChunks::contains);
+	}
+
+	/** Excluded chunks and floor rules only apply to their own area, so each must be in one of its regions. */
+	@Test
+	public void excludedChunksAndFloorRulesAreInsideTheirArea()
+	{
 		for (AreaDefinition area : SupportedAreas.definitions())
 		{
-			for (Map.Entry<Integer, Integer> rule : area.getPlaneRules().entrySet())
+			for (int chunk : area.getExcludedChunkIds())
 			{
-				AreaDefinition other = ruled.putIfAbsent(rule.getKey(), area);
-				assertTrue(area.getName() + " and " + (other == null ? "" : other.getName()) + " give region "
-					+ rule.getKey() + " different floors",
-					other == null || other.getPlaneRules().get(rule.getKey()).equals(rule.getValue()));
+				assertTrue(area.getName() + " excludes chunk " + chunk + " outside its regions",
+					area.getOwnRegionIdSet().contains(region(chunk)));
+			}
+			for (int regionId : area.getPlaneRules().keySet())
+			{
+				assertTrue(area.getName() + " has a floor rule for region " + regionId + " outside its regions",
+					area.getRegionIdSet().contains(regionId));
 			}
 		}
 	}
 
-	/** {@link AreaIndex#chunkRequirements} keeps one chunk rule per region, so a second would be lost. */
+	/** A region is either the area's or its entrance's: the two parts warn differently. */
 	@Test
-	public void noRegionHasTwoChunkRules()
+	public void noRegionIsBothAnAreasAndItsEntrances()
 	{
-		Map<Integer, AreaDefinition> ruled = new HashMap<>();
 		for (AreaDefinition area : SupportedAreas.definitions())
 		{
-			for (int regionId : area.getRegionIds())
+			for (int regionId : area.getEntranceRegionIdSet())
 			{
-				if (area.chunkRule(regionId) == null) continue;
-				AreaDefinition other = ruled.putIfAbsent(regionId, area);
-				assertNull(area.getName() + " and " + (other == null ? "" : other.getName()) + " both have a chunk rule for region "
-					+ regionId, other);
+				assertFalse(area.getName() + " lists region " + regionId + " for both the area and its entrance",
+					area.getOwnRegionIdSet().contains(regionId));
 			}
 		}
 	}
 
-	/**
-	 * Floor rules, excluded chunks and safe rules are looked up by region or chunk, whichever area is selected, so
-	 * each must only cover regions no other area has, or it would apply to that area too.
-	 */
+	/** Tracking an entrance, and the six-hour warning shown at one, both need the area to have an entrance. */
 	@Test
-	public void regionWideRulesOnlyCoverTheirOwnArea()
+	public void areasThatRelyOnTheirEntranceHaveOne()
 	{
 		for (AreaDefinition area : SupportedAreas.definitions())
 		{
-			Set<Integer> ruled = new HashSet<>(area.getPlaneRules().keySet());
-			for (int chunk : area.getExcludedChunkIds()) ruled.add(region(chunk));
-			if (area.getSafeRule() != null) ruled.addAll(area.getRegionIdSet());
-			for (AreaDefinition other : SupportedAreas.definitions())
-			{
-				if (other == area) continue;
-				for (int regionId : ruled)
-				{
-					assertFalse(area.getName() + "'s floor, excluded chunk or safe rule in region " + regionId + " would also apply to "
-						+ other.getName(), other.getRegionIdSet().contains(regionId));
-				}
-			}
+			if (area.isEntranceAlwaysTracked()) assertNotNull(area.getName() + " always tracks its entrance", area.getEntrance());
+			if (area.getSafeguard() != null) assertNotNull(area.getName() + " has a safeguard", area.getEntrance());
 		}
 	}
 
@@ -123,21 +123,6 @@ public class AreaTableTest
 	public void noBossOrRaidEndsWithAQuest()
 	{
 		for (AreaDefinition encounter : AreaIndex.ENCOUNTERS) assertNull(encounter.getName(), encounter.getUntilQuest());
-	}
-
-	/**
-	 * A safe rule takes the area out of the selected regions, but where only the entrance warns the entrance is
-	 * warned about without them, so an area with a safe rule may not have such regions.
-	 */
-	@Test
-	public void anAreaWithASafeRuleWarnsAcrossAllOfItsRegions()
-	{
-		for (AreaDefinition area : SupportedAreas.definitions())
-		{
-			if (area.getSafeRule() == null || area.getEntrance() == null) continue;
-			assertFalse(area.getName(), area.getEntrance().isSafe());
-			assertFalse(area.getName(), area.getEntrance().isBossInstanced());
-		}
 	}
 
 	/** {@code EntranceIndex.findEntrance} takes the first entrance with an ID, so no two may share one. */
@@ -182,18 +167,32 @@ public class AreaTableTest
 		assertUnique("encounter region", safeguards, boss -> new ArrayList<>(boss.getArea().getOwnRegionIdSet()));
 	}
 
+	/** A regular hardcore account, with group-hardcore-only areas safe for it. */
+	private static final AreaSelection REGULAR = new AreaSelection(Set.of(AreaType.values()), false,
+		HardcoreType.STANDARD_HARDCORE, Set.of(), true);
+
 	@Test
 	public void nightmareZoneIsOnlySafeOnTheFloorsItsDreamsAreBuiltOn()
 	{
-		assertFalse("King Black Dragon's lair", AreaIndex.isSafeForRegularHardcore(9033, 0));
-		for (int plane = 1; plane < 4; plane++) assertTrue("floor " + plane, AreaIndex.isSafeForRegularHardcore(9033, plane));
+		Place lair = Places.place(9033);
+		assertEquals("King Black Dragon's lair", AreaResult.DANGEROUS, AreaIndex.match(lair, REGULAR, rule -> false).getResult());
+		for (int plane = 1; plane < 4; plane++)
+		{
+			Place dream = new Place(9033, lair.getChunkId(), 0, plane, true);
+			assertEquals("floor " + plane, AreaResult.SAFE, AreaIndex.match(dream, REGULAR, rule -> false).getResult());
+		}
 	}
 
 	@Test
 	public void groupHardcoreOnlyAreasWithoutAFloorRuleAreSafeOnEveryFloor()
 	{
 		// The Inferno: region 9043, no other area.
-		for (int plane = 0; plane < 4; plane++) assertTrue("floor " + plane, AreaIndex.isSafeForRegularHardcore(9043, plane));
+		Place inferno = Places.place(9043);
+		for (int plane = 0; plane < 4; plane++)
+		{
+			Place place = new Place(9043, inferno.getChunkId(), 0, plane, true);
+			assertEquals("floor " + plane, AreaResult.SAFE, AreaIndex.match(place, REGULAR, rule -> false).getResult());
+		}
 	}
 
 	private static List<EntranceDefinition> entrances()

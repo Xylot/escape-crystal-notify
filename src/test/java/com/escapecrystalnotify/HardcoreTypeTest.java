@@ -2,13 +2,20 @@ package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.SupportedAreas;
+import com.escapecrystalnotify.location.areas.Places;
+import com.escapecrystalnotify.location.monitors.LocationState;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 import net.runelite.api.Client;
 import net.runelite.api.Player;
 import net.runelite.api.WorldType;
+import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.gameval.VarbitID;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -33,11 +40,8 @@ public class HardcoreTypeTest
 		assertEquals(HardcoreType.HARDCORE_MAIN, PluginTestSupport.account(main.plugin).getAccountType());
 		assertTrue(PluginTestSupport.account(main.plugin).isHardcoreAccountType());
 		assertTrue(PluginTestSupport.account(main.plugin).isAccountTypeEnabled());
-		for (String cache : new String[]{"selectedRegionIds",
-			"entranceOnlyRegionIds", "instancedOnlyRegionIds", "chunkRequirements"}) {
-			assertEquals(cache, get(group.plugin, cache), get(main.plugin, cache));
-		}
-		assertFalse("Inferno remains dangerous on Hardcore Main", PluginTestSupport.location(main.plugin).isRegionSafe(9043, 0));
+		assertEquals(policies(group.plugin), policies(main.plugin));
+		assertFalse("Inferno remains dangerous on Hardcore Main", safeAt(main.plugin, 9043, 0));
 	}
 
 	@Test
@@ -51,7 +55,7 @@ public class HardcoreTypeTest
 			f.refresh();
 			assertEquals(HardcoreType.HARDCORE_MAIN, PluginTestSupport.account(f.plugin).getAccountType());
 			assertTrue(PluginTestSupport.account(f.plugin).isHardcoreAccountType());
-			assertFalse(PluginTestSupport.location(f.plugin).isRegionSafe(9043, 0));
+			assertFalse(safeAt(f.plugin, 9043, 0));
 
 			f.worlds.clear();
 			f.refresh();
@@ -61,7 +65,7 @@ public class HardcoreTypeTest
 				: HardcoreType.NON_HARDCORE;
 			assertEquals(expected, PluginTestSupport.account(f.plugin).getAccountType());
 			assertEquals(varbit != 0, PluginTestSupport.account(f.plugin).isHardcoreAccountType());
-			assertEquals(varbit != 5, PluginTestSupport.location(f.plugin).isRegionSafe(9043, 0));
+			assertEquals(varbit != 5, safeAt(f.plugin, 9043, 0));
 		}
 	}
 
@@ -100,11 +104,11 @@ public class HardcoreTypeTest
 		assertEquals(HardcoreType.HARDCORE_MAIN, PluginTestSupport.account(f.plugin).getAccountType());
 		assertTrue(PluginTestSupport.account(f.plugin).isHardcoreAccountType());
 		assertTrue(PluginTestSupport.account(f.plugin).isAccountTypeEnabled());
-		assertFalse(PluginTestSupport.location(f.plugin).isRegionSafe(9043, 0));
+		assertFalse(safeAt(f.plugin, 9043, 0));
 		Fixture group = new Fixture();
 		group.accountVarbit = 5;
 		group.refresh();
-		assertEquals(get(group.plugin, "selectedRegionIds"), get(f.plugin, "selectedRegionIds"));
+		assertEquals(policies(group.plugin), policies(f.plugin));
 	}
 
 	@Test
@@ -136,19 +140,7 @@ public class HardcoreTypeTest
 				set(f.plugin, "config", config);
 				f.plugin.onConfigChanged(null);
 			}
-			for (String cache : new String[]{"selectedRegionIds",
-				"entranceOnlyRegionIds", "instancedOnlyRegionIds", "chunkRequirements", "manuallyExcludedRegionIds"}) {
-				assertEquals("options=" + mask + ", " + cache, get(group.plugin, cache), get(main.plugin, cache));
-			}
-			for (int region : SupportedAreas.definitions().stream().flatMapToInt(r -> java.util.Arrays.stream(r.getRegionIds())).toArray())
-			{
-				for (int plane = 0; plane < 4; plane++)
-				{
-					assertEquals("options=" + mask + ", region=" + region + ", plane=" + plane,
-						PluginTestSupport.location(group.plugin).isRegionSafe(region, plane),
-						PluginTestSupport.location(main.plugin).isRegionSafe(region, plane));
-				}
-			}
+			assertEquals("options=" + mask, policies(group.plugin), policies(main.plugin));
 		}
 	}
 
@@ -233,8 +225,7 @@ public class HardcoreTypeTest
 			set(plugin, "config", new EscapeCrystalNotifyConfig() {});
 			Player player = (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class},
 				(p, m, a) -> m.getName().equals("getHealthScale") ? -1 : null);
-			set(plugin, "client", Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class},
-				(p, m, a) ->
+			set(plugin, "client", PluginTestSupport.fakeClient((p, m, a) ->
 			{
 					switch (m.getName())
 					{
@@ -274,4 +265,30 @@ public class HardcoreTypeTest
 		field.setAccessible(true);
 		field.set(target, value);
 	}
+
+	/** True where the middle of this region, on this floor, is safe for the plugin's account. */
+	private static boolean safeAt(EscapeCrystalNotifyPlugin plugin, int region, int plane)
+	{
+		WorldPoint centre = Places.centre(region);
+		return PluginTestSupport.location(plugin).stateAt(new WorldPoint(centre.getX(), centre.getY(), plane), 0).isInSafeRegion();
+	}
+
+	/** Whether each floor of the middle of every region in the table warns, is safe or warns at its entrance. */
+	private static List<String> policies(EscapeCrystalNotifyPlugin plugin)
+	{
+		List<String> policies = new ArrayList<>();
+		for (int region : new TreeSet<>(SupportedAreas.definitions().stream()
+			.flatMap(area -> area.getRegionIdSet().stream()).collect(Collectors.toSet())))
+		{
+			for (int plane = 0; plane < 4; plane++)
+			{
+				WorldPoint centre = Places.centre(region);
+				LocationState state = PluginTestSupport.location(plugin).stateAt(new WorldPoint(centre.getX(), centre.getY(), plane), 0);
+				policies.add(region + "/" + plane + ": warning=" + state.isInWarningRegion() + " safe=" + state.isInSafeRegion()
+					+ " entrance=" + state.isInEntranceOnlyRegion());
+			}
+		}
+		return policies;
+	}
+
 }

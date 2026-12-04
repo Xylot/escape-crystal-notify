@@ -376,8 +376,7 @@ public class EntranceRemovalTest
 	{
 		WorldView view = (WorldView) Proxy.newProxyInstance(WorldView.class.getClassLoader(), new Class<?>[]{WorldView.class},
 			(proxy, method, args) -> method.getName().equals("npcs") ? npcSet() : null);
-		return (Client) Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class},
-			(proxy, method, args) -> method.getName().equals("getTopLevelWorldView") ? view : null);
+		return PluginTestSupport.fakeClient((proxy, method, args) -> method.getName().equals("getTopLevelWorldView") ? view : null);
 	}
 
 	private IndexedObjectSet<NPC> npcSet()

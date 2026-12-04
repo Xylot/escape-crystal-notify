@@ -1,11 +1,10 @@
 package com.escapecrystalnotify.location.monitors;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
-import com.escapecrystalnotify.account.monitors.AccountMonitor;
-import com.escapecrystalnotify.location.areas.AreaIndex;
-import com.escapecrystalnotify.location.monitors.SelectedRegions;
+import com.escapecrystalnotify.location.areas.AreaResult;
+import com.escapecrystalnotify.location.areas.Place;
+import com.escapecrystalnotify.location.areas.PlaceMatch;
 import com.escapecrystalnotify.util.Chunks;
-import java.util.List;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
@@ -25,8 +24,6 @@ public class LocationMonitor
 	private Client client;
 	@Inject
 	private EscapeCrystalNotifyConfig config;
-	@Inject
-	private AccountMonitor account;
 	@Inject
 	private SelectedRegions selectedRegions;
 
@@ -77,70 +74,44 @@ public class LocationMonitor
 	public LocationState stateAt(WorldPoint point, int instancePlane, int z)
 	{
 		int regionId = point.getRegionID();
-		int planeId = point.getPlane();
 		int chunkId = Chunks.id(point);
-		boolean chunkAndPlaneRulesMet = this.meetsChunkAndPlaneRules(regionId, planeId, chunkId);
-		boolean inSafeRegion = this.isRegionSafe(regionId, instancePlane);
+		Place place = new Place(regionId, chunkId, point.getPlane(), instancePlane, client.isInInstancedRegion());
+		PlaceMatch match = selectedRegions.match(place);
+		AreaResult result = this.resultAt(regionId, match.getResult());
 		return LocationState.builder()
 			.worldPoint(point)
 			.regionId(regionId)
-			.planeId(planeId)
+			.planeId(point.getPlane())
 			.instancePlaneId(instancePlane)
 			.chunkId(chunkId)
 			.z(z)
-			.chunkAndPlaneRulesMet(chunkAndPlaneRulesMet)
-			.inSafeRegion(inSafeRegion)
-			.inWarningRegion(this.isWarningRegion(regionId, inSafeRegion, chunkAndPlaneRulesMet))
-			.inAlwaysTrackedEntranceRegion(AreaIndex.ALWAYS_TRACKED_ENTRANCE_REGION_IDS.contains(regionId))
-			.inTeleportDisabledRegion(this.isRegionTeleportDisabled(regionId))
+			.match(match)
+			.inWarningRegion(result == AreaResult.DANGEROUS)
+			.inSafeRegion(result == AreaResult.SAFE)
+			.inEntranceOnlyRegion(result == AreaResult.ENTRANCE)
+			.inAlwaysTrackedEntranceRegion(match.isAlwaysTrackedEntrance())
+			.inTeleportDisabledRegion(match.isTeleportDisabled())
 			.build();
 	}
 
-	private boolean isWarningRegion(int regionId, boolean inSafeRegion, boolean chunkAndPlaneRulesMet)
+	/**
+	 * The table's result with the player's own settings applied: an excluded region is safe and an included one
+	 * dangerous, whatever the table says, and Display Everywhere warns wherever the table makes nothing safe.
+	 */
+	private AreaResult resultAt(int regionId, AreaResult table)
 	{
-		if (inSafeRegion) return false;
-
-		if (config.displayEverywhere()) return true;
-
-		if (!selectedRegions.isSelected(regionId)) return false;
-		if (selectedRegions.getInstancedOnlyRegionIds().contains(regionId) && !client.isInInstancedRegion()) return false;
-
-		return chunkAndPlaneRulesMet;
-	}
-
-	private boolean meetsChunkAndPlaneRules(int regionId, int planeId, int chunkId)
-	{
-		if (AreaIndex.EXCLUDED_CHUNK_IDS.contains(chunkId)) return false;
-
-		List<Integer> chunks = selectedRegions.getChunkRequirements().get(regionId);
-		if (chunks != null && !chunks.contains(chunkId)) return false;
-
-		return planeId == AreaIndex.PLANE_REQUIREMENTS.getOrDefault(regionId, planeId);
+		if (selectedRegions.getExcludedRegionIds().contains(regionId)) return AreaResult.SAFE;
+		if (selectedRegions.getIncludedRegionIds().contains(regionId)) return AreaResult.DANGEROUS;
+		if (table == AreaResult.DANGEROUS || table == AreaResult.SAFE) return table;
+		return config.displayEverywhere() ? AreaResult.DANGEROUS : table;
 	}
 
 	/**
-	 * True where entrances are warned about: in a warning region, or in a region of the settings where only the
-	 * entrance warns, outside the safe regions and within its chunk and floor rules.
+	 * True where entrances are warned about: in a warning region, or where only an entrance warns, as in a lobby
+	 * or outside an instanced boss's instance.
 	 */
 	public boolean isAtEntranceLocation()
 	{
-		return state.isInWarningRegion() || (!state.isInSafeRegion()
-			&& selectedRegions.getEntranceOnlyRegionIds().contains(state.getRegionId()) && state.isChunkAndPlaneRulesMet());
-	}
-
-	/** True where the crystal cannot teleport: an area marked teleportDisabled() and still considered covers it. */
-	public boolean isRegionTeleportDisabled(int regionId)
-	{
-		return AreaIndex.isTeleportDisabled(regionId, account.getCompletedQuests());
-	}
-
-	/** True where the region is safe on this floor of the scene, the instance's floor inside an instance. */
-	public boolean isRegionSafe(int regionId, int instancePlane)
-	{
-		boolean atExcludedSafeForRegularHardcoreRegion = this.config.excludeSafeForRegularHardcoreRegions()
-			&& AreaIndex.isSafeForRegularHardcore(regionId, instancePlane)
-			&& !account.getAccountType().isAtRiskInGroupHardcoreRegions();
-		boolean atManuallyExcludedConfigRegion = selectedRegions.getManuallyExcludedRegionIds().contains(regionId);
-		return atExcludedSafeForRegularHardcoreRegion || atManuallyExcludedConfigRegion;
+		return state.isInWarningRegion() || state.isInEntranceOnlyRegion();
 	}
 }

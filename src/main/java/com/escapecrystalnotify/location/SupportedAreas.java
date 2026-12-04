@@ -47,7 +47,7 @@ public enum SupportedAreas
 	),
 	BOSS_SHELLBANE_GRYPHON(
 		boss("Shellbane Gryphon").icon(ItemID.GRYPHONBOSSPET).crystalLimit(3).regions(12682),
-		object(58439).regions(12582).safe()
+		object(58439).regions(12582).onlyEntranceWarns()
 	),
 	BOSS_MAGGOT_KING(
 		boss("Maggot King").icon(ItemID.MAGGOTKINGPET).crystalLimit(2).regions(11645),
@@ -146,7 +146,7 @@ public enum SupportedAreas
 		object(ObjectID.INFERNO_ENTRANCE_OP, ObjectID.INFERNO_ENTRANCE).regions(9807, 9808, 10063, 10064).foundInChunks(637567, 637568, 637569, 639615, 639616, 639617).respawnsInPlace(ObjectID.INFERNO_ENTRANCE)
 	),
 	BOSS_KING_BLACK_DRAGON(
-		boss("King Black Dragon").icon(ItemID.KBDPET).crystalLimit(2).regions(9033, 12448),
+		boss("King Black Dragon").icon(ItemID.KBDPET).crystalLimit(2).regions(9033, 12448).onInstancePlanes(0),
 		object(ObjectID.DRAGONKINGINLEVER).regions(12192).warnsInChunks(785665, 785666).prioritized().foundInChunks(785665)
 	),
 	BOSS_KQ(
@@ -167,7 +167,7 @@ public enum SupportedAreas
 	),
 	BOSS_MIMIC(
 		boss("The Mimic").icon(ItemID.TRAIL_MIMIC_CASKET).crystalLimit(2).regions(10819),
-		object(ObjectID.TRAIL_MIMIC_ENABLER).regions(6455).warnsInChunks(420286).safe().foundInChunks(420286).onPlane(1)
+		object(ObjectID.TRAIL_MIMIC_ENABLER).regions(6455).warnsInChunks(420286).onlyEntranceWarns().foundInChunks(420286).onPlane(1)
 	),
 	BOSS_MYSTERIOUS_FIGURE(
 		boss("Mysterious Figure").icon(ItemID.ANCIENT_ICON).crystalLimit(2).regions(12432),
@@ -195,7 +195,7 @@ public enum SupportedAreas
 	),
 	BOSS_PRIFDDINAS_RABBIT(
 		boss("Prifddinas Rabbit").icon(ItemID.HUNTING_RABBIT_FOOT).crystalLimit(2).regions(13252),
-		object(ObjectID.PRIF_RABBIT_CAVE_ENTRANCE).regions(9013).safe().foundInChunks(580011)
+		object(ObjectID.PRIF_RABBIT_CAVE_ENTRANCE).regions(9013).onlyEntranceWarns().foundInChunks(580011)
 	),
 	BOSS_ROYAL_TITANS(
 		boss("Royal Titans").icon(ItemID.RTBRANDAPET).crystalLimit(3).regions(11669, 11925),
@@ -241,7 +241,7 @@ public enum SupportedAreas
 	),
 	BOSS_WINTERTODT(
 		boss("Wintertodt").icon(ItemID.PHOENIXPET).crystalLimit(8).regions(6462),
-		object(ObjectID.WINT_DOOR).regions(6461).safe().prioritized().foundInChunks(416239, 418287)
+		object(ObjectID.WINT_DOOR).regions(6461).onlyEntranceWarns().prioritized().foundInChunks(416239, 418287)
 	),
 	BOSS_YAMA(
 		boss("Yama").icon(ItemID.YAMAPET).crystalLimit(2).regions(5789, 6045),
@@ -348,7 +348,7 @@ public enum SupportedAreas
 	),
 	RAIDS_THEATRE_OF_BLOOD(
 		raid("Theatre of Blood").icon(ItemID.VERZIKPET).crystalLimit(2).regions(12611, 12612, 12613, 12867, 12869, 13122, 13123, 13125, 13379),
-		object(ObjectID.TOB_SURFACE_RAID_ENTRANCE).regions(14642).safe().foundInChunks(940434)
+		object(ObjectID.TOB_SURFACE_RAID_ENTRANCE).regions(14642).onlyEntranceWarns().foundInChunks(940434)
 	),
 	// 14672 is Osmumten's Burial Chamber.
 	RAIDS_TOMBS_OF_AMASCUT(
@@ -357,7 +357,8 @@ public enum SupportedAreas
 	),
 	MG_BARBARIAN_ASSAULT(minigame("Barbarian Assault").groupHardcoreOnly().regions(7508, 7509, 10322)),
 	// The dreams are copied from the floor of region 9033 that the King Black Dragon's lair is on, but the game
-	// builds them on floors 1 to 3, as RuneLite's Nightmare Zone plugin also assumes. Only those floors are safe.
+	// builds them on floors 1 to 3, as RuneLite's Nightmare Zone plugin also assumes. The lair is only floor 0, so
+	// a regular hardcore account is safe in the dreams and warned in the lair.
 	MG_NIGHTMARE_ZONE(minigame("Nightmare Zone").groupHardcoreOnly().regions(9033).onInstancePlanes(1, 2, 3)),
 	MG_PEST_CONTROL(minigame("Pest Control").groupHardcoreOnly().regions(10536)),
 	MG_PYRAMID_PLUNDER(minigame("Pyramid Plunder").regions(7749)),

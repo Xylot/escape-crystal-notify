@@ -59,8 +59,7 @@ public class NotificationTest
 		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
 		Player player = (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class},
 			(proxy, method, args) -> method.getName().equals("getHealthScale") ? healthScale : null);
-		PluginTestSupport.set(plugin, "client", Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class},
-			(proxy, method, args) -> method.getName().equals("getLocalPlayer") ? player : null));
+		PluginTestSupport.set(plugin, "client", PluginTestSupport.fakeClient((proxy, method, args) -> method.getName().equals("getLocalPlayer") ? player : null));
 		crystal(s -> s.withPlayer(true).active(true).leftClickTeleportEnabled(true).inactivityTicks(100)
 			.expectedTicksUntilTeleport(100));
 		monitor().refreshNotificationSettings();

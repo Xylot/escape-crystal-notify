@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.location.monitors;
 
+import com.escapecrystalnotify.location.areas.PlaceMatch;
 import lombok.Builder;
 import lombok.Value;
 import net.runelite.api.coords.WorldPoint;
@@ -28,10 +29,15 @@ public class LocationState
 	int chunkId;
 	/** Height of the ground under the player, in local units. */
 	int z;
-	/** True when the region's chunk and floor requirements, if any, are met. */
-	boolean chunkAndPlaneRulesMet;
+	/** What the area table says about the place, before the player's own region settings. */
+	@Builder.Default
+	PlaceMatch match = PlaceMatch.NONE;
+	/** True where being here warns. */
 	boolean inWarningRegion;
+	/** True where the place is safe: the player excluded its region, or an area makes it safe and none dangerous. */
 	boolean inSafeRegion;
+	/** True where only an entrance warns, as in a lobby or outside an instanced boss's instance. */
+	boolean inEntranceOnlyRegion;
 	/** True in the entrance regions of an area marked alwaysTrackEntrance(). */
 	boolean inAlwaysTrackedEntranceRegion;
 	boolean inTeleportDisabledRegion;

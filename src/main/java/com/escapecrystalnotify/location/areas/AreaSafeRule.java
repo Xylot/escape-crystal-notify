@@ -1,27 +1,32 @@
 package com.escapecrystalnotify.location.areas;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 
 /**
- * When an area's regions, its entrance's included, count as safe although the settings select them: while every
- * varbit has its value, and only with the area's setting on, if it has one. A debug override can stand in for
- * the varbits in a developer build. Written with {@link AreaBuilder#safeWhileVarbits} and
- * {@link AreaBuilder#onlyWithSetting}; read live, so the region sets never change outside a refresh.
+ * When an area counts as safe instead of dangerous: always, or while every varbit has its value, and only with
+ * the area's setting on, if it has one. A debug override can stand in for the varbits in a developer build.
+ * Written with {@link AreaBuilder#safe}, {@link AreaBuilder#safeWhileVarbits} and {@link AreaBuilder#onlyWithSetting};
+ * read live, each tick.
  */
 public final class AreaSafeRule
 {
-	private final Map<Integer, Integer> varbits;
+	private Map<Integer, Integer> varbits = Map.of();
 	private Predicate<EscapeCrystalNotifyConfig> setting = config -> true;
 	private Function<EscapeCrystalNotifyConfig, Boolean> debugOverride = config -> null;
 
-	AreaSafeRule(Map<Integer, Integer> varbits)
+	AreaSafeRule() {}
+
+	/** Adds these varbits to the ones that must all have their value. */
+	void varbits(Map<Integer, Integer> varbits)
 	{
-		if (varbits.isEmpty()) throw new IllegalArgumentException("A safe rule needs at least one varbit");
-		this.varbits = Map.copyOf(varbits);
+		Map<Integer, Integer> all = new HashMap<>(this.varbits);
+		all.putAll(varbits);
+		this.varbits = Map.copyOf(all);
 	}
 
 	void setting(Predicate<EscapeCrystalNotifyConfig> setting, Function<EscapeCrystalNotifyConfig, Boolean> debugOverride)

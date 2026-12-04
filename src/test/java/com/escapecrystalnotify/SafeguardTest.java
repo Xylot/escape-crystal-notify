@@ -351,7 +351,7 @@ public class SafeguardTest
 		net.runelite.api.Point[] mouse = {new net.runelite.api.Point(120, 120)};
 		List<MenuEntry> menu = new ArrayList<>();
 		menu.add(menuEntry().setOption("Cancel").setTarget(""));
-		set("client", Proxy.newProxyInstance(getClass().getClassLoader(), new Class[]{Client.class}, (p, m, a) ->
+		set("client", PluginTestSupport.fakeClient((p, m, a) ->
 		{
 			if (m.getName().equals("getMouseCanvasPosition")) return mouse[0];
 			if (m.getName().equals("createMenuEntry"))

@@ -19,13 +19,17 @@ public class CleanupBehaviourTest
 	public void regionSetsCanOnlyBeReplacedByARefresh() throws Exception
 	{
 		EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
-		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig() {});
+		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig()
+		{
+			@Override public String excludeRegionIds() { return "1"; }
+		});
 		SelectedRegions selectedRegions = PluginTestSupport.component(plugin, SelectedRegions.class);
 		selectedRegions.refresh(HardcoreType.STANDARD_HARDCORE, Set.of());
-		assertThrows(UnsupportedOperationException.class, () -> selectedRegions.getSelectedRegionIds().add(1));
-		assertThrows(UnsupportedOperationException.class, () -> selectedRegions.getEntranceOnlyRegionIds().clear());
+		assertThrows(UnsupportedOperationException.class, () -> selectedRegions.getIncludedRegionIds().add(1));
+		assertThrows(UnsupportedOperationException.class, () -> selectedRegions.getExcludedRegionIds().clear());
+		assertThrows(UnsupportedOperationException.class, () -> selectedRegions.getSelection().getTypes().clear());
 		assertThrows(UnsupportedOperationException.class, () -> com.escapecrystalnotify.location.entrances.EntranceIndex.OBJECT_ENTRANCE_IDS.add(1));
-		assertFalse(selectedRegions.getSelectedRegionIds().isEmpty());
+		assertFalse(selectedRegions.getSelection().getTypes().isEmpty());
 	}
 
 	@Test
@@ -56,8 +60,7 @@ public class CleanupBehaviourTest
 	{
 		EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
 		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig() {});
-		PluginTestSupport.set(plugin, "client", Proxy.newProxyInstance(Client.class.getClassLoader(), new Class[]{Client.class},
-			(proxy, method, args) -> {
+		PluginTestSupport.set(plugin, "client", PluginTestSupport.fakeClient((proxy, method, args) -> {
 				switch (method.getName())
 				{
 					case "getWorldType": return EnumSet.noneOf(WorldType.class);

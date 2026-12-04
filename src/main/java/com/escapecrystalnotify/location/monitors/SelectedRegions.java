@@ -7,12 +7,10 @@ import com.escapecrystalnotify.location.areas.AreaIndex;
 import com.escapecrystalnotify.location.areas.AreaSafeRule;
 import com.escapecrystalnotify.location.areas.AreaSelection;
 import com.escapecrystalnotify.location.areas.AreaType;
+import com.escapecrystalnotify.location.areas.Place;
+import com.escapecrystalnotify.location.areas.PlaceMatch;
 import com.escapecrystalnotify.util.IdParser;
-import java.util.Collections;
 import java.util.EnumSet;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -21,8 +19,9 @@ import net.runelite.api.Client;
 import net.runelite.api.Quest;
 
 /**
- * The regions and entrances the player has chosen to be warned about, for their account type.
- * Rebuilt when the account type or the region settings change; read by the location and entrance monitors.
+ * What the player has chosen to be warned about, for their account type: the {@link AreaSelection} worked out from
+ * the settings, and the regions they include or exclude by ID. Rebuilt when the account type, its quests or the
+ * settings change; read by the location monitor each tick.
  */
 @Singleton
 @Getter
@@ -38,17 +37,15 @@ public class SelectedRegions
 	@Inject
 	private DebugMode debugMode;
 
-	// Read-only once built; a refresh replaces each set rather than editing it.
-	private Set<Integer> selectedRegionIds = Set.of();
-	private Set<Integer> entranceOnlyRegionIds = Set.of();
-	private Set<Integer> instancedOnlyRegionIds = Set.of();
-	private Set<Integer> manuallyExcludedRegionIds = Set.of();
-	/** The chunks each selected region is limited to, for regions with a chunk rule. */
-	private Map<Integer, List<Integer>> chunkRequirements = Map.of();
+	private AreaSelection selection = new AreaSelection(Set.of(), false, HardcoreType.NON_HARDCORE, Set.of());
+	/** Regions the player always wants warned about. */
+	private Set<Integer> includedRegionIds = Set.of();
+	/** Regions the player never wants warned about: these are safe, whatever the table says. */
+	private Set<Integer> excludedRegionIds = Set.of();
 
 	/**
-	 * Rebuilds the region sets from the region settings, the account type, whose deaths decide which regions are
-	 * dangerous, and the account's completed quests, which remove their areas. Called when any of them changes.
+	 * Rebuilds the selection from the settings, the account type, whose deaths decide which areas are dangerous,
+	 * and the account's completed quests, which remove their areas. Called when any of them changes.
 	 */
 	public void refresh(HardcoreType accountType, Set<Quest> completedQuests)
 	{
@@ -57,40 +54,21 @@ public class SelectedRegions
 		if (config.displayRaids()) types.add(AreaType.RAID);
 		if (config.displayDungeons()) types.add(AreaType.DUNGEON);
 		if (config.displayMinigames()) types.add(AreaType.MINIGAME);
-		AreaSelection selection = new AreaSelection(types, config.displayTeleportDisabled(), accountType, completedQuests);
-
-		Set<Integer> regionIds = new HashSet<>(AreaIndex.regionIds(selection));
-		Set<Integer> includeRegionIds = IdParser.parseIds(config.includeRegionIds());
-		Set<Integer> excludeRegionIds = IdParser.parseIds(config.excludeRegionIds());
-		Set<Integer> entranceOnly = AreaIndex.entranceOnlyRegionIds(selection);
-		entranceOnly.removeAll(excludeRegionIds);
-		Set<Integer> instancedOnly = AreaIndex.instancedOnlyRegionIds(selection);
-		instancedOnly.removeAll(includeRegionIds);
-		Map<Integer, List<Integer>> chunks = AreaIndex.chunkRequirements(selection);
-		chunks.keySet().removeAll(includeRegionIds);
-		regionIds.addAll(includeRegionIds);
-		regionIds.removeAll(excludeRegionIds);
-
-		this.manuallyExcludedRegionIds = Set.copyOf(excludeRegionIds);
-		this.entranceOnlyRegionIds = Collections.unmodifiableSet(entranceOnly);
-		this.instancedOnlyRegionIds = Collections.unmodifiableSet(instancedOnly);
-		this.chunkRequirements = Map.copyOf(chunks);
-		this.selectedRegionIds = Collections.unmodifiableSet(regionIds);
+		this.selection = new AreaSelection(types, config.displayTeleportDisabled(), accountType, completedQuests,
+			config.excludeSafeForRegularHardcoreRegions());
+		this.includedRegionIds = Set.copyOf(IdParser.parseIds(config.includeRegionIds()));
+		this.excludedRegionIds = Set.copyOf(IdParser.parseIds(config.excludeRegionIds()));
 	}
 
-	/**
-	 * True when the settings select this region and its area's {@link AreaSafeRule}, if it has one, does not
-	 * make it safe. The rule is read live, so the target sets never change outside {@link #refresh}.
-	 */
-	public boolean isSelected(int regionId)
+	/** What the area table says about this place for the current selection, with safe rules read live. */
+	public PlaceMatch match(Place place)
 	{
-		return selectedRegionIds.contains(regionId) && !isSafeByRule(regionId);
+		return AreaIndex.match(place, selection, this::isSafeNow);
 	}
 
-	/** True when this region's area has an {@link AreaSafeRule} that makes it safe right now. */
-	public boolean isSafeByRule(int regionId)
+	/** True while this safe rule makes its area safe. */
+	public boolean isSafeNow(AreaSafeRule rule)
 	{
-		AreaSafeRule rule = AreaIndex.SAFE_RULES.get(regionId);
-		return rule != null && rule.isSafe(config, debugMode.isDeveloperMode(), client::getVarbitValue);
+		return rule.isSafe(config, debugMode.isDeveloperMode(), client::getVarbitValue);
 	}
 }

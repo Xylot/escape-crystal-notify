@@ -6,6 +6,8 @@ import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.location.areas.AreaBuilder;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
+import com.escapecrystalnotify.location.areas.AreaResult;
+import com.escapecrystalnotify.location.areas.Places;
 import com.escapecrystalnotify.location.monitors.SelectedRegions;
 import java.lang.reflect.Proxy;
 import java.util.EnumSet;
@@ -49,8 +51,7 @@ public class AccountAndLocationRulesTest
 		CrystalTestSupport.installDefault(plugin);
 		PluginTestSupport.set(plugin, "config", config);
 		PluginTestSupport.set(plugin, "developerMode", false);
-		PluginTestSupport.set(plugin, "client", Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class},
-			(proxy, method, args) ->
+		PluginTestSupport.set(plugin, "client", PluginTestSupport.fakeClient((proxy, method, args) ->
 			{
 				switch (method.getName())
 				{
@@ -135,10 +136,10 @@ public class AccountAndLocationRulesTest
 		assertFalse("No local player yet", account().update());
 		assertTrue(account().getCompletedQuests().isEmpty());
 		selectedRegions.refresh(HardcoreType.STANDARD_HARDCORE, account().getCompletedQuests());
-		assertTrue("Emissary Enforcer before The Final Dawn", location.isRegionTeleportDisabled(6807));
-		assertTrue(selectedRegions.getSelectedRegionIds().contains(6807));
-		assertTrue("Lunar Dreams", location.isRegionTeleportDisabled(7247));
-		assertFalse("An ordinary region", location.isRegionTeleportDisabled(12850));
+		assertTrue("Emissary Enforcer before The Final Dawn", teleportDisabled(location, 6807));
+		assertTrue(warns(selectedRegions, 6807));
+		assertTrue("Lunar Dreams", teleportDisabled(location, 7247));
+		assertFalse("An ordinary region", teleportDisabled(location, 12850));
 
 		localPlayer = true;
 		assertTrue("Read once there is a local player", account().update());
@@ -148,10 +149,10 @@ public class AccountAndLocationRulesTest
 		assertEquals(Set.of(Quest.THE_FINAL_DAWN), account().getCompletedQuests());
 		questState = 2;
 		selectedRegions.refresh(HardcoreType.STANDARD_HARDCORE, account().getCompletedQuests());
-		assertFalse("Emissary Enforcer after The Final Dawn", location.isRegionTeleportDisabled(6807));
-		assertFalse("No longer selected", selectedRegions.getSelectedRegionIds().contains(6807));
-		assertTrue("Lunar Dreams has no quest", location.isRegionTeleportDisabled(7247));
-		assertTrue(selectedRegions.getSelectedRegionIds().contains(7247));
+		assertFalse("Emissary Enforcer after The Final Dawn", teleportDisabled(location, 6807));
+		assertFalse("No longer selected", warns(selectedRegions, 6807));
+		assertTrue("Lunar Dreams has no quest", teleportDisabled(location, 7247));
+		assertTrue(warns(selectedRegions, 7247));
 
 		questState = 1;
 		account().readQuestsSoon();
@@ -159,21 +160,14 @@ public class AccountAndLocationRulesTest
 		assertTrue(account().getCompletedQuests().isEmpty());
 	}
 
-	/** Only rules worked out from the areas still considered may be combined with a quest. */
-	@Test
-	public void aQuestAreaRejectsRulesThatCannotFollowIt()
+	private static boolean teleportDisabled(LocationMonitor location, int regionId)
 	{
-		AreaBuilder.dungeon("Quest only").untilQuestCompleted(Quest.THE_FINAL_DAWN).regions(1).build("QUEST_ONLY", null, null);
-		try
-		{
-			AreaBuilder.dungeon("Quest and floor").untilQuestCompleted(Quest.THE_FINAL_DAWN).onPlane(1).regions(1)
-				.build("QUEST_AND_FLOOR", null, null);
-			fail("A plane rule is a fixed table");
-		}
-		catch (IllegalStateException expected)
-		{
-			assertTrue(expected.getMessage(), expected.getMessage().contains("a plane rule"));
-		}
+		return location.stateAt(Places.centre(regionId), 0).isInTeleportDisabledRegion();
+	}
+
+	private static boolean warns(SelectedRegions selectedRegions, int regionId)
+	{
+		return selectedRegions.match(Places.place(regionId)).getResult() == AreaResult.DANGEROUS;
 	}
 
 	@Test

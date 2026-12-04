@@ -37,8 +37,7 @@ public class RegionPolicyTest
 				boolean[] instanced = {false};
 				Player player = (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class},
 					(p, m, a) -> m.getName().equals("getHealthScale") ? -1 : null);
-				set(plugin, "client", Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class},
-					(p, m, a) -> m.getName().equals("isInInstancedRegion") ? instanced[0]
+				set(plugin, "client", PluginTestSupport.fakeClient((p, m, a) -> m.getName().equals("isInInstancedRegion") ? instanced[0]
 						: m.getName().equals("getLocalPlayer") ? player : null));
 				WorldPoint point = region(13107, 0);
 				at(plugin, point);
@@ -310,8 +309,7 @@ public class RegionPolicyTest
 		set(plugin, "accountType", account);
 		Player player = (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class},
 			(p, m, a) -> m.getName().equals("getHealthScale") ? -1 : null);
-		set(plugin, "client", Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class},
-			(p, m, a) -> m.getName().equals("getLocalPlayer") ? player : null));
+		set(plugin, "client", PluginTestSupport.fakeClient((p, m, a) -> m.getName().equals("getLocalPlayer") ? player : null));
 		plugin.onConfigChanged(null);
 		return plugin;
 	}

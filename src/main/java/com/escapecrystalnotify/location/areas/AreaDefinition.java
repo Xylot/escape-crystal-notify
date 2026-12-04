@@ -4,10 +4,9 @@ import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import lombok.AccessLevel;
@@ -34,14 +33,14 @@ public final class AreaDefinition
 	private final int[] regionIds;
 	/** The area's own regions, without its entrance's. */
 	private final int[] ownRegionIds;
-	/** The chunks each region is limited to, for regions with a chunk rule. */
-	private final Map<Integer, List<Integer>> chunkRules;
-	/** Chunks of the area's own regions that never warn. */
-	@Getter(AccessLevel.PACKAGE)
-	private final int[] excludedChunkIds;
-	/** The regions where simply being there warns, rather than only at the entrance. */
-	@Getter(AccessLevel.PACKAGE)
-	private final Set<Integer> warningRegionIds;
+	/** The entrance's regions, outside the area's own. */
+	private final int[] entranceRegionIds;
+	/** The only chunks of the area's own regions where it applies, or null for all of them. */
+	private final Set<Integer> ownChunkIds;
+	/** The only chunks of the entrance's regions where it applies, or null for all of them. */
+	private final Set<Integer> entranceChunkIds;
+	/** Chunks of the area's own regions where it never applies. */
+	private final Set<Integer> excludedChunkIds;
 	@Getter
 	private final AreaDeathType deathType;
 	@Getter
@@ -55,7 +54,7 @@ public final class AreaDefinition
 	/** True when the entrance is tracked even where it does not warn; see {@link AreaBuilder#alwaysTrackEntrance}. */
 	@Getter
 	private final boolean entranceAlwaysTracked;
-	/** When the area counts as safe although selected, or null for never; see {@link AreaBuilder#safeWhileVarbits}. */
+	/** When the area counts as safe instead of dangerous, or null for never; see {@link AreaBuilder#safe}. */
 	@Getter
 	private final AreaSafeRule safeRule;
 	/** The boss's logout safeguard, or null. */
@@ -68,9 +67,8 @@ public final class AreaDefinition
 	/** The floor the player must be on in each region with a floor rule. */
 	@Getter(AccessLevel.PACKAGE)
 	private final Map<Integer, Integer> planeRules;
-	/** The floors of the scene where the area is safe for regular hardcore accounts, or null for all. */
-	@Getter(AccessLevel.PACKAGE)
-	private final int[] instancePlanes;
+	/** The floors of the scene where the area applies, or null for all. */
+	private final Set<Integer> instancePlanes;
 
 	AreaDefinition(String key, AreaBuilder builder)
 	{
@@ -79,26 +77,26 @@ public final class AreaDefinition
 		this.type = builder.type;
 		this.deathType = builder.deathType;
 		this.untilQuest = builder.untilQuest;
-		if (builder.untilQuest != null) checkQuestAware(builder);
 		this.teleportDisabled = builder.teleportDisabled;
 		this.entranceAlwaysTracked = builder.entranceAlwaysTracked;
 		this.safeRule = builder.safeRule;
-		if (builder.entranceAlwaysTracked && builder.entrance == null)
-		{
-			throw new IllegalStateException(builder.name + " always tracks its entrance but has none");
-		}
 		this.icon = builder.icon;
 		this.crystalLimit = builder.crystalLimit;
 		this.entrance = builder.entrance;
 		this.safeguard = builder.safeguard;
 		if (builder.safeguard != null)
 		{
-			// The six-hour warning is shown at the entrance, so a safeguarded boss needs one.
-			if (builder.entrance == null) throw new IllegalStateException(builder.name + " has a safeguard but no entrance");
-			builder.entrance.logoutBug();
+			// The six-hour warning is shown at the entrance; AreaTableTest checks a safeguarded boss has one.
+			if (builder.entrance != null) builder.entrance.logoutBug();
 			builder.safeguard.attach(this, builder.regionIds);
 		}
 		this.ownRegionIds = builder.regionIds;
+		this.entranceRegionIds = builder.entrance != null ? builder.entrance.getRegionIds() : new int[0];
+		this.regionIds = IntStream.concat(Arrays.stream(ownRegionIds), Arrays.stream(entranceRegionIds)).toArray();
+		this.ownChunkIds = builder.warnChunkIds == null ? null : Set.copyOf(builder.warnChunkIds);
+		this.entranceChunkIds = builder.entrance == null || builder.entrance.getWarnChunkIds() == null ? null
+			: Set.copyOf(builder.entrance.getWarnChunkIds());
+		this.excludedChunkIds = Arrays.stream(builder.excludedChunkIds).boxed().collect(Collectors.toUnmodifiableSet());
 		Map<Integer, Integer> planeRules = new HashMap<>();
 		for (AreaBuilder.PlaneRule rule : builder.planeRules)
 		{
@@ -106,62 +104,8 @@ public final class AreaDefinition
 			for (int regionId : ruled) planeRules.put(regionId, rule.getPlane());
 		}
 		this.planeRules = Map.copyOf(planeRules);
-		if (builder.instancePlanes != null && builder.deathType != AreaDeathType.GROUP_HARDCORE_ONLY)
-		{
-			throw new IllegalStateException(builder.name + " has an instance floor rule but is not groupHardcoreOnly()");
-		}
-		this.instancePlanes = builder.instancePlanes;
-		for (int chunkId : builder.excludedChunkIds)
-		{
-			int regionId = ((chunkId >> 14) << 8) | ((chunkId & 2047) >> 3);
-			if (Arrays.stream(builder.regionIds).noneMatch(id -> id == regionId))
-			{
-				throw new IllegalStateException(builder.name + " excludes chunk " + chunkId + " outside its regions");
-			}
-		}
-		this.excludedChunkIds = builder.excludedChunkIds;
-
-		int[] entranceRegionIds = builder.entrance != null ? builder.entrance.getRegionIds() : new int[0];
-		for (int regionId : entranceRegionIds)
-		{
-			if (Arrays.stream(builder.regionIds).anyMatch(id -> id == regionId))
-			{
-				throw new IllegalStateException(builder.name + " lists region " + regionId + " for both the area and its entrance");
-			}
-		}
-		Map<Integer, List<Integer>> chunkRules = new HashMap<>();
-		Set<Integer> warningRegionIds = new HashSet<>();
-		addArea(builder.regionIds, builder.warnChunkIds, true, chunkRules, warningRegionIds);
-		if (builder.entrance != null)
-		{
-			addArea(entranceRegionIds, builder.entrance.getWarnChunkIds(), !builder.entrance.isSafe(),
-				chunkRules, warningRegionIds);
-		}
-		this.regionIds = IntStream.concat(Arrays.stream(builder.regionIds), Arrays.stream(entranceRegionIds)).toArray();
-		this.chunkRules = Map.copyOf(chunkRules);
-		this.warningRegionIds = Set.copyOf(warningRegionIds);
-	}
-
-	/**
-	 * An area removed by a quest may only use rules that are worked out per area, from the areas still
-	 * considered. The others are fixed tables built once, which would keep the area after its quest.
-	 */
-	private static void checkQuestAware(AreaBuilder builder)
-	{
-		String unsupported = builder.entrance != null ? "an entrance"
-			: builder.safeguard != null ? "a safeguard"
-			: builder.safeRule != null ? "a safe rule"
-			: builder.entranceAlwaysTracked ? "alwaysTrackEntrance()"
-			: !builder.planeRules.isEmpty() ? "a plane rule"
-			: builder.instancePlanes != null ? "an instance floor rule"
-			: builder.excludedChunkIds.length > 0 ? "excluded chunks"
-			: builder.deathType == AreaDeathType.GROUP_HARDCORE_ONLY ? "groupHardcoreOnly()"
-			: null;
-		if (unsupported != null)
-		{
-			throw new IllegalStateException(builder.name + " uses untilQuestCompleted() with " + unsupported
-				+ ", which does not follow the quest yet");
-		}
+		this.instancePlanes = builder.instancePlanes == null ? null
+			: Arrays.stream(builder.instancePlanes).boxed().collect(Collectors.toUnmodifiableSet());
 	}
 
 	/** True while the area is considered: it has no quest, or its quest is not among these completed ones. */
@@ -170,27 +114,88 @@ public final class AreaDefinition
 		return untilQuest == null || !completedQuests.contains(untilQuest);
 	}
 
-	/** Records one area's chunk rule, if it has one, and whether being in it warns. */
-	private static void addArea(int[] regionIds, List<Integer> chunkIds, boolean warns,
-		Map<Integer, List<Integer>> chunkRules, Set<Integer> warningRegionIds)
+	/** Which part of an area a place is in. */
+	enum Part { OWN, ENTRANCE }
+
+	/**
+	 * The part of the area the place is in with every one of its rules met: its region, chunk, floor and scene
+	 * floor rules. Null when it is in neither.
+	 */
+	Part partAt(Place place)
 	{
-		for (int regionId : regionIds)
+		if (instancePlanes != null && !instancePlanes.contains(place.getInstancePlane())) return null;
+		Integer plane = planeRules.get(place.getRegionId());
+		if (plane != null && plane != place.getPlane()) return null;
+		int chunkId = place.getChunkId();
+		if (contains(ownRegionIds, place.getRegionId()))
 		{
-			if (chunkIds != null) chunkRules.put(regionId, chunkIds);
-			if (warns) warningRegionIds.add(regionId);
+			if (excludedChunkIds.contains(chunkId)) return null;
+			return ownChunkIds == null || ownChunkIds.contains(chunkId) ? Part.OWN : null;
 		}
+		if (contains(entranceRegionIds, place.getRegionId()))
+		{
+			return entranceChunkIds == null || entranceChunkIds.contains(chunkId) ? Part.ENTRANCE : null;
+		}
+		return null;
 	}
 
-	/** True when simply being in this region of the entry warns, rather than only at its entrance. */
-	boolean warnsIn(int regionId)
+	/**
+	 * What this area alone says about the place, for this selection, before any other area is considered:
+	 * <ul>
+	 * <li>{@link AreaResult#NONE} outside it, with any of its rules unmet, or once its quest is completed.</li>
+	 * <li>{@link AreaResult#SAFE} while its safe rule holds, whatever the settings select; and for a
+	 * group-hardcore-only area, for an account its deaths do not cost when the selection makes those safe.</li>
+	 * <li>Otherwise nothing unless the settings select its type and it is dangerous for the account. Then
+	 * {@link AreaResult#ENTRANCE} where only its entrance warns: in a lobby that does not warn, or outside an
+	 * instanced boss's instance; and {@link AreaResult#DANGEROUS} everywhere else in it.</li>
+	 * </ul>
+	 */
+	public AreaResult resultAt(Place place, AreaSelection selection, Predicate<AreaSafeRule> safeNow)
 	{
-		return warningRegionIds.contains(regionId);
+		if (!selection.considers(this)) return AreaResult.NONE;
+		Part part = partAt(place);
+		if (part == null) return AreaResult.NONE;
+		if (safeRule != null && safeNow.test(safeRule)) return AreaResult.SAFE;
+		if (!deathType.countsFor(selection.getAccountType()))
+		{
+			return selection.isSafeForRegularHardcore() ? AreaResult.SAFE : AreaResult.NONE;
+		}
+		if (!selection.selectsType(this)) return AreaResult.NONE;
+		if (part == Part.ENTRANCE && entrance.isOnlyEntranceWarns()) return AreaResult.ENTRANCE;
+		if (entrance != null && entrance.isBossInstanced() && !place.isInstanced()) return AreaResult.ENTRANCE;
+		return AreaResult.DANGEROUS;
 	}
 
-	/** The chunks this region of the entry is limited to, or null when it has no chunk rule. */
-	List<Integer> chunkRule(int regionId)
+	private static boolean contains(int[] ids, int id)
 	{
-		return chunkRules.get(regionId);
+		for (int each : ids) if (each == id) return true;
+		return false;
+	}
+
+	/** The entrance's regions, outside the area's own. */
+	public Set<Integer> getEntranceRegionIdSet()
+	{
+		return Arrays.stream(entranceRegionIds).boxed().collect(Collectors.toUnmodifiableSet());
+	}
+
+	/** Chunks of the area's own regions where it never applies. */
+	Set<Integer> getExcludedChunkIds()
+	{
+		return excludedChunkIds;
+	}
+
+	/** The floors of the scene where the area applies, or null for all. */
+	Set<Integer> getInstancePlanes()
+	{
+		return instancePlanes;
+	}
+
+	/** The only chunks of this region of the area where it applies, or null for all of them or outside it. */
+	Set<Integer> chunkRule(int regionId)
+	{
+		if (contains(ownRegionIds, regionId)) return ownChunkIds;
+		if (contains(entranceRegionIds, regionId)) return entranceChunkIds;
+		return null;
 	}
 
 	/** The area's own regions and its entrance's. */

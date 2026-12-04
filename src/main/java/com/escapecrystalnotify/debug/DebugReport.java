@@ -8,6 +8,8 @@ import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
+import com.escapecrystalnotify.location.areas.AreaResult;
+import com.escapecrystalnotify.location.areas.AreaSelection;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
@@ -121,7 +123,7 @@ public class DebugReport
 		lines.row("Plane:", state.getPlaneId());
 		lines.row("Instance Plane:", state.getInstancePlaneId());
 		lines.row("Chunk ID:", state.getChunkId());
-		lines.flag("Chunk And Plane Rules Met:", state.isChunkAndPlaneRulesMet());
+		lines.row("Area Result:", state.getMatch().getResult());
 		lines.flag("In Warning Region:", state.isInWarningRegion());
 		lines.flag("At Entrance Location:", location.isAtEntranceLocation());
 		return "Player Location";
@@ -299,17 +301,13 @@ public class DebugReport
 		int regionId = location.getState().getRegionId();
 		lines.row("Regions In Table:", regionNames(regionId));
 		lines.row("Display Everywhere:", config.displayEverywhere(), config.displayEverywhere() ? WARNING : Color.WHITE);
-		lines.flag("Selected Region:", selectedRegions.isSelected(regionId));
-		lines.row("Safe By Area Rule:", selectedRegions.isSafeByRule(regionId));
-		lines.row("Entrance Only:", selectedRegions.getEntranceOnlyRegionIds().contains(regionId));
-		boolean instancedOnly = selectedRegions.getInstancedOnlyRegionIds().contains(regionId);
-		lines.row("Instanced Only:", instancedOnly);
-		lines.row("In Instance:", client.isInInstancedRegion(), instancedOnly && !client.isInInstancedRegion() ? Color.RED : Color.WHITE);
-		boolean excluded = selectedRegions.getManuallyExcludedRegionIds().contains(regionId);
+		location.getState().getMatch().getAreas().forEach((area, result) ->
+			lines.row(area.getName() + ":", result, result == AreaResult.DANGEROUS ? Color.RED : Color.WHITE));
+		lines.row("In Instance:", client.isInInstancedRegion());
+		boolean included = selectedRegions.getIncludedRegionIds().contains(regionId);
+		lines.row("Manually Included:", included, included ? WARNING : Color.WHITE);
+		boolean excluded = selectedRegions.getExcludedRegionIds().contains(regionId);
 		lines.row("Manually Excluded:", excluded, excluded ? WARNING : Color.WHITE);
-		List<Integer> chunks = selectedRegions.getChunkRequirements().get(regionId);
-		lines.row("Required Chunks:", chunks == null ? "Any" : chunks);
-		if (chunks != null) lines.flag("In Required Chunk:", chunks.contains(location.getState().getChunkId()));
 		lines.row("Teleport Disabled Panel:", teleportDisabledPanel.isWarningShown());
 		return "Region Rules";
 	}
@@ -353,11 +351,11 @@ public class DebugReport
 
 	private String selectedRegions(Lines lines)
 	{
-		lines.row("Selected Regions:", selectedRegions.getSelectedRegionIds().size());
-		lines.row("Entrance-Only Regions:", selectedRegions.getEntranceOnlyRegionIds().size());
-		lines.row("Instanced-Only Regions:", selectedRegions.getInstancedOnlyRegionIds().size());
-		lines.row("Manually Excluded:", sorted(selectedRegions.getManuallyExcludedRegionIds()));
-		lines.row("Chunk-Limited Regions:", selectedRegions.getChunkRequirements().size());
+		AreaSelection selection = selectedRegions.getSelection();
+		lines.row("Area Types:", selection.getTypes().isEmpty() ? "None" : new TreeSet<>(selection.getTypes()).toString());
+		lines.row("Safe For Regular Hardcore:", selection.isSafeForRegularHardcore());
+		lines.row("Manually Included:", sorted(selectedRegions.getIncludedRegionIds()));
+		lines.row("Manually Excluded:", sorted(selectedRegions.getExcludedRegionIds()));
 		lines.row("Object Entrance IDs:", EntranceIndex.OBJECT_ENTRANCE_IDS.size());
 		lines.row("NPC Entrance IDs:", EntranceIndex.NPC_ENTRANCE_IDS.size());
 		lines.row("Debug Object IDs:", sorted(debugMode.getDebugGameObjectEntranceIds()));

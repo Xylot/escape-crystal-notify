@@ -6,6 +6,9 @@ import com.escapecrystalnotify.EscapeCrystalNotifyConfig.TestingZulrahDiary;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.crystal.overlays.CrystalStatusText;
 import com.escapecrystalnotify.crystal.overlays.infobox.CrystalInfoBox;
+import com.escapecrystalnotify.location.areas.AreaResult;
+import com.escapecrystalnotify.location.areas.AreaSelection;
+import com.escapecrystalnotify.location.areas.Places;
 import com.escapecrystalnotify.location.monitors.SelectedRegions;
 import com.escapecrystalnotify.notification.NotificationMonitor;
 import com.escapecrystalnotify.util.Ticks;
@@ -14,6 +17,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import net.runelite.api.Client;
+import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.gameval.VarbitID;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -79,30 +83,30 @@ public class DisplayAndRegionFixesTest
 		for (int region : new int[]{ZULRAH, ZULRAH_ENTRANCE})
 		{
 			zulrah(true, false);
-			assertFalse(selectedRegions.isSelected(region));
+			assertFalse(warns(selectedRegions, region));
 			zulrah(true, true);
-			assertTrue(selectedRegions.isSelected(region));
+			assertTrue(warns(selectedRegions, region));
 			zulrah(false, false);
-			assertTrue("Without the diary the region is dangerous", selectedRegions.isSelected(region));
+			assertTrue("Without the diary the region is dangerous", warns(selectedRegions, region));
 		}
 		zulrah(true, false);
-		assertTrue("With the setting off", selectedRegions(false, true, "").isSelected(ZULRAH));
+		assertTrue("With the setting off", warns(selectedRegions(false, true, ""), ZULRAH));
 	}
 
 	@Test
 	public void usedZulrahReviveNeverOverridesTheRegionSettings() throws Exception
 	{
 		zulrah(true, true);
-		assertFalse("Bosses switched off", selectedRegions(true, false, "").isSelected(ZULRAH));
+		assertFalse("Bosses switched off", warns(selectedRegions(true, false, ""), ZULRAH));
 		SelectedRegions excluded = selectedRegions(true, true, ZULRAH + "," + ZULRAH_ENTRANCE);
-		assertFalse(excluded.isSelected(ZULRAH));
-		assertFalse(excluded.isSelected(ZULRAH_ENTRANCE));
-		// Checking the region must not change the settings-based selectedRegions.
+		assertEquals(Set.of(ZULRAH, ZULRAH_ENTRANCE), excluded.getExcludedRegionIds());
+		// Checking a place must not change the selection the settings made.
 		SelectedRegions selectedRegions = selectedRegions(true, true, "");
-		selectedRegions.isSelected(ZULRAH);
+		AreaSelection selection = selectedRegions.getSelection();
+		warns(selectedRegions, ZULRAH);
 		zulrah(true, false);
-		selectedRegions.isSelected(ZULRAH);
-		assertTrue(selectedRegions.getSelectedRegionIds().contains(ZULRAH));
+		warns(selectedRegions, ZULRAH);
+		assertSame(selection, selectedRegions.getSelection());
 	}
 
 	/** The testing override stands in for the varbits, but only in a developer build. */
@@ -112,14 +116,22 @@ public class DisplayAndRegionFixesTest
 		zulrah(false, false);
 		diaryOverride = TestingZulrahDiary.REVIVE_UNUSED;
 		SelectedRegions selectedRegions = selectedRegions(true, true, "");
-		assertTrue("Not a developer build", selectedRegions.isSelected(ZULRAH));
+		assertTrue("Not a developer build", warns(selectedRegions, ZULRAH));
 		PluginTestSupport.set(targetsPlugin, "developerMode", true);
-		assertFalse(selectedRegions.isSelected(ZULRAH));
+		assertFalse(warns(selectedRegions, ZULRAH));
 		diaryOverride = TestingZulrahDiary.REVIVE_USED;
 		zulrah(true, false);
-		assertTrue("The override wins over the varbits", selectedRegions.isSelected(ZULRAH));
+		assertTrue("The override wins over the varbits", warns(selectedRegions, ZULRAH));
 		diaryOverride = TestingZulrahDiary.DEFAULT;
-		assertFalse("Back to the varbits", selectedRegions.isSelected(ZULRAH));
+		assertFalse("Back to the varbits", warns(selectedRegions, ZULRAH));
+	}
+
+	/** True where the table makes the middle of this Zulrah region, or a warning chunk of its entrance's, dangerous. */
+	private static boolean warns(SelectedRegions selectedRegions, int region)
+	{
+		// The boat's region only warns in its chunks, so ask about one of them.
+		WorldPoint point = region == ZULRAH_ENTRANCE ? new WorldPoint(274 * 8 + 4, 381 * 8 + 4, 0) : Places.centre(region);
+		return selectedRegions.match(Places.at(point)).getResult() == AreaResult.DANGEROUS;
 	}
 
 	private void zulrah(boolean diary, boolean reviveUsed)
@@ -156,8 +168,7 @@ public class DisplayAndRegionFixesTest
 			@Override public TestingZulrahDiary testingZulrahDiaryOverride() { return diaryOverride; }
 		});
 		PluginTestSupport.set(plugin, "developerMode", false);
-		PluginTestSupport.set(plugin, "client", Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class},
-			(proxy, method, args) -> method.getName().equals("getVarbitValue") ? varbits.getOrDefault((Integer) args[0], 0) : null));
+		PluginTestSupport.set(plugin, "client", PluginTestSupport.fakeClient((proxy, method, args) -> method.getName().equals("getVarbitValue") ? varbits.getOrDefault((Integer) args[0], 0) : null));
 		SelectedRegions selectedRegions = PluginTestSupport.component(plugin, SelectedRegions.class);
 		selectedRegions.refresh(HardcoreType.STANDARD_HARDCORE, Set.of());
 		this.targetsPlugin = plugin;

@@ -374,8 +374,7 @@ public class InactivityTest
 					if (method.getName().equals("count")) return equipmentHasCrystal && (int) args[0] == ItemID.TOB_TELEPORT ? 1 : 0;
 					throw new AssertionError(method.getName());
 				});
-			Client client = (Client) Proxy.newProxyInstance(Client.class.getClassLoader(), new Class<?>[]{Client.class},
-				(proxy, method, args) -> {
+			Client client = PluginTestSupport.fakeClient((proxy, method, args) -> {
 					switch (method.getName())
 					{
 						case "getKeyboardIdleTicks": return keyboardIdleTicks;

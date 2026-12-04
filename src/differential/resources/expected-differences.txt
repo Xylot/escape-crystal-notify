@@ -55,11 +55,9 @@ zulrah diary true exclude true* | targets.regions | Zulrah's diary exclusion is 
 sweep regions * @ region 12698 * | location.* | Edgeville Dungeon warns across region 12698, not only in Bryophyta's chunk (e3f66f0)
 sweep regions * @ region 12698 * | notify.* | Edgeville Dungeon warns across region 12698, not only in Bryophyta's chunk (e3f66f0)
 sweep regions * @ region 12698 * | out | Edgeville Dungeon warns across region 12698, not only in Bryophyta's chunk (e3f66f0)
-sweep regions HARDCORE every type off | location.requirementsMet | Chunk rules come only from selected entries, so none apply with every type off (e3f66f0) | true
 sweep regions * @ region 10618 * | location.* | Maggot King warns across region 10618, not only at its entrance chunk
 sweep regions * @ region 10618 * | notify.* | Maggot King warns across region 10618, not only at its entrance chunk
 sweep regions * @ region 10618 * | out | Maggot King warns across region 10618, not only at its entrance chunk
-* | targets.entranceOnlyRegions | Wintertodt's lobby, region 6461, is safe: only its door warns there | *6461*
 * | targets.regions | Wintertodt's lobby, region 6461, is safe: only its door warns there
 sweep regions * @ region 6461 * | location.* | Wintertodt's lobby, region 6461, is safe: only its door warns there
 sweep regions * @ region 6461 * | notify.* | Wintertodt's lobby, region 6461, is safe: only its door warns there
@@ -76,7 +74,6 @@ fuzz seed 12 GROUP_HARDCORE @ load 3091,9835,0 * | location.enteredNotifyRegion 
 fuzz seed 12 GROUP_HARDCORE @ load 3091,9835,0 * | out | Carried over from the Wintertodt lobby being safe: the next region is entered fresh | *missing an escape crystal*
 fuzz seed 13 HARDCORE_MAIN @ arrive at 1252,10091,0 | location.enteredNotifyRegion | Carried over from the Wintertodt lobby being safe: the next region is entered fresh | true
 fuzz seed 13 HARDCORE_MAIN @ arrive at 1252,10091,0 | out | Carried over from the Wintertodt lobby being safe: the next region is entered fresh | *missing an escape crystal*
-* | targets.entranceOnlyRegions | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there | *14642*
 sweep regions * @ region 14642 * | location.* | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there
 sweep regions * @ region 14642 * | notify.* | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there
 sweep regions * @ region 14642 * | out | Theatre of Blood's lobby, region 14642, is safe: only its entrance warns there
@@ -223,3 +220,12 @@ plugin turned off and on @ turn on | render.ActiveCrystalOverlay | Starting the 
 
 # ---- Entrances leave the valid list at once (this branch) ----
 tzhaar entrances GROUP_HARDCORE @ inferno respawns in place | entrances.valid | An entrance that respawns in place leaves the valid list at once; the new copy is picked on the next tick | []
+
+# ---- Areas decided one at a time (this branch) ----
+* | location.requirementsMet | The chunk and floor rules are each area's own now, so there is no region-wide flag to probe | (absent)
+* | targets.entranceOnlyRegions | Each area decides where only its entrance warns, so there is no region set to probe | (absent)
+* | targets.instancedOnlyRegions | Each area decides whether it needs an instance, so there is no region set to probe | (absent)
+zulrah diary true exclude true died false | location.atSafeRegion | Zulrah's safe rule makes its regions safe, not just unselected, while the free revive is unused | true
+sweep regions HARDCORE alternate settings @ region 8751 * | location.atSafeRegion | Zulrah's safe rule makes its regions safe, not just unselected, while the free revive is unused | true
+sweep regions HARDCORE alternate settings @ region 9007 * | location.atSafeRegion | Zulrah's safe rule makes its regions safe, not just unselected, while the free revive is unused | true
+sweep regions HARDCORE alternate settings @ region 9008 * | location.atSafeRegion | Zulrah's safe rule makes its regions safe, not just unselected, while the free revive is unused | true

@@ -2,6 +2,8 @@ package com.escapecrystalnotify.location.monitors;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
+import com.escapecrystalnotify.location.areas.AreaResult;
+import com.escapecrystalnotify.location.areas.Places;
 import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.Set;
@@ -81,6 +83,7 @@ public class AreaTypeSettingsTest
 	{
 		selectedRegions.refresh(HardcoreType.GROUP_HARDCORE, Set.of());
 		expected.forEach((region, included) ->
-			assertEquals("Region " + region, included, selectedRegions.isSelected(region)));
+			assertEquals("Region " + region, included,
+				selectedRegions.match(Places.place(region)).getResult() == AreaResult.DANGEROUS));
 	}
 }
