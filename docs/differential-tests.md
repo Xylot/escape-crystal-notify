@@ -177,6 +177,43 @@ All choices are made from the seed when the scenario is built, so both versions 
 
   CI then checks later changes against the new behaviour.
 
+## Recording the real client
+
+The suite compares two builds of the plugin through the same fake client. A fake that differs from the real client feeds both builds the same wrong input, so the comparison can't see it. Recordings of the real client are the evidence for what `Driver` and `FakeGame` should do.
+
+The dev launcher, `EscapeCrystalNotifyPluginTest`, also loads the **Escape Crystal Recorder** plugin (`src/test/java/com/escapecrystalnotify/recorder`). It is never shipped. Run the launcher with the project folder as the working directory, and recordings are saved in `src/differential/resources/client-recordings/`. Set `-Drecorder.dir=<folder>` to save them elsewhere. When the client isn't started from the project, they go to `.runelite/escape-crystal-recordings`.
+
+| How | What it does |
+|---|---|
+| The "Recording" setting, or `::rec start <name>` | Starts a recording. The setting also works on the login screen, so a login can be recorded |
+| The "Recording" setting, or `::rec stop` | Stops it and saves the file |
+| `::rec mark <text>` | Writes a marker, such as "clicking the ladder now" |
+| `::rec save <name>`, or the save hotkey | Saves the rolling buffer: the last 60 seconds (set by "Rolling buffer"), kept in memory all the time. Use it after something you didn't expect |
+| `::rec` | Says what is being recorded |
+
+Record one action per file, named after the `Driver` step it checks: `arrive`, `arriveLoading`, `reloadAround`, `instance`, `hop`, `login`, `logout`, `connectionLost`, `changeNpc`, a right-click on an entrance, and opening the quest list.
+
+Each line of a recording is one of these:
+
+- `# ...`: the header and markers
+- `@ state=... player=x,y,plane [real=...] region=... [instance] world=...`: the game state and where the player is, written when either changes. `real` is the position on the real map inside an instance
+- `t=<tick> c=<game cycle> +<ms> <event> ...`: an event, in the order the client sent it. The milliseconds count from when the recorder started
+- `~ ClientTickx30 BeforeRenderx31 ...`: events only counted, written just before the next line, so their order relative to everything else is kept
+
+The events written in full are:
+
+- game state changes, with the varbits the plugin reads, the inventory and equipment, and whether there is a local player
+- game ticks, with idle ticks, health bar and animation
+- the plugin's varbits (more can be added in the settings)
+- inventory and equipment changes
+- NPC spawns, despawns and changes, with the old definition's ID
+- the local player's spawns, despawns and animations
+- menus opened and options clicked, with identifiers and parameters
+- interfaces loaded and closed, and world views loaded and unloaded
+- scene objects within "Object radius" of the player or with a watched ID, with the scene tiles a game object covers
+
+Everything else the plugin subscribes to is counted. That includes client ticks, frames, menu sorts, other scene objects and other varbits.
+
 ## Known limits
 
 - **Wall-clock time:** the fake game has its own clock (`FakeClock`): 600 ms per tick, 20 ms per frame, and the whole gap while the connection is lost. It is bound as `java.time.Clock`, which the working tree reads for the login's length and the combat grace period. Master reads the system time for those, so keys derived from them either come out stable within a fast run or are caught by the twice-run check. The 3D crystal spins and bobs on the clock, so its rotation and height aren't compared.
