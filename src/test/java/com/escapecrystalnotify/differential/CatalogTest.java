@@ -23,7 +23,7 @@ public class CatalogTest
 {
 	/** The working tree's table as last saved. Save it again with {@code -PupdateCatalog}. */
 	static final Path SAVED = Paths.get(System.getProperty("differential.candidateCatalog",
-		"src/differential/resources/candidate-catalog.txt"));
+		"src/test/resources/com/escapecrystalnotify/differential/candidate-catalog.txt"));
 
 	@Test
 	public void theWorkingTreesTableReadsAsSaved() throws IOException

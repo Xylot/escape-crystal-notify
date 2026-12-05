@@ -1,6 +1,6 @@
 # Scenario tests: plan
 
-Parts 1 to 3 are the original draft: the simulation structure, every player/config/place permutation with its expected result, and made-up areas covering every combination of area rules. **Part 4 is what is built** (`./gradlew scenarioTest`, in `src/scenario`), and replaces Part 2's single matrix and `Oracle` with a full cross-product per decision step. `./gradlew scenarioCatalog` writes `build/reports/scenarios/index.html`, a page listing every scenario checked, with what each expects.
+Parts 1 to 3 are the original draft: the simulation structure, every player/config/place permutation with its expected result, and made-up areas covering every combination of area rules. **Part 4 is what is built** (`./gradlew scenarioTest`, in `src/test/java/com/escapecrystalnotify/scenario`), and replaces Part 2's single matrix and `Oracle` with a full cross-product per decision step. `./gradlew scenarioCatalog` writes `build/reports/scenarios/index.html`, a page listing every scenario checked, with what each expects.
 
 ---
 
@@ -22,7 +22,7 @@ The differential harness already has a faithful fake client. Its lower layers ha
 
 Leave out `PluginVersion`, `Differ`, `Trace`/golden files, `ExpectedDifferences`, `KnownChanges` and `Report`. Scenario tests run one build and assert outcomes; they don't compare.
 
-**Proposed move:** extract the reusable layer into its own source set, `src/sim`, that `differential` and the new `scenario` set both depend on. The scenario tests compile against the plugin directly, so they don't need class-loader isolation. They read only what the plugin *does* (notifications sent, menu, overlays), never monitor fields, so a restructure doesn't break them, as with `KnownBugTest`. Add a `scenarioTest` task to `check`; unlike the differential suite it needs no baseline.
+**Proposed move:** extract the reusable layer into its own source set, `src/sim`, that `differential` and the new `scenario` set both depend on. The scenario tests compile against the plugin directly, so they don't need class-loader isolation. They read only what the plugin *does* (notifications sent, menu, overlays), never monitor fields, so a restructure doesn't break them, as with `KnownBugTest`. Add a `scenarioTest` task to `check`; unlike the differential suite it needs no baseline. *(Superseded: the Plugin Hub accepts no source set but `src/main` and `src/test`, so all three suites now share `src/test`, told apart by package. See [architecture.md](architecture.md).)*
 
 ### New layers (`src/scenario/java/com/escapecrystalnotify/scenario`)
 

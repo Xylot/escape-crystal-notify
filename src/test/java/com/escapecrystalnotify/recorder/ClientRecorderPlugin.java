@@ -332,14 +332,15 @@ public class ClientRecorderPlugin extends Plugin
 	}
 
 	/**
-	 * Where recordings go: {@code -Drecorder.dir}, else the differential suite's recordings folder when the client
-	 * was started from the project, else the RuneLite folder.
+	 * Where recordings go: {@code -Drecorder.dir}, else {@code src/test/client-recordings} when the client was
+	 * started from the project, else the RuneLite folder. Not under {@code src/test/resources}, which would put
+	 * every recording on the tests' class path.
 	 */
 	private static Path folder()
 	{
 		String property = System.getProperty("recorder.dir");
 		if (property != null) return Paths.get(property);
-		Path project = Paths.get("src", "differential", "resources");
+		Path project = Paths.get("src", "test");
 		if (Files.isDirectory(project)) return project.resolve("client-recordings");
 		return new File(RuneLite.RUNELITE_DIR, "escape-crystal-recordings").toPath();
 	}

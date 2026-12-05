@@ -67,7 +67,7 @@ public class BaselineAuditTest
 			+ "Each scenario is played through " + name + " and this build with the same steps. Each line gives what Rules expects,\n"
 			+ "what this build sent and what " + name + " sent. The combat grace period is not audited: " + name + " timed combat on\n"
 			+ "the wall clock, which the fake game does not move.\n\n"
-			+ "Where only " + name + " differs, check the change against the intended ones: src/differential/resources/expected-differences.txt,\n"
+			+ "Where only " + name + " differs, check the change against the intended ones: src/test/resources/com/escapecrystalnotify/differential/expected-differences.txt,\n"
 			+ "and the include list beating the table's safe rules (docs/scenario-tests-plan.md, Part 4).\n\n");
 		for (String group : new TreeMap<>(PLAYED).keySet())
 		{

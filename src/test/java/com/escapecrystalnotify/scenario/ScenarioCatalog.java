@@ -88,8 +88,9 @@ public final class ScenarioCatalog
 		data.put("sections", sections);
 		String json = new Gson().toJson(data);
 		String template;
-		try (InputStream in = ScenarioCatalog.class.getResourceAsStream("/scenario-catalog.html"))
+		try (InputStream in = ScenarioCatalog.class.getResourceAsStream("scenario-catalog.html"))
 		{
+			if (in == null) throw new IllegalStateException("scenario-catalog.html is not next to " + ScenarioCatalog.class.getName());
 			template = new String(in.readAllBytes(), StandardCharsets.UTF_8);
 		}
 		String page = template.replace("%%DATA%%", gzipBase64(json));

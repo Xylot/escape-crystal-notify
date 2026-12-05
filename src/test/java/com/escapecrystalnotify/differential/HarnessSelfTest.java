@@ -152,6 +152,77 @@ public class HarnessSelfTest
 		}
 	}
 
+	/**
+	 * The harness shares the test class path with the working tree, so the compiler no longer stops it linking
+	 * against a plugin class. One that did would be the working tree's copy, loaded once for both versions, and the
+	 * comparison would quietly run part of the candidate in place of the baseline. Reads each compiled class's
+	 * references, which name classes with slashes; the plugin's class names in strings use dots and don't count.
+	 */
+	@Test
+	public void theHarnessReachesThePluginOnlyByName() throws Exception
+	{
+		Path dir = Path.of(HarnessSelfTest.class.getResource("HarnessSelfTest.class").toURI()).getParent();
+		java.util.regex.Pattern reference = java.util.regex.Pattern.compile("com/escapecrystalnotify/([A-Za-z0-9_$/]+)");
+		Set<String> linked = new java.util.TreeSet<>();
+		List<Path> classes;
+		try (java.util.stream.Stream<Path> files = Files.list(dir))
+		{
+			classes = files.filter(f -> f.toString().endsWith(".class")).collect(java.util.stream.Collectors.toList());
+		}
+		assertFalse("No compiled harness classes in " + dir, classes.isEmpty());
+		for (Path file : classes)
+		{
+			java.util.regex.Matcher m = reference.matcher(new String(Files.readAllBytes(file), java.nio.charset.StandardCharsets.ISO_8859_1));
+			while (m.find())
+			{
+				String name = m.group(1);
+				if (!name.startsWith("differential/") && !name.startsWith("testing/")) linked.add(file.getFileName() + " -> " + name);
+			}
+		}
+		assertTrue("The harness links against plugin classes; reach them through PluginVersion.load instead: " + linked,
+			linked.isEmpty());
+	}
+
+	/**
+	 * The working tree is on the test class path, so a version's loader must not fall back to it for the plugin's
+	 * classes: a class the baseline doesn't have would otherwise come from the working tree, and a probe written
+	 * as loadAny("NewName", "OldName") would read the working tree's class in the baseline.
+	 */
+	@Test
+	public void aVersionSeesOnlyItsOwnPluginClasses() throws Exception
+	{
+		try (PluginVersion.BaselineLoader empty = new PluginVersion.BaselineLoader(new java.net.URL[0]))
+		{
+			try
+			{
+				Class.forName(PluginVersion.PLUGIN, false, empty);
+				throw new AssertionError("A build without the plugin loaded it from the test class path");
+			}
+			catch (ClassNotFoundException expected)
+			{
+				// As it should: the class isn't in this build.
+			}
+			assertEquals("RuneLite and the harness are shared", net.runelite.api.Client.class,
+				Class.forName(net.runelite.api.Client.class.getName(), false, empty));
+			assertEquals(Scenario.class, Class.forName(Scenario.class.getName(), false, empty));
+		}
+		// Its resources, such as the crystal images, come from its own build before the working tree's.
+		Path build = Files.createTempDirectory("version");
+		try
+		{
+			Path image = Files.write(build.resolve("escape-crystal-active.png"), new byte[]{1});
+			try (PluginVersion.BaselineLoader own = new PluginVersion.BaselineLoader(new java.net.URL[]{build.toUri().toURL()}))
+			{
+				assertEquals(image.toUri().toURL(), own.getResource("escape-crystal-active.png"));
+			}
+		}
+		finally
+		{
+			Files.deleteIfExists(build.resolve("escape-crystal-active.png"));
+			Files.deleteIfExists(build);
+		}
+	}
+
 	private static List<PluginVersion> versions()
 	{
 		List<PluginVersion> versions = new ArrayList<>();

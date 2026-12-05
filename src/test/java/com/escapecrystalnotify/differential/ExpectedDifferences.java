@@ -44,9 +44,10 @@ public final class ExpectedDifferences
 	public static ExpectedDifferences load()
 	{
 		ExpectedDifferences expected = new ExpectedDifferences();
-		try (InputStream in = ExpectedDifferences.class.getResourceAsStream("/expected-differences.txt"))
+		try (InputStream in = ExpectedDifferences.class.getResourceAsStream("expected-differences.txt"))
 		{
-			if (in == null) return expected;
+			// Missing, every intended change would be reported as a regression: say why rather than list them all.
+			if (in == null) throw new IllegalStateException("expected-differences.txt is not next to " + ExpectedDifferences.class.getName());
 			BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
 			String line;
 			while ((line = reader.readLine()) != null)

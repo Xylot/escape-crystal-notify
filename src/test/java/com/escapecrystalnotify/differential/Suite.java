@@ -16,7 +16,7 @@ final class Suite
 	static final PluginVersion CANDIDATE = PluginVersion.candidate();
 	static final PluginVersion BASELINE = PluginVersion.baseline();
 	/** Where golden traces are read from when there is no baseline. */
-	static final Path GOLDEN = Paths.get(System.getProperty("differential.golden", "src/differential/golden"));
+	static final Path GOLDEN = Paths.get(System.getProperty("differential.golden", "src/test/golden"));
 	/** Where to write the baseline's traces, or null to not record. */
 	static final Path RECORD = System.getProperty("differential.record", "").isEmpty() ? null : Paths.get(System.getProperty("differential.record"));
 	static final ExpectedDifferences EXPECTED = ExpectedDifferences.load();

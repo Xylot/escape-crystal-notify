@@ -9,8 +9,9 @@ import java.util.List;
 
 /**
  * One build of the plugin, loaded in a class loader of its own so that the baseline and the candidate can share
- * class names in one JVM. The harness itself never links against plugin classes; it reaches them by name. The
- * scenario tests are the exception: they use {@link #current()}, the build on their own class path.
+ * class names in one JVM. The harness itself never links against plugin classes; it reaches them by name
+ * ({@code HarnessSelfTest} checks its imports). The scenario tests are the exception: they use {@link #current()},
+ * the build on their own class path.
  */
 public final class PluginVersion
 {
@@ -37,7 +38,9 @@ public final class PluginVersion
 	public static PluginVersion candidate()
 	{
 		String path = System.getProperty("differential.candidate.path");
-		if (path == null || path.isEmpty()) throw new IllegalStateException("differential.candidate.path is not set; run ./gradlew differentialTest");
+		// Run from an IDE without the Gradle task's settings: the working tree is on this class path already, and
+		// the loader takes only the plugin's own classes and resources from it.
+		if (path == null || path.isEmpty()) path = System.getProperty("java.class.path");
 		return new PluginVersion("working tree", new CandidateLoader(urls(path)));
 	}
 
@@ -107,56 +110,74 @@ public final class PluginVersion
 	}
 
 	/**
-	 * Separate loader classes so JaCoCo can be told to skip the baseline by loader name, and so stack traces
-	 * show which version a class came from.
+	 * Loads the plugin's own classes only from its URLs, its resources from them first, and everything else,
+	 * RuneLite and the test code, from the class path. That class path also holds the working tree (all test code
+	 * shares src/test with the plugin on its class path), which a parent-first loader would hand out in place of
+	 * this version's, and a child-first one in place of a class this version doesn't have.
+	 * The test code's own packages always come from the class path, so both versions share one harness.
 	 */
-	/**
-	 * Loads the plugin's own classes from the baseline first, and everything else, RuneLite and the harness, from
-	 * the harness's class path. The differential suite's class path has no plugin classes, but the scenario tests'
-	 * has the working tree's, which a parent-first loader would hand out in place of the baseline's.
-	 */
-	static final class BaselineLoader extends URLClassLoader
+	abstract static class IsolatingLoader extends URLClassLoader
 	{
 		private static final String PLUGIN_PACKAGE = "com.escapecrystalnotify.";
+		private static final String[] SHARED = {PLUGIN_PACKAGE + "differential.", PLUGIN_PACKAGE + "scenario.",
+			PLUGIN_PACKAGE + "testing."};
 
-		BaselineLoader(URL[] urls)
+		IsolatingLoader(URL[] urls)
 		{
 			super(urls, PluginVersion.class.getClassLoader());
+		}
+
+		static boolean ownClass(String name)
+		{
+			if (!name.startsWith(PLUGIN_PACKAGE)) return false;
+			for (String shared : SHARED)
+			{
+				if (name.startsWith(shared)) return false;
+			}
+			return true;
 		}
 
 		@Override
 		protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException
 		{
-			if (!name.startsWith(PLUGIN_PACKAGE) || name.startsWith(PLUGIN_PACKAGE + "differential.")
-				|| name.startsWith(PLUGIN_PACKAGE + "scenario."))
-			{
-				return super.loadClass(name, resolve);
-			}
+			if (!ownClass(name)) return super.loadClass(name, resolve);
 			synchronized (getClassLoadingLock(name))
 			{
 				Class<?> loaded = findLoadedClass(name);
-				if (loaded == null)
-				{
-					try
-					{
-						loaded = findClass(name);
-					}
-					catch (ClassNotFoundException notInBaseline)
-					{
-						return super.loadClass(name, resolve);
-					}
-				}
+				// Never the class path's copy: a class this version lacks must be missing, not the working tree's,
+				// or loadAny("NewName", "OldName") would hand the baseline the working tree's class.
+				if (loaded == null) loaded = findClass(name);
 				if (resolve) resolveClass(loaded);
 				return loaded;
 			}
 		}
+
+		/** This version's resources, such as its crystal images, before any of the same name on the class path. */
+		@Override
+		public URL getResource(String name)
+		{
+			URL own = findResource(name);
+			return own != null ? own : super.getResource(name);
+		}
 	}
 
-	static final class CandidateLoader extends URLClassLoader
+	/**
+	 * Separate loader classes so JaCoCo can be told to skip the baseline by loader name, and so stack traces
+	 * show which version a class came from.
+	 */
+	static final class BaselineLoader extends IsolatingLoader
+	{
+		BaselineLoader(URL[] urls)
+		{
+			super(urls);
+		}
+	}
+
+	static final class CandidateLoader extends IsolatingLoader
 	{
 		CandidateLoader(URL[] urls)
 		{
-			super(urls, PluginVersion.class.getClassLoader());
+			super(urls);
 		}
 	}
 }

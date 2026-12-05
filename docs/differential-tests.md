@@ -13,7 +13,7 @@ None of these tasks are part of `check`. CI runs `differentialGoldenTest` after 
 |---|---|
 | `./gradlew differentialTest` | Builds `master` from git and compares it with the working tree |
 | `./gradlew differentialTest -PbaselineRef=<ref>` | Compares with any other branch, tag or commit instead |
-| `./gradlew recordDifferentialGolden` | Compares as above, and saves the baseline's traces to `src/differential/golden` |
+| `./gradlew recordDifferentialGolden` | Compares as above, and saves the baseline's traces to `src/test/golden` |
 | `./gradlew differentialGoldenTest` | Compares with the saved traces. It needs no baseline build or git history, so it keeps working after the restructure is merged |
 
 A full run takes about a minute: scenarios are played on parallel threads (up to 16), a few ahead of the one being compared, and the other test classes run in their own JVMs beside it.
@@ -39,7 +39,7 @@ Results:
 
 | Part | Role |
 |---|---|
-| `PluginVersion` | Loads one build in its own class loader, so both builds can run in one JVM despite sharing class names. The harness never compiles against the plugin and reaches it by name only |
+| `PluginVersion` | Loads one build in its own class loader, so both builds can run in one JVM despite sharing class names. Each loader takes the plugin's classes and resources from its own build first, since the working tree is also on the test class path. The harness never links against the plugin and reaches it by name only, which `HarnessSelfTest` checks in the compiled classes. Run from an IDE without the Gradle task's settings, the candidate is the working tree on the class path |
 | `FakeGame` | The game the plugin sees: the player, the scene, instances (with rotated template chunks), varbits, quests, world types, inventory and equipment, idle time, spawned objects and NPCs (optionally in another world view, like a boat), and the open menu. Positions are always given on the real map; inside an instance they are mapped to instance coordinates, so the plugin has to translate them back as it does in game. A fixed camera behind the player lets RuneLite's `Perspective` project tiles onto the canvas, so objects and NPCs have on-screen outlines and label points. Objects the plugin places itself, such as the 3D crystal and the teleport NPC, are recorded |
 | `Session` | Builds the plugin through Guice with `BoundFieldModule`, as RuneLite's own plugin tests do. Every RuneLite service is a recording stand-in: notifications, overlays, info boxes, toolbar buttons, chatbox prompts, settings writes, key listeners, event-bus subscribers, the client thread and the outline renderer. Events reach the `@Subscribe` methods in priority order. Exceptions are recorded, not thrown |
 | `Driver` | The steps a scenario can take. Each sends the events the real client would, in its order. For example, arriving somewhere sends `LOADING`, clears the scene and then sends `LOGGED_IN`, and a load can spawn objects and NPCs while it is still `LOADING` |
@@ -108,7 +108,7 @@ Results:
 - "Switch" entries with and without a widget while logout is blocked
 - the six-hour warning after a lost connection, when the plugin starts mid-session, and in a normal session
 
-`Sweeps` and `Fuzzer` generate more from a sample space (`Catalog`): the regions, chunks and entrances in the area tables. A full `recordDifferentialGolden` builds it from the union of both versions' tables, so an entry only one version has is still visited by both, and saves it as `src/differential/golden/catalog.txt`. Every later run, live or golden, samples from that saved file. That way a fuzz seed plays the same steps in both modes, and editing the area table doesn't change what is played until the traces are recorded again. A recording limited with `-Ponly` or `-PskipSweeps` keeps the saved file, so the traces it doesn't touch still match it. When the working tree's table has entries the saved sample space lacks, the report lists them under "Not sampled yet". All sweeps run with the player in combat, for each account type.
+`Sweeps` and `Fuzzer` generate more from a sample space (`Catalog`): the regions, chunks and entrances in the area tables. A full `recordDifferentialGolden` builds it from the union of both versions' tables, so an entry only one version has is still visited by both, and saves it as `src/test/golden/catalog.txt`. Every later run, live or golden, samples from that saved file. That way a fuzz seed plays the same steps in both modes, and editing the area table doesn't change what is played until the traces are recorded again. A recording limited with `-Ponly` or `-PskipSweeps` keeps the saved file, so the traces it doesn't touch still match it. When the working tree's table has entries the saved sample space lacks, the report lists them under "Not sampled yet". All sweeps run with the player in combat, for each account type.
 
 - **Region sweeps:** stand in every listed region and chunk, with no crystal. Floors cover 0, plus each required floor and the one after it. A set of unlisted regions checks that nothing fires where it shouldn't. Two variants change the settings: one flips the region exclusions, and one turns every region type off, which should warn nowhere.
 - **Entrance sweeps:**
@@ -131,7 +131,7 @@ All choices are made from the seed when the scenario is built, so both versions 
 ### Deciding what counts
 
 - Each hand-written scenario runs twice per version first. Keys that differ between those runs are left out and listed under "Unstable keys", because the harness can't hold them still. Since scenarios play in parallel, this also catches state leaking between them.
-- Differences listed in `src/differential/resources/expected-differences.txt` are reported but don't fail the run. Each line is:
+- Differences listed in `src/test/resources/com/escapecrystalnotify/differential/expected-differences.txt` are reported but don't fail the run. Each line is:
 
   ```
   scenario glob [@ step glob] | key glob | reason [| candidate value glob]
@@ -151,7 +151,7 @@ All choices are made from the seed when the scenario is built, so both versions 
 
 `KnownBugTest` plays the edge cases through the working tree alone and checks what it *should* do, reading only what the plugin shows and does, so the tests survive restructuring. A test marked `@KnownBug("...")` describes a bug that isn't fixed yet: it passes while its assertion still fails, and fails once the bug is fixed, until the marker is removed. Each also has a control test without the marker, showing the check can pass at all. Anything other than a failed assertion, such as a missing step or key, still fails, so a broken test can't pass as a known bug.
 
-`CatalogTest` guards the sample space. The harness reads each area table by reflection, by name, so renaming or moving a field could quietly drop regions or entrances from what it sees. The test compares what it reads from the working tree, fact by fact, with `src/differential/resources/candidate-catalog.txt`. After a deliberate table change, save it again with `-PupdateCatalog` and review the diff.
+`CatalogTest` guards the sample space. The harness reads each area table by reflection, by name, so renaming or moving a field could quietly drop regions or entrances from what it sees. The test compares what it reads from the working tree, fact by fact, with `src/test/resources/com/escapecrystalnotify/differential/candidate-catalog.txt`. After a deliberate table change, save it again with `-PupdateCatalog` and review the diff.
 
 `HarnessSelfTest` checks the harness itself:
 
@@ -181,7 +181,7 @@ All choices are made from the seed when the scenario is built, so both versions 
 
 The suite compares two builds of the plugin through the same fake client. A fake that differs from the real client feeds both builds the same wrong input, so the comparison can't see it. Recordings of the real client are the evidence for what `Driver` and `FakeGame` should do.
 
-The dev launcher, `EscapeCrystalNotifyPluginTest`, also loads the **Escape Crystal Recorder** plugin (`src/test/java/com/escapecrystalnotify/recorder`). It is never shipped. Run the launcher with the project folder as the working directory, and recordings are saved in `src/differential/resources/client-recordings/`. Set `-Drecorder.dir=<folder>` to save them elsewhere. When the client isn't started from the project, they go to `.runelite/escape-crystal-recordings`.
+The dev launcher, `EscapeCrystalNotifyPluginTest`, also loads the **Escape Crystal Recorder** plugin (`src/test/java/com/escapecrystalnotify/recorder`). It is never shipped. Run the launcher with the project folder as the working directory, and recordings are saved in `src/test/client-recordings/`. Set `-Drecorder.dir=<folder>` to save them elsewhere. When the client isn't started from the project, they go to `.runelite/escape-crystal-recordings`.
 
 | How | What it does |
 |---|---|
