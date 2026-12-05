@@ -3,7 +3,7 @@ package com.escapecrystalnotify.location.monitors;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.debug.DebugMode;
-import com.escapecrystalnotify.location.areas.AreaIndex;
+import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.areas.AreaSafeRule;
 import com.escapecrystalnotify.location.areas.AreaSelection;
 import com.escapecrystalnotify.location.areas.AreaType;
@@ -27,6 +27,9 @@ import net.runelite.api.Quest;
 @Getter
 public class SelectedRegions
 {
+	@Getter(lombok.AccessLevel.NONE)
+	@Inject
+	private AreaTable table;
 	@Getter(lombok.AccessLevel.NONE)
 	@Inject
 	private EscapeCrystalNotifyConfig config;
@@ -63,7 +66,7 @@ public class SelectedRegions
 	/** What the area table says about this place for the current selection, with safe rules read live. */
 	public PlaceMatch match(Place place)
 	{
-		return AreaIndex.match(place, id -> client.getVarbitValue(id), selection, this::isSafeNow);
+		return table.getAreas().match(place, id -> client.getVarbitValue(id), selection, this::isSafeNow);
 	}
 
 	/** True while this safe rule makes its area safe. */

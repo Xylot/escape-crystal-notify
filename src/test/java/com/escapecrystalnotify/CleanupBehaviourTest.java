@@ -1,8 +1,6 @@
 package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
-import com.escapecrystalnotify.location.areas.AreaIndex;
-import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.monitors.SelectedRegions;
 import java.lang.reflect.Proxy;
 import java.util.EnumSet;
@@ -28,7 +26,7 @@ public class CleanupBehaviourTest
 		assertThrows(UnsupportedOperationException.class, () -> selectedRegions.getIncludedRegionIds().add(1));
 		assertThrows(UnsupportedOperationException.class, () -> selectedRegions.getExcludedRegionIds().clear());
 		assertThrows(UnsupportedOperationException.class, () -> selectedRegions.getSelection().getTypes().clear());
-		assertThrows(UnsupportedOperationException.class, () -> com.escapecrystalnotify.location.entrances.EntranceIndex.OBJECT_ENTRANCE_IDS.add(1));
+		assertThrows(UnsupportedOperationException.class, () -> com.escapecrystalnotify.location.AreaTable.supported().getEntrances().getObjectEntranceIds().add(1));
 		assertFalse(selectedRegions.getSelection().getTypes().isEmpty());
 	}
 
@@ -37,7 +35,7 @@ public class CleanupBehaviourTest
 	{
 		java.util.Map<Integer, Integer> expected = new java.util.HashMap<>();
 		for (int region : new int[]{5525, 5526, 5527, 5528, 5783, 6037, 6038, 6039}) expected.put(region, 0);
-		assertEquals(expected, com.escapecrystalnotify.location.areas.AreaIndex.getRegionPlaneMap());
+		assertEquals(expected, com.escapecrystalnotify.location.AreaTable.supported().getAreas().getRegionPlaneMap());
 	}
 
 	/** JUnit 4.12 has no assertThrows. */

@@ -1,8 +1,8 @@
 package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
+import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.SupportedAreas;
-import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.monitors.SelectedRegions;
 import java.lang.reflect.Proxy;
@@ -78,10 +78,10 @@ public class EntranceLifecycleTest
 	@Test
 	public void theTableRulesCoverTheSameIdsTheMonitorUsedToList() throws Exception
 	{
-		assertEquals(Set.of(ObjectID.INFERNO_ENTRANCE, ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE), EntranceIndex.RESPAWN_IDS);
+		assertEquals(Set.of(ObjectID.INFERNO_ENTRANCE, ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE), AreaTable.supported().getEntrances().getRespawnIds());
 		Set<Integer> nightmare = Set.of(NpcID.NIGHTMARE_ENTRY_READY, NpcID.NIGHTMARE_ENTRY_OPEN,
 			NpcID.NIGHTMARE_ENTRY_CLOSED_01, NpcID.NIGHTMARE_ENTRY_CLOSED_02, NpcID.NIGHTMARE_ENTRY_CLOSED_03);
-		assertEquals(union(nightmare, Set.of(NpcID.VOICE_OF_YAMA_3OP)), EntranceIndex.DESPAWN_CLEAR_IDS);
+		assertEquals(union(nightmare, Set.of(NpcID.VOICE_OF_YAMA_3OP)), AreaTable.supported().getEntrances().getDespawnClearIds());
 	}
 
 	@Test

@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.location.areas;
 
+import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.util.Chunks;
 import net.runelite.api.coords.WorldPoint;
 
@@ -29,6 +30,6 @@ public final class Places
 	/** What the table says in the middle of a region, with no safe rule holding. */
 	public static AreaResult result(int regionId, AreaSelection selection)
 	{
-		return AreaIndex.match(place(regionId), id -> 0, selection, rule -> false).getResult();
+		return AreaTable.supported().getAreas().match(place(regionId), id -> 0, selection, rule -> false).getResult();
 	}
 }

@@ -1,9 +1,9 @@
 package com.escapecrystalnotify.limits;
 
 import com.escapecrystalnotify.limits.ui.CrystalLimitPanel;
+import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
-import com.escapecrystalnotify.location.areas.AreaIndex;
 import java.awt.Container;
 import java.lang.reflect.Field;
 import java.util.HashMap;
@@ -43,7 +43,7 @@ public class CrystalLimitDefaultsTest
 			int override = expected == 9 ? 10 : 9;
 			limits.set(area, override, saved);
 			assertEquals(override, limits.get(area));
-			for (AreaDefinition other : AreaIndex.ENCOUNTERS)
+			for (AreaDefinition other : AreaTable.supported().getAreas().getEncounters())
 			{
 				if (other == area) continue;
 				assertEquals(other.getDefaultLimitSeconds(), limits.get(other));
@@ -58,13 +58,13 @@ public class CrystalLimitDefaultsTest
 			saved::get, (key, value) -> saved.put(key, value.toString()), () -> saved);
 		SwingUtilities.invokeAndWait(() ->
 		{
-			CrystalLimitPanel panel = new CrystalLimitPanel(limits, (id, label) -> {});
+			CrystalLimitPanel panel = new CrystalLimitPanel(limits, AreaTable.supported().getAreas().getEncounters(), (id, label) -> {});
 			try
 			{
 				Field field = CrystalLimitPanel.class.getDeclaredField("rows");
 				field.setAccessible(true);
 				Map<?, ?> rows = (Map<?, ?>) field.get(panel);
-				for (AreaDefinition area : AreaIndex.ENCOUNTERS)
+				for (AreaDefinition area : AreaTable.supported().getAreas().getEncounters())
 				{
 					if (!area.hasCrystalLimit()) continue;
 					Container row = (Container) rows.get(CrystalLimits.key(area));

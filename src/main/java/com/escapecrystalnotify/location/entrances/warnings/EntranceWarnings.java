@@ -5,8 +5,8 @@ import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.limits.CrystalLimits;
+import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
-import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
@@ -168,6 +168,8 @@ public class EntranceWarnings
 	}
 
 	@Inject
+	private AreaTable table;
+	@Inject
 	private AccountMonitor account;
 	@Inject
 	private LocationMonitor location;
@@ -224,7 +226,7 @@ public class EntranceWarnings
 	{
 		CrystalState state = crystal.getState();
 		if (!state.isInactivityTeleportActive() || located.getDefinition().isEscapeCrystalDisabled()) return 0;
-		AreaDefinition encounter = EntranceIndex.encounterOf(located.getDefinition());
+		AreaDefinition encounter = table.getEntrances().encounterOf(located.getDefinition());
 		if (encounter == null) return 0;
 		int limit = limits.get(encounter);
 		return state.getInactivitySeconds() > limit ? limit : 0;

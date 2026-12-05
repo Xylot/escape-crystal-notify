@@ -1,6 +1,7 @@
 package com.escapecrystalnotify.location.areas;
 
 import com.escapecrystalnotify.account.HardcoreType;
+import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import java.util.Arrays;
@@ -28,7 +29,7 @@ public class EntranceAreaTest
 		assertEquals(AreaResult.DANGEROUS, Places.result(9008, BOSSES));
 		assertEquals("Outside the boat's chunks", AreaResult.NONE, Places.result(8751, BOSSES));
 		Place boat = Places.at(new WorldPoint(274 * 8 + 4, 381 * 8 + 4, 0));
-		assertEquals(AreaResult.DANGEROUS, AreaIndex.match(boat, id -> 0, BOSSES, rule -> false).getResult());
+		assertEquals(AreaResult.DANGEROUS, AreaTable.supported().getAreas().match(boat, id -> 0, BOSSES, rule -> false).getResult());
 	}
 
 	@Test

@@ -3,8 +3,8 @@ package com.escapecrystalnotify.menu;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.limits.ui.CrystalLimitInput;
+import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
-import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
@@ -39,6 +39,8 @@ import net.runelite.client.util.Text;
 public class MenuController
 {
 	@Inject
+	private AreaTable table;
+	@Inject
 	private Client client;
 	@Inject
 	private EscapeCrystalNotifyConfig config;
@@ -65,7 +67,7 @@ public class MenuController
 		Set<AreaDefinition> added = new HashSet<>();
 		for (LocatedEntrance located : entrance.getValidEntrances())
 		{
-			AreaDefinition encounter = EntranceIndex.encounterOf(located.getDefinition());
+			AreaDefinition encounter = table.getEntrances().encounterOf(located.getDefinition());
 			// Offered only where the side panel has a spinner, so never where the crystal does not work.
 			if (encounter == null || !encounter.hasCrystalLimit() || added.contains(encounter)) continue;
 			for (MenuEntry entry : event.getMenuEntries())

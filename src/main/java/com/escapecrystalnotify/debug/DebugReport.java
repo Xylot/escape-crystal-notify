@@ -6,12 +6,11 @@ import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.limits.CrystalLimits;
+import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.areas.PlaceConditions;
-import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.areas.AreaResult;
 import com.escapecrystalnotify.location.areas.AreaSelection;
-import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
@@ -54,6 +53,8 @@ public class DebugReport
 	static final Color WARNING = Color.ORANGE;
 	private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
 
+	@Inject
+	private AreaTable table;
 	@Inject
 	private Client client;
 	@Inject
@@ -222,7 +223,7 @@ public class DebugReport
 			boolean forAccount = entranceMonitor.countsForAccount(entrance.getDefinition());
 			Map<Integer, Integer> varbits = new TreeMap<>();
 			for (int varbit : conditions.getVarbits().keySet()) varbits.put(varbit, client.getVarbitValue(varbit));
-			AreaDefinition owner = EntranceIndex.owner(entrance.getDefinition());
+			AreaDefinition owner = table.getEntrances().owner(entrance.getDefinition());
 
 			String details = possible
 				? " (For Account: " + forAccount + ", Valid: " + valid + ", Moved: " + moved + ", Past: " + past + ", Conditions Met: " + conditionsMet
@@ -358,8 +359,8 @@ public class DebugReport
 		lines.row("Safe For Regular Hardcore:", selection.isSafeForRegularHardcore());
 		lines.row("Manually Included:", sorted(selectedRegions.getIncludedRegionIds()));
 		lines.row("Manually Excluded:", sorted(selectedRegions.getExcludedRegionIds()));
-		lines.row("Object Entrance IDs:", EntranceIndex.OBJECT_ENTRANCE_IDS.size());
-		lines.row("NPC Entrance IDs:", EntranceIndex.NPC_ENTRANCE_IDS.size());
+		lines.row("Object Entrance IDs:", table.getEntrances().getObjectEntranceIds().size());
+		lines.row("NPC Entrance IDs:", table.getEntrances().getNpcEntranceIds().size());
 		lines.row("Debug Object IDs:", sorted(debugMode.getDebugGameObjectEntranceIds()));
 		lines.row("Debug NPC IDs:", sorted(debugMode.getDebugNpcEntranceIds()));
 		return "Selected Regions";
@@ -400,9 +401,9 @@ public class DebugReport
 	}
 
 	/** The names of the area table's entries that cover this region. */
-	static String regionNames(int regionId)
+	String regionNames(int regionId)
 	{
-		String names = SupportedAreas.definitions().stream()
+		String names = table.getDefinitions().stream()
 			.filter(area -> area.getRegionIdSet().contains(regionId))
 			.map(AreaDefinition::getName)
 			.distinct()

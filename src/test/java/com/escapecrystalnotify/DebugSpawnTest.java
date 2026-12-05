@@ -2,15 +2,14 @@ package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
+import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
-import com.escapecrystalnotify.location.areas.AreaIndex;
 import com.escapecrystalnotify.location.areas.AreaResult;
 import com.escapecrystalnotify.location.areas.AreaSelection;
 import com.escapecrystalnotify.location.areas.Places;
 import com.escapecrystalnotify.location.areas.AreaType;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
-import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.EntranceKind;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
@@ -86,7 +85,7 @@ public class DebugSpawnTest
 		int otherId = SupportedAreas.BOSS_AMOXLIATL.definition().getEntrance().getEntranceIds()[0];
 		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, otherId, location)));
 		assertTrue(PluginTestSupport.entrance(plugin).getPossibleEntrances().isEmpty());
-		assertNull(EntranceIndex.findEntrance(id, location, EntranceKind.NPC));
+		assertNull(AreaTable.supported().getEntrances().findEntrance(id, location, EntranceKind.NPC));
 		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
 		computeEntrances(plugin, location);
 		assertEquals(1, PluginTestSupport.entrance(plugin).getValidEntrances().size());
@@ -156,7 +155,7 @@ public class DebugSpawnTest
 			com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE, Set.of());
 		assertEquals(AreaResult.ENTRANCE, Places.result(12582, bosses));
 		assertEquals(AreaResult.DANGEROUS, Places.result(12682, bosses));
-		assertTrue(EntranceIndex.entranceIds(
+		assertTrue(AreaTable.supported().getEntrances().entranceIds(
 			java.util.List.of(EntranceKind.OBJECT)).contains(58439));
 	}
 
@@ -214,15 +213,15 @@ public class DebugSpawnTest
 				for (WorldPoint location : locations)
 				{
 					assertSame(area.getKey() + " ID " + id + " at " + location, definition,
-						EntranceIndex.findEntrance(id, location, definition.getKind()));
+						AreaTable.supported().getEntrances().findEntrance(id, location, definition.getKind()));
 				}
 				// Entrances matched from any region are found wherever they are seen.
 				WorldPoint elsewhere = new WorldPoint(0, 0, 0);
-				if (definition.isFromAnyRegion()) assertSame(definition, EntranceIndex.findEntrance(id, elsewhere, definition.getKind()));
-				else assertNull(EntranceIndex.findEntrance(id, elsewhere, definition.getKind()));
+				if (definition.isFromAnyRegion()) assertSame(definition, AreaTable.supported().getEntrances().findEntrance(id, elsewhere, definition.getKind()));
+				else assertNull(AreaTable.supported().getEntrances().findEntrance(id, elsewhere, definition.getKind()));
 			}
 		}
-		assertNull(EntranceIndex.findEntrance(-1, new WorldPoint(3200, 3200, 0), EntranceKind.OBJECT));
+		assertNull(AreaTable.supported().getEntrances().findEntrance(-1, new WorldPoint(3200, 3200, 0), EntranceKind.OBJECT));
 	}
 
 	@Test

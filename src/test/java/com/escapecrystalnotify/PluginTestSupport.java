@@ -14,6 +14,7 @@ import com.escapecrystalnotify.debug.panel.DebugPanelController;
 import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.limits.ui.CrystalLimitInput;
 import com.escapecrystalnotify.limits.ui.CrystalLimitPanelController;
+import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.overlays.EntranceOverlay;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
@@ -91,6 +92,8 @@ public final class PluginTestSupport
 		}
 		// Built from functions, so not in COMPONENTS: every limit reads as its default until a test sets its own.
 		graph.put(CrystalLimits.class, new CrystalLimits(key -> null, (key, value) -> {}, () -> null));
+		// Immutable, so every plugin shares the supported table.
+		graph.put(AreaTable.class, AreaTable.supported());
 		for (Object owner : graph.values())
 		{
 			for (Field field : fields(owner.getClass()))

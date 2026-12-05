@@ -2,6 +2,7 @@ package com.escapecrystalnotify.location.monitors;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.account.HardcoreType;
+import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.areas.AreaResult;
 import com.escapecrystalnotify.location.areas.Places;
 import java.lang.reflect.Field;
@@ -41,6 +42,9 @@ public class AreaTypeSettingsTest
 		Field config = SelectedRegions.class.getDeclaredField("config");
 		config.setAccessible(true);
 		config.set(selectedRegions, settings);
+		Field table = SelectedRegions.class.getDeclaredField("table");
+		table.setAccessible(true);
+		table.set(selectedRegions, AreaTable.supported());
 	}
 
 	@Test

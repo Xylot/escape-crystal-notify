@@ -2,6 +2,7 @@ package com.escapecrystalnotify.limits.ui;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.limits.CrystalLimits;
+import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.util.ImageCache;
@@ -23,6 +24,8 @@ import net.runelite.client.util.ImageUtil;
 public class CrystalLimitPanelController
 {
 	@Inject
+	private AreaTable table;
+	@Inject
 	private EscapeCrystalNotifyConfig config;
 	@Inject
 	private ClientToolbar clientToolbar;
@@ -40,7 +43,7 @@ public class CrystalLimitPanelController
 
 	public void startUp()
 	{
-		CrystalLimitPanel created = new CrystalLimitPanel(limits, (id, label) -> itemManager.getImage(id).addTo(label));
+		CrystalLimitPanel created = new CrystalLimitPanel(limits, table.getAreas().getEncounters(), (id, label) -> itemManager.getImage(id).addTo(label));
 		created.setNearbyBosses(entrance.getNearbyBosses());
 		panel = created;
 		entrance.setNearbyBossesListener(this::showNearbyBosses);

@@ -94,6 +94,7 @@ public final class Catalog
 			"com.escapecrystalnotify.location.regions.RegionDefinition",
 			"com.escapecrystalnotify.EscapeCrystalNotifyRegionPlaneRequirements");
 		Object planeMap = staticCall(planeSource, "getRegionPlaneMap");
+		if (planeMap == null) planeMap = Snapshots.call(supportedAreaIndex(version), "getRegionPlaneMap");
 		if (planeMap instanceof Map)
 		{
 			for (Map.Entry<?, ?> entry : ((Map<?, ?>) planeMap).entrySet())
@@ -189,12 +190,24 @@ public final class Catalog
 		return table != null && table.isEnum() ? Arrays.asList(table.getEnumConstants()) : null;
 	}
 
+	/**
+	 * The supported table's area index, in versions where the table is injectable and its lookups are no longer
+	 * statics: {@code AreaTable.supported().getAreas()}. Null in earlier versions.
+	 */
+	static Object supportedAreaIndex(PluginVersion version)
+	{
+		Object supported = staticCall(version.loadAny("com.escapecrystalnotify.location.AreaTable"), "supported");
+		return Snapshots.call(supported, "getAreas");
+	}
+
 	private static Object staticCall(Class<?> type, String name)
 	{
 		if (type == null) return null;
 		try
 		{
 			Method method = type.getDeclaredMethod(name);
+			// A version may have made the method an instance one, as the area index's became.
+			if (!java.lang.reflect.Modifier.isStatic(method.getModifiers())) return null;
 			method.setAccessible(true);
 			return method.invoke(null);
 		}

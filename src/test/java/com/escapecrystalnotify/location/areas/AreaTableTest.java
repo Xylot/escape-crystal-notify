@@ -2,6 +2,7 @@ package com.escapecrystalnotify.location.areas;
 
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.limits.CrystalLimits;
+import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
@@ -104,7 +105,7 @@ public class AreaTableTest
 	@Test
 	public void everyDefaultCrystalLimitIsAtLeastTheMinimum()
 	{
-		for (AreaDefinition encounter : AreaIndex.ENCOUNTERS)
+		for (AreaDefinition encounter : AreaTable.supported().getAreas().getEncounters())
 		{
 			assertTrue(encounter.getName(), encounter.getDefaultLimitSeconds() >= CrystalLimits.MIN_SECONDS);
 		}
@@ -121,10 +122,10 @@ public class AreaTableTest
 	@Test
 	public void noBossOrRaidEndsWithAQuest()
 	{
-		for (AreaDefinition encounter : AreaIndex.ENCOUNTERS) assertNull(encounter.getName(), encounter.getUntilQuest());
+		for (AreaDefinition encounter : AreaTable.supported().getAreas().getEncounters()) assertNull(encounter.getName(), encounter.getUntilQuest());
 	}
 
-	/** {@code EntranceIndex.findEntrance} takes the first entrance with an ID, so no two may share one. */
+	/** {@code EntranceIndex#findEntrance} takes the first entrance with an ID, so no two may share one. */
 	@Test
 	public void noTwoEntrancesShareAnId()
 	{
@@ -155,7 +156,7 @@ public class AreaTableTest
 	@Test
 	public void eachSafeguardHasItsOwnLobbyAndRegions()
 	{
-		List<SafeguardDefinition> safeguards = AreaIndex.SAFEGUARDS;
+		List<SafeguardDefinition> safeguards = SafeguardDefinition.all();
 		for (SafeguardDefinition boss : safeguards)
 		{
 			List<Integer> found = boss.getArea().getEntrance().getFoundInChunkIds();
@@ -182,11 +183,11 @@ public class AreaTableTest
 	public void nightmareZoneIsOnlySafeOnTheFloorsItsDreamsAreBuiltOn()
 	{
 		Place lair = Places.place(9033);
-		assertEquals("King Black Dragon's lair", AreaResult.DANGEROUS, AreaIndex.match(lair, id -> 0, REGULAR, rule -> false).getResult());
+		assertEquals("King Black Dragon's lair", AreaResult.DANGEROUS, AreaTable.supported().getAreas().match(lair, id -> 0, REGULAR, rule -> false).getResult());
 		for (int plane = 1; plane < 4; plane++)
 		{
 			Place dream = new Place(9033, lair.getChunkId(), 0, plane, true);
-			assertEquals("floor " + plane, AreaResult.SAFE, AreaIndex.match(dream, id -> 0, REGULAR, rule -> false).getResult());
+			assertEquals("floor " + plane, AreaResult.SAFE, AreaTable.supported().getAreas().match(dream, id -> 0, REGULAR, rule -> false).getResult());
 		}
 	}
 
@@ -198,7 +199,7 @@ public class AreaTableTest
 		for (int plane = 0; plane < 4; plane++)
 		{
 			Place place = new Place(9043, inferno.getChunkId(), 0, plane, true);
-			assertEquals("floor " + plane, AreaResult.SAFE, AreaIndex.match(place, id -> 0, REGULAR, rule -> false).getResult());
+			assertEquals("floor " + plane, AreaResult.SAFE, AreaTable.supported().getAreas().match(place, id -> 0, REGULAR, rule -> false).getResult());
 		}
 	}
 

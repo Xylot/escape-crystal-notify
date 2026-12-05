@@ -86,7 +86,7 @@ final class Snapshots
 		probe("targets.excludedRegions", "manuallyExcludedRegionIds", "excludedRegionIds");
 		probe("targets.npcEntrances", "npcEntranceIds", "getNpcEntranceIds()", "static:location.entrances.EntranceIndex.NPC_ENTRANCE_IDS",
 			"static:location.regions.RegionIndex.NPC_ENTRANCE_IDS");
-		probe("targets.objectEntrances", "gameObjectEntranceIds", "getGameObjectEntranceIds()", "static:location.entrances.EntranceIndex.OBJECT_ENTRANCE_IDS",
+		probe("targets.objectEntrances", "gameObjectEntranceIds", "objectEntranceIds", "getGameObjectEntranceIds()", "static:location.entrances.EntranceIndex.OBJECT_ENTRANCE_IDS",
 			"static:location.regions.RegionIndex.OBJECT_ENTRANCE_IDS");
 		probe("targets.debugObjectEntrances", "debugGameObjectEntranceIds");
 		probe("targets.debugNpcEntrances", "debugNpcEntranceIds");

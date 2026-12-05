@@ -17,7 +17,7 @@ import com.escapecrystalnotify.debug.DebugOverlay;
 import com.escapecrystalnotify.debug.panel.DebugPanelController;
 import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.limits.ui.CrystalLimitPanelController;
-import com.escapecrystalnotify.location.areas.AreaIndex;
+import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.overlays.EntranceOverlay;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
@@ -72,6 +72,8 @@ import net.runelite.client.ui.overlay.OverlayManager;
 )
 public class EscapeCrystalNotifyPlugin extends Plugin
 {
+	@Inject
+	private AreaTable table;
 	@Inject
 	private EscapeCrystalNotifyConfig config;
 	@Inject
@@ -142,7 +144,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Override
 	protected void startUp() throws Exception
 	{
-		account.watchQuests(AreaIndex.AREA_QUESTS);
+		account.watchQuests(table.getAreas().getAreaQuests());
 		// RuneLite keeps the plugin's parts while it is switched off, and they heard nothing meanwhile.
 		session.startUp();
 		location.reset();

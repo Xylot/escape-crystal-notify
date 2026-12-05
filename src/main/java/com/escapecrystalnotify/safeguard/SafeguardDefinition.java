@@ -1,7 +1,7 @@
 package com.escapecrystalnotify.safeguard;
 
+import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
-import com.escapecrystalnotify.location.areas.AreaIndex;
 import com.escapecrystalnotify.util.Lists;
 import java.util.Arrays;
 import java.util.List;
@@ -87,10 +87,20 @@ public final class SafeguardDefinition
 		return Arrays.stream(ids).boxed().collect(Collectors.toUnmodifiableSet());
 	}
 
-	/** Every safeguarded boss, in area table order. */
+	/**
+	 * Every safeguarded boss, in {@code SupportedAreas} order. Always that table's, whatever table the plugin runs
+	 * on, since each boss's settings are generated into the config interface from it.
+	 */
 	public static List<SafeguardDefinition> all()
 	{
-		return AreaIndex.SAFEGUARDS;
+		return All.SAFEGUARDS;
+	}
+
+	/** Built on first use, after the table has made and attached every safeguard. */
+	private static final class All
+	{
+		static final List<SafeguardDefinition> SAFEGUARDS = SupportedAreas.definitions().stream()
+			.map(AreaDefinition::getSafeguard).filter(java.util.Objects::nonNull).collect(Collectors.toUnmodifiableList());
 	}
 
 	public boolean isLobbyChunk(int chunkId) { return lobbyChunkIds.contains(chunkId); }

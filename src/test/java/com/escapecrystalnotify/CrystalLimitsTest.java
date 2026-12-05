@@ -4,11 +4,10 @@ import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.limits.ui.CrystalLimitInput;
 import com.escapecrystalnotify.limits.ui.CrystalLimitPanel;
+import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
-import com.escapecrystalnotify.location.areas.AreaIndex;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
-import com.escapecrystalnotify.location.entrances.EntranceIndex;
 import com.escapecrystalnotify.location.entrances.EntranceTarget;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.overlays.EntranceOverlay;
@@ -143,16 +142,16 @@ public class CrystalLimitsTest
 		for (AreaDefinition area : SupportedAreas.definitions())
 		{
 			if (!area.isEncounter()) continue;
-			assertTrue(AreaIndex.ENCOUNTERS.contains(area));
+			assertTrue(AreaTable.supported().getAreas().getEncounters().contains(area));
 			assertNotEquals(net.runelite.api.gameval.ItemID.TOB_TELEPORT, area.getPanelIcon());
 			if (area.getEntrance() != null)
 			{
-				assertSame(area, EntranceIndex.encounterOf(area.getEntrance()));
+				assertSame(area, AreaTable.supported().getEntrances().encounterOf(area.getEntrance()));
 			}
 		}
 		assertFalse(SupportedAreas.BOSS_BARROWS.definition().hasCrystalLimit());
 		assertFalse(SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition().hasCrystalLimit());
-		assertNull(EntranceIndex.encounterOf(EntranceDefinition.debug(123)));
+		assertNull(AreaTable.supported().getEntrances().encounterOf(EntranceDefinition.debug(123)));
 	}
 
 	@Test public void panelCommitsIntegersAndRefreshesWithoutWriting() throws Exception
@@ -160,8 +159,8 @@ public class CrystalLimitsTest
 		SwingUtilities.invokeAndWait(() ->
 		{
 			List<Integer> icons = new ArrayList<>();
-			CrystalLimitPanel panel = new CrystalLimitPanel(limits, (id, label) -> icons.add(id));
-			assertEquals(AreaIndex.ENCOUNTERS.size(), icons.size());
+			CrystalLimitPanel panel = new CrystalLimitPanel(limits, AreaTable.supported().getAreas().getEncounters(), (id, label) -> icons.add(id));
+			assertEquals(AreaTable.supported().getAreas().getEncounters().size(), icons.size());
 			JSpinner spinner = findSpinner(panel);
 			int defaultSeconds = (Integer) spinner.getValue();
 			JFormattedTextField input = ((JSpinner.NumberEditor) spinner.getEditor()).getTextField();
@@ -236,7 +235,7 @@ public class CrystalLimitsTest
 	{
 		SwingUtilities.invokeAndWait(() ->
 		{
-			CrystalLimitPanel panel = new CrystalLimitPanel(limits, (id, label) -> {});
+			CrystalLimitPanel panel = new CrystalLimitPanel(limits, AreaTable.supported().getAreas().getEncounters(), (id, label) -> {});
 			List<JSpinner> spinners = components(panel, JSpinner.class);
 			JSpinner first = spinners.get(0);
 			int firstDefault = (Integer) first.getValue();
@@ -269,7 +268,7 @@ public class CrystalLimitsTest
 	{
 		SwingUtilities.invokeAndWait(() ->
 		{
-			CrystalLimitPanel panel = new CrystalLimitPanel(limits, (id, label) -> {});
+			CrystalLimitPanel panel = new CrystalLimitPanel(limits, AreaTable.supported().getAreas().getEncounters(), (id, label) -> {});
 			IconTextField search = components(panel, IconTextField.class).get(0);
 			List<JSpinner> spinners = components(panel, JSpinner.class);
 			List<JLabel> labels = components(panel, JLabel.class);
@@ -302,7 +301,7 @@ public class CrystalLimitsTest
 		SwingUtilities.invokeAndWait(() ->
 		{
 			List<Integer> loadedIcons = new ArrayList<>();
-			CrystalLimitPanel panel = new CrystalLimitPanel(limits, (id, label) -> loadedIcons.add(id));
+			CrystalLimitPanel panel = new CrystalLimitPanel(limits, AreaTable.supported().getAreas().getEncounters(), (id, label) -> loadedIcons.add(id));
 			List<JSpinner> originalSpinners = components(panel, JSpinner.class);
 			JSpinner boss = originalSpinners.get(0); // Abyssal Sire is the first alphabetically.
 			Container bossRow = boss.getParent().getParent().getParent();
@@ -320,7 +319,7 @@ public class CrystalLimitsTest
 			assertEquals(2, bossRow.getParent().getComponentCount());
 			assertSame(boss, findSpinner(panel));
 			assertEquals(originalSpinners.size(), components(panel, JSpinner.class).size());
-			assertEquals(AreaIndex.ENCOUNTERS.size(), loadedIcons.size());
+			assertEquals(AreaTable.supported().getAreas().getEncounters().size(), loadedIcons.size());
 			assertEquals("12", draft.getText());
 			assertTrue(profile.isEmpty());
 
@@ -348,7 +347,7 @@ public class CrystalLimitsTest
 		SwingUtilities.invokeAndWait(() ->
 		{
 			limits.set(SupportedAreas.BOSS_BARROWS.definition(), 9, profile);
-			CrystalLimitPanel panel = new CrystalLimitPanel(limits, (id, label) -> {});
+			CrystalLimitPanel panel = new CrystalLimitPanel(limits, AreaTable.supported().getAreas().getEncounters(), (id, label) -> {});
 			List<JLabel> unavailable = new ArrayList<>();
 			for (JLabel label : components(panel, JLabel.class))
 			{
@@ -360,10 +359,10 @@ public class CrystalLimitsTest
 					assertTrue(components(row, JButton.class).isEmpty());
 				}
 			}
-			long editable = AreaIndex.ENCOUNTERS.stream()
+			long editable = AreaTable.supported().getAreas().getEncounters().stream()
 				.filter(AreaDefinition::hasCrystalLimit).count();
 			assertEquals(editable, components(panel, JSpinner.class).size());
-			assertEquals(AreaIndex.ENCOUNTERS.size() - editable, unavailable.size());
+			assertEquals(AreaTable.supported().getAreas().getEncounters().size() - editable, unavailable.size());
 			panel.refresh(CrystalLimits.key(SupportedAreas.BOSS_BARROWS.definition()));
 			panel.refresh();
 			assertEquals(9, limits.get(SupportedAreas.BOSS_BARROWS.definition()));
@@ -385,7 +384,7 @@ public class CrystalLimitsTest
 				writes.add(value);
 				profile.put(key, value.toString());
 			}, () -> profile);
-			CrystalLimitPanel panel = new CrystalLimitPanel(settings, (id, label) -> {});
+			CrystalLimitPanel panel = new CrystalLimitPanel(settings, AreaTable.supported().getAreas().getEncounters(), (id, label) -> {});
 			JSpinner spinner = findSpinner(panel);
 			int defaultSeconds = (Integer) spinner.getValue();
 			JFormattedTextField input = ((JSpinner.NumberEditor) spinner.getEditor()).getTextField();
@@ -630,7 +629,7 @@ public class CrystalLimitsTest
 		assertFalse(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 		assertNotEquals(0, image.getRGB(15, 15));
 		assertNotNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
-		assertEquals(SupportedAreas.BOSS_SHELLBANE_GRYPHON.definition(), EntranceIndex.encounterOf(
+		assertEquals(SupportedAreas.BOSS_SHELLBANE_GRYPHON.definition(), AreaTable.supported().getEntrances().encounterOf(
 			PluginTestSupport.entrance(plugin).getValidEntrances().get(0).getDefinition()));
 
 		CrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", true);

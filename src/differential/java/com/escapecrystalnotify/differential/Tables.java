@@ -93,6 +93,7 @@ final class Tables
 			"com.escapecrystalnotify.location.regions.RegionIndex");
 		Map<String, String> values = new LinkedHashMap<>();
 		Object all = encounters != null ? staticCall(encounters, "all") : staticField(regionIndex, "ENCOUNTERS");
+		if (all == null) all = Snapshots.call(Catalog.supportedAreaIndex(version), "getEncounters");
 		int index = 0;
 		for (Object encounter : (List<?>) all)
 		{

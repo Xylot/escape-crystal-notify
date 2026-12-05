@@ -2,7 +2,6 @@ package com.escapecrystalnotify.limits.ui;
 
 import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
-import com.escapecrystalnotify.location.areas.AreaIndex;
 import com.escapecrystalnotify.location.areas.AreaType;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -13,6 +12,7 @@ import java.text.ParseException;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -47,14 +47,14 @@ public final class CrystalLimitPanel extends PluginPanel
 	private Object displayedProfile;
 	private String lastQuery = "";
 
-	public CrystalLimitPanel(CrystalLimits limits, BiConsumer<Integer, JLabel> loadIcon)
+	public CrystalLimitPanel(CrystalLimits limits, List<AreaDefinition> encounters, BiConsumer<Integer, JLabel> loadIcon)
 	{
 		this.limits = limits;
 		addHeader();
 		addSearchField();
 		addNearbySection();
-		addEncounterSection(AreaType.BOSS, "Bosses", loadIcon);
-		addEncounterSection(AreaType.RAID, "Raids", loadIcon);
+		addEncounterSection(AreaType.BOSS, "Bosses", encounters, loadIcon);
+		addEncounterSection(AreaType.RAID, "Raids", encounters, loadIcon);
 		noMatches.setVisible(false);
 		add(noMatches);
 		refresh();
@@ -84,7 +84,7 @@ public final class CrystalLimitPanel extends PluginPanel
 		});
 	}
 
-	private void addEncounterSection(AreaType type, String title, BiConsumer<Integer, JLabel> loadIcon)
+	private void addEncounterSection(AreaType type, String title, List<AreaDefinition> encounters, BiConsumer<Integer, JLabel> loadIcon)
 	{
 		JLabel heading = new JLabel(title);
 		heading.setBorder(new EmptyBorder(12, 0, 4, 0));
@@ -93,7 +93,7 @@ public final class CrystalLimitPanel extends PluginPanel
 		JPanel section = createRowContainer();
 		sections.put(type, section);
 		add(section);
-		for (AreaDefinition encounter : AreaIndex.ENCOUNTERS)
+		for (AreaDefinition encounter : encounters)
 		{
 			if (encounter.getType() != type) continue;
 			EncounterRow row = new EncounterRow(encounter, loadIcon);
