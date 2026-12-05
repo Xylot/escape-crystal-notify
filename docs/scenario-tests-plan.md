@@ -440,6 +440,7 @@ Tested once (`SingleInputsTest`): where the crystal is (7), the time-remaining f
 Guards:
 - `RandomSampleTest` plays 2,000 whole scenarios drawn from every axis at once. Half are redrawn until they notify something. The draws are seeded and can be changed with `-Dscenario.seed` and `-Dscenario.samples`.
 - `DecisionBoundariesTest` reads the plugin's source. It fails if a step starts reading a setting or fact its cross-product does not vary. When that happens, add the input to the step's axes and to `Rules`.
+- `RuleCoverageTest` lists every `EntranceDefinition` and `AreaBuilder` rule and every `CrystalState` fact, each with where it is tested, and which crystal facts each class reads. It fails when a rule or fact is added, or a class starts reading a crystal fact it did not, since the cross-products above only vary what they were written to. When that happens, give it a place in the tests (`Rules.EntranceKind`, `Place.Area` and `SyntheticAreas`, or the scenario `Crystal`; or a unit test), then add it to the list.
 
 `Rules` holds the expected results for all three steps, written from the spec. `Place.Area` describes both real places (checked against the table by `PlacesTest`) and made-up ones (built by `SyntheticAreas` with the plugin's own `AreaBuilder`).
 
