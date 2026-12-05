@@ -34,6 +34,10 @@ public final class Config
 	int threshold = 0;
 	EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat = EscapeCrystalNotifyConfig.InactivityTimeFormat.SECONDS;
 	int graceSeconds = 10;
+	/** Any other settings, by key, as saved: for the display, entrance, safeguard and debug settings. */
+	java.util.Map<String, String> others = new java.util.TreeMap<>();
+	/** Running in a RuneLite developer build, which the debug settings need. Not a setting, but part of the profile. */
+	boolean developerMode = false;
 	private final List<String> changes = new ArrayList<>();
 
 	private Config()
@@ -59,6 +63,8 @@ public final class Config
 		copy.threshold = threshold;
 		copy.timeFormat = timeFormat;
 		copy.graceSeconds = graceSeconds;
+		copy.others = new java.util.TreeMap<>(others);
+		copy.developerMode = developerMode;
 		copy.changes.addAll(changes);
 		copy.changes.add(change);
 		return copy;
@@ -176,6 +182,51 @@ public final class Config
 		return c;
 	}
 
+	/** Any other setting, by its key, to this value: a boolean, number, enum or colour. */
+	public Config set(String key, Object value)
+	{
+		Config c = copy(key + " " + describe(value));
+		c.others.put(key, saved(value));
+		return c;
+	}
+
+	/** Running in a RuneLite developer build. */
+	public Config developerMode()
+	{
+		Config c = copy("developer mode");
+		c.developerMode = true;
+		return c;
+	}
+
+	/** A value as RuneLite saves it. */
+	static String saved(Object value)
+	{
+		if (value instanceof java.awt.Color) return String.format("%08x", ((java.awt.Color) value).getRGB());
+		if (value instanceof Enum) return ((Enum<?>) value).name();
+		return String.valueOf(value);
+	}
+
+	private static String describe(Object value)
+	{
+		if (value instanceof java.awt.Color) return "#" + saved(value);
+		if (value instanceof Enum) return ((Enum<?>) value).name().toLowerCase();
+		return String.valueOf(value);
+	}
+
+	/** One of {@link #others} that must have been set, as a boolean. */
+	boolean flag(String key)
+	{
+		String value = others.get(key);
+		if (value == null) throw new IllegalStateException(key + " is not set in " + this);
+		return Boolean.parseBoolean(value);
+	}
+
+	/** The saved value of one of {@link #others}, or null when it is left at its default. */
+	String other(String key)
+	{
+		return others.get(key);
+	}
+
 	/**
 	 * A copy with any fields changed by {@code edit}, named by {@code change}: for the cross-product tests, which set
 	 * every field from their axes.
@@ -209,6 +260,7 @@ public final class Config
 		settings.put(group, "notifyTimeUntilTeleportThreshold", String.valueOf(threshold));
 		settings.put(group, "notificationInactivityTimeFormat", timeFormat.name());
 		settings.put(group, "combatGracePeriodSeconds", String.valueOf(graceSeconds));
+		others.forEach((key, value) -> settings.put(group, key, value));
 	}
 
 	private static String ids(Set<Integer> ids)

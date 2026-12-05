@@ -418,7 +418,7 @@ static Expected oracle(AreaSpec s, PlayerState p, ConfigState c, Stand where)
 
 ### More questions the oracle has to answer
 
-5. **Teleport-disabled panel ignores the account.** It shows for a non-hardcore account with "hardcore only" on, and for HC in a GH-only teleport-disabled area that is safe for HC. The crystal really doesn't work there, so this may be right.
+5. **Teleport-disabled panel ignores the account.** It shows for a non-hardcore account with "hardcore only" on, and for HC in a GH-only teleport-disabled area that is safe for HC. The crystal really doesn't work there, so this may be right. *Decided (5 December 2026): a non-hardcore account with "hardcore only" on no longer sees it, like every other display. It still shows in an excluded region.*
 6. **A safe rule beats the GH-only rule:** a safe GH-only area is SAFE even for GH. Correct by intent, but the oracle has to encode the order.
 7. **Instance-only with no entrance** gives NONE outside an instance, so it warns nowhere until instanced, even at its own doors. The real table never combines these (`AreaTableTest` requires an entrance), so the synthetic table is the only place it gets tested.
 
@@ -443,6 +443,25 @@ Guards:
 
 `Rules` holds the expected results for all three steps, written from the spec. `Place.Area` describes both real places (checked against the table by `PlacesTest`) and made-up ones (built by `SyntheticAreas` with the plugin's own `AreaBuilder`).
 
+### Beyond notifications
+
+Everything else the plugin shows is played through it, a frame at a time where it draws. `Game.displays()` draws each overlay and reads what it drew. Each test gives every display its own colour, so the colour drawn says which display drew and in which state.
+
+| What | Reads | Test | Cases |
+|---|---|---|---|
+| Crystal displays: info box, widgets, inventory and non-hardcore highlight, outline, circle, 3D crystal, teleport-disabled panel | Steps 1 and 2 through `CrystalVisibility`; each display's own on and "everywhere" switches (set alike, as none reads another's); "only inactive widget"; the non-hardcore highlight; the crystal | `DisplaysTest` (8 kinds of place × 3 accounts × 5 crystals × 16 switch sets) | 1,920 |
+| Entrance overlay, the warning above "Enter", "Set crystal limit" | Entrance kind (ordinary, prioritized, crystal does not work); boss or dungeon; GH-only; only the entrance warns; player past it; region excluded; area types; account; crystal under and over the limit; the three switches (set alike); PvP world | `EntrancesTest`, on a made-up area | 9,216 |
+| Changes while playing: the crystal | Every crystal into every other, before and after what was raised is sent, in combat or fighting later, with and without time remaining | `ChangesWhilePlayingTest`, against `Rules.timeline` | 576 |
+| Changes while playing: the place | Exclude, include, an area type, Display Everywhere, "hardcore only", the Zulrah setting, a quest finished, the Zulrah revive used, leaving and coming back | `ChangesWhilePlayingTest` | 132 |
+| Safeguards | Each boss; logout and six-hour modes; account and "hardcore only"; the panel's three switches; warning due or not; crystal ready or not. Logout blocked in the lobby, fight and between floors; the panel's parts; the six-hour warning at the entrance | `SafeguardsTest` | 1,728 |
+| Debug settings | Developer build or not, with each override: account type, Zulrah diary, login time, debug entrances, the debug overlay | `DebugOverridesTest` | 112 |
+
+`Rules.timeline` works a tick at a time from the notification rules, and agrees with `Rules.sent` when nothing changes, which a test checks.
+
+Behaviour these tests pin down, worth knowing:
+- Missing, inactive and left-click are raised once, on entering. A change to the crystal while inside raises nothing new. One raised and still waiting (for combat) is dropped once the crystal is fixed: pick up a missing crystal out of combat, then fight, and nothing is sent. *(Changed 5 December 2026: it used to be sent anyway.)*
+- Debug entrances are only warned about where entrances are (a warning or entrance region), not anywhere they appear, despite `DebugMode`'s description.
+
 Six deliberate bugs, one at a time, were each caught by the targeted test and by the random sample:
 - a safe rule ignored in GH-only areas
 - a left-click warning without a crystal
@@ -461,4 +480,6 @@ Six deliberate bugs, one at a time, were each caught by the targeted test and by
 
 One more difference was never recorded as a change: the include list now beats the table's safe rules. On master an included Fight Caves, Zulrah or Wintertodt door stayed safe for a regular hardcore; here it warns, as architecture.md describes. This is kept on purpose: a region the player adds to the include list is one they asked to be warned in, so it warns whatever the table says, just as an excluded region never warns. The combat grace period is not audited, because master timed combat on the wall clock.
 
-Not covered here: ring of life (only the debug report reads it); cutscenes and camera zoom, which `ActivityMonitor`'s unit tests cover; place resolution (chunks, floors, scene floors, area varbits), which `PlaceConditionsTest` and `AreaBuilderTest` cover; the entrance, menu, overlay and safeguard outputs.
+Each of the new tests above was also checked against one or two deliberate bugs, each caught.
+
+Not covered here: ring of life (only the debug report reads it); cutscenes and camera zoom, which `ActivityMonitor`'s unit tests cover; place resolution (chunks, floors, scene floors, area varbits), which `PlaceConditionsTest` and `AreaBuilderTest` cover; the teleport NPC; the side panel; the display texts and formats (`CrystalStatusText`); colours, sizes and placement; the safeguard's "Confirm fix" menu, which the differential suite covers.

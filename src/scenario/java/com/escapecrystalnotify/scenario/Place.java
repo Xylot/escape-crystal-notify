@@ -104,6 +104,12 @@ public final class Place
 		return new Place(name, new WorldPoint((chunkId >> 11) * 8 + 4, (chunkId & 0x7FF) * 8 + 4, 0), false, area, false);
 	}
 
+	/** A tile this far east and north of this one, under another name. */
+	Place shifted(String name, int dx, int dy)
+	{
+		return new Place(name, point.dx(dx).dy(dy), instanced, area, entrancePart);
+	}
+
 	/** The same tile, reached as an instance. */
 	Place instanced()
 	{

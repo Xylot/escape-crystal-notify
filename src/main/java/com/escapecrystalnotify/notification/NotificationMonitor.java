@@ -125,11 +125,15 @@ public class NotificationMonitor
 		CrystalState state = crystal.getState();
 		if (entered)
 		{
-			// Raised once on entering; each stays raised until it is sent or the player leaves.
+			// Raised once on entering; each stays raised until it is sent, the crystal is fixed or the player leaves.
 			if (!state.isWithPlayer()) this.notifyMissing = true;
 			if (!state.isActive()) this.notifyInactive = true;
 			if (!state.isLeftClickTeleportEnabled() && state.isWithPlayer()) this.notifyNonLeftClickTeleport = true;
 		}
+		// One still waiting, such as for combat, is dropped once the crystal no longer needs it.
+		if (state.isWithPlayer()) this.notifyMissing = false;
+		if (state.isActive()) this.notifyInactive = false;
+		if (state.isLeftClickTeleportEnabled() || !state.isWithPlayer()) this.notifyNonLeftClickTeleport = false;
 
 		// Raised on crossing into the threshold, so coming back in after input warns again.
 		boolean wasInTimeRemainingThreshold = this.inTimeRemainingThreshold;

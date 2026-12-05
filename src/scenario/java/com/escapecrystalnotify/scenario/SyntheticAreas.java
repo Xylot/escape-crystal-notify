@@ -63,6 +63,16 @@ public final class SyntheticAreas
 	/** The area as the plugin's table would hold it, covering these regions; the entrance's is unused without one. */
 	public static AreaDefinition build(Area area, int ownRegion, int entranceRegion)
 	{
+		return build(area, ownRegion, entranceRegion, nextEntranceId(), e -> e);
+	}
+
+	/**
+	 * As above, with the entrance an object of this ID, given any further rules by {@code entranceRules}: such as
+	 * prioritized, the crystal not working past it, or a side that counts as already inside.
+	 */
+	public static AreaDefinition build(Area area, int ownRegion, int entranceRegion, int entranceId,
+		java.util.function.UnaryOperator<EntranceDefinition> entranceRules)
+	{
 		AreaBuilder builder;
 		switch (area.type)
 		{
@@ -89,8 +99,9 @@ public final class SyntheticAreas
 		EntranceDefinition entrance = null;
 		if (area.hasEntrance)
 		{
-			entrance = EntranceDefinition.object(nextEntranceId()).regions(entranceRegion);
+			entrance = EntranceDefinition.object(entranceId).regions(entranceRegion);
 			if (area.onlyEntranceWarns) entrance.onlyEntranceWarns();
+			entrance = entranceRules.apply(entrance);
 		}
 		return builder.build(area.name, entrance, null);
 	}

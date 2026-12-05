@@ -265,6 +265,30 @@ public final class Session implements AutoCloseable
 		return Collections.unmodifiableList(outputs);
 	}
 
+	/** The overlays the plugin has registered, in registration order. */
+	public List<Overlay> overlays()
+	{
+		return Collections.unmodifiableList(overlays);
+	}
+
+	/** The info boxes the plugin has added. */
+	public List<InfoBox> infoBoxes()
+	{
+		return Collections.unmodifiableList(infoBoxes);
+	}
+
+	/** The model outlines drawn since this was last cleared, one line per draw call. */
+	public List<String> outlines()
+	{
+		return outlines;
+	}
+
+	/** The saved settings the plugin reads. */
+	public Settings settings()
+	{
+		return settings;
+	}
+
 	/** Exceptions the plugin threw since the step began, by handler. */
 	public Map<String, String> errors()
 	{

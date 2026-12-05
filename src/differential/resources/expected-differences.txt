@@ -267,3 +267,6 @@ fuzz seed 16 GROUP_HARDCORE | notify.inTimeRemainingThreshold | With bosses off,
 
 # ---- alwaysTrackEntrance() removed (this branch) ----
 * | location.inTzhaarEntranceRegion | Entrances are tracked only where they warn; for the Inferno and Fight Caves the flag changed nothing else, as their entrances only count for the accounts they warn for | (absent)
+
+# ---- The teleport-disabled panel follows "hardcore only" (this branch) ----
+sweep regions REGULAR | location.teleportDisabledPanel | A non-hardcore account with "hardcore accounts only" on no longer sees the teleport-disabled panel, like every other display | false

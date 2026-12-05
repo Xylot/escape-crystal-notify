@@ -5,12 +5,32 @@ import com.escapecrystalnotify.differential.FakeGame;
 import com.escapecrystalnotify.differential.PluginVersion;
 import com.escapecrystalnotify.differential.Session;
 import com.escapecrystalnotify.differential.Settings;
+import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
+import com.escapecrystalnotify.differential.Scenario;
 import com.escapecrystalnotify.location.AreaTable;
+import java.awt.Dimension;
+import java.awt.Graphics2D;
+import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
+import net.runelite.api.MenuEntry;
+import net.runelite.api.Quest;
+import net.runelite.api.WorldType;
 import net.runelite.api.coords.WorldPoint;
+import net.runelite.api.gameval.InventoryID;
+import net.runelite.api.gameval.ItemID;
+import net.runelite.api.gameval.VarbitID;
+import net.runelite.client.ui.overlay.Overlay;
+import net.runelite.client.ui.overlay.OverlayPanel;
+import net.runelite.client.ui.overlay.WidgetItemOverlay;
+import net.runelite.client.ui.overlay.infobox.InfoBox;
 
 /**
  * The plugin running in the differential suite's fake game, driven by high-level events: arriving somewhere,
@@ -86,7 +106,7 @@ public final class Game implements AutoCloseable
 		Settings settings = new Settings();
 		player.applyTo(fake, settings);
 		config.applyTo(settings);
-		Session session = new Session(version, fake, settings, false,
+		Session session = new Session(version, fake, settings, config.developerMode,
 			binder -> { if (table != null) binder.bind(AreaTable.class).toInstance(table); });
 		Game game = new Game(fake, session, player + " | " + config);
 		game.sceneCentre = Places.NOWHERE.point;
@@ -217,6 +237,218 @@ public final class Game implements AutoCloseable
 	{
 		fake.setHealthScale(-1);
 		return this;
+	}
+
+	/** Changes a setting while the plugin runs, as the settings panel does. */
+	public Game change(String key, Object value)
+	{
+		act("set " + key + " to " + value, () -> driver.setting(EscapeCrystalNotifyConfig.GROUP, key, Config.saved(value)));
+		return this;
+	}
+
+	/**
+	 * Gives the player this crystal instead, as the game would: the item moving between the inventory, the worn
+	 * items and the game's holding, its varbits changing, and Menu Entry Swapper's left click.
+	 */
+	public Game crystal(Crystal crystal)
+	{
+		act("crystal becomes " + crystal, () ->
+		{
+			boolean stored = crystal.location == Crystal.Location.STORED || crystal.location == Crystal.Location.STORED_WITHOUT_CRYSTAL;
+			driver.varbit(VarbitID.HOLDING_INVENTORY_LOCATION, stored ? 1 : 0);
+			driver.varbit(VarbitID.HOLDING_INVENTORY_CONTAINS_TELEPORT_CRYSTAL, crystal.location == Crystal.Location.STORED ? 1 : 0);
+			if (crystal.location == Crystal.Location.INVENTORY) driver.inventory(ItemID.TOB_TELEPORT);
+			else driver.inventory();
+			if (crystal.location == Crystal.Location.WORN) driver.equipment(ItemID.TOB_TELEPORT);
+			else driver.equipment();
+			driver.varbit(VarbitID.TELEPORT_CRYSTAL_AFK_MODE, crystal.active ? 1 : 0);
+			driver.varbit(VarbitID.TELEPORT_CRYSTAL_AFK_DELAY, crystal.delayTicks);
+			driver.setting("menuentryswapper", "item_" + ItemID.TOB_TELEPORT, crystal.leftClickTeleport ? null : "1");
+		});
+		return this;
+	}
+
+	/** A varbit changes, as the server sends it. */
+	public Game varbit(int id, int value)
+	{
+		act("varbit " + id + " = " + value, () -> driver.varbit(id, value));
+		return this;
+	}
+
+	/** The quest becomes finished, and its completion scroll opens, as in game. */
+	public Game finish(Quest quest)
+	{
+		act("finish " + quest, () ->
+		{
+			driver.questState(quest.getId(), 2);
+			net.runelite.api.events.WidgetLoaded scroll = new net.runelite.api.events.WidgetLoaded();
+			scroll.setGroupId(net.runelite.api.gameval.InterfaceID.QUESTSCROLL);
+			session.post(scroll);
+		});
+		return this;
+	}
+
+	/** Hops to a world of these types. */
+	public Game world(Set<WorldType> types)
+	{
+		act("world " + types, () -> driver.worldTypes(types));
+		return this;
+	}
+
+	/** An object or NPC appears at this point. */
+	public Game spawn(String name, FakeGame.Kind kind, int id, WorldPoint point)
+	{
+		act("spawn " + name, () -> driver.spawn(name, kind, id, point, FakeGame.TOP_VIEW));
+		return this;
+	}
+
+	public Game despawn(String name)
+	{
+		act("despawn " + name, () -> driver.despawn(name));
+		return this;
+	}
+
+	/** Hovers over a menu with these entries, bottom first; returns the menu as the plugin leaves it, top first. */
+	public List<String> hover(Scenario.MenuSpec... entries)
+	{
+		act("hover", () -> driver.hover(entries));
+		return menu();
+	}
+
+	/** Right-clicks with these entries, bottom first; returns the menu as the plugin leaves it, top first. */
+	public List<String> rightClick(Scenario.MenuSpec... entries)
+	{
+		act("right-click", () -> driver.rightClick(entries));
+		return menu();
+	}
+
+	/** The open menu, top first, each entry as its option, with its target when it has one. */
+	public List<String> menu()
+	{
+		List<String> options = new ArrayList<>();
+		for (MenuEntry entry : fake.menu())
+		{
+			String target = entry.getTarget() == null || entry.getTarget().isEmpty() ? "" : " " + entry.getTarget();
+			options.add(0, entry.getOption() + target);
+		}
+		return options;
+	}
+
+	// ---- What is shown ----
+
+	/**
+	 * Draws one frame and says what each display shows, by name: whether it drew anything, and what. The info box
+	 * reads "shown: text" or "hidden". A panel reads its lines. The inventory reads the colour drawn in the
+	 * crystal's slot, and the player outline the colour it outlined in, so a test tells which display drew by
+	 * giving each its own colour. The entrance overlay and ground circle read every colour they drew. The 3D
+	 * crystal reads whether its scene object is shown. A display that drew nothing is absent.
+	 */
+	public Map<String, String> displays()
+	{
+		act("frame", driver::clientTick);
+		Map<String, String> shown = new TreeMap<>();
+		for (InfoBox box : session.infoBoxes())
+		{
+			if (box.render()) shown.put("InfoBox", box.getText());
+		}
+		BufferedImage canvas = new BufferedImage(FakeGame.VIEWPORT_WIDTH, FakeGame.VIEWPORT_HEIGHT, BufferedImage.TYPE_INT_ARGB);
+		for (Overlay overlay : session.overlays())
+		{
+			String name = overlay.getClass().getSimpleName();
+			java.util.Arrays.fill(((java.awt.image.DataBufferInt) canvas.getRaster().getDataBuffer()).getData(), 0);
+			session.outlines().clear();
+			Graphics2D graphics = canvas.createGraphics();
+			Dimension size;
+			try
+			{
+				if (overlay instanceof WidgetItemOverlay)
+				{
+					drawCrystalSlot((WidgetItemOverlay) overlay, graphics);
+					size = null;
+				}
+				else size = overlay.render(graphics);
+			}
+			finally
+			{
+				graphics.dispose();
+			}
+			check("draw " + name);
+			String what;
+			if (overlay instanceof WidgetItemOverlay) what = colourAt(canvas, SLOT.x + 1, SLOT.y + 1);
+			else if (name.equals("PlayerOutlineOverlay")) what = outlineAndCircle(canvas);
+			else if (name.equals("EntranceOverlay")) what = colours(canvas);
+			else if (size == null) what = null;
+			else if (overlay instanceof OverlayPanel) what = panelText((OverlayPanel) overlay);
+			else what = "shown";
+			if (what != null) shown.put(name, what);
+		}
+		String objects = fake.sceneObjects();
+		if (objects.contains("Active=true")) shown.put("Crystal3d", "shown");
+		return shown;
+	}
+
+	/** Where the crystal's inventory slot is drawn. */
+	private static final Rectangle SLOT = new Rectangle(20, 20, 36, 32);
+
+	/** Draws the item overlay over the crystal, wherever the player carries it, as RuneLite draws it over each item. */
+	private void drawCrystalSlot(WidgetItemOverlay overlay, Graphics2D graphics)
+	{
+		boolean carried = fake.containerCount(InventoryID.INV, ItemID.TOB_TELEPORT) > 0
+			|| fake.containerCount(InventoryID.WORN, ItemID.TOB_TELEPORT) > 0;
+		if (!carried) return;
+		net.runelite.api.widgets.Widget widget = FakeGame.stubWidget("slot");
+		overlay.renderItemOverlay(graphics, ItemID.TOB_TELEPORT, new net.runelite.api.widgets.WidgetItem(ItemID.TOB_TELEPORT, 1, SLOT, widget, SLOT));
+	}
+
+	/** The outline's colour, from the outline renderer, and every colour drawn on the ground. */
+	private String outlineAndCircle(BufferedImage canvas)
+	{
+		List<String> parts = new ArrayList<>();
+		for (String line : session.outlines()) parts.add("outline " + line.replaceAll(".*(#[0-9a-fA-F]{8}|java\\.awt\\.Color\\[[^]]*]).*", "$1"));
+		String ground = colours(canvas);
+		if (ground != null) parts.add("ground " + ground);
+		return parts.isEmpty() ? null : String.join("; ", parts);
+	}
+
+	/** Every fully opaque colour drawn, as hex, or null when nothing opaque was drawn. */
+	private static String colours(BufferedImage canvas)
+	{
+		Set<String> found = new TreeSet<>();
+		int[] pixels = ((java.awt.image.DataBufferInt) canvas.getRaster().getDataBuffer()).getData();
+		for (int pixel : pixels) if ((pixel >>> 24) == 0xff) found.add(String.format("%08x", pixel));
+		return found.isEmpty() ? null : String.join(" ", found);
+	}
+
+	private static String colourAt(BufferedImage canvas, int x, int y)
+	{
+		int pixel = canvas.getRGB(x, y);
+		return (pixel >>> 24) == 0 ? null : String.format("%08x", pixel);
+	}
+
+	/** A panel's lines, each its text and its left and right parts. */
+	private static String panelText(OverlayPanel panel)
+	{
+		List<String> lines = new ArrayList<>();
+		for (Object child : panel.getPanelComponent().getChildren())
+		{
+			List<String> parts = new ArrayList<>();
+			for (String field : new String[]{"text", "left", "right"})
+			{
+				try
+				{
+					java.lang.reflect.Field part = child.getClass().getDeclaredField(field);
+					part.setAccessible(true);
+					Object text = part.get(child);
+					if (text != null && !text.toString().isBlank()) parts.add(text.toString().trim());
+				}
+				catch (ReflectiveOperationException e)
+				{
+					// This component has no such part.
+				}
+			}
+			if (!parts.isEmpty()) lines.add(String.join(" ", parts));
+		}
+		return String.join(" / ", lines);
 	}
 
 	// ---- What happened ----

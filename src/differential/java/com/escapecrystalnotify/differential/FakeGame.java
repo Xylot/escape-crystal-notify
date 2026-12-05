@@ -37,7 +37,7 @@ import net.runelite.api.coords.WorldPoint;
 public final class FakeGame
 {
 	/** The top-level world view, as RuneLite numbers it. */
-	static final int TOP_VIEW = net.runelite.api.WorldView.TOPLEVEL;
+	public static final int TOP_VIEW = net.runelite.api.WorldView.TOPLEVEL;
 	/** A second world view, such as a boat, for entities the player is not standing in. */
 	static final int OTHER_VIEW = 7;
 	private static final int SCENE_SIZE = 104;
@@ -136,8 +136,8 @@ public final class FakeGame
 	}
 
 	/** The canvas the fake camera projects onto; overlays are drawn on an image of this size. */
-	static final int VIEWPORT_WIDTH = 480;
-	static final int VIEWPORT_HEIGHT = 360;
+	public static final int VIEWPORT_WIDTH = 480;
+	public static final int VIEWPORT_HEIGHT = 360;
 
 	// ---- State the scenarios change ----
 
@@ -292,6 +292,12 @@ public final class FakeGame
 	public WorldPoint playerPoint()
 	{
 		return player;
+	}
+
+	/** An interface component that answers every call with a harmless value, for drawing item overlays. */
+	public static net.runelite.api.widgets.Widget stubWidget(String label)
+	{
+		return Stubs.deep(net.runelite.api.widgets.Widget.class, label);
 	}
 
 	public int containerCount(int containerId, int itemId)
@@ -732,7 +738,7 @@ public final class FakeGame
 	 * Each scene object the plugin placed: whether it is shown, its model and animation, and the tile it is on.
 	 * Its rotation and height follow the clock (the crystal spins and bobs), so they are left out.
 	 */
-	String sceneObjects()
+	public String sceneObjects()
 	{
 		List<String> objects = new ArrayList<>();
 		sceneObjects.forEach((name, properties) ->

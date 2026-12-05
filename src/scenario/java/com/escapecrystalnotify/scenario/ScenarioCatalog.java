@@ -77,6 +77,10 @@ public final class ScenarioCatalog
 			realAreasPlayed(), randomSample(), described("transitions", "Moving between places", "TransitionScenariosTest",
 				"Walking in, staying, leaving and coming back, and notifications held for combat.", TransitionScenariosTest.class,
 				TRANSITIONS),
+			displays(), entrances(), crystalChanges(), placeChanges(), safeguards(),
+			described("debug", "Debug settings", "DebugOverridesTest",
+				"Each debug setting with and without a developer build: it stands in for the real value only there.",
+				DebugOverridesTest.class, DEBUG),
 			described("boundaries", "The split itself", "DecisionBoundariesTest",
 				"Read from the plugin's source: each step reads only the inputs its tests cross.", DecisionBoundariesTest.class,
 				BOUNDARIES));
@@ -376,6 +380,107 @@ public final class ScenarioCatalog
 		return done(section);
 	}
 
+	// ---- Displays, entrances and safeguards ----
+
+	static Section displays()
+	{
+		Section section = table("displays", "Crystal displays", "DisplaysTest",
+			"Each display drawn a frame at a time, at one place of each kind step 1 can make. Every display's on and "
+				+ "\"everywhere\" switches are set alike, as no display reads another's.", "Place", "Account", "Hardcore only",
+			"Crystal", "Displays", "Everywhere", "Only inactive widget", "Non-hardcore highlight", "Expected");
+		for (DisplaysTest.Case each : DisplaysTest.cases())
+		{
+			Config c = each.config;
+			section.rows.add(List.of(each.spot.name, each.player.account.label, onOff(c.requireHardcore), crystal(each.player.crystal),
+				onOff(c.flag("enableInfoBox")), onOff(c.flag("alwaysDisplayInfoBox")), onOff(c.flag("onlyDisplayInactiveOnScreenWidget")),
+				onOff(c.flag("enableNonHardcoreInventoryHighlight")), list(Rules.displays(each.spot.place, each.player, c))));
+		}
+		return done(section);
+	}
+
+	static Section entrances()
+	{
+		Section section = table("entrances", "Entrance warnings", "EntrancesTest",
+			"A made-up area's entrance of each kind, played through the plugin: the overlay, the warning above \"Enter\" and "
+				+ "\"Set crystal limit\". The three switches are set alike, as each output reads only its own.", "Entrance", "Area",
+			"Group hardcore only", "Only entrance warns", "Player past it", "Region excluded", "Area types", "Account",
+			"Hardcore only", "Crystal", "Switches", "PvP world", "Overlay", "Menu", "Set limit");
+		for (EntrancesTest.Case each : EntrancesTest.cases())
+		{
+			Config c = each.config;
+			Rules.EntranceShows shows = Rules.entrance(each.kind, each.place, each.past, each.player, c, each.pvp, EntrancesTest.LIMIT_SECONDS);
+			section.rows.add(List.of(name(each.kind), name(each.area.type), yes(each.area.groupHardcoreOnly), yes(each.area.onlyEntranceWarns),
+				yes(each.past), yes(c.excluded.contains(each.place.regionId())), c.types.isEmpty() ? "none" : "all",
+				each.player.account.label, onOff(c.requireHardcore), crystal(each.player.crystal), onOff(c.flag("displayEntranceOverlay")),
+				yes(each.pvp), shows.overlay == null ? "none" : name(shows.overlay), shows.menu == null ? "unchanged" : shows.menu,
+				yes(shows.setLimit)));
+		}
+		return done(section);
+	}
+
+	static Section crystalChanges()
+	{
+		Section section = table("crystal-changes", "Changes while playing · the crystal", "ChangesWhilePlayingTest.theCrystalChangingInside",
+			"Hardcore at Cerberus: every crystal changing into every other, before what was raised on entering is sent (tick 2) "
+				+ "and after (tick 6), in combat or with a fight on tick 9. Notifications are raised on entering only.",
+			"From", "To", "On tick", "Combat", "Time remaining", "Expected");
+		for (ChangesWhilePlayingTest.Timeline each : ChangesWhilePlayingTest.crystalChanges())
+		{
+			Map.Entry<Integer, List<Rules.Change>> first = each.changes.entrySet().iterator().next();
+			section.rows.add(List.of(crystal(each.player.crystal), first.getValue().get(0).toString(), String.valueOf(first.getKey()),
+				each.player.combat == Player.Combat.IN_COMBAT ? "throughout" : "from tick 9",
+				each.config.threshold == 0 ? "off" : each.config.threshold + " ticks", expected(each.expected())));
+		}
+		return done(section);
+	}
+
+	static Section placeChanges()
+	{
+		Section section = table("place-changes", "Changes while playing · the place", "ChangesWhilePlayingTest.thePlaceChangingInside",
+			"Settings, a quest, the Zulrah revive and moving, changing what the place is while the player stays.",
+			"Place", "Settings", "Changes", "Account", "Crystal", "Expected");
+		for (ChangesWhilePlayingTest.Timeline each : ChangesWhilePlayingTest.placeChanges())
+		{
+			StringBuilder changes = new StringBuilder();
+			each.changes.forEach((tick, list) -> list.forEach(change -> changes.append(changes.length() == 0 ? "" : ", ")
+				.append(change).append(" @").append(tick)));
+			section.rows.add(List.of(each.place.name, each.config.toString(), changes.toString(), each.player.account.label,
+				crystal(each.player.crystal), expected(each.expected())));
+		}
+		return done(section);
+	}
+
+	static Section safeguards()
+	{
+		Section section = table("safeguards", "Safeguards", "SafeguardsTest",
+			"Each safeguarded boss: logging out in the lobby and the fight (and between floors), the lobby panel, and the "
+				+ "six-hour warning at the entrance.", "Boss", "Logout mode", "Six-hour mode", "Account", "Hardcore only", "Crystal",
+			"Bug info", "Fix info", "Logout setting", "Due", "Logout blocked", "Panel", "Entrance overlay", "Entrance menu");
+		for (SafeguardsTest.Case each : SafeguardsTest.cases())
+		{
+			SafeguardsTest.Seen seen = SafeguardsTest.expected(each);
+			List<String> blocked = new ArrayList<>();
+			seen.logoutBlocked.forEach((spot, value) -> { if (value) blocked.add(name(spot)); });
+			List<String> panel = new ArrayList<>();
+			seen.panel.forEach(part -> panel.add(name(part)));
+			section.rows.add(List.of(each.boss.name, name(each.logoutMode), name(each.sixHourMode), each.player.account.label,
+				onOff(each.config.requireHardcore), crystal(each.player.crystal), onOff(each.bugInfo), onOff(each.fixInfo),
+				onOff(each.logoutSetting), yes(each.due), blocked.isEmpty() ? "nowhere" : String.join(", ", blocked),
+				panel.isEmpty() ? "none" : String.join(", ", panel), seen.entranceOverlay, seen.entranceMenu));
+		}
+		return done(section);
+	}
+
+	private static String crystal(Crystal crystal)
+	{
+		return crystal.toString().replaceFirst("^crystal ", "");
+	}
+
+	private static String list(java.util.Collection<String> shown)
+	{
+		return shown.isEmpty() ? "nothing" : String.join(", ", shown);
+	}
+
 	// ---- Single scenarios written as tests ----
 
 	private static final Map<String, String[]> EVENTS = Map.of(
@@ -399,6 +504,17 @@ public final class ScenarioCatalog
 		"notificationsWaitForCombat", new String[]{"HC, no crystal, not fighting at Cerberus; then fight", "nothing, then missing@1, inactive@2"},
 		"leavingBeforeCombatDropsWhatWasWaiting", new String[]{"HC, no crystal, not fighting at Cerberus; leave, then fight",
 			"nothing"});
+
+	private static final Map<String, String[]> DEBUG = Map.of(
+		"theAccountTypeOverride", new String[]{"Regular and hardcore accounts, each override, at Cerberus and the Fight Caves",
+			"acts as the override's account type in a developer build only"},
+		"theZulrahDiaryOverride", new String[]{"Each diary state and override, with Zulrah's setting on and off",
+			"the override decides Zulrah in a developer build, with the setting on"},
+		"theLoginTimeOverride", new String[]{"Each boss's lobby, warning at 30 ticks, overrides -1, 0, 29, 30 and 5000",
+			"six-hour warning from 30, in a developer build only"},
+		"debugEntrances", new String[]{"An object listed as a debug entrance, at Cerberus and nowhere",
+			"warned about at Cerberus with debug mode on in a developer build; never where no area applies"},
+		"theDebugOverlay", new String[]{"Developer build, debug mode and \"show debug overlay\" each on and off", "shown with all three"});
 
 	private static final Map<String, String[]> BOUNDARIES = Map.of(
 		"sendingReadsOnlyItsOwnSettings", new String[]{"Step 3 reads only its 7 settings", "pass"},

@@ -2,6 +2,7 @@ package com.escapecrystalnotify.location.overlays;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
+import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.util.PanelText;
 import java.awt.Dimension;
@@ -18,7 +19,10 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.OverlayPriority;
 import net.runelite.client.ui.overlay.components.LineComponent;
 
-/** The "escape crystal does not work here" warning, shown where it cannot teleport when its setting is on. */
+/**
+ * The "escape crystal does not work here" warning, shown where it cannot teleport when its setting is on, for an
+ * account the "hardcore only" setting leaves on.
+ */
 @Singleton
 public class TeleportDisabledPanel extends OverlayPanel
 {
@@ -28,12 +32,14 @@ public class TeleportDisabledPanel extends OverlayPanel
 	private static final String TELEPORT_DISABLED_WARNING_TEXT = "WARNING: THE ESCAPE CRYSTAL DOES NOT WORK HERE";
 
 	private final LocationMonitor location;
+	private final AccountMonitor account;
 	private final EscapeCrystalNotifyConfig config;
 	/** The warning padded to sit centred, worked out on the first draw: its text, font and width never change. */
 	private String centeredText;
 
 	@Inject
-	TeleportDisabledPanel(EscapeCrystalNotifyPlugin plugin, LocationMonitor location, EscapeCrystalNotifyConfig config)
+	TeleportDisabledPanel(EscapeCrystalNotifyPlugin plugin, LocationMonitor location, AccountMonitor account,
+		EscapeCrystalNotifyConfig config)
 		throws PluginInstantiationException
 	{
 		super(plugin);
@@ -42,13 +48,15 @@ public class TeleportDisabledPanel extends OverlayPanel
 		setPriority(OverlayPriority.HIGH);
 
 		this.location = location;
+		this.account = account;
 		this.config = config;
 	}
 
-	/** True where the crystal cannot teleport the player out, with the Teleport Disabled setting on. */
+	/** True where the crystal cannot teleport the player out, with the Teleport Disabled setting on and the account on. */
 	public boolean isWarningShown()
 	{
-		return location.getState().isInTeleportDisabledRegion() && config.displayTeleportDisabled();
+		return location.getState().isInTeleportDisabledRegion() && config.displayTeleportDisabled()
+			&& account.isAccountTypeEnabled();
 	}
 
 	@Override
