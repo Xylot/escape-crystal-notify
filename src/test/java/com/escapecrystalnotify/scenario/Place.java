@@ -111,6 +111,12 @@ public final class Place
 		return new Place(name, point.dx(dx).dy(dy), instanced, area, entrancePart);
 	}
 
+	/** The same spot on this floor. */
+	Place onFloor(int plane)
+	{
+		return new Place(name + " (floor " + plane + ")", new WorldPoint(point.getX(), point.getY(), plane), instanced, area, entrancePart);
+	}
+
 	/** The same tile, reached as an instance. */
 	Place instanced()
 	{

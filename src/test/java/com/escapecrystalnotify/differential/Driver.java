@@ -263,6 +263,13 @@ public final class Driver
 		session.post(new ItemContainerChanged(InventoryID.INV, game.container(InventoryID.INV)));
 	}
 
+	/** The game sends the inventory and worn items as they are, as it does just after logging in. */
+	public void containersLoad()
+	{
+		session.post(new ItemContainerChanged(InventoryID.INV, game.container(InventoryID.INV)));
+		session.post(new ItemContainerChanged(InventoryID.WORN, game.container(InventoryID.WORN)));
+	}
+
 	public void equipment(int... itemIds)
 	{
 		game.setContainer(InventoryID.WORN, itemIds);
@@ -290,6 +297,16 @@ public final class Driver
 		event.setNewValue(value);
 		session.post(event);
 		session.flush();
+	}
+
+	/**
+	 * Switches to another settings profile, whose values differ from this one's by these settings of the group. As
+	 * in RuneLite, every setting changes at once with no change event for each, then the profile change is posted.
+	 */
+	public void switchProfile(String name, String group, java.util.Map<String, String> differences)
+	{
+		differences.forEach((key, value) -> session.settings.put(group, key, value));
+		switchProfile(name);
 	}
 
 	public void profileChanged()

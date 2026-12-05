@@ -78,6 +78,18 @@ public final class ScenarioCatalog
 				"Walking in, staying, leaving and coming back, and notifications held for combat.", TransitionScenariosTest.class,
 				TRANSITIONS),
 			displays(), entrances(), crystalChanges(), placeChanges(), safeguards(),
+			described("entrance-situations", "Entrances together", "EntranceSituationsTest",
+				"Several entrances at once, shared IDs, instances, borders, reloads and menus.", EntranceSituationsTest.class,
+				ENTRANCE_SITUATIONS),
+			described("place-situations", "Places that meet", "PlaceSituationsTest",
+				"Overlapping areas, a floor that counts alone, and excluded regions beside included ones.", PlaceSituationsTest.class,
+				PLACE_SITUATIONS),
+			described("session-situations", "Over a session", "SessionSituationsTest",
+				"The crystal used or moved in a teleport, another account or profile, and a restart mid-countdown.",
+				SessionSituationsTest.class, SESSION_SITUATIONS),
+			described("safeguard-journeys", "Safeguards on the move", "SafeguardJourneysTest",
+				"In and out of fights, on to a second boss, and the six-hour warning coming due in a lobby.",
+				SafeguardJourneysTest.class, SAFEGUARD_JOURNEYS),
 			described("debug", "Debug settings", "DebugOverridesTest",
 				"Each debug setting with and without a developer build: it stands in for the real value only there.",
 				DebugOverridesTest.class, DEBUG),
@@ -524,6 +536,54 @@ public final class ScenarioCatalog
 		"onlyStepThreeNotifies", new String[]{"Only the notification monitor sends notifications", "pass"},
 		"stepOneReadsOnlyItsOwnSettings", new String[]{"Step 1 reads only its 9 settings; the area rules read none", "pass"},
 		"stepTwoReadsOnlyHardcoreOnly", new String[]{"Step 2 reads only \"hardcore accounts only\"", "pass"});
+
+	private static final Map<String, String[]> ENTRANCE_SITUATIONS = Map.ofEntries(
+		Map.entry("everyBossEntranceInARegionIsHighlighted", new String[]{"Three bosses' entrances in one region",
+			"all highlighted"}),
+		Map.entry("entrancesSideBySideWarnByTheirOwnLimits", new String[]{"Two entrances side by side, one limit above the crystal, one below",
+			"only the one below warns"}),
+		Map.entry("copiesOfAnEntranceAreAllHighlightedUnlessOnlyTheClosestCounts", new String[]{
+			"Two copies of an entrance, plain and marked closest; the player walks between them",
+			"both highlighted; marked closest, only the nearer, following the player"}),
+		Map.entry("anIdSharedByTwoBossesIsMatchedByWhereItStands", new String[]{"One ID, two bosses, each found in its own chunk",
+			"each copy warns and offers its own boss's limit"}),
+		Map.entry("onlyTheEntrancesAheadWarn", new String[]{"Entrances behind and ahead of the player", "only those ahead"}),
+		Map.entry("anEntranceInsideAnInstanceIsHighlighted", new String[]{"An entrance inside an instance", "highlighted"}),
+		Map.entry("aDoorOverTheBorderIsHighlightedOnlyWhenItMatchesFromAnyRegion", new String[]{
+			"A door just over the region border, plain and marked from any region", "highlighted only when so marked"}),
+		Map.entry("entrancesStayHighlightedThroughASceneReload", new String[]{"Object and NPC entrances, then a scene reload",
+			"still highlighted"}),
+		Map.entry("anEntranceEndsWhenItsNpcChangesOrItsFightStarts", new String[]{"An NPC entrance changes; its boss's fight starts",
+			"no longer highlighted"}),
+		Map.entry("eachEnterInAMenuGetsItsOwnWarningAndEachBossOneLimit", new String[]{"A menu with several bosses' \"Enter\"",
+			"each its own warning; one limit option per boss"}),
+		Map.entry("aDebugEntranceWithATableIdKeepsTheTablesRules", new String[]{"A debug entrance with a prioritized table entrance's ID",
+			"stays prioritized"}));
+
+	private static final Map<String, String[]> PLACE_SITUATIONS = Map.of(
+		"overlappingAreasFollowTheStrongest", new String[]{"A safe and a dangerous area in one region, either order; a safe area over an entrance-only one",
+			"warns; nothing, the entrance included"},
+		"changingFloorLeavesAndEntersAnAreaOnOneFloor", new String[]{"An area on the ground floor only; upstairs, down, up, down",
+			"warns on each arrival downstairs"},
+		"walkingBetweenExcludedAndIncludedRegions", new String[]{"Cerberus excluded, the region west of it included; walk back and forth",
+			"warns on each arrival in the included region"});
+
+	private static final Map<String, String[]> SESSION_SITUATIONS = Map.of(
+		"usingTheCrystalShowsTheTeleportNpcAndRaisesNothing", new String[]{"Teleport NPC on; teleport animation, then the crystal goes",
+			"the NPC shows; nothing sent"},
+		"movingTheCrystalIsNotUsingIt", new String[]{"Teleport NPC on, fighting; teleport animation, crystal moved to worn",
+			"no NPC; nothing sent"},
+		"anotherAccountLoggingInIsReadAfresh", new String[]{"No crystal: HC, regular and HC at Cerberus; HCGIM and HC at the Fight Caves",
+			"warns HC at Cerberus and HCGIM at the Fight Caves only"},
+		"anotherSettingsProfileAppliesAtOnce", new String[]{"Raids off in a raid, then a profile with them on; limit 10 s, then a profile with 2 s",
+			"warns on switching; the entrance turns to the over-limit fill"},
+		"restartingMidCountdownKeepsTheCountdown", new String[]{"12 s delay, warning at 5 ticks; restart the plugin on tick 8",
+			"the same time-remaining warning as without the restart"});
+
+	private static final Map<String, String[]> SAFEGUARD_JOURNEYS = Map.of(
+		"lobbyFightLobbyThenASecondBoss", new String[]{"Lobby, fight, lobby of one boss, then another's lobby and fight",
+			"logout blocked only in the fight of the boss that blocks it; each lobby's six-hour warning by its own boss"},
+		"theSixHourWarningComesDueInTheLobby", new String[]{"Warning at 10 ticks; wait in the lobby", "the warning and the menu message come up"});
 
 	/** The listed test methods of this class, failing when one is missing from the descriptions so the page keeps up. */
 	private static Section described(String id, String title, String test, String summary, Class<?> type, Map<String, String[]> descriptions)

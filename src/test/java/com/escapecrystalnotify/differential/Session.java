@@ -284,6 +284,20 @@ public final class Session implements AutoCloseable
 		return outlines;
 	}
 
+	/** The object or NPC spawned under this name, as the plugin sees it. */
+	public Object entity(String name)
+	{
+		FakeGame.Entity entity = named.get(name);
+		if (entity == null) throw new IllegalArgumentException("Nothing called " + name + " is spawned");
+		return entity.proxy;
+	}
+
+	/** The names of every object and NPC spawned and still there. */
+	public java.util.Set<String> entityNames()
+	{
+		return new java.util.TreeSet<>(named.keySet());
+	}
+
 	/** The saved settings the plugin reads. */
 	public Settings settings()
 	{

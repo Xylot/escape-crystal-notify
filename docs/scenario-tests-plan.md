@@ -457,6 +457,12 @@ Everything else the plugin shows is played through it, a frame at a time where i
 | Safeguards | Each boss; logout and six-hour modes; account and "hardcore only"; the panel's three switches; warning due or not; crystal ready or not. Logout blocked in the lobby, fight and between floors; the panel's parts; the six-hour warning at the entrance | `SafeguardsTest` | 1,728 |
 | Debug settings | Developer build or not, with each override: account type, Zulrah diary, login time, debug entrances, the debug overlay | `DebugOverridesTest` | 112 |
 
+Situations no single rule names, each played once as a story:
+- `EntranceSituationsTest`: several bosses' entrances in one region, entrances side by side with different limits, copies of one entrance (and the closest one only), one ID shared by two bosses, entrances behind the player, inside an instance, over the region border, through a scene reload, an NPC entrance that changes or whose fight starts, a menu with several "Enter"s, and a debug entrance with a table entrance's ID.
+- `PlaceSituationsTest`: overlapping areas, an area on one floor only, and walking between excluded and included regions.
+- `SessionSituationsTest`: the teleport NPC when the crystal is used and not when it is only moved, another account logging in where the player stands, another settings profile, and restarting the plugin mid-countdown.
+- `SafeguardJourneysTest`: lobby, fight, lobby and on to a second boss, and the six-hour warning coming due in the lobby.
+
 `Rules.timeline` works a tick at a time from the notification rules, and agrees with `Rules.sent` when nothing changes, which a test checks.
 
 Behaviour these tests pin down, worth knowing:

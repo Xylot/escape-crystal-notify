@@ -51,13 +51,13 @@ public class RuleCoverageTest
 		entry("onPlane", "LocatedEntranceTest, PlaceConditionsTest"),
 		entry("onInstancePlanes", "PlaceConditionsTest, AreaResultTest"),
 		entry("whenVarbit", "LocatedEntranceTest, PlaceConditionsTest"),
-		entry("closest", "ClosestEntranceTest"),
+		entry("closest", "ClosestEntranceTest; EntranceSituationsTest"),
 		entry("respawnsInPlace", "EntranceRemovalTest"),
 		entry("clearedOnDespawn", "EntranceRemovalTest"),
-		entry("goneWhenChanged", "EntranceLifecycleTest"),
+		entry("goneWhenChanged", "EntranceLifecycleTest; EntranceSituationsTest"),
 		entry("despawnsAs", "EntranceRemovalTest"),
-		entry("goneWhenNpcSpawns", "EntranceRemovalTest"),
-		entry("fromAnyRegion", "DebugSpawnTest"),
+		entry("goneWhenNpcSpawns", "EntranceRemovalTest; EntranceSituationsTest"),
+		entry("fromAnyRegion", "DebugSpawnTest; EntranceSituationsTest"),
 		entry("sharedText", "CrystalLimitsTest; the differential suite, on the real table's entrances"));
 
 	/**
@@ -80,7 +80,7 @@ public class RuleCoverageTest
 		entry("onlyWithSetting", "AreaRulesTest: Place.SafeRule.WHILE_REVIVE_UNUSED_WITH_SETTING; DebugOverridesTest"),
 		entry("warnsInChunks", "AreaBuilderTest"),
 		entry("excludeChunks", "AreaBuilderTest, AreaResultTest"),
-		entry("onPlane", "AreaBuilderTest, PlaceConditionsTest"),
+		entry("onPlane", "AreaBuilderTest, PlaceConditionsTest; PlaceSituationsTest"),
 		entry("onInstancePlanes", "AreaBuilderTest, PlaceConditionsTest"),
 		entry("whenVarbit", "AreaBuilderTest, PlaceConditionsTest"),
 		entry("icon", "AreaTableTest"),

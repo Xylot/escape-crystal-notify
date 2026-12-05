@@ -542,6 +542,9 @@ public final class FakeGame
 			case "getViewportHeight":
 				return VIEWPORT_HEIGHT;
 			case "createRuneLiteObject": return runeLiteObject();
+			// One model is enough for the teleport NPC to be built; the stubs stand in for the model itself.
+			case "getNpcDefinition": return Stubs.proxy(net.runelite.api.NPCComposition.class, "npc definition", (p, m, a) ->
+				m.getName().equals("getModels") ? new int[]{1} : Stubs.UNHANDLED);
 			case "isClientThread": return true;
 			case "getRealDimensions":
 			case "getStretchedDimensions":

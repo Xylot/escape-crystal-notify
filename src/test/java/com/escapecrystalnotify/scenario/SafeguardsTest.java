@@ -183,7 +183,7 @@ public class SafeguardsTest
 	}
 
 	/** True when hovering the logout button leaves Cancel on top instead of Logout. */
-	private static boolean logoutBlocked(Game game)
+	static boolean logoutBlocked(Game game)
 	{
 		return !game.hover(MenuSpec.cancel(), MenuSpec.widget("Logout")).get(0).startsWith("Logout");
 	}

@@ -119,7 +119,11 @@ public final class Game implements AutoCloseable
 	/** Logs in where the player stands. */
 	public Game login()
 	{
-		act("log in", driver::login);
+		act("log in", () ->
+		{
+			driver.login();
+			driver.containersLoad();
+		});
 		loggedIn = true;
 		return this;
 	}
@@ -306,6 +310,123 @@ public final class Game implements AutoCloseable
 	{
 		act("despawn " + name, () -> driver.despawn(name));
 		return this;
+	}
+
+	/** The NPC transforms into another, keeping its place, as some entrances do. */
+	public Game changeNpc(String name, int newId)
+	{
+		act("change " + name + " to " + newId, () -> driver.changeNpc(name, newId));
+		return this;
+	}
+
+	/**
+	 * The scene loads again around the player, as on a map rebuild: objects are sent again, but NPCs still standing
+	 * send nothing.
+	 */
+	public Game reloadScene()
+	{
+		act("reload the scene", driver::reloadKeepingScene);
+		return this;
+	}
+
+	/** The player starts an animation, such as {@code AnimationID.HUMAN_CASTTELEPORT}. */
+	public Game animation(int animationId)
+	{
+		act("animation " + animationId, () -> driver.animation(animationId));
+		return this;
+	}
+
+	/** One client frame passes, between game ticks. */
+	public Game frame()
+	{
+		act("frame", driver::clientTick);
+		return this;
+	}
+
+	/** Logs out, and logs in where the player stands on another account. */
+	public Game switchAccount(Account account)
+	{
+		if (loggedIn) logout();
+		account.applyTo(fake);
+		return login();
+	}
+
+	/** Switches to another settings profile, whose settings differ from this one's by these. */
+	public Game switchProfile(String name, Map<String, Object> differences)
+	{
+		Map<String, String> saved = new TreeMap<>();
+		differences.forEach((key, value) -> saved.put(key, Config.saved(value)));
+		act("switch to profile " + name, () -> driver.switchProfile(name, EscapeCrystalNotifyConfig.GROUP, saved));
+		return this;
+	}
+
+	/** The scene objects the plugin placed, such as the teleport NPC, as {@link FakeGame#sceneObjects} lists them. */
+	public String sceneObjects()
+	{
+		return fake.sceneObjects();
+	}
+
+	/** Draws one frame of the named overlay, such as "TeleportNpcOverlay", and says whether it drew anything. */
+	public boolean drew(String overlayName)
+	{
+		act("frame", driver::clientTick);
+		Overlay overlay = session.overlays().stream().filter(o -> o.getClass().getSimpleName().equals(overlayName))
+			.findFirst().orElseThrow(() -> new IllegalStateException("No " + overlayName + " is registered"));
+		BufferedImage canvas = new BufferedImage(FakeGame.VIEWPORT_WIDTH, FakeGame.VIEWPORT_HEIGHT, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D graphics = canvas.createGraphics();
+		try
+		{
+			overlay.render(graphics);
+		}
+		finally
+		{
+			graphics.dispose();
+		}
+		check("draw " + overlayName);
+		for (int pixel : ((java.awt.image.DataBufferInt) canvas.getRaster().getDataBuffer()).getData())
+		{
+			if ((pixel >>> 24) != 0) return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Draws the entrance overlay once and says what it filled each spawned object or NPC with: the colour at the
+	 * middle of its tile, as eight hex digits. One the overlay left alone is absent; one off screen fails, as the
+	 * overlay could not have drawn it.
+	 */
+	public Map<String, String> entranceHighlights()
+	{
+		act("frame", driver::clientTick);
+		Overlay overlay = session.overlays().stream().filter(o -> o.getClass().getSimpleName().equals("EntranceOverlay"))
+			.findFirst().orElseThrow(() -> new IllegalStateException("No entrance overlay is registered"));
+		BufferedImage canvas = new BufferedImage(FakeGame.VIEWPORT_WIDTH, FakeGame.VIEWPORT_HEIGHT, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D graphics = canvas.createGraphics();
+		try
+		{
+			overlay.render(graphics);
+		}
+		finally
+		{
+			graphics.dispose();
+		}
+		check("draw EntranceOverlay");
+		Map<String, String> filled = new TreeMap<>();
+		for (String name : session.entityNames())
+		{
+			Object entity = session.entity(name);
+			java.awt.Shape tile = entity instanceof net.runelite.api.Actor ? ((net.runelite.api.Actor) entity).getCanvasTilePoly()
+				: ((net.runelite.api.TileObject) entity).getCanvasTilePoly();
+			Rectangle bounds = tile == null ? null : tile.getBounds();
+			int x = bounds == null ? -1 : bounds.x + bounds.width / 2, y = bounds == null ? -1 : bounds.y + bounds.height / 2;
+			if (x < 0 || y < 0 || x >= canvas.getWidth() || y >= canvas.getHeight())
+			{
+				throw new IllegalStateException(name + " is off screen; spawn it nearer the player");
+			}
+			int pixel = canvas.getRGB(x, y);
+			if ((pixel >>> 24) != 0) filled.put(name, String.format("%08x", pixel));
+		}
+		return filled;
 	}
 
 	/** Hovers over a menu with these entries, bottom first; returns the menu as the plugin leaves it, top first. */
