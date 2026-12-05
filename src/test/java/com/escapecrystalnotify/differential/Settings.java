@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.differential;
 
+import com.escapecrystalnotify.testing.Stubs;
 import java.awt.Color;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;

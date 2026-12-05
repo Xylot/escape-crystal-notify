@@ -1,5 +1,6 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.testing.Stubs;
 import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.List;
@@ -17,6 +18,12 @@ final class MenuEntries
 	{
 	}
 
+	/** A blank menu entry, as the client's menu creates one: no option, target or type yet. */
+	static MenuEntry blank()
+	{
+		return entry("", null, 0, null);
+	}
+
 	/** A menu entry that remembers what it is set to; unset numbers read 0 and unset references null. */
 	static MenuEntry entry(String option, MenuAction type, int identifier, Widget widget)
 	{
@@ -32,6 +39,13 @@ final class MenuEntries
 			if (name.equals("equals")) return proxy == args[0];
 			if (name.equals("hashCode")) return System.identityHashCode(proxy);
 			if (name.equals("toString")) return "entry " + values.get("Option");
+			// onClick(callback) sets what the click runs and returns the entry; onClick() reads it back.
+			if (name.equals("onClick"))
+			{
+				if (args == null || args.length == 0) return values.get("onClick");
+				values.put("onClick", args[0]);
+				return proxy;
+			}
 			if (name.startsWith("set") && args != null && args.length == 1)
 			{
 				values.put(name.substring(3), args[0]);
@@ -45,8 +59,7 @@ final class MenuEntries
 
 	static Widget widget(int id)
 	{
-		return (Widget) Proxy.newProxyInstance(Widget.class.getClassLoader(), new Class<?>[]{Widget.class},
-			(proxy, method, args) -> method.getName().equals("getId") ? id : null);
+		return Stubs.answering(Widget.class, (name, args) -> name.equals("getId") ? id : null);
 	}
 
 	/**
@@ -61,8 +74,7 @@ final class MenuEntries
 			menu.add(index < 0 ? menu.size() + 1 + index : index, entry);
 			return entry;
 		};
-		Menu menuApi = (Menu) Proxy.newProxyInstance(Menu.class.getClassLoader(), new Class<?>[]{Menu.class},
-			(proxy, method, args) -> method.getName().equals("createMenuEntry") ? create.apply((Integer) args[0]) : null);
+		Menu menuApi = Stubs.answering(Menu.class, (name, args) -> name.equals("createMenuEntry") ? create.apply((Integer) args[0]) : null);
 		return PluginTestSupport.fakeClient((proxy, method, args) ->
 		{
 			switch (method.getName())

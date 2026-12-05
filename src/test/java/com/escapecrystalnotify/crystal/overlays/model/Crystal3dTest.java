@@ -5,12 +5,10 @@ import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.monitors.LocationState;
-import java.lang.reflect.Proxy;
 import java.awt.Color;
 import net.runelite.api.Skill;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.function.BiFunction;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.HeadIcon;
@@ -24,6 +22,7 @@ import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
 import org.junit.Test;
 
+import static com.escapecrystalnotify.testing.Stubs.answering;
 import static org.junit.Assert.*;
 
 public class Crystal3dTest
@@ -802,7 +801,7 @@ public class Crystal3dTest
 		java.awt.Shape actorHull;
 		RuneLiteObject object;
 		final int[] lit1 = new int[2], lit2 = new int[2], lit3 = new int[2];
-		final Model model = stub(Model.class, (name, args) -> {
+		final Model model = answering(Model.class, (name, args) -> {
 			switch (name)
 			{
 				case "getFaceColors1": return lit1;
@@ -816,7 +815,7 @@ public class Crystal3dTest
 				default: throw new AssertionError(name);
 			}
 		});
-		final WorldView worldView = stub(WorldView.class, (name, args) -> {
+		final WorldView worldView = answering(WorldView.class, (name, args) -> {
 			switch (name)
 			{
 				case "getSizeX": case "getSizeY": return 104;
@@ -827,7 +826,7 @@ public class Crystal3dTest
 				default: throw new AssertionError(name);
 			}
 		});
-		final Player player = stub(Player.class, (name, args) -> {
+		final Player player = answering(Player.class, (name, args) -> {
 			switch (name)
 			{
 				case "getLocalLocation": return location;
@@ -843,7 +842,7 @@ public class Crystal3dTest
 				default: throw new AssertionError(name);
 			}
 		});
-		final Client client = stub(Client.class, this::callClient);
+		final Client client = answering(Client.class, this::callClient);
 		/** Stands in for the location and account rules; the warning region follows {@link #notifyLocation}. */
 		final CrystalVisibility visibility = com.escapecrystalnotify.CrystalTestSupport.visibility(
 			new AccountMonitor() { @Override public boolean isAccountTypeEnabled() { return accountAllowed; } },
@@ -888,7 +887,7 @@ public class Crystal3dTest
 				case "getCameraPitch": return 2048;
 				case "getCameraYaw": return cameraYaw;
 				case "getScale": return 512;
-				case "getItemDefinition": return stub(ItemComposition.class, (n, a) -> 123);
+				case "getItemDefinition": return answering(ItemComposition.class, (n, a) -> 123);
 				case "loadModelData":
 					loads++;
 					return modelAvailable ? modelData() : null;
@@ -906,7 +905,7 @@ public class Crystal3dTest
 			short[][] modelTextures = {textures};
 			byte[][] modelTransparencies = {transparencies};
 			float[] x = {-10, 10}, y = {-10, 10}, z = {-10, 10};
-			self[0] = stub(ModelData.class, (name, args) -> {
+			self[0] = answering(ModelData.class, (name, args) -> {
 				switch (name)
 				{
 					case "shallowCopy": case "cloneVertices": case "cloneColors": return self[0];
@@ -937,11 +936,5 @@ public class Crystal3dTest
 			});
 			return self[0];
 		}
-	}
-
-	private static <T> T stub(Class<T> type, BiFunction<String, Object[], Object> answer)
-	{
-		return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
-			(proxy, method, args) -> answer.apply(method.getName(), args)));
 	}
 }

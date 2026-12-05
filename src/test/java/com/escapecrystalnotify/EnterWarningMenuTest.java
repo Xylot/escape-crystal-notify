@@ -19,6 +19,7 @@ import net.runelite.api.events.MenuOpened;
 import net.runelite.api.events.PostMenuSort;
 import net.runelite.api.gameval.ObjectID;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
 import static com.escapecrystalnotify.MenuEntries.entry;
 import static org.junit.Assert.*;
 
@@ -59,10 +60,9 @@ public class EnterWarningMenuTest
 		EntranceDefinition inferno = SupportedAreas.BOSS_INFERNO.definition().getEntrance();
 		WorldPoint at = EntranceLifecycleTest.inChunk(inferno.getFoundInChunkIds().get(0));
 		PluginTestSupport.set(plugin, "worldPoint", at.dx(1));
-		GameObject object = (GameObject) java.lang.reflect.Proxy.newProxyInstance(GameObject.class.getClassLoader(),
-			new Class<?>[]{GameObject.class}, (proxy, method, args) ->
+		GameObject object = answering(GameObject.class, (name, args) ->
 			{
-				switch (method.getName())
+				switch (name)
 				{
 					case "getId": return INFERNO;
 					case "getWorldLocation": return at;

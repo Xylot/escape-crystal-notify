@@ -1,5 +1,6 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.testing.Canvas;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.limits.ui.CrystalLimitInput;
@@ -15,7 +16,6 @@ import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.awt.Container;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
-import java.lang.reflect.Proxy;
 import java.util.*;
 import javax.swing.*;
 import net.runelite.api.*;
@@ -25,6 +25,8 @@ import net.runelite.api.events.PostMenuSort;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.ui.components.IconTextField;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
+import static com.escapecrystalnotify.PluginTestSupport.set;
 import static org.junit.Assert.*;
 
 public class CrystalLimitsTest
@@ -75,12 +77,10 @@ public class CrystalLimitsTest
 		EscapeCrystalNotifyPlugin plugin = plugin();
 		LocatedEntrance entrance = entrance(SupportedAreas.BOSS_NIGHTMARE.definition());
 		int id = entrance.getTarget().getId();
-		NPC npc = (NPC) Proxy.newProxyInstance(NPC.class.getClassLoader(), new Class[]{NPC.class},
-			(p,m,a) -> m.getName().equals("getId") ? id : null);
+		NPC npc = answering(NPC.class, (name, a) -> name.equals("getId") ? id : null);
 		entrance = new LocatedEntrance(new EntranceTarget(npc), entrance.getDefinition(), entrance.getInitialWorldPoint(), id);
 		PluginTestSupport.entrance(plugin).getValidEntrances().add(entrance);
-		MenuEntry npcEntry = (MenuEntry) Proxy.newProxyInstance(MenuEntry.class.getClassLoader(), new Class[]{MenuEntry.class},
-			(p,m,a) -> m.getName().equals("getNpc") ? npc : 42);
+		MenuEntry npcEntry = answering(MenuEntry.class, (name, a) -> name.equals("getNpc") ? npc : 42);
 		MenuEntry[][] menu = {new MenuEntry[]{npcEntry}};
 		installClient(plugin, menu, EnumSet.noneOf(WorldType.class));
 		MenuOpened event = new MenuOpened();
@@ -576,10 +576,7 @@ public class CrystalLimitsTest
 		PluginTestSupport.entrance(plugin).getValidEntrances().add(entrance(SupportedAreas.BOSS_ARAXXOR.definition()));
 		set(plugin, "entranceIcon", new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB));
 		EntranceOverlay overlay = PluginTestSupport.entranceOverlay(plugin, new EscapeCrystalNotifyConfig() {});
-		BufferedImage image = new BufferedImage(400, 250, BufferedImage.TYPE_INT_ARGB);
-		java.awt.Graphics2D graphics = image.createGraphics();
-		overlay.render(graphics);
-		graphics.dispose();
+		BufferedImage image = Canvas.paint(400, 250, overlay::render);
 		assertEquals(Arrays.asList("maximumSeconds_BOSS_ARAXXOR"), reads);
 		java.awt.Color fill = new java.awt.Color(image.getRGB(15, 15), true);
 		assertEquals(255, fill.getRed());
@@ -589,10 +586,7 @@ public class CrystalLimitsTest
 		{
 			@Override public boolean displayEntranceOverlay() { return false; }
 		};
-		BufferedImage hiddenImage = new BufferedImage(400, 250, BufferedImage.TYPE_INT_ARGB);
-		graphics = hiddenImage.createGraphics();
-		PluginTestSupport.entranceOverlay(plugin, hidden).render(graphics);
-		graphics.dispose();
+		BufferedImage hiddenImage = Canvas.paint(400, 250, g -> PluginTestSupport.entranceOverlay(plugin, hidden).render(g));
 		assertEquals(0, hiddenImage.getRGB(15, 15));
 		assertNotNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 		set(plugin, "config", new EscapeCrystalNotifyConfig()
@@ -603,10 +597,7 @@ public class CrystalLimitsTest
 		assertEquals(4, PluginTestSupport.warnings(plugin).getExceededLimitSeconds(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 		limits.set(SupportedAreas.BOSS_ARAXXOR.definition(), 6, profile);
 		PluginTestSupport.clearKeptSettings(plugin); // As the change event for the write would.
-		BufferedImage safe = new BufferedImage(400, 250, BufferedImage.TYPE_INT_ARGB);
-		graphics = safe.createGraphics();
-		overlay.render(graphics);
-		graphics.dispose();
+		BufferedImage safe = Canvas.paint(400, 250, overlay::render);
 		assertEquals(0, safe.getRGB(15, 15));
 	}
 
@@ -622,10 +613,7 @@ public class CrystalLimitsTest
 		set(plugin, "entranceIcon", new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB));
 		PluginTestSupport.entrance(plugin).getValidEntrances().add(entrance(SupportedAreas.BOSS_SHELLBANE_GRYPHON.definition()));
 		EntranceOverlay overlay = PluginTestSupport.entranceOverlay(plugin, new EscapeCrystalNotifyConfig() {});
-		BufferedImage image = new BufferedImage(400, 250, BufferedImage.TYPE_INT_ARGB);
-		java.awt.Graphics2D graphics = image.createGraphics();
-		overlay.render(graphics);
-		graphics.dispose();
+		BufferedImage image = Canvas.paint(400, 250, overlay::render);
 		assertFalse(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 		assertNotEquals(0, image.getRGB(15, 15));
 		assertNotNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
@@ -635,10 +623,7 @@ public class CrystalLimitsTest
 		CrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", true);
 		CrystalTestSupport.set(plugin, "escapeCrystalActive", true);
 		limits.set(SupportedAreas.BOSS_SHELLBANE_GRYPHON.definition(), 6, profile);
-		BufferedImage ready = new BufferedImage(400, 250, BufferedImage.TYPE_INT_ARGB);
-		graphics = ready.createGraphics();
-		overlay.render(graphics);
-		graphics.dispose();
+		BufferedImage ready = Canvas.paint(400, 250, overlay::render);
 		assertEquals(0, ready.getRGB(15, 15));
 		assertNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 	}
@@ -663,10 +648,9 @@ public class CrystalLimitsTest
 	}
 
 	/** The main scene, not an instance, as every entrance here is in. */
-	private static final WorldView TOP_LEVEL_VIEW = (WorldView) Proxy.newProxyInstance(WorldView.class.getClassLoader(),
-		new Class[]{WorldView.class}, (p, m, a) ->
+	private static final WorldView TOP_LEVEL_VIEW = answering(WorldView.class, (name, a) ->
 	{
-			switch (m.getName())
+			switch (name)
 			{
 				case "getId": return WorldView.TOPLEVEL;
 				case "isInstance": return false;
@@ -678,10 +662,9 @@ public class CrystalLimitsTest
 	{
 		EntranceDefinition definition = area.getEntrance();
 		int id = definition.getEntranceIds()[0];
-		GameObject target = (GameObject) Proxy.newProxyInstance(GameObject.class.getClassLoader(), new Class[]{GameObject.class},
-			(p, m, a) ->
+		GameObject target = answering(GameObject.class, (name, a) ->
 		{
-				switch (m.getName())
+				switch (name)
 				{
 					case "getId": return id;
 					case "getWorldLocation": return new WorldPoint(3200, 3200, 0);
@@ -716,25 +699,11 @@ public class CrystalLimitsTest
 		}));
 	}
 
-	private MenuEntry menuEntry(int id)
+	/** An entry for the first option on a game object with this ID, as the client lists one. */
+	private static MenuEntry menuEntry(int id)
 	{
-		Map<String, Object> values = new HashMap<>();
-		values.put("Identifier", id);
-		values.put("Type", MenuAction.GAME_OBJECT_FIRST_OPTION);
-		values.put("Param0", 10);
-		values.put("Param1", 20);
-		values.put("WorldViewId", WorldView.TOPLEVEL);
-		return (MenuEntry) Proxy.newProxyInstance(MenuEntry.class.getClassLoader(), new Class[]{MenuEntry.class}, (p, m, a) ->
-		{
-			if (m.getName().equals("onClick"))
-			{
-				if (a == null) return values.get("onClick");
-				values.put("onClick", a[0]);
-				return p;
-			}
-			if (m.getName().startsWith("set")) { values.put(m.getName().substring(3), a[0]); return p; }
-			return values.get(m.getName().substring(3));
-		});
+		return MenuEntries.entry("", MenuAction.GAME_OBJECT_FIRST_OPTION, id, null)
+			.setParam0(10).setParam1(20).setWorldViewId(WorldView.TOPLEVEL);
 	}
 
 	private JSpinner findSpinner(Container container)
@@ -751,11 +720,6 @@ public class CrystalLimitsTest
 			if (child instanceof Container) found.addAll(components((Container) child, type));
 		}
 		return found;
-	}
-
-	private void set(EscapeCrystalNotifyPlugin target, String name, Object value) throws Exception
-	{
-		PluginTestSupport.set(target, name, value);
 	}
 }
 

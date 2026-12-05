@@ -10,7 +10,6 @@ import com.escapecrystalnotify.location.areas.AreaType;
 import com.escapecrystalnotify.location.areas.PlaceMatch;
 import com.escapecrystalnotify.scenario.Place.Area;
 import com.escapecrystalnotify.util.Chunks;
-import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -21,6 +20,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 import net.runelite.api.Quest;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -189,11 +189,10 @@ public class AreaRulesTest
 
 	private static EscapeCrystalNotifyConfig settings(Config config)
 	{
-		return (EscapeCrystalNotifyConfig) Proxy.newProxyInstance(EscapeCrystalNotifyConfig.class.getClassLoader(),
-			new Class<?>[]{EscapeCrystalNotifyConfig.class}, (proxy, method, args) ->
+		return answering(EscapeCrystalNotifyConfig.class, (name, args) ->
 			{
-				if (method.getName().equals("excludeZulrahWithEliteDiary")) return config.excludeZulrahWithDiary;
-				throw new AssertionError("A safe rule read the setting " + method.getName() + ", which the scenario tests do not set");
+				if (name.equals("excludeZulrahWithEliteDiary")) return config.excludeZulrahWithDiary;
+				throw new AssertionError("A safe rule read the setting " + name + ", which the scenario tests do not set");
 			});
 	}
 }

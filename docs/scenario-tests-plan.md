@@ -13,10 +13,10 @@ The differential harness already has a faithful fake client. Its lower layers ha
 | Reuse as is | Why |
 |---|---|
 | `FakeGame` | Player, scene, instances, varbits, quests, world types, inventory/equipment, health bar, spawned entities, menus |
-| `FakeClock` | 600 ms ticks, bound as `java.time.Clock`, which the combat grace period reads |
+| `FakeClock` (now `testing.TestClock`) | 600 ms ticks, bound as `java.time.Clock`, which the combat grace period reads |
 | `Session` | Builds the plugin through Guice with recording stand-ins. `Notifier` calls are recorded, which is what these tests assert on |
 | `Driver` | Low-level steps that send events in the real client's order (`arrive`, `walk`, `reloadAround`, `instance`, `login`, `hop`, `varbit`, `questState`, `inventory`, `healthBar`, `setting`...) |
-| `Settings`, `Stubs` | Config proxy and stand-ins |
+| `Settings`, `Stubs` (now `testing.Stubs`) | Config proxy and stand-ins |
 | `Catalog.regionCentre` / `chunkCentre` | Real coordinates for a region or chunk |
 | `Scenarios.crystal(Crystal)` and `Scenario.applyAccount` | Already set up each crystal state and account type the way the game reports them |
 

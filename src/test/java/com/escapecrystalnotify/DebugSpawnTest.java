@@ -13,13 +13,13 @@ import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceKind;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
-import java.lang.reflect.Proxy;
-import java.util.HashSet;
 import java.util.Set;
 import net.runelite.api.*;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.*;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.located;
+import static com.escapecrystalnotify.PluginTestSupport.set;
 import static org.junit.Assert.*;
 
 public class DebugSpawnTest
@@ -49,7 +49,7 @@ public class DebugSpawnTest
 		WorldPoint location = new WorldPoint(3176, 2477, 0);
 		assertEquals(12582, location.getRegionID());
 		assertTrue(area.getRegionIdSet().contains(location.getRegionID()));
-		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
+		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, located(GameObject.class, id, location)));
 		assertEquals(1, PluginTestSupport.entrance(plugin).getPossibleEntrances().size());
 		computeEntrances(plugin, location, false);
 		assertFalse(PluginTestSupport.location(plugin).getState().isInWarningRegion());
@@ -83,10 +83,10 @@ public class DebugSpawnTest
 		WorldPoint location = new WorldPoint((chunkId >> 11) * 8, (chunkId & 2047) * 8, 0);
 		int id = definition.getEntranceIds()[0];
 		int otherId = SupportedAreas.BOSS_AMOXLIATL.definition().getEntrance().getEntranceIds()[0];
-		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, otherId, location)));
+		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, located(GameObject.class, otherId, location)));
 		assertTrue(PluginTestSupport.entrance(plugin).getPossibleEntrances().isEmpty());
 		assertNull(AreaTable.supported().getEntrances().findEntrance(id, location, EntranceKind.NPC));
-		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
+		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, located(GameObject.class, id, location)));
 		computeEntrances(plugin, location);
 		assertEquals(1, PluginTestSupport.entrance(plugin).getValidEntrances().size());
 		assertSame(definition, PluginTestSupport.entrance(plugin).getValidEntrances().get(0).getDefinition());
@@ -168,8 +168,8 @@ public class DebugSpawnTest
 		int chunk = definition.getFoundInChunkIds().get(0);
 		WorldPoint location = new WorldPoint((chunk >> 11) * 8, (chunk & 2047) * 8, 0);
 		int id = definition.getEntranceIds()[0];
-		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
-		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, target(GameObject.class, id, location)));
+		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, located(GameObject.class, id, location)));
+		plugin.onGameObjectSpawned(event(GameObjectSpawned.class, located(GameObject.class, id, location)));
 		computeEntrances(plugin, location);
 		assertEquals(2, PluginTestSupport.entrance(plugin).getValidEntrances().size());
 		assertEquals(java.util.Set.of(SupportedAreas.RAIDS_TOMBS_OF_AMASCUT.definition()), PluginTestSupport.entrance(plugin).getNearbyBosses());
@@ -378,27 +378,8 @@ public class DebugSpawnTest
 		};
 	}
 
-	private void set(EscapeCrystalNotifyPlugin plugin, String name, Object value) throws Exception
+	private static <T> T target(Class<T> type, int id)
 	{
-		PluginTestSupport.set(plugin, name, value);
-	}
-
-	private <T> T target(Class<T> type, int id)
-	{
-		return target(type, id, new WorldPoint(3200, 3200, 0));
-	}
-
-	private <T> T target(Class<T> type, int id, WorldPoint location)
-	{
-		return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
-			(proxy, method, args) ->
-		{
-				switch (method.getName())
-				{
-					case "getId": return id;
-					case "getWorldLocation": return location;
-					default: return null;
-				}
-			}));
+		return located(type, id, new WorldPoint(3200, 3200, 0));
 	}
 }

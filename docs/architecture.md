@@ -61,7 +61,7 @@ Every monitor and every class that more than one part injects is a `@Singleton`.
 
 ## Tests
 
-`PluginTestSupport` wires a plain `new EscapeCrystalNotifyPlugin()` with real monitors. Tests can then call the plugin's event handlers and read or set any monitor field by name.
+`PluginTestSupport` wires a plain `new EscapeCrystalNotifyPlugin()` with real monitors. Tests can then call the plugin's event handlers and read or set any monitor field by name, or any other object's field with the same `set` and `get`. Stand-ins for RuneLite interfaces come from `testing.Stubs`: `answering` for one that answers a few methods by name, `located` for an NPC or object on a tile. `MenuEntries` makes menu entries and a client with a menu. `testing.Tiles` gives tiles in a region or chunk, `testing.Canvas` draws into a blank image, and `testing.TestClock` stands still until a test moves it.
 
 All test code is in `src/test`, the only source set besides `src/main` the Plugin Hub accepts. It holds three suites, told apart by package and run by separate Gradle tasks: the unit tests (`test`), the scenario tests in `com.escapecrystalnotify.scenario` (`scenarioTest`) and the differential suite in `com.escapecrystalnotify.differential` (`differentialTest` and friends). Stand-ins all three share, such as interface stubs, the test clock and region and chunk coordinates, are in `com.escapecrystalnotify.testing`, which reads no plugin class.
 

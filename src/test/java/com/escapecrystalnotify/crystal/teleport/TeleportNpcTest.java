@@ -5,14 +5,12 @@ import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
 import com.escapecrystalnotify.PluginTestSupport;
 import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
-import java.lang.reflect.Proxy;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.function.BiFunction;
 import net.runelite.api.*;
 import net.runelite.api.coords.LocalPoint;
-import net.runelite.api.events.ChatMessage;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
 import static org.junit.Assert.*;
 
 public class TeleportNpcTest
@@ -323,7 +321,7 @@ public class TeleportNpcTest
 		int modelLoads, boundsCalculations, playerReads;
 		int tick, cycle, animation = 714;
 		boolean modelAvailable = true, colorsCloned;
-		final WorldView view = stub(WorldView.class, (name, args) -> {
+		final WorldView view = answering(WorldView.class, (name, args) -> {
 			switch (name)
 			{
 				case "getId": return WorldView.TOPLEVEL;
@@ -334,7 +332,7 @@ public class TeleportNpcTest
 				default: throw new AssertionError(name);
 			}
 		});
-		final Player player = stub(Player.class, (name, args) -> {
+		final Player player = answering(Player.class, (name, args) -> {
 			switch (name)
 			{
 				case "getWorldView": return view;
@@ -345,12 +343,12 @@ public class TeleportNpcTest
 				default: throw new AssertionError(name);
 			}
 		});
-		final Model model = stub(Model.class, (name, args) -> {
+		final Model model = answering(Model.class, (name, args) -> {
 			if (name.equals("calculateBoundsCylinder")) { boundsCalculations++; return null; }
 			if (name.equals("getModelHeight")) return 200;
 			throw new AssertionError(name);
 		});
-		final NPCComposition definition = stub(NPCComposition.class, (name, args) -> {
+		final NPCComposition definition = answering(NPCComposition.class, (name, args) -> {
 			switch (name)
 			{
 				case "getModels": return new int[]{123};
@@ -359,7 +357,7 @@ public class TeleportNpcTest
 				default: throw new AssertionError(name);
 			}
 		});
-		final Client client = stub(Client.class, this::callClient);
+		final Client client = answering(Client.class, this::callClient);
 		final TeleportNpc npc = new TeleportNpc(client, config);
 
 		void arrive()
@@ -412,7 +410,7 @@ public class TeleportNpcTest
 
 		Animation animationData(int id)
 		{
-			return stub(Animation.class, (name, args) -> {
+			return answering(Animation.class, (name, args) -> {
 				switch (name)
 				{
 					case "getId": return id;
@@ -427,7 +425,7 @@ public class TeleportNpcTest
 		ModelData modelData()
 		{
 			ModelData[] data = new ModelData[1];
-			data[0] = stub(ModelData.class, (name, args) -> {
+			data[0] = answering(ModelData.class, (name, args) -> {
 				switch (name)
 				{
 					case "shallowCopy": return data[0];
@@ -439,11 +437,5 @@ public class TeleportNpcTest
 			});
 			return data[0];
 		}
-	}
-
-	private static <T> T stub(Class<T> type, BiFunction<String, Object[], Object> answer)
-	{
-		return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
-			(proxy, method, args) -> answer.apply(method.getName(), args)));
 	}
 }

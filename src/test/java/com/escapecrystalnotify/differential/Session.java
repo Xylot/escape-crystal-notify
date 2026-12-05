@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.differential;
 
+import com.escapecrystalnotify.testing.Stubs;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;

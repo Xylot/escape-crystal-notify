@@ -1,4 +1,4 @@
-package com.escapecrystalnotify.differential;
+package com.escapecrystalnotify.testing;
 
 import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Array;
@@ -12,20 +12,28 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.stream.Stream;
+import net.runelite.api.coords.WorldPoint;
 
 /**
- * Interface proxies for the fake game. A proxy answers the methods its handler knows and falls back to a
- * harmless default for the rest: zero, false, an empty array or collection, and for RuneLite interfaces another
- * such proxy. Only RuneLite types are stubbed, never JDK ones, since an endless {@code PathIterator} or
- * {@code Iterator} would hang drawing code.
+ * Interface proxies for tests. Two kinds:
+ * <ul>
+ * <li>{@link #proxy}, {@link #deep} and {@link #bean}, for the fake game: a proxy answers the methods its handler
+ * knows and falls back to a harmless default for the rest: zero, false, an empty array or collection, and for
+ * RuneLite interfaces another such proxy. Only RuneLite types are stubbed, never JDK ones, since an endless
+ * {@code PathIterator} or {@code Iterator} would hang drawing code.</li>
+ * <li>{@link #answering} and {@link #located}, for unit tests: answers by method name, and anything unanswered
+ * is null, or zero or false where the method returns a primitive.</li>
+ * </ul>
+ * Every stub is equal only to itself, hashes by identity and names itself in {@code toString}.
  */
-final class Stubs
+public final class Stubs
 {
 	/** What a handler returns for a method it does not answer itself. */
-	static final Object UNHANDLED = new Object();
+	public static final Object UNHANDLED = new Object();
 
-	interface Handler
+	public interface Handler
 	{
 		Object handle(Object proxy, Method method, Object[] args) throws Throwable;
 	}
@@ -34,7 +42,7 @@ final class Stubs
 	{
 	}
 
-	static <T> T proxy(Class<T> type, String label, Handler handler)
+	public static <T> T proxy(Class<T> type, String label, Handler handler)
 	{
 		Map<Method, Object> nested = new HashMap<>();
 		InvocationHandler invocation = (proxy, method, args) ->
@@ -61,9 +69,37 @@ final class Stubs
 		return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, invocation));
 	}
 
-	static <T> T deep(Class<T> type, String label)
+	public static <T> T deep(Class<T> type, String label)
 	{
 		return proxy(type, label, null);
+	}
+
+	/**
+	 * A stub answering each call by method name and arguments (an empty array when there are none). A null answer
+	 * is null, or zero or false for a primitive, as a real client never gives null there.
+	 */
+	public static <T> T answering(Class<T> type, BiFunction<String, Object[], Object> answer)
+	{
+		return proxy(type, type.getSimpleName(), (proxy, method, args) ->
+		{
+			Object value = answer.apply(method.getName(), args);
+			if (value != null) return value;
+			return method.getReturnType().isPrimitive() ? zero(method.getReturnType()) : null;
+		});
+	}
+
+	/** A scene entity, such as an NPC or game object, with this ID on this tile and nothing else set. */
+	public static <T> T located(Class<T> type, int id, WorldPoint location)
+	{
+		return answering(type, (name, args) ->
+		{
+			switch (name)
+			{
+				case "getId": return id;
+				case "getWorldLocation": return location;
+				default: return null;
+			}
+		});
 	}
 
 	private static Object fallback(Method method, String label, Map<Method, Object> nested)
@@ -80,7 +116,7 @@ final class Stubs
 	}
 
 	/** The default for a type, or {@link #UNHANDLED} when there is none but null or a stub. */
-	static Object zero(Class<?> type)
+	public static Object zero(Class<?> type)
 	{
 		if (type == void.class) return null;
 		if (type == boolean.class) return false;
@@ -120,7 +156,7 @@ final class Stubs
 	 * A proxy that stores what its setters are given and returns it from the matching getters, for value-like
 	 * interfaces such as {@code MenuEntry}. Fluent setters return the proxy.
 	 */
-	static <T> T bean(Class<T> type, String label, Map<String, Object> properties)
+	public static <T> T bean(Class<T> type, String label, Map<String, Object> properties)
 	{
 		return proxy(type, label, (proxy, method, args) ->
 		{

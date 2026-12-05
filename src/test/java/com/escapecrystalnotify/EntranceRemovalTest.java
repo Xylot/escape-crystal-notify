@@ -6,10 +6,8 @@ import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.monitors.SelectedRegions;
-import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import net.runelite.api.Client;
 import net.runelite.api.GameObject;
@@ -25,10 +23,11 @@ import net.runelite.api.events.NpcSpawned;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
 import static com.escapecrystalnotify.EntranceLifecycleTest.count;
 import static com.escapecrystalnotify.EntranceLifecycleTest.inChunk;
 import static com.escapecrystalnotify.EntranceLifecycleTest.inRegion;
-import static com.escapecrystalnotify.EntranceLifecycleTest.target;
+import static com.escapecrystalnotify.testing.Stubs.located;
 import static org.junit.Assert.*;
 
 /**
@@ -305,9 +304,8 @@ public class EntranceRemovalTest
 		WorldPoint at = inChunk(first(SupportedAreas.BOSS_INFERNO.definition()));
 		spawn(object(ObjectID.INFERNO_ENTRANCE, at));
 		int[] whispererId = {NpcID.WHISPERER_SPAWN};
-		NPC whisperer = (NPC) Proxy.newProxyInstance(NPC.class.getClassLoader(), new Class<?>[]{NPC.class},
-			(proxy, method, args) -> method.getName().equals("getId") ? whispererId[0]
-				: method.getName().equals("getWorldLocation") ? at.dx(2) : null);
+		NPC whisperer = answering(NPC.class, (name, args) -> name.equals("getId") ? whispererId[0]
+				: name.equals("getWorldLocation") ? at.dx(2) : null);
 		plugin.onNpcSpawned(new NpcSpawned(whisperer));
 		PluginTestSupport.set(plugin, "inWarningRegion", true);
 		PluginTestSupport.set(plugin, "worldPoint", at.dx(1));
@@ -364,18 +362,17 @@ public class EntranceRemovalTest
 
 	private static GameObject object(int id, WorldPoint at)
 	{
-		return target(GameObject.class, id, at);
+		return located(GameObject.class, id, at);
 	}
 
 	private static NPC npc(int id, WorldPoint at)
 	{
-		return target(NPC.class, id, at);
+		return located(NPC.class, id, at);
 	}
 
 	private Client client()
 	{
-		WorldView view = (WorldView) Proxy.newProxyInstance(WorldView.class.getClassLoader(), new Class<?>[]{WorldView.class},
-			(proxy, method, args) -> method.getName().equals("npcs") ? npcSet() : null);
+		WorldView view = answering(WorldView.class, (name, args) -> name.equals("npcs") ? npcSet() : null);
 		return PluginTestSupport.fakeClient((proxy, method, args) -> method.getName().equals("getTopLevelWorldView") ? view : null);
 	}
 

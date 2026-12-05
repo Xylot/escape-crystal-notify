@@ -2,9 +2,6 @@ package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.teleport.TeleportNpc;
-import java.lang.reflect.Field;
-import java.lang.reflect.Proxy;
-import java.util.function.BiFunction;
 import net.runelite.api.*;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.AnimationChanged;
@@ -12,6 +9,8 @@ import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.eventbus.EventBus;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
+import static com.escapecrystalnotify.PluginTestSupport.set;
 import static org.junit.Assert.*;
 
 public class TeleportTriggerTest
@@ -141,7 +140,7 @@ public class TeleportTriggerTest
 	{
 		Fixture f = new Fixture(1, 0);
 		AnimationChanged other = new AnimationChanged();
-		other.setActor(stub(Player.class, (name, args) -> { throw new AssertionError(name); }));
+		other.setActor(answering(Player.class, (name, args) -> { throw new AssertionError(name); }));
 		f.plugin.onAnimationChanged(other);
 		f.animate(123);
 		assertEquals(0, f.npc.spawns);
@@ -174,16 +173,16 @@ public class TeleportTriggerTest
 		WorldPoint location = new WorldPoint(3200, 3200, 0);
 		final Settings settings = new Settings();
 		final RecordingNpc npc = new RecordingNpc();
-		final Player player = stub(Player.class, (name, args) -> {
+		final Player player = answering(Player.class, (name, args) -> {
 			switch (name) {
 				case "getAnimation": return animation;
 				case "getWorldLocation": return location;
 				default: throw new AssertionError(name);
 			}
 		});
-		final ItemContainer inventory = stub(ItemContainer.class, (name, args) -> inventoryCount);
-		final ItemContainer equipment = stub(ItemContainer.class, (name, args) -> equipmentCount);
-		final Client client = stub(Client.class, (name, args) -> {
+		final ItemContainer inventory = answering(ItemContainer.class, (name, args) -> inventoryCount);
+		final ItemContainer equipment = answering(ItemContainer.class, (name, args) -> equipmentCount);
+		final Client client = answering(Client.class, (name, args) -> {
 			switch (name) {
 				case "getGameState": return GameState.LOGGED_IN;
 				case "getLocalPlayer": return player;
@@ -194,7 +193,7 @@ public class TeleportTriggerTest
 					return itemsStored ? 1 : 0;
 				case "loadAnimation":
 					animationLoads++;
-					return stub(Animation.class, (method, ignored) -> {
+					return answering(Animation.class, (method, ignored) -> {
 						if (method.equals("isMayaAnim")) return false;
 						if (method.equals("getFrameLengths")) return new int[]{30, 90};
 						throw new AssertionError(method);
@@ -236,19 +235,5 @@ public class TeleportTriggerTest
 		{
 			plugin.onItemContainerChanged(new ItemContainerChanged(InventoryID.INVENTORY.getId(), inventory));
 		}
-	}
-
-	private static <T> T stub(Class<T> type, BiFunction<String, Object[], Object> answer)
-	{
-		return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
-			(proxy, method, args) -> answer.apply(method.getName(), args)));
-	}
-
-	private static void set(Object target, String name, Object value) throws Exception
-	{
-		if (target instanceof EscapeCrystalNotifyPlugin) { PluginTestSupport.set((EscapeCrystalNotifyPlugin) target, name, value); return; }
-		Field field = target.getClass().getDeclaredField(name);
-		field.setAccessible(true);
-		field.set(target, value);
 	}
 }

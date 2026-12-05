@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.differential;
 
+import com.escapecrystalnotify.testing.Stubs;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
@@ -29,7 +30,6 @@ import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayPanel;
 import net.runelite.client.ui.overlay.WidgetItemOverlay;
-import net.runelite.client.ui.overlay.infobox.InfoBox;
 
 /**
  * Reads what one plugin version knows and did after a step, as text keyed the same way for both versions.

@@ -1,9 +1,9 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.testing.Reflect;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
 import java.util.function.UnaryOperator;
 import net.runelite.api.Client;
 import net.runelite.client.eventbus.EventBus;
@@ -27,13 +27,13 @@ public final class CrystalTestSupport
 
 	public static CrystalMonitor ensureInstalled(EscapeCrystalNotifyPlugin plugin) throws ReflectiveOperationException
 	{
-		CrystalMonitor crystal = (CrystalMonitor) field(EscapeCrystalNotifyPlugin.class, "crystal").get(plugin);
+		CrystalMonitor crystal = (CrystalMonitor) Reflect.field(EscapeCrystalNotifyPlugin.class, "crystal").get(plugin);
 		return crystal != null ? crystal : installDefault(plugin);
 	}
 
 	public static void install(EscapeCrystalNotifyPlugin plugin, CrystalMonitor crystal) throws ReflectiveOperationException
 	{
-		field(EscapeCrystalNotifyPlugin.class, "crystal").set(plugin, crystal);
+		Reflect.field(EscapeCrystalNotifyPlugin.class, "crystal").set(plugin, crystal);
 		PluginTestSupport.set(plugin, "crystal", crystal);
 	}
 
@@ -45,8 +45,8 @@ public final class CrystalTestSupport
 		try
 		{
 			com.escapecrystalnotify.crystal.overlays.CrystalVisibility visibility = new com.escapecrystalnotify.crystal.overlays.CrystalVisibility();
-			field(com.escapecrystalnotify.crystal.overlays.CrystalVisibility.class, "account").set(visibility, account);
-			field(com.escapecrystalnotify.crystal.overlays.CrystalVisibility.class, "location").set(visibility, location);
+			Reflect.field(com.escapecrystalnotify.crystal.overlays.CrystalVisibility.class, "account").set(visibility, account);
+			Reflect.field(com.escapecrystalnotify.crystal.overlays.CrystalVisibility.class, "location").set(visibility, location);
 			return visibility;
 		}
 		catch (ReflectiveOperationException e)
@@ -62,7 +62,7 @@ public final class CrystalTestSupport
 		UnaryOperator<CrystalState.CrystalStateBuilder> change) throws ReflectiveOperationException
 	{
 		CrystalMonitor crystal = ensureInstalled(plugin);
-		field(CrystalMonitor.class, "state").set(crystal, change.apply(crystal.getState().toBuilder()).build());
+		Reflect.field(CrystalMonitor.class, "state").set(crystal, change.apply(crystal.getState().toBuilder()).build());
 	}
 
 	/**
@@ -91,12 +91,5 @@ public final class CrystalTestSupport
 		Constructor<KeyManager> constructor = KeyManager.class.getDeclaredConstructor(Client.class, EventBus.class);
 		constructor.setAccessible(true);
 		return constructor.newInstance(client, eventBus);
-	}
-
-	private static Field field(Class<?> type, String name) throws ReflectiveOperationException
-	{
-		Field field = type.getDeclaredField(name);
-		field.setAccessible(true);
-		return field;
 	}
 }

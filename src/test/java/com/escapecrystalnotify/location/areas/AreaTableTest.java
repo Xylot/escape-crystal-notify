@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.location.areas;
 
+import com.escapecrystalnotify.testing.Tiles;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.location.AreaTable;
@@ -67,7 +68,7 @@ public class AreaTableTest
 			for (int chunk : area.getExcludedChunkIds())
 			{
 				assertTrue(area.getName() + " excludes chunk " + chunk + " outside its regions",
-					area.getOwnRegionIdSet().contains(region(chunk)));
+					area.getOwnRegionIdSet().contains(Tiles.regionOfChunk(chunk)));
 			}
 			for (int regionId : area.getPlaneRules().keySet())
 			{
@@ -168,7 +169,7 @@ public class AreaTableTest
 			for (int chunk : boss.getLobbyChunkIds())
 			{
 				assertNotNull(boss + "'s lobby chunk " + chunk + " is outside its area",
-					boss.getArea().partAt(new Place(region(chunk), chunk, 0, 0, false), id -> 0));
+					boss.getArea().partAt(new Place(Tiles.regionOfChunk(chunk), chunk, 0, 0, false), id -> 0));
 			}
 		}
 		assertUnique("lobby chunk", safeguards, boss -> new ArrayList<>(boss.getLobbyChunkIds()));
@@ -226,10 +227,5 @@ public class AreaTableTest
 	private static List<Integer> boxed(int[] ids)
 	{
 		return Arrays.stream(ids).boxed().collect(java.util.stream.Collectors.toList());
-	}
-
-	private static int region(int chunk)
-	{
-		return ((chunk >> 14) << 8) | ((chunk & 2047) >> 3);
 	}
 }

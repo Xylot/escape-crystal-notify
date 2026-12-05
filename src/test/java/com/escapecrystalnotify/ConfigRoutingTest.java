@@ -1,11 +1,12 @@
 package com.escapecrystalnotify;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Set;
 import net.runelite.client.config.ConfigItem;
 import net.runelite.client.events.ConfigChanged;
 import org.junit.Test;
+import static com.escapecrystalnotify.PluginTestSupport.get;
+import static com.escapecrystalnotify.PluginTestSupport.set;
 import static org.junit.Assert.*;
 
 public class ConfigRoutingTest
@@ -127,21 +128,5 @@ public class ConfigRoutingTest
 			event.setKey(key);
 			plugin.onConfigChanged(event);
 		}
-	}
-
-	private static Object get(Object target, String name) throws Exception
-	{
-		if (target instanceof EscapeCrystalNotifyPlugin) return PluginTestSupport.get((EscapeCrystalNotifyPlugin) target, name);
-		Field field = target.getClass().getDeclaredField(name);
-		field.setAccessible(true);
-		return field.get(target);
-	}
-
-	private static void set(Object target, String name, Object value) throws Exception
-	{
-		if (target instanceof EscapeCrystalNotifyPlugin) { PluginTestSupport.set((EscapeCrystalNotifyPlugin) target, name, value); return; }
-		Field field = target.getClass().getDeclaredField(name);
-		field.setAccessible(true);
-		field.set(target, value);
 	}
 }

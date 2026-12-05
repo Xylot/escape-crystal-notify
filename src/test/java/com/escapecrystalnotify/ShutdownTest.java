@@ -10,7 +10,6 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.name.Names;
-import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 import net.runelite.api.Client;
@@ -29,6 +28,7 @@ import net.runelite.client.ui.overlay.infobox.InfoBoxManager;
 import net.runelite.client.ui.overlay.outline.ModelOutlineRenderer;
 import org.junit.Test;
 import org.mockito.InOrder;
+import static com.escapecrystalnotify.testing.Stubs.answering;
 import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
@@ -100,8 +100,7 @@ public class ShutdownTest
 	{
 		EntranceDefinition definition = SupportedAreas.BOSS_INFERNO.definition().getEntrance();
 		WorldPoint at = new WorldPoint(2495, 5110, 0);
-		GameObject object = (GameObject) Proxy.newProxyInstance(GameObject.class.getClassLoader(),
-			new Class<?>[]{GameObject.class}, (proxy, method, args) -> null);
+		GameObject object = answering(GameObject.class, (name, args) -> null);
 		return new LocatedEntrance(new EntranceTarget(object), definition, at, definition.getEntranceIds()[0]);
 	}
 }

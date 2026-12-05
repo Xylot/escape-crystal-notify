@@ -1,5 +1,7 @@
 package com.escapecrystalnotify.differential;
 
+import com.escapecrystalnotify.testing.TestClock;
+import com.escapecrystalnotify.testing.Stubs;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -105,7 +107,7 @@ public final class FakeGame
 	/** What each object the plugin placed in the scene was last set to, by object. */
 	private final Map<String, Map<String, Object>> sceneObjects = new java.util.TreeMap<>();
 
-	private final FakeClock clock = new FakeClock();
+	private final TestClock clock = new TestClock();
 	private final Client client;
 	private final WorldView topView;
 	private final WorldView otherView;
@@ -235,7 +237,7 @@ public final class FakeGame
 		this.mouse = new net.runelite.api.Point(x, y);
 	}
 
-	FakeClock clock()
+	TestClock clock()
 	{
 		return clock;
 	}

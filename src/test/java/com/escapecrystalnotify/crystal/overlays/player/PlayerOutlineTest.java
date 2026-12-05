@@ -9,9 +9,6 @@ import java.awt.Color;
 import java.awt.BasicStroke;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.lang.reflect.Field;
-import java.lang.reflect.Proxy;
-import java.util.function.BiFunction;
 import net.runelite.api.Client;
 import net.runelite.api.Model;
 import net.runelite.api.Player;
@@ -19,6 +16,8 @@ import net.runelite.api.Perspective;
 import net.runelite.api.WorldView;
 import net.runelite.api.coords.LocalPoint;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
+import static com.escapecrystalnotify.PluginTestSupport.set;
 import static org.junit.Assert.*;
 
 public class PlayerOutlineTest
@@ -29,7 +28,7 @@ public class PlayerOutlineTest
 		Fixture f = new Fixture();
 		f.settings.enabled = false;
 		f.settings.circleEnabled = true;
-		WorldView view = stub(WorldView.class, (name, args) -> {
+		WorldView view = answering(WorldView.class, (name, args) -> {
 			switch (name) {
 				case "getId": return WorldView.TOPLEVEL;
 				case "isTopLevel": return true;
@@ -42,14 +41,14 @@ public class PlayerOutlineTest
 		});
 		LocalPoint location = new LocalPoint(6400, 6400);
 		Model[] playerModel = {null};
-		Player player = stub(Player.class, (name, args) -> {
+		Player player = answering(Player.class, (name, args) -> {
 			if (name.equals("getLocalLocation")) return location;
 			if (name.equals("getWorldView")) return view;
 			if (name.equals("getModel")) return playerModel[0];
 			if (name.equals("getCurrentOrientation")) return 0;
 			throw new AssertionError(name);
 		});
-		Client client = stub(Client.class, (name, args) -> {
+		Client client = answering(Client.class, (name, args) -> {
 			switch (name) {
 				case "getLocalPlayer": return player;
 				case "getWorldView": return view;
@@ -101,7 +100,7 @@ public class PlayerOutlineTest
 				modelX, modelZ, modelY, screenX, screenY);
 			int direction = (screenX[1] - screenX[0]) * (screenY[2] - screenY[0])
 				- (screenY[1] - screenY[0]) * (screenX[2] - screenX[0]);
-			playerModel[0] = stub(Model.class, (name, args) -> {
+			playerModel[0] = answering(Model.class, (name, args) -> {
 				switch (name) {
 					case "getVerticesCount": return 3;
 					case "getVerticesX": return modelX;
@@ -286,19 +285,5 @@ public class PlayerOutlineTest
 		assertEquals(Color.CYAN, f.overlay.outlineColor());
 		CrystalTestSupport.set(f.plugin, "escapeCrystalWithPlayer", false);
 		assertEquals(Color.MAGENTA, f.overlay.outlineColor());
-	}
-
-	private static <T> T stub(Class<T> type, BiFunction<String, Object[], Object> answer)
-	{
-		return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
-			(proxy, method, args) -> answer.apply(method.getName(), args)));
-	}
-
-	private static void set(Object object, String name, Object value) throws Exception
-	{
-		if (object instanceof EscapeCrystalNotifyPlugin) { PluginTestSupport.set((EscapeCrystalNotifyPlugin) object, name, value); return; }
-		Field field = object.getClass().getDeclaredField(name);
-		field.setAccessible(true);
-		field.set(object, value);
 	}
 }

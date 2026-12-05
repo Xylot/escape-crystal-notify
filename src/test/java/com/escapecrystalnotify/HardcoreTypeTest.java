@@ -5,19 +5,19 @@ import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.Places;
 import com.escapecrystalnotify.location.monitors.LocationState;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
-import java.lang.reflect.Field;
-import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
-import net.runelite.api.Client;
 import net.runelite.api.Player;
 import net.runelite.api.WorldType;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.gameval.VarbitID;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
+import static com.escapecrystalnotify.PluginTestSupport.get;
+import static com.escapecrystalnotify.PluginTestSupport.set;
 import static org.junit.Assert.*;
 
 public class HardcoreTypeTest
@@ -223,8 +223,7 @@ public class HardcoreTypeTest
 		Fixture() throws Exception
 		{
 			set(plugin, "config", new EscapeCrystalNotifyConfig() {});
-			Player player = (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class},
-				(p, m, a) -> m.getName().equals("getHealthScale") ? -1 : null);
+			Player player = answering(Player.class, (name, a) -> name.equals("getHealthScale") ? -1 : null);
 			set(plugin, "client", PluginTestSupport.fakeClient((p, m, a) ->
 			{
 					switch (m.getName())
@@ -248,22 +247,6 @@ public class HardcoreTypeTest
 		{
 			PluginTestSupport.invoke(plugin, "updateAccount");
 		}
-	}
-
-	private static Object get(Object target, String name) throws Exception
-	{
-		if (target instanceof EscapeCrystalNotifyPlugin) return PluginTestSupport.get((EscapeCrystalNotifyPlugin) target, name);
-		Field field = target.getClass().getDeclaredField(name);
-		field.setAccessible(true);
-		return field.get(target);
-	}
-
-	private static void set(Object target, String name, Object value) throws Exception
-	{
-		if (target instanceof EscapeCrystalNotifyPlugin) { PluginTestSupport.set((EscapeCrystalNotifyPlugin) target, name, value); return; }
-		Field field = target.getClass().getDeclaredField(name);
-		field.setAccessible(true);
-		field.set(target, value);
 	}
 
 	/** True where the middle of this region, on this floor, is safe for the plugin's account. */
@@ -290,5 +273,4 @@ public class HardcoreTypeTest
 		}
 		return policies;
 	}
-
 }

@@ -1,13 +1,12 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.testing.Tiles;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.monitors.SelectedRegions;
-import java.lang.reflect.Proxy;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import net.runelite.api.GameObject;
 import net.runelite.api.NPC;
@@ -23,6 +22,8 @@ import net.runelite.api.events.WallObjectSpawned;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
+import static com.escapecrystalnotify.testing.Stubs.located;
 import static org.junit.Assert.*;
 
 /** How spawns and despawns add and remove possible entrances, using the real entrance ID lists. */
@@ -44,11 +45,11 @@ public class EntranceLifecycleTest
 	{
 		WorldPoint altar = inRegion(SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition().getRegionIds()[0]);
 		GameObjectSpawned spawned = new GameObjectSpawned();
-		spawned.setGameObject(target(GameObject.class, ObjectID.DT2_HIDEOUT_ALTAR_OP, altar));
+		spawned.setGameObject(located(GameObject.class, ObjectID.DT2_HIDEOUT_ALTAR_OP, altar));
 		plugin.onGameObjectSpawned(spawned);
 		assertEquals(1, count(possible()));
 
-		plugin.onNpcSpawned(new NpcSpawned(target(NPC.class, NpcID.DT2_PURSUER_HIDEOUT_COMBAT, altar)));
+		plugin.onNpcSpawned(new NpcSpawned(located(NPC.class, NpcID.DT2_PURSUER_HIDEOUT_COMBAT, altar)));
 		assertEquals(0, count(possible()));
 	}
 
@@ -56,7 +57,7 @@ public class EntranceLifecycleTest
 	@Test
 	public void anEntranceSeenFromANeighbouringRegionIsRecordedOnce()
 	{
-		WallObject door = target(WallObject.class, ObjectID.KARUULM_HYDRA_ROOM_DOOR, inRegion(5535));
+		WallObject door = located(WallObject.class, ObjectID.KARUULM_HYDRA_ROOM_DOOR, inRegion(5535));
 		WallObjectSpawned spawned = new WallObjectSpawned();
 		spawned.setWallObject(door);
 		plugin.onWallObjectSpawned(spawned);
@@ -68,7 +69,7 @@ public class EntranceLifecycleTest
 		plugin.onWallObjectDespawned(despawned);
 		assertTrue(String.valueOf(possible()), possible().isEmpty());
 
-		NPC whisperer = target(NPC.class, NpcID.WHISPERER_SPAWN, inRegion(10594));
+		NPC whisperer = located(NPC.class, NpcID.WHISPERER_SPAWN, inRegion(10594));
 		plugin.onNpcSpawned(new NpcSpawned(whisperer));
 		assertEquals(String.valueOf(possible()), 1, count(possible()));
 		plugin.onNpcDespawned(new NpcDespawned(whisperer));
@@ -93,15 +94,14 @@ public class EntranceLifecycleTest
 		for (int i = 0; i < 2; i++)
 		{
 			GameObjectSpawned spawned = new GameObjectSpawned();
-			spawned.setGameObject(target(GameObject.class, fightCaves, entrance));
+			spawned.setGameObject(located(GameObject.class, fightCaves, entrance));
 			plugin.onGameObjectSpawned(spawned);
 		}
 		assertEquals(1, count(possible()));
 
 		int[] id = {NpcID.WHISPERER_SPAWN};
-		NPC whisperer = (NPC) java.lang.reflect.Proxy.newProxyInstance(NPC.class.getClassLoader(), new Class<?>[]{NPC.class},
-			(proxy, method, args) -> method.getName().equals("getId") ? id[0]
-				: method.getName().equals("getWorldLocation") ? inRegion(10595) : null);
+		NPC whisperer = answering(NPC.class, (name, args) -> name.equals("getId") ? id[0]
+				: name.equals("getWorldLocation") ? inRegion(10595) : null);
 		plugin.onNpcSpawned(new NpcSpawned(whisperer));
 		assertEquals(2, count(possible()));
 		id[0] = NpcID.WHISPERER;
@@ -117,7 +117,7 @@ public class EntranceLifecycleTest
 	public void anEntranceSpawnedBeforeTheAccountTypeIsKnownStillCounts() throws Exception
 	{
 		WorldPoint point = inChunk(SupportedAreas.BOSS_TZHAAR_FIGHT_CAVES.definition().getEntrance().getFoundInChunkIds().get(0));
-		GameObject caves = target(GameObject.class, ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE, point);
+		GameObject caves = located(GameObject.class, ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE, point);
 		GameObjectSpawned spawned = new GameObjectSpawned();
 		spawned.setGameObject(caves);
 		plugin.onGameObjectSpawned(spawned);
@@ -143,7 +143,7 @@ public class EntranceLifecycleTest
 	{
 		for (int chunkId : SupportedAreas.BOSS_YAMA.definition().getEntrance().getFoundInChunkIds())
 		{
-			NPC throne = target(NPC.class, NpcID.YAMA_THRONE_OCCUPIED, inChunk(chunkId));
+			NPC throne = located(NPC.class, NpcID.YAMA_THRONE_OCCUPIED, inChunk(chunkId));
 			plugin.onNpcSpawned(new NpcSpawned(throne));
 			plugin.onNpcSpawned(new NpcSpawned(throne));
 			assertEquals("chunk " + chunkId, 1, count(possible()));
@@ -157,11 +157,11 @@ public class EntranceLifecycleTest
 	{
 		WorldPoint boat = inChunk(SupportedAreas.BOSS_THE_LEVIATHAN.definition().getEntrance().getFoundInChunkIds().get(0));
 		GameObjectSpawned spawned = new GameObjectSpawned();
-		spawned.setGameObject(target(GameObject.class, ObjectID.DT2_SCAR_BOAT_CAMP, boat));
+		spawned.setGameObject(located(GameObject.class, ObjectID.DT2_SCAR_BOAT_CAMP, boat));
 		plugin.onGameObjectSpawned(spawned);
 		assertEquals(1, count(possible()));
 		GameObjectDespawned despawned = new GameObjectDespawned();
-		despawned.setGameObject(target(GameObject.class, ObjectID.DT2_SCAR_BOAT_ISLAND, boat));
+		despawned.setGameObject(located(GameObject.class, ObjectID.DT2_SCAR_BOAT_ISLAND, boat));
 		plugin.onGameObjectDespawned(despawned);
 		assertEquals(0, count(possible()));
 	}
@@ -173,14 +173,16 @@ public class EntranceLifecycleTest
 		return all;
 	}
 
+	/** A tile near the south-west corner of a chunk. */
 	static WorldPoint inChunk(int chunkId)
 	{
-		return new WorldPoint((chunkId >> 11) * 8 + 2, (chunkId & 2047) * 8 + 2, 0);
+		return Tiles.inChunk(chunkId, 2, 2);
 	}
 
+	/** A tile near the south-west corner of a region. */
 	static WorldPoint inRegion(int regionId)
 	{
-		return new WorldPoint((regionId >> 8) * 64 + 8, (regionId & 255) * 64 + 8, 0);
+		return Tiles.inRegion(regionId, 8, 8);
 	}
 
 	List<LocatedEntrance> possible()
@@ -191,18 +193,5 @@ public class EntranceLifecycleTest
 	static int count(List<LocatedEntrance> entrances)
 	{
 		return entrances.size();
-	}
-
-	static <T> T target(Class<T> type, int id, WorldPoint location)
-	{
-		return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
-			(proxy, method, args) -> {
-				switch (method.getName())
-				{
-					case "getId": return id;
-					case "getWorldLocation": return location;
-					default: return null;
-				}
-			}));
 	}
 }

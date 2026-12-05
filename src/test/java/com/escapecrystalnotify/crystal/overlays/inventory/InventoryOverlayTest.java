@@ -1,9 +1,9 @@
 package com.escapecrystalnotify.crystal.overlays.inventory;
 
+import com.escapecrystalnotify.testing.Canvas;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.overlays.CrystalStatusText;
-import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.monitors.LocationState;
@@ -22,7 +22,7 @@ import static org.junit.Assert.*;
 public class InventoryOverlayTest
 {
 	@Test
-	public void highlightSettingsMatchPreviousBehaviorAcrossAllCombinations()
+	public void highlightSettingsMatchPreviousBehaviorAcrossAllCombinations() throws Exception
 	{
 		for (int flags = 0; flags < 128; flags++)
 		{
@@ -62,10 +62,7 @@ public class InventoryOverlayTest
 				EscapeCrystalNotifyConfig.ModelOverlayType type = main ? mainType : nonHcType;
 				Color color = main ? (active ? Color.GREEN : Color.RED) : (active ? Color.BLUE : Color.ORANGE);
 				boolean draws = (main || nonHc) && type != EscapeCrystalNotifyConfig.ModelOverlayType.DISABLED;
-				BufferedImage image = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
-				Graphics2D graphics = image.createGraphics();
-				try { overlay.renderItemOverlay(graphics, ItemID.TOB_TELEPORT, item(10, 10)); }
-				finally { graphics.dispose(); }
+				BufferedImage image = Canvas.paint(64, 64, g -> overlay.renderItemOverlay(g, ItemID.TOB_TELEPORT, item(10, 10)));
 				String scenario = "flags=" + state + ", main=" + mainType + ", nonHC=" + nonHcType;
 				assertEquals(scenario, draws ? color.getRGB() : 0, image.getRGB(11, 11));
 				assertEquals(scenario, draws && type == EscapeCrystalNotifyConfig.ModelOverlayType.BACKGROUND_FILL

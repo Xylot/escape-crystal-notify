@@ -4,9 +4,9 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
-import java.lang.reflect.Proxy;
 import net.runelite.api.Model;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
 import static org.junit.Assert.*;
 
 public class PlayerMaskTest
@@ -36,15 +36,14 @@ public class PlayerMaskTest
 
 	private static BufferedImage masked(int[] x, int[] y, int[] a, int[] b, int[] c, byte[] transparency)
 	{
-		Model model = (Model) Proxy.newProxyInstance(Model.class.getClassLoader(), new Class<?>[]{Model.class},
-			(proxy, method, args) -> {
-				switch (method.getName()) {
+		Model model = answering(Model.class, (name, args) -> {
+				switch (name) {
 					case "getFaceCount": return a.length;
 					case "getFaceIndices1": return a;
 					case "getFaceIndices2": return b;
 					case "getFaceIndices3": return c;
 					case "getFaceTransparencies": return transparency;
-					default: throw new AssertionError(method.getName());
+					default: throw new AssertionError(name);
 				}
 			});
 		BufferedImage image = new BufferedImage(100, 60, BufferedImage.TYPE_INT_ARGB);

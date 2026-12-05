@@ -5,23 +5,20 @@ import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import java.awt.Canvas;
 import java.awt.event.KeyEvent;
-import java.lang.reflect.Proxy;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.InventoryID;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.events.FocusChanged;
-import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.VarClientID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.eventbus.EventBus;
-import net.runelite.client.events.ConfigChanged;
-import net.runelite.client.events.ProfileChanged;
 import net.runelite.client.input.KeyManager;
 import org.junit.Test;
 
+import static com.escapecrystalnotify.testing.Stubs.answering;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
@@ -369,10 +366,9 @@ public class InactivityTest
 
 		Fixture() throws Exception
 		{
-			ItemContainer equipment = (ItemContainer) Proxy.newProxyInstance(ItemContainer.class.getClassLoader(),
-				new Class<?>[]{ItemContainer.class}, (proxy, method, args) -> {
-					if (method.getName().equals("count")) return equipmentHasCrystal && (int) args[0] == ItemID.TOB_TELEPORT ? 1 : 0;
-					throw new AssertionError(method.getName());
+			ItemContainer equipment = answering(ItemContainer.class, (name, args) -> {
+					if (name.equals("count")) return equipmentHasCrystal && (int) args[0] == ItemID.TOB_TELEPORT ? 1 : 0;
+					throw new AssertionError(name);
 				});
 			Client client = PluginTestSupport.fakeClient((proxy, method, args) -> {
 					switch (method.getName())

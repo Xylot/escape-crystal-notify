@@ -12,16 +12,11 @@ import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
-import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ScheduledExecutorService;
 import javax.imageio.ImageIO;
-import net.runelite.api.Client;
 import net.runelite.api.MenuAction;
 import net.runelite.api.MenuEntry;
 import net.runelite.api.events.MenuOpened;
@@ -35,6 +30,8 @@ import net.runelite.client.ui.overlay.components.PanelComponent;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
+import static com.escapecrystalnotify.testing.Reflect.field;
 import static com.escapecrystalnotify.EscapeCrystalNotifyConfig.GROUP;
 import static com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType.*;
 import org.junit.rules.TemporaryFolder;
@@ -53,8 +50,7 @@ public class SafeguardTest
 	@Before public void setup() throws Exception
 	{
 		// Exercise RuneLite's actual config proxy and writes, with an isolated in-memory profile.
-		ScheduledExecutorService executor = (ScheduledExecutorService) Proxy.newProxyInstance(
-			getClass().getClassLoader(), new Class[]{ScheduledExecutorService.class}, (p, m, a) -> null);
+		ScheduledExecutorService executor = answering(ScheduledExecutorService.class, (name, a) -> null);
 		Constructor<?> constructor = ConfigManager.class.getDeclaredConstructors()[0];
 		constructor.setAccessible(true);
 		manager = (ConfigManager) constructor.newInstance(null, executor, new EventBus(), null, null, null, null, null);
@@ -347,13 +343,13 @@ public class SafeguardTest
 		overlay.setBounds(new Rectangle(100, 100, 235, 200));
 		net.runelite.api.Point[] mouse = {new net.runelite.api.Point(120, 120)};
 		List<MenuEntry> menu = new ArrayList<>();
-		menu.add(menuEntry().setOption("Cancel").setTarget(""));
+		menu.add(MenuEntries.blank().setOption("Cancel").setTarget(""));
 		set("client", PluginTestSupport.fakeClient((p, m, a) ->
 		{
 			if (m.getName().equals("getMouseCanvasPosition")) return mouse[0];
 			if (m.getName().equals("createMenuEntry"))
 			{
-				MenuEntry entry = menuEntry();
+				MenuEntry entry = MenuEntries.blank();
 				menu.add((Integer) a[0], entry);
 				return entry;
 			}
@@ -441,32 +437,5 @@ public class SafeguardTest
 	private void set(String name, Object value) throws Exception
 	{
 		PluginTestSupport.set(plugin, name, value);
-	}
-
-	private static Field field(Class<?> type, String name) throws Exception
-	{
-		Field field = type.getDeclaredField(name);
-		field.setAccessible(true);
-		return field;
-	}
-
-	private MenuEntry menuEntry()
-	{
-		Map<String, Object> values = new HashMap<>();
-		return (MenuEntry) Proxy.newProxyInstance(getClass().getClassLoader(), new Class[]{MenuEntry.class}, (p, m, a) ->
-		{
-			if (m.getName().equals("onClick"))
-			{
-				if (a == null) return values.get("onClick");
-				values.put("onClick", a[0]);
-				return p;
-			}
-			if (m.getName().startsWith("set"))
-			{
-				values.put(m.getName().substring(3), a[0]);
-				return p;
-			}
-			return values.get(m.getName().substring(3));
-		});
 	}
 }

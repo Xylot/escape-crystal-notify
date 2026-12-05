@@ -1,14 +1,14 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.testing.TestClock;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.notification.NotificationMonitor;
-import java.lang.reflect.Proxy;
 import java.util.function.UnaryOperator;
-import net.runelite.api.Client;
 import net.runelite.api.Player;
 import net.runelite.client.Notifier;
 import org.junit.Test;
 import org.mockito.InOrder;
+import static com.escapecrystalnotify.testing.Stubs.answering;
 import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.inOrder;
@@ -57,8 +57,7 @@ public class NotificationTest
 		PluginTestSupport.set(plugin, "developerMode", false);
 		PluginTestSupport.set(plugin, "notifier", notifier);
 		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
-		Player player = (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class},
-			(proxy, method, args) -> method.getName().equals("getHealthScale") ? healthScale : null);
+		Player player = answering(Player.class, (name, args) -> name.equals("getHealthScale") ? healthScale : null);
 		PluginTestSupport.set(plugin, "client", PluginTestSupport.fakeClient((proxy, method, args) -> method.getName().equals("getLocalPlayer") ? player : null));
 		crystal(s -> s.withPlayer(true).active(true).leftClickTeleportEnabled(true).inactivityTicks(100)
 			.expectedTicksUntilTeleport(100));

@@ -12,12 +12,12 @@ import com.escapecrystalnotify.location.entrances.EntranceTarget;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings.Kind;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
-import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.Map;
 import net.runelite.api.GameObject;
 import net.runelite.api.coords.WorldPoint;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
 import static org.junit.Assert.*;
 
 /** The one decision the entrance overlay and the "Enter" menu warning share, in the order they rely on. */
@@ -114,8 +114,7 @@ public class EntranceWarningsTest
 	private static LocatedEntrance located(EntranceDefinition definition)
 	{
 		int id = definition.getEntranceIds()[0];
-		GameObject object = (GameObject) Proxy.newProxyInstance(GameObject.class.getClassLoader(),
-			new Class<?>[]{GameObject.class}, (proxy, method, args) -> method.getName().equals("getId") ? id : null);
+		GameObject object = answering(GameObject.class, (name, args) -> name.equals("getId") ? id : null);
 		return new LocatedEntrance(new EntranceTarget(object), definition, new WorldPoint(3200, 3200, 0), id);
 	}
 }

@@ -1,9 +1,9 @@
 package com.escapecrystalnotify.crystal.overlays.model;
 
-import java.lang.reflect.Proxy;
 import net.runelite.api.JagexColor;
 import net.runelite.api.Model;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
 import static org.junit.Assert.*;
 
 public class CrystalFillTest
@@ -25,9 +25,8 @@ public class CrystalFillTest
 		int color = Short.toUnsignedInt(JagexColor.packHSL(15, 7, 80));
 		int[] c1 = {color, color, 123}, c2 = {color, 0, 456}, c3 = {color, -1, -2};
 		float[] y = {-50, 0, 50};
-		Model model = (Model) Proxy.newProxyInstance(Model.class.getClassLoader(), new Class<?>[]{Model.class},
-			(proxy, method, args) -> {
-				switch (method.getName())
+		Model model = answering(Model.class, (name, args) -> {
+				switch (name)
 				{
 					case "getFaceColors1": return c1;
 					case "getFaceColors2": return c2;
@@ -37,7 +36,7 @@ public class CrystalFillTest
 					case "getFaceIndices1": return new int[]{0, 0, 0};
 					case "getFaceIndices2": return new int[]{1, 1, 1};
 					case "getFaceIndices3": return new int[]{2, 2, 2};
-					default: throw new AssertionError(method.getName());
+					default: throw new AssertionError(name);
 				}
 			});
 		CrystalFill fill = new CrystalFill(model);

@@ -3,22 +3,21 @@ package com.escapecrystalnotify;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceTarget;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
-import java.lang.reflect.Field;
-import java.lang.reflect.Proxy;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import net.runelite.api.*;
 import net.runelite.api.coords.WorldPoint;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
+import static com.escapecrystalnotify.PluginTestSupport.set;
 import static org.junit.Assert.*;
 
 public class ClosestEntranceTest
 {
-	private final WorldView view = proxy(WorldView.class, (n, a) -> null);
-	private final Player player = proxy(Player.class, (n, a) -> n.equals("getWorldView") ? view
+	private final WorldView view = answering(WorldView.class, (n, a) -> null);
+	private final Player player = answering(Player.class, (n, a) -> n.equals("getWorldView") ? view
 		: n.equals("getWorldLocation") ? new WorldPoint(6400, 6400, 0) : null);
-	private final Client client = proxy(Client.class, (n, a) -> n.equals("getLocalPlayer") ? player : null);
+	private final Client client = answering(Client.class, (n, a) -> n.equals("getLocalPlayer") ? player : null);
 
 	@Test
 	public void defaultsOffAndSupportsFluentOptIn()
@@ -44,7 +43,7 @@ public class ClosestEntranceTest
 	{
 		EntranceDefinition definition = definition().closest();
 		LocatedEntrance upstairs = entrance(definition, 0, 0, 1, view);
-		LocatedEntrance otherView = entrance(definition, 0, 0, 0, proxy(WorldView.class, (n, a) -> null));
+		LocatedEntrance otherView = entrance(definition, 0, 0, 0, answering(WorldView.class, (n, a) -> null));
 		LocatedEntrance valid = entrance(definition, 10, 10, 0, view);
 		assertEquals(List.of(valid), select(upstairs, otherView, valid));
 		assertTrue(select(upstairs, otherView).isEmpty());
@@ -95,7 +94,7 @@ public class ClosestEntranceTest
 		for (int plane = 0; plane <= 1; plane++)
 		{
 			WorldPoint point = new WorldPoint(6401, 6401, plane);
-			NPC npc = proxy(NPC.class, (n, a) -> n.equals("getWorldView") ? view : n.equals("getWorldLocation") ? point : null);
+			NPC npc = answering(NPC.class, (n, a) -> n.equals("getWorldView") ? view : n.equals("getWorldLocation") ? point : null);
 			LocatedEntrance entrance = new LocatedEntrance(
 				new EntranceTarget(npc), definition, point, 1);
 			assertEquals(plane == 0 ? List.of(entrance) : List.of(), select(entrance));
@@ -116,7 +115,7 @@ public class ClosestEntranceTest
 	private LocatedEntrance entrance(EntranceDefinition definition, int x, int y, int plane, WorldView targetView)
 	{
 		WorldPoint point = new WorldPoint(6400 + x, 6400 + y, plane);
-		GameObject object = proxy(GameObject.class, (n, a) ->
+		GameObject object = answering(GameObject.class, (n, a) ->
 		{
 			switch (n)
 			{
@@ -160,26 +159,5 @@ public class ClosestEntranceTest
 		{
 			throw new AssertionError(e);
 		}
-	}
-
-	private static void set(Object target, String name, Object value) throws ReflectiveOperationException
-	{
-		if (target instanceof EscapeCrystalNotifyPlugin) { PluginTestSupport.set((EscapeCrystalNotifyPlugin) target, name, value); return; }
-		Field field = target.getClass().getDeclaredField(name);
-		field.setAccessible(true);
-		field.set(target, value);
-	}
-
-	private interface Answer { Object get(String name, Object[] args); }
-	private static <T> T proxy(Class<T> type, Answer answer)
-	{
-		return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, (p, m, a) ->
-		{
-			Object value = answer.get(m.getName(), a);
-			if (value != null) return value;
-			if (m.getReturnType() == boolean.class) return false;
-			if (m.getReturnType() == int.class) return 0;
-			return null;
-		}));
 	}
 }

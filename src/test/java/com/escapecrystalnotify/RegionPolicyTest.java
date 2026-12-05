@@ -4,15 +4,13 @@ import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
 import com.escapecrystalnotify.location.SupportedAreas;
-import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.monitors.LocationState;
-import java.lang.reflect.Field;
-import java.lang.reflect.Proxy;
-import net.runelite.api.Client;
 import net.runelite.api.Player;
 import net.runelite.api.coords.WorldPoint;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
+import static com.escapecrystalnotify.PluginTestSupport.set;
 import static org.junit.Assert.*;
 
 public class RegionPolicyTest
@@ -30,8 +28,7 @@ public class RegionPolicyTest
 				EscapeCrystalNotifyPlugin plugin = plugin(account);
 				CrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", false);
 				boolean[] instanced = {false};
-				Player player = (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class},
-					(p, m, a) -> m.getName().equals("getHealthScale") ? -1 : null);
+				Player player = answering(Player.class, (name, a) -> name.equals("getHealthScale") ? -1 : null);
 				set(plugin, "client", PluginTestSupport.fakeClient((p, m, a) -> m.getName().equals("isInInstancedRegion") ? instanced[0]
 						: m.getName().equals("getLocalPlayer") ? player : null));
 				WorldPoint point = region(13107, 0);
@@ -298,8 +295,7 @@ public class RegionPolicyTest
 		EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
 		set(plugin, "config", new EscapeCrystalNotifyConfig() {});
 		set(plugin, "accountType", account);
-		Player player = (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class},
-			(p, m, a) -> m.getName().equals("getHealthScale") ? -1 : null);
+		Player player = answering(Player.class, (name, a) -> name.equals("getHealthScale") ? -1 : null);
 		set(plugin, "client", PluginTestSupport.fakeClient((p, m, a) -> m.getName().equals("getLocalPlayer") ? player : null));
 		plugin.onConfigChanged(null);
 		return plugin;
@@ -325,10 +321,5 @@ public class RegionPolicyTest
 	private static boolean flag(EscapeCrystalNotifyPlugin plugin, String name) throws Exception
 	{
 		return (boolean) PluginTestSupport.get(plugin, name);
-	}
-
-	private static void set(EscapeCrystalNotifyPlugin plugin, String name, Object value) throws Exception
-	{
-		PluginTestSupport.set(plugin, name, value);
 	}
 }

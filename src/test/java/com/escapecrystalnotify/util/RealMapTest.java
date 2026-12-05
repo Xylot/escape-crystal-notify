@@ -1,7 +1,6 @@
 package com.escapecrystalnotify.util;
 
 import com.escapecrystalnotify.location.entrances.EntranceTarget;
-import java.lang.reflect.Proxy;
 import net.runelite.api.GameObject;
 import net.runelite.api.NPC;
 import net.runelite.api.Scene;
@@ -9,6 +8,7 @@ import net.runelite.api.WorldView;
 import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
 import static org.junit.Assert.*;
 
 public class RealMapTest
@@ -39,7 +39,7 @@ public class RealMapTest
 	public void entranceTargetsOnAnotherFloorAreLocatedOnTheirOwnFloor()
 	{
 		WorldView instance = view(true);
-		GameObject upstairs = stub(GameObject.class, name -> {
+		GameObject upstairs = answering(GameObject.class, (name, args) -> {
 			switch (name)
 			{
 				case "getWorldView": return instance;
@@ -50,7 +50,7 @@ public class RealMapTest
 		});
 		assertEquals(new WorldPoint(410 * 8, 810 * 8, 1), new EntranceTarget(upstairs).getWorldLocation());
 
-		NPC outside = stub(NPC.class, name -> {
+		NPC outside = answering(NPC.class, (name, args) -> {
 			switch (name)
 			{
 				case "getWorldView": return view(false);
@@ -67,7 +67,7 @@ public class RealMapTest
 		int[][][] templates = new int[4][13][13];
 		templates[0][2][3] = template(0, 400, 800);
 		templates[1][2][3] = template(1, 410, 810);
-		Scene scene = stub(Scene.class, name -> {
+		Scene scene = answering(Scene.class, (name, args) -> {
 			switch (name)
 			{
 				case "isInstance": return instance;
@@ -75,7 +75,7 @@ public class RealMapTest
 				default: return null;
 			}
 		});
-		return stub(WorldView.class, name -> {
+		return answering(WorldView.class, (name, args) -> {
 			switch (name)
 			{
 				case "isInstance": return instance;
@@ -90,17 +90,5 @@ public class RealMapTest
 	private static int template(int plane, int chunkX, int chunkY)
 	{
 		return plane << 24 | chunkX << 14 | chunkY << 3;
-	}
-
-	private interface Answer { Object get(String name); }
-
-	private static <T> T stub(Class<T> type, Answer answer)
-	{
-		return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, (proxy, method, args) -> {
-			Object value = answer.get(method.getName());
-			if (value == null && method.getReturnType() == boolean.class) return false;
-			if (value == null && method.getReturnType() == int.class) return 0;
-			return value;
-		}));
 	}
 }

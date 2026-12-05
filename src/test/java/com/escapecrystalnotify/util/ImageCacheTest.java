@@ -25,6 +25,7 @@ import net.runelite.client.game.ItemManager;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.util.AsyncBufferedImage;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Reflect.field;
 import static org.junit.Assert.*;
 
 public class ImageCacheTest
@@ -179,13 +180,6 @@ public class ImageCacheTest
 		unsafeField.setAccessible(true);
 		Object unsafe = unsafeField.get(null);
 		return type.cast(unsafe.getClass().getMethod("allocateInstance", Class.class).invoke(unsafe, type));
-	}
-
-	private static Field field(Class<?> type, String name) throws Exception
-	{
-		Field field = type.getDeclaredField(name);
-		field.setAccessible(true);
-		return field;
 	}
 
 	/** The scaling code the four overlays each had before they shared the image cache. */

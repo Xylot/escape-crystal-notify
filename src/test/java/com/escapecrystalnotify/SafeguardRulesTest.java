@@ -1,5 +1,6 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.testing.TestClock;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
@@ -7,7 +8,6 @@ import com.escapecrystalnotify.safeguard.SafeguardSettings;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
 import com.google.common.primitives.Primitives;
 import java.lang.reflect.Method;
-import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -20,6 +20,7 @@ import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
 import net.runelite.client.config.ConfigItem;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
 import static org.junit.Assert.*;
 
 /**
@@ -354,13 +355,11 @@ public class SafeguardRulesTest
 
 	private static GameObject object(int id)
 	{
-		return (GameObject) Proxy.newProxyInstance(GameObject.class.getClassLoader(), new Class<?>[]{GameObject.class},
-			(proxy, method, args) -> method.getName().equals("getId") ? id : null);
+		return answering(GameObject.class, (name, args) -> name.equals("getId") ? id : null);
 	}
 
 	private static NPC npc(int id)
 	{
-		return (NPC) Proxy.newProxyInstance(NPC.class.getClassLoader(), new Class<?>[]{NPC.class},
-			(proxy, method, args) -> method.getName().equals("getId") ? id : null);
+		return answering(NPC.class, (name, args) -> name.equals("getId") ? id : null);
 	}
 }

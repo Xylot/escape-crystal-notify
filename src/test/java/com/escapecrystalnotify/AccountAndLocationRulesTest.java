@@ -1,26 +1,25 @@
 package com.escapecrystalnotify;
 
+import com.escapecrystalnotify.testing.TestClock;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.TestingAccountType;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.account.monitors.SessionMonitor;
-import com.escapecrystalnotify.location.areas.AreaBuilder;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.areas.AreaResult;
 import com.escapecrystalnotify.location.areas.Places;
 import com.escapecrystalnotify.location.monitors.SelectedRegions;
-import java.lang.reflect.Proxy;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.Player;
 import net.runelite.api.Quest;
 import net.runelite.api.WorldType;
 import net.runelite.api.gameval.VarbitID;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
 import static org.junit.Assert.*;
 
 /**
@@ -61,7 +60,7 @@ public class AccountAndLocationRulesTest
 					case "getStringStack": return new String[]{"", "", "", ""};
 					// No local player, as while logging in, unless a test says otherwise.
 					case "getLocalPlayer": return localPlayer
-						? Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class}, (p, m, a) -> null) : null;
+						? answering(Player.class, (playerMethod, playerArgs) -> null) : null;
 					default: return null;
 				}
 			}));

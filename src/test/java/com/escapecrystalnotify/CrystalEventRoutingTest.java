@@ -2,7 +2,6 @@ package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.overlays.model.Crystal3d;
-import java.lang.reflect.Proxy;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.InventoryID;
@@ -14,6 +13,7 @@ import net.runelite.client.callback.ClientThread;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.ProfileChanged;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
 import static org.junit.Assert.*;
 
 /** The plugin passes the crystal monitor every event it needs, since the monitor no longer subscribes itself. */
@@ -22,9 +22,9 @@ public class CrystalEventRoutingTest
 	private int crystals = 1;
 	private int lookups;
 	private final EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
-	private final ItemContainer inventory = stub(ItemContainer.class, (name, args) -> crystals);
-	private final ItemContainer equipment = stub(ItemContainer.class, (name, args) -> 0);
-	private final Client client = stub(Client.class, (name, args) -> {
+	private final ItemContainer inventory = answering(ItemContainer.class, (name, args) -> crystals);
+	private final ItemContainer equipment = answering(ItemContainer.class, (name, args) -> 0);
+	private final Client client = answering(Client.class, (name, args) -> {
 		switch (name)
 		{
 			case "getVarbitValue": return 0;
@@ -93,13 +93,5 @@ public class CrystalEventRoutingTest
 	private void containerChanged()
 	{
 		plugin.onItemContainerChanged(new ItemContainerChanged(InventoryID.INVENTORY.getId(), inventory));
-	}
-
-	private interface Answer { Object get(String name, Object[] args); }
-
-	private static <T> T stub(Class<T> type, Answer answer)
-	{
-		return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
-			(proxy, method, args) -> answer.get(method.getName(), args)));
 	}
 }

@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.scenario;
 
+import com.escapecrystalnotify.testing.Tiles;
 import com.escapecrystalnotify.location.areas.AreaType;
 import net.runelite.api.Quest;
 import net.runelite.api.coords.WorldPoint;
@@ -95,13 +96,13 @@ public final class Place
 	/** The middle of this region, on the ground floor. */
 	static Place region(String name, int regionId, Area area)
 	{
-		return new Place(name, new WorldPoint((regionId >> 8) * 64 + 32, (regionId & 0xFF) * 64 + 32, 0), false, area, false);
+		return new Place(name, Tiles.regionCentre(regionId), false, area, false);
 	}
 
 	/** The middle of this chunk, on the ground floor. */
 	static Place chunk(String name, int chunkId, Area area)
 	{
-		return new Place(name, new WorldPoint((chunkId >> 11) * 8 + 4, (chunkId & 0x7FF) * 8 + 4, 0), false, area, false);
+		return new Place(name, Tiles.inChunk(chunkId, 4, 4), false, area, false);
 	}
 
 	/** A tile this far east and north of this one, under another name. */

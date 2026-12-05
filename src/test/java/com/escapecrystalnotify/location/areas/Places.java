@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.location.areas;
 
+import com.escapecrystalnotify.testing.Tiles;
 import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.util.Chunks;
 import net.runelite.api.coords.WorldPoint;
@@ -12,7 +13,7 @@ public final class Places
 	/** The middle tile of a region, on the ground floor. */
 	public static WorldPoint centre(int regionId)
 	{
-		return new WorldPoint(((regionId >> 8) << 6) + 32, ((regionId & 255) << 6) + 32, 0);
+		return Tiles.regionCentre(regionId);
 	}
 
 	/** The middle of a region, on the ground floor, outside an instance. */

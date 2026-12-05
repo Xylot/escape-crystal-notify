@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.location.areas;
 
+import com.escapecrystalnotify.testing.Tiles;
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.SupportedAreas;
@@ -56,7 +57,7 @@ public class EntranceAreaTest
 			assertTrue(area.getKey() + " has warn chunks but no entrance regions", entrance.getRegionIds().length > 0);
 			for (int chunk : entrance.getWarnChunkIds())
 			{
-				int regionId = ((chunk >> 11) >> 3) << 8 | ((chunk & 2047) >> 3);
+				int regionId = Tiles.regionOfChunk(chunk);
 				assertTrue(area.getKey() + " chunk " + chunk + " is in region " + regionId,
 					Arrays.stream(entrance.getRegionIds()).anyMatch(id -> id == regionId));
 			}

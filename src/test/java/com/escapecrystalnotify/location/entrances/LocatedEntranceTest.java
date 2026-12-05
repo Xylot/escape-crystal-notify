@@ -1,18 +1,16 @@
 package com.escapecrystalnotify.location.entrances;
 
-import com.escapecrystalnotify.PluginTestSupport;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceDirection;
 import com.escapecrystalnotify.util.Chunks;
 import com.escapecrystalnotify.location.areas.Place;
 import com.escapecrystalnotify.location.areas.PlaceConditions;
-import java.lang.reflect.Proxy;
 import java.util.Map;
 import java.util.Set;
-import net.runelite.api.Client;
 import net.runelite.api.GameObject;
 import net.runelite.api.coords.WorldPoint;
 import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
 import static org.junit.Assert.*;
 
 /**
@@ -175,20 +173,17 @@ public class LocatedEntranceTest
 	@Test
 	public void aMenuEntryMatchesOnlyItsOwnObjectOrNpc()
 	{
-		net.runelite.api.NPC npc = (net.runelite.api.NPC) Proxy.newProxyInstance(getClass().getClassLoader(),
-			new Class<?>[]{net.runelite.api.NPC.class}, (proxy, method, args) -> method.getName().equals("getId") ? 5 : null);
-		net.runelite.api.NPC twin = (net.runelite.api.NPC) Proxy.newProxyInstance(getClass().getClassLoader(),
-			new Class<?>[]{net.runelite.api.NPC.class}, (proxy, method, args) -> method.getName().equals("getId") ? 5 : null);
+		net.runelite.api.NPC npc = answering(net.runelite.api.NPC.class, (name, args) -> name.equals("getId") ? 5 : null);
+		net.runelite.api.NPC twin = answering(net.runelite.api.NPC.class, (name, args) -> name.equals("getId") ? 5 : null);
 		EntranceTarget npcTarget = new EntranceTarget(npc);
 		assertTrue(npcTarget.matches(entry(net.runelite.api.MenuAction.NPC_FIRST_OPTION, 0, 0, 0, -1, npc)));
 		assertFalse("Another NPC with the same ID", npcTarget.matches(entry(net.runelite.api.MenuAction.NPC_FIRST_OPTION, 5, 0, 0, -1, twin)));
 		assertFalse(npcTarget.matches(null));
 
 		net.runelite.api.WorldView top = view(-1);
-		GameObject gate = (GameObject) Proxy.newProxyInstance(GameObject.class.getClassLoader(), new Class<?>[]{GameObject.class},
-			(proxy, method, args) ->
+		GameObject gate = answering(GameObject.class, (name, args) ->
 			{
-				switch (method.getName())
+				switch (name)
 				{
 					case "getId": return 7;
 					case "getWorldView": return top;
@@ -213,10 +208,9 @@ public class LocatedEntranceTest
 	@Test
 	public void aWallObjectsOptionsAreOnItsOwnTile()
 	{
-		net.runelite.api.WallObject door = (net.runelite.api.WallObject) Proxy.newProxyInstance(getClass().getClassLoader(),
-			new Class<?>[]{net.runelite.api.WallObject.class}, (proxy, method, args) ->
+		net.runelite.api.WallObject door = answering(net.runelite.api.WallObject.class, (name, args) ->
 			{
-				switch (method.getName())
+				switch (name)
 				{
 					case "getId": return 9;
 					case "getLocalLocation": return new net.runelite.api.coords.LocalPoint(30 * 128 + 64, 40 * 128 + 64, -1);
@@ -227,24 +221,21 @@ public class LocatedEntranceTest
 		assertTrue(target.matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 9, 30, 40, -1, null)));
 		assertFalse(target.matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 9, 30, 41, -1, null)));
 
-		net.runelite.api.WallObject unplaced = (net.runelite.api.WallObject) Proxy.newProxyInstance(getClass().getClassLoader(),
-			new Class<?>[]{net.runelite.api.WallObject.class}, (proxy, method, args) -> method.getName().equals("getId") ? 9 : null);
+		net.runelite.api.WallObject unplaced = answering(net.runelite.api.WallObject.class, (name, args) -> name.equals("getId") ? 9 : null);
 		assertFalse("Not in the scene", new EntranceTarget(unplaced).matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 9, 0, 0, -1, null)));
 	}
 
 	private static net.runelite.api.WorldView view(int id)
 	{
-		return (net.runelite.api.WorldView) Proxy.newProxyInstance(net.runelite.api.WorldView.class.getClassLoader(),
-			new Class<?>[]{net.runelite.api.WorldView.class}, (proxy, method, args) -> method.getName().equals("getId") ? id : null);
+		return answering(net.runelite.api.WorldView.class, (name, args) -> name.equals("getId") ? id : null);
 	}
 
 	private static net.runelite.api.MenuEntry entry(net.runelite.api.MenuAction type, int identifier, int param0, int param1,
 		int worldViewId, net.runelite.api.NPC npc)
 	{
-		return (net.runelite.api.MenuEntry) Proxy.newProxyInstance(net.runelite.api.MenuEntry.class.getClassLoader(),
-			new Class<?>[]{net.runelite.api.MenuEntry.class}, (proxy, method, args) ->
+		return answering(net.runelite.api.MenuEntry.class, (name, args) ->
 			{
-				switch (method.getName())
+				switch (name)
 				{
 					case "getType": return type;
 					case "getIdentifier": return identifier;
@@ -281,18 +272,15 @@ public class LocatedEntranceTest
 
 	private static GameObject object(java.util.function.IntSupplier id, java.util.function.Supplier<WorldPoint> where)
 	{
-		return (GameObject) Proxy.newProxyInstance(GameObject.class.getClassLoader(), new Class<?>[]{GameObject.class},
-			(proxy, method, args) ->
+		// Equal only to itself, as every stub is.
+		return answering(GameObject.class, (name, args) ->
+		{
+			switch (name)
 			{
-				switch (method.getName())
-				{
-					case "getId": return id.getAsInt();
-					case "getWorldLocation": return where.get();
-					case "getZ": return 0;
-					case "equals": return proxy == args[0];
-					case "hashCode": return System.identityHashCode(proxy);
-					default: return null;
-				}
-			});
+				case "getId": return id.getAsInt();
+				case "getWorldLocation": return where.get();
+				default: return null;
+			}
+		});
 	}
 }
