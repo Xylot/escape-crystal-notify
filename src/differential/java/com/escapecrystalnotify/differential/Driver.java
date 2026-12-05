@@ -45,7 +45,7 @@ public final class Driver
 	/** Whether the player gave input since the last tick; idle time grows only when they did not. */
 	private boolean inputThisTick;
 
-	Driver(Session session)
+	public Driver(Session session)
 	{
 		this.session = session;
 		this.game = session.game;

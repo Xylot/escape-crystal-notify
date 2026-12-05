@@ -2,6 +2,7 @@ package com.escapecrystalnotify.differential;
 
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.google.inject.Module;
 import com.google.inject.name.Named;
 import com.google.inject.testing.fieldbinder.Bind;
 import com.google.inject.testing.fieldbinder.BoundFieldModule;
@@ -11,6 +12,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
@@ -83,6 +85,15 @@ public final class Session implements AutoCloseable
 
 	public Session(PluginVersion version, FakeGame game, Settings settings, boolean developerMode) throws Exception
 	{
+		this(version, game, settings, developerMode, binder -> {});
+	}
+
+	/**
+	 * As above, with more bindings for the plugin's injector, such as an area table of the test's own. Only for a
+	 * version loaded with {@link PluginVersion#current()}, whose classes the caller can name.
+	 */
+	public Session(PluginVersion version, FakeGame game, Settings settings, boolean developerMode, Module extra) throws Exception
+	{
 		this.version = version;
 		this.game = game;
 		this.settings = settings;
@@ -111,7 +122,7 @@ public final class Session implements AutoCloseable
 		services.clock = game.clock();
 
 		// The config interface is loaded per version, so it cannot be a typed @Bind field.
-		Injector injector = Guice.createInjector(BoundFieldModule.of(services), binder -> bindConfig(binder, configType, config));
+		Injector injector = Guice.createInjector(BoundFieldModule.of(services), binder -> bindConfig(binder, configType, config), extra);
 		this.plugin = (Plugin) injector.getInstance(pluginType);
 		subscribers.add(plugin);
 		run("startUp", () -> invokeLifecycle("startUp"));
@@ -242,10 +253,22 @@ public final class Session implements AutoCloseable
 	}
 
 	/** Starts a new step: forgets what the previous step produced. */
-	void beginStep()
+	public void beginStep()
 	{
 		outputs.clear();
 		errors.clear();
+	}
+
+	/** What the plugin did since the step began, such as "notify You are missing an escape crystal!". */
+	public List<String> outputs()
+	{
+		return Collections.unmodifiableList(outputs);
+	}
+
+	/** Exceptions the plugin threw since the step began, by handler. */
+	public Map<String, String> errors()
+	{
+		return Collections.unmodifiableMap(errors);
 	}
 
 	@Override

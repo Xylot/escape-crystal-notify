@@ -9,7 +9,8 @@ import java.util.List;
 
 /**
  * One build of the plugin, loaded in a class loader of its own so that the baseline and the candidate can share
- * class names in one JVM. The harness itself never links against plugin classes; it reaches them by name.
+ * class names in one JVM. The harness itself never links against plugin classes; it reaches them by name. The
+ * scenario tests are the exception: they use {@link #current()}, the build on their own class path.
  */
 public final class PluginVersion
 {
@@ -38,6 +39,15 @@ public final class PluginVersion
 		String path = System.getProperty("differential.candidate.path");
 		if (path == null || path.isEmpty()) throw new IllegalStateException("differential.candidate.path is not set; run ./gradlew differentialTest");
 		return new PluginVersion("working tree", new CandidateLoader(urls(path)));
+	}
+
+	/**
+	 * The build on this class path, loaded by the harness's own class loader, for tests that compile against the
+	 * plugin and pass it objects of its own classes, such as the scenario tests.
+	 */
+	public static PluginVersion current()
+	{
+		return new PluginVersion("this build", PluginVersion.class.getClassLoader());
 	}
 
 	public String name()

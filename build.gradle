@@ -89,6 +89,17 @@ pitest {
 sourceSets {
 	// Sources in src/differential/java and src/differential/resources, by convention.
 	differential
+	// Scenario tests: src/scenario/java. Unlike the differential harness they compile against the plugin, and reuse
+	// the harness's fake game and session to play one build. See docs/scenario-tests-plan.md.
+	scenario {
+		compileClasspath += sourceSets.main.output + sourceSets.differential.output
+		runtimeClasspath += sourceSets.main.output + sourceSets.differential.output
+	}
+}
+
+configurations {
+	scenarioImplementation.extendsFrom differentialImplementation
+	scenarioRuntimeOnly.extendsFrom differentialRuntimeOnly
 }
 
 dependencies {
@@ -210,4 +221,24 @@ tasks.register('differentialCoverage', JacocoReport) {
 		xml.outputLocation = layout.buildDirectory.file('reports/jacoco/differential.xml')
 	}
 	onlyIf { !executionData.filter { it.exists() }.isEmpty() }
+}
+
+// Scenario tests: play players with each account type, crystal and progress, under each settings profile, through
+// places of every kind, and check what the plugin notifies against expected results written independently of the
+// area table. Part of `check`.
+tasks.register('scenarioTest', Test) {
+	description = 'Plays player, settings and place scenarios through the plugin and checks what it does.'
+	group = 'verification'
+	testClassesDirs = sourceSets.scenario.output.classesDirs
+	classpath = sourceSets.scenario.runtimeClasspath
+	systemProperty 'java.awt.headless', 'true'
+	maxHeapSize = '2g'
+	testLogging {
+		events 'failed'
+		exceptionFormat 'full'
+	}
+}
+
+tasks.named('check') {
+	dependsOn 'scenarioTest'
 }

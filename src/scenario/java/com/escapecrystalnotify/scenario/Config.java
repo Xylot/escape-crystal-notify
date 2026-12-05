@@ -1,0 +1,186 @@
+package com.escapecrystalnotify.scenario;
+
+import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
+import com.escapecrystalnotify.differential.Settings;
+import com.escapecrystalnotify.location.areas.AreaType;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+
+/**
+ * A test settings profile: the plugin's defaults, plus named changes that read as what they mean rather than as
+ * setting keys. Immutable; each change returns a changed copy, and the name lists the changes in order.
+ */
+public final class Config
+{
+	public static final Config DEFAULTS = new Config();
+
+	boolean requireHardcore = true;
+	Set<AreaType> types = EnumSet.allOf(AreaType.class);
+	boolean teleportDisabled = true;
+	boolean everywhere = false;
+	boolean excludeZulrahWithDiary = true;
+	boolean groupHardcoreRegionsSafe = true;
+	Set<Integer> excluded = new TreeSet<>();
+	Set<Integer> included = new TreeSet<>();
+	boolean requireCombat = true;
+	boolean notifyMissing = true;
+	boolean notifyInactive = true;
+	boolean notifyLeftClick = true;
+	private final List<String> changes = new ArrayList<>();
+
+	private Config()
+	{
+	}
+
+	private Config copy(String change)
+	{
+		Config copy = new Config();
+		copy.requireHardcore = requireHardcore;
+		copy.types = EnumSet.noneOf(AreaType.class);
+		copy.types.addAll(types);
+		copy.teleportDisabled = teleportDisabled;
+		copy.everywhere = everywhere;
+		copy.excludeZulrahWithDiary = excludeZulrahWithDiary;
+		copy.groupHardcoreRegionsSafe = groupHardcoreRegionsSafe;
+		copy.excluded = new TreeSet<>(excluded);
+		copy.included = new TreeSet<>(included);
+		copy.requireCombat = requireCombat;
+		copy.notifyMissing = notifyMissing;
+		copy.notifyInactive = notifyInactive;
+		copy.notifyLeftClick = notifyLeftClick;
+		copy.changes.addAll(changes);
+		copy.changes.add(change);
+		return copy;
+	}
+
+	/** "Hardcore accounts only" off. */
+	public Config allowNonHardcore()
+	{
+		Config c = copy("non-hardcore allowed");
+		c.requireHardcore = false;
+		return c;
+	}
+
+	/** These area types' settings off. */
+	public Config without(AreaType... off)
+	{
+		Config c = copy("no " + List.of(off).stream().map(t -> t.name().toLowerCase()).collect(Collectors.joining("/")));
+		for (AreaType type : off) c.types.remove(type);
+		return c;
+	}
+
+	/** Every area type's setting off. */
+	public Config withoutAnyType()
+	{
+		Config c = copy("no area types");
+		c.types.clear();
+		return c;
+	}
+
+	/** The Teleport Disabled setting off. */
+	public Config withoutTeleportDisabled()
+	{
+		Config c = copy("no teleport-disabled");
+		c.teleportDisabled = false;
+		return c;
+	}
+
+	/** Display Everywhere on. */
+	public Config everywhere()
+	{
+		Config c = copy("everywhere");
+		c.everywhere = true;
+		return c;
+	}
+
+	/** Group-hardcore-only areas no longer count as safe for other accounts: they count as nothing at all. */
+	public Config groupHardcoreRegionsNeutral()
+	{
+		Config c = copy("GH-only regions neutral");
+		c.groupHardcoreRegionsSafe = false;
+		return c;
+	}
+
+	/** Zulrah warns even while the elite diary's free revive is unused. */
+	public Config zulrahAlwaysDangerous()
+	{
+		Config c = copy("Zulrah always dangerous");
+		c.excludeZulrahWithDiary = false;
+		return c;
+	}
+
+	/** The place's region added to the excluded regions. */
+	public Config exclude(Place place)
+	{
+		Config c = copy("exclude " + place.name);
+		c.excluded.add(place.regionId());
+		return c;
+	}
+
+	/** The place's region added to the included regions. */
+	public Config include(Place place)
+	{
+		Config c = copy("include " + place.name);
+		c.included.add(place.regionId());
+		return c;
+	}
+
+	/** Notifications sent out of combat too. */
+	public Config noCombatRequired()
+	{
+		Config c = copy("no combat required");
+		c.requireCombat = false;
+		return c;
+	}
+
+	public Config withoutNotify(Notice... off)
+	{
+		Config c = copy("no " + List.of(off).stream().map(n -> n.label).collect(Collectors.joining("/")) + " notification");
+		for (Notice notice : off)
+		{
+			switch (notice)
+			{
+				case MISSING: c.notifyMissing = false; break;
+				case INACTIVE: c.notifyInactive = false; break;
+				case LEFT_CLICK: c.notifyLeftClick = false; break;
+			}
+		}
+		return c;
+	}
+
+	/** Writes every setting this profile decides. */
+	void applyTo(Settings settings)
+	{
+		String group = EscapeCrystalNotifyConfig.GROUP;
+		settings.put(group, "requireHardcoreAccountType", String.valueOf(requireHardcore));
+		settings.put(group, "displayBosses", String.valueOf(types.contains(AreaType.BOSS)));
+		settings.put(group, "displayRaids", String.valueOf(types.contains(AreaType.RAID)));
+		settings.put(group, "displayDungeons", String.valueOf(types.contains(AreaType.DUNGEON)));
+		settings.put(group, "displayMinigames", String.valueOf(types.contains(AreaType.MINIGAME)));
+		settings.put(group, "displayTeleportDisabled", String.valueOf(teleportDisabled));
+		settings.put(group, "displayEverywhere", String.valueOf(everywhere));
+		settings.put(group, "excludeZulrahWithEliteDiary", String.valueOf(excludeZulrahWithDiary));
+		settings.put(group, "excludeSafeForRegularHardcoreRegions", String.valueOf(groupHardcoreRegionsSafe));
+		settings.put(group, "excludeRegionIds", ids(excluded));
+		settings.put(group, "includeRegionIds", ids(included));
+		settings.put(group, "requireCombatForNotifications", String.valueOf(requireCombat));
+		settings.put(group, "notifyMissing", String.valueOf(notifyMissing));
+		settings.put(group, "notifyInactive", String.valueOf(notifyInactive));
+		settings.put(group, "notifyNonLeftClickTeleport", String.valueOf(notifyLeftClick));
+	}
+
+	private static String ids(Set<Integer> ids)
+	{
+		return ids.stream().map(String::valueOf).collect(Collectors.joining(","));
+	}
+
+	@Override
+	public String toString()
+	{
+		return changes.isEmpty() ? "defaults" : String.join(" + ", changes);
+	}
+}
