@@ -11,6 +11,7 @@ import java.time.Duration;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
+import net.runelite.api.Client;
 import net.runelite.api.GameObject;
 import net.runelite.api.NPC;
 
@@ -34,6 +35,8 @@ public class SafeguardMonitor
 	private SessionMonitor session;
 	@Inject
 	private LocationMonitor location;
+	@Inject
+	private Client client;
 
 	/**
 	 * True once the current floor of a boss with floors has no boss left, so logging out is safe again.
@@ -100,14 +103,16 @@ public class SafeguardMonitor
 		return null;
 	}
 
+	/** True in the boss's lobby, with its area's chunk rules and conditions met. */
 	public boolean isAtLobby(SafeguardDefinition boss)
 	{
-		return boss.isLobbyChunk(location.getState().getChunkId());
+		return boss.getArea().isInLobbyAt(location.getState().getPlace(), id -> client.getVarbitValue(id));
 	}
 
+	/** True in the boss's own area, with its chunk rules and conditions met; its lobby too if it is there. */
 	public boolean isAtRegion(SafeguardDefinition boss)
 	{
-		return boss.isRegion(location.getState().getRegionId());
+		return boss.getArea().isInEncounterAt(location.getState().getPlace(), id -> client.getVarbitValue(id));
 	}
 
 	/** The boss whose lobby panel should show, or null when no panel applies. */

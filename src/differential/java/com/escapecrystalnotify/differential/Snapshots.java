@@ -77,8 +77,7 @@ final class Snapshots
 		// location.enteredNotifyRegion is gone: the notification monitor decides when warnings start.
 		probe("location.atSafeRegion", "atSafeRegionId", "state:LocationState.inSafeRegion", "inSafeRegion");
 		// location.requirementsMet is gone: each area checks its own chunk and floor rules.
-		probe("location.inTzhaarEntranceRegion", "state:LocationState.inTzhaarEntranceRegion", "inTzhaarEntranceRegion",
-			"state:LocationState.inAlwaysTrackedEntranceRegion");
+		// location.inTzhaarEntranceRegion is gone: entrances are tracked only where they warn.
 		probe("location.atTeleportDisabledRegion", "atTeleportDisabledRegion", "state:LocationState.inTeleportDisabledRegion", "inTeleportDisabledRegion");
 		probe("location.atEntranceLocation", "isAtEntranceLocation()");
 		probe("location.teleportDisabledPanel", "isTeleportDisabledPanelEnabled()", "isWarningShown()");
@@ -430,9 +429,23 @@ final class Snapshots
 		}
 		for (String flag : List.of("isClosest", "isDebug", "isBossInstanced", "isEscapeCrystalDisabled", "isLogoutBugPossible"))
 		{
-			if (Boolean.TRUE.equals(call(definition, flag))) text.append(' ').append(flag.substring(2));
+			Object set = call(definition, flag);
+			// Whether a boss is only dangerous in its instance moved from its entrance to its area.
+			if (set == null && flag.equals("isBossInstanced")) set = call(ownerArea(definition), "isOnlyInInstance");
+			if (Boolean.TRUE.equals(set)) text.append(' ').append(flag.substring(2));
 		}
 		return text.toString();
+	}
+
+	/** The table entry an entrance belongs to, or null. */
+	private Object ownerArea(Object definition)
+	{
+		if (definition == null || regionEntries == null) return null;
+		for (Object region : regionEntries)
+		{
+			if (callFirst(region, "getEntrance", "getRegionEntrance") == definition) return region;
+		}
+		return null;
 	}
 
 	/** The boss an entrance belongs to, or the region that lists it when it belongs to no boss. */

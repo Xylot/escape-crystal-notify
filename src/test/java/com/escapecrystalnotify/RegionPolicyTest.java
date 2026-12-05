@@ -23,13 +23,8 @@ public class RegionPolicyTest
 	@Test
 	public void instancedBossOnlyNotifiesAfterEnteringInstanceInSameRegion() throws Exception
 	{
-		EntranceDefinition entrance = SupportedAreas.BOSS_BRUTUS.definition().getEntrance();
-		Field requirement = EntranceDefinition.class.getDeclaredField("bossInstanced");
-		requirement.setAccessible(true);
-		boolean original = entrance.isBossInstanced();
-		try
+		assertTrue(SupportedAreas.BOSS_BRUTUS.definition().isOnlyInInstance());
 		{
-			assertSame(entrance, entrance.instancedBoss());
 			for (HardcoreType account : HardcoreType.values())
 			{
 				EscapeCrystalNotifyPlugin plugin = plugin(account);
@@ -81,10 +76,6 @@ public class RegionPolicyTest
 				assertFalse(PluginTestSupport.location(plugin).getState().isInWarningRegion());
 				assertFalse(PluginTestSupport.location(plugin).isAtEntranceLocation());
 			}
-		}
-		finally
-		{
-			requirement.setBoolean(entrance, original);
 		}
 	}
 

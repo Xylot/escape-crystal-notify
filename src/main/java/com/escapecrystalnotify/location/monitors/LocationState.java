@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.location.monitors;
 
+import com.escapecrystalnotify.location.areas.Place;
 import com.escapecrystalnotify.location.areas.PlaceMatch;
 import lombok.Builder;
 import lombok.Value;
@@ -26,6 +27,8 @@ public class LocationState
 	 * the game built the instance on, which can differ from the floor of the map it was copied from.
 	 */
 	int instancePlaneId;
+	/** True inside an instance. */
+	boolean instanced;
 	int chunkId;
 	/** Height of the ground under the player, in local units. */
 	int z;
@@ -41,7 +44,11 @@ public class LocationState
 	 * being here dangerous, or only its entrance warns. False in a region the player excluded.
 	 */
 	boolean inEntranceRegion;
-	/** True in the entrance regions of an area marked alwaysTrackEntrance(). */
-	boolean inAlwaysTrackedEntranceRegion;
 	boolean inTeleportDisabledRegion;
+
+	/** The place the area rules are checked at. */
+	public Place getPlace()
+	{
+		return new Place(regionId, chunkId, planeId, instancePlaneId, instanced);
+	}
 }

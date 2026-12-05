@@ -42,8 +42,8 @@ public enum SupportedAreas
 	 */
 
 	BOSS_BRUTUS(
-		boss("Brutus").icon(ItemID.COWBOSSPET).crystalLimit(5).regions(12850, 12851, 13106, 13107).warnsInChunks(829849, 829850, 829851, 829852, 831894, 831895, 831896, 831897, 831898, 831899, 831900, 833942, 833943, 833944, 833945, 833946, 833947, 833948, 835990, 835991, 835992, 835993, 835994, 835995, 835996),
-		object(ObjectID.FENCEGATE_R_COWBOSS_START, ObjectID.FENCEGATE_L_COWBOSS_START).foundInChunks(833947).instancedBoss().sharedText()
+		boss("Brutus").icon(ItemID.COWBOSSPET).crystalLimit(5).onlyInInstance().regions(12850, 12851, 13106, 13107).warnsInChunks(829849, 829850, 829851, 829852, 831894, 831895, 831896, 831897, 831898, 831899, 831900, 833942, 833943, 833944, 833945, 833946, 833947, 833948, 835990, 835991, 835992, 835993, 835994, 835995, 835996),
+		object(ObjectID.FENCEGATE_R_COWBOSS_START, ObjectID.FENCEGATE_L_COWBOSS_START).foundInChunks(833947).sharedText()
 	),
 	BOSS_SHELLBANE_GRYPHON(
 		boss("Shellbane Gryphon").icon(ItemID.GRYPHONBOSSPET).crystalLimit(3).regions(12682),
@@ -142,7 +142,7 @@ public enum SupportedAreas
 		object(ObjectID.KARUULM_HYDRA_ROOM_DOOR, ObjectID.KARUULM_HYDRA_ROOM_DOOR_M).insideWhen(EntranceDirection.EASTWARD).fromAnyRegion().sharedText()
 	),
 	BOSS_INFERNO(
-		boss("The Inferno").icon(ItemID.INFERNOPET).crystalLimit(2).groupHardcoreOnly().alwaysTrackEntrance().regions(9043),
+		boss("The Inferno").icon(ItemID.INFERNOPET).crystalLimit(2).groupHardcoreOnly().regions(9043),
 		object(ObjectID.INFERNO_ENTRANCE_OP, ObjectID.INFERNO_ENTRANCE).regions(9807, 9808, 10063, 10064).foundInChunks(637567, 637568, 637569, 639615, 639616, 639617).respawnsInPlace(ObjectID.INFERNO_ENTRANCE)
 	),
 	BOSS_KING_BLACK_DRAGON(
@@ -170,8 +170,8 @@ public enum SupportedAreas
 		object(ObjectID.TRAIL_MIMIC_ENABLER).regions(6455).warnsInChunks(420286).onlyEntranceWarns().foundInChunks(420286).onPlane(1)
 	),
 	BOSS_MYSTERIOUS_FIGURE(
-		boss("Mysterious Figure").icon(ItemID.ANCIENT_ICON).crystalLimit(2).regions(12432),
-		object(ObjectID.DT2_HIDEOUT_ALTAR_OP).crystalDisabled().goneWhenNpcSpawns(NpcID.DT2_PURSUER_HIDEOUT_COMBAT)
+		boss("Mysterious Figure").icon(ItemID.ANCIENT_ICON).crystalLimit(2).teleportDisabled().regions(12432),
+		object(ObjectID.DT2_HIDEOUT_ALTAR_OP).goneWhenNpcSpawns(NpcID.DT2_PURSUER_HIDEOUT_COMBAT)
 	),
 	BOSS_NEX(
 		boss("Nex").icon(ItemID.NEXPET).crystalLimit(2).regions(11344, 11345, 11600, 11601),
@@ -228,7 +228,7 @@ public enum SupportedAreas
 		npc(NpcID.WHISPERER_SPAWN).fromAnyRegion().goneWhenChanged()
 	),
 	BOSS_TZHAAR_FIGHT_CAVES(
-		boss("Tzhaar Fight Caves").icon(ItemID.JAD_PET).crystalLimit(2).groupHardcoreOnly().alwaysTrackEntrance().regions(9551),
+		boss("Tzhaar Fight Caves").icon(ItemID.JAD_PET).crystalLimit(2).groupHardcoreOnly().regions(9551),
 		object(ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE).regions(9808).foundInChunks(623237).respawnsInPlace()
 	),
 	BOSS_VARDORVIS(

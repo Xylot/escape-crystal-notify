@@ -246,3 +246,24 @@ fuzz seed 33 GROUP_HARDCORE | entrances.* | The area type settings no longer hid
 fuzz seed 33 GROUP_HARDCORE | menu | The area type settings no longer hide entrances: Cerberus's warns with bosses off | *Crystal setting too high*
 fuzz seed 34 HARDCORE_MAIN | location.atEntranceLocation | The area type settings no longer hide entrances | true
 fuzz seed 34 HARDCORE_MAIN | entrances.* | The area type settings no longer hide entrances: the Mysterious Figure's is found with bosses off | *Mysterious Figure*
+
+# ---- The Mysterious Figure's area is marked teleportDisabled() (this branch) ----
+# Its altar's crystal-disabled flag now comes from the area, which also makes the area teleport-disabled: the
+# panel shows there, and the Teleport Disabled setting selects it with bosses switched off.
+mysterious figure | location.atTeleportDisabledRegion | The Mysterious Figure's area is teleport-disabled | true
+mysterious figure | location.teleportDisabledPanel | The Mysterious Figure's area is teleport-disabled | true
+mysterious figure | render.TeleportDisabledPanel* | The teleport-disabled panel shows at the Mysterious Figure
+sweep regions * @ region 12432 * | location.atTeleportDisabledRegion | The Mysterious Figure's area is teleport-disabled | true
+sweep regions * @ region 12432 * | location.teleportDisabledPanel | The Mysterious Figure's area is teleport-disabled | true
+sweep entrances * @ Mysterious Figure * | location.atTeleportDisabledRegion | The Mysterious Figure's area is teleport-disabled | true
+sweep entrances * @ Mysterious Figure * | location.teleportDisabledPanel | The Mysterious Figure's area is teleport-disabled | true
+fuzz seed 16 GROUP_HARDCORE | location.atTeleportDisabledRegion | The Mysterious Figure's area is teleport-disabled | true
+fuzz seed 16 GROUP_HARDCORE | location.teleportDisabledPanel | The Mysterious Figure's area is teleport-disabled | true
+fuzz seed 34 HARDCORE_MAIN | location.atTeleportDisabledRegion | The Mysterious Figure's area is teleport-disabled | true
+fuzz seed 34 HARDCORE_MAIN | location.teleportDisabledPanel | The Mysterious Figure's area is teleport-disabled | true
+fuzz seed 16 GROUP_HARDCORE | location.atNotifyRegion | With bosses off, the Teleport Disabled setting selects the Mysterious Figure's area | true
+fuzz seed 34 HARDCORE_MAIN | location.atNotifyRegion | With bosses off, the Teleport Disabled setting selects the Mysterious Figure's area | true
+fuzz seed 16 GROUP_HARDCORE | notify.inTimeRemainingThreshold | With bosses off, the Teleport Disabled setting selects the Mysterious Figure's area, so the time-remaining check runs there | true
+
+# ---- alwaysTrackEntrance() removed (this branch) ----
+* | location.inTzhaarEntranceRegion | Entrances are tracked only where they warn; for the Inferno and Fight Caves the flag changed nothing else, as their entrances only count for the accounts they warn for | (absent)

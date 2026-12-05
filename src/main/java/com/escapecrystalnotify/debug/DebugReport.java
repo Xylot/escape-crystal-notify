@@ -6,6 +6,7 @@ import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.limits.CrystalLimits;
+import com.escapecrystalnotify.location.areas.PlaceConditions;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.areas.AreaResult;
@@ -21,7 +22,6 @@ import com.escapecrystalnotify.location.overlays.TeleportDisabledPanel;
 import com.escapecrystalnotify.notification.NotificationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
-import com.escapecrystalnotify.util.VarbitConstraints;
 import java.awt.Color;
 import java.time.Duration;
 import java.time.Instant;
@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
@@ -216,13 +217,15 @@ public class DebugReport
 			boolean valid = entrance.isEntranceInValidChunk();
 			boolean moved = entrance.hasMoved();
 			boolean past = entrance.isPlayerPastEntrance(playerPoint);
-			boolean planeMatch = entrance.matchesPlayerPlane(location.getState().getPlaneId());
+			PlaceConditions conditions = entrance.getDefinition().getConditions();
+			boolean conditionsMet = conditions.holdAt(location.getState().getPlace(), varbit -> client.getVarbitValue(varbit));
 			boolean forAccount = entranceMonitor.countsForAccount(entrance.getDefinition());
-			Map<Integer, Integer> varbits = VarbitConstraints.currentValues(client, entrance.getDefinition().getConstraintVarbitIds());
+			Map<Integer, Integer> varbits = new TreeMap<>();
+			for (int varbit : conditions.getVarbits().keySet()) varbits.put(varbit, client.getVarbitValue(varbit));
 			AreaDefinition owner = EntranceIndex.owner(entrance.getDefinition());
 
 			String details = possible
-				? " (For Account: " + forAccount + ", Valid: " + valid + ", Moved: " + moved + ", Past: " + past + ", Plane Match: " + planeMatch
+				? " (For Account: " + forAccount + ", Valid: " + valid + ", Moved: " + moved + ", Past: " + past + ", Conditions Met: " + conditionsMet
 					+ ", Varbits: " + varbits + ")"
 				: " (Can Deprioritize: " + entrance.getDefinition().canDeprioritize()
 					+ ", Prioritized: " + entrance.getDefinition().isPrioritized() + ")";
@@ -237,7 +240,7 @@ public class DebugReport
 				lines.group(group).panel().flag("Valid Chunk:", valid);
 				lines.group(group).panel().row("Moved:", moved);
 				lines.group(group).panel().row("Player Past:", past);
-				lines.group(group).panel().flag("Plane Match:", planeMatch);
+				lines.group(group).panel().flag("Conditions Met:", conditionsMet);
 				if (!varbits.isEmpty()) lines.group(group).panel().row("Varbits:", varbits);
 			}
 			else
@@ -268,7 +271,6 @@ public class DebugReport
 		}
 		lines.flag("Floor Cleared:", safeguard.isFloorCleared());
 		lines.flag("In Safe Region:", location.getState().isInSafeRegion());
-		lines.panel().row("In Always-Tracked Entrance Region:", location.getState().isInAlwaysTrackedEntranceRegion());
 		boolean teleportDisabled = location.getState().isInTeleportDisabledRegion();
 		lines.panel().row("In Teleport Disabled Region:", teleportDisabled, teleportDisabled ? WARNING : Color.WHITE);
 		return "Special Region Status";

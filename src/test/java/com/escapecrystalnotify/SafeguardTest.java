@@ -95,19 +95,16 @@ public class SafeguardTest
 	{
 		manager.setConfiguration(GROUP, "leviathanLogoutSafeguardMode", ALWAYS);
 		manager.setConfiguration(GROUP, "doomLogoutSafeguardMode", ALWAYS);
-		set("regionId", 8291);
-		set("chunkId", lobbyChunk(null));
+		set("chunkId", SafeguardRulesTest.fightChunk(LEVIATHAN));
 		assertTrue("In the Leviathan fight", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
-		set("regionId", 8292);
 		set("chunkId", lobbyChunk(LEVIATHAN));
 		assertFalse("In the Leviathan lobby", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
 
-		set("regionId", 5269);
-		set("chunkId", lobbyChunk(null));
+		set("chunkId", SafeguardRulesTest.fightChunk(DOOM));
 		assertTrue("On a Doom floor", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
 		set("chunkId", lobbyChunk(DOOM));
 		assertFalse("In the Doom lobby, which is inside a Doom region", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
-		set("chunkId", lobbyChunk(null));
+		set("chunkId", SafeguardRulesTest.fightChunk(DOOM));
 		set("floorCleared", true);
 		assertFalse("Between Doom floors", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
 		set("floorCleared", false);

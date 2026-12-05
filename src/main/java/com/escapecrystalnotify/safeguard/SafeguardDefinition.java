@@ -35,8 +35,6 @@ public final class SafeguardDefinition
 	/** The area table entry this safeguard is written on; set while the table is built. */
 	@Getter
 	private AreaDefinition area;
-	/** The regions of the encounter itself, without its entrance's. */
-	private Set<Integer> encounterRegionIds = Set.of();
 	@Getter
 	private Set<Integer> lobbyChunkIds = Set.of();
 	/** NPCs whose spawn starts a floor, for bosses whose logout is safe again once a floor is cleared. */
@@ -79,10 +77,9 @@ public final class SafeguardDefinition
 	}
 
 	/** Ties the safeguard to the entry it is written on. Called once, by the entry's constructor. */
-	public void attach(AreaDefinition area, int[] encounterRegionIds)
+	public void attach(AreaDefinition area)
 	{
 		this.area = area;
-		this.encounterRegionIds = ids(encounterRegionIds);
 	}
 
 	private static Set<Integer> ids(int[] ids)
@@ -97,11 +94,6 @@ public final class SafeguardDefinition
 	}
 
 	public boolean isLobbyChunk(int chunkId) { return lobbyChunkIds.contains(chunkId); }
-	/**
-	 * True for a region of the encounter itself, not its entrance's. The lobby can be in either: Doom's is in the
-	 * encounter's regions, Leviathan's in its entrance's.
-	 */
-	public boolean isRegion(int regionId) { return encounterRegionIds.contains(regionId); }
 	public boolean hasFloors() { return !floorBossNpcIds.isEmpty(); }
 	public boolean isFloorBoss(int npcId) { return floorBossNpcIds.contains(npcId); }
 	public boolean clearsFloor(int objectId) { return floorClearedObjectIds.contains(objectId); }

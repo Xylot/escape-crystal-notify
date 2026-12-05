@@ -1,13 +1,10 @@
 package com.escapecrystalnotify.location.entrances;
 
+import com.escapecrystalnotify.location.areas.PlaceConditions;
 import com.escapecrystalnotify.util.Lists;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.function.IntPredicate;
 import java.util.stream.Collectors;
 import lombok.Getter;
 
@@ -35,16 +32,17 @@ public class EntranceDefinition
 	private boolean onlyEntranceWarns;
 	/** The side of the entrance that counts as already inside, or null when there is none. */
 	private EntranceDirection entranceDirection;
-	/** The floor the player must be on for the entrance to count, or null for any floor. */
-	private Integer plane;
+	/** The floor, scene floor and varbit rules the player's place must meet for the entrance to count. */
+	@Getter(lombok.AccessLevel.NONE)
+	private final PlaceConditions.Builder conditionRules = new PlaceConditions.Builder();
+	/** The rules so far, rebuilt as each is added. */
+	private PlaceConditions conditions = PlaceConditions.NONE;
 	private boolean escapeCrystalDisabled;
 	private boolean logoutBugPossible;
 	/** Added from the developer debug settings rather than the area table. */
 	private boolean debug;
-	private boolean bossInstanced;
 	/** Only the nearest copy of each entrance ID is warned about. */
 	private boolean closest;
-	private Map<Integer, IntPredicate> varbitConstraints;
 	/** IDs that respawn in place: a new copy replaces the old one, and a despawn removes every copy in its region. */
 	private Set<Integer> respawnIds = Set.of();
 	/** NPC IDs whose despawn removes every copy, wherever it was recorded. */
@@ -136,19 +134,42 @@ public class EntranceDefinition
 		return this;
 	}
 
-	/** The entrance only counts while the player is on this floor. */
-	public EntranceDefinition onPlane(int plane)
+	/**
+	 * The entrance only counts while the player is on this floor, in these regions or, when none are given,
+	 * wherever they are.
+	 */
+	public EntranceDefinition onPlane(int plane, int... regionIds)
 	{
-		this.plane = plane;
+		conditionRules.onPlane(plane, regionIds);
+		conditions = conditionRules.build(null);
 		return this;
 	}
 
+	/** The entrance only counts while the player is on one of these floors of the scene. */
+	public EntranceDefinition onInstancePlanes(int... planes)
+	{
+		conditionRules.onInstancePlanes(planes);
+		conditions = conditionRules.build(null);
+		return this;
+	}
+
+	/** The floor rule for every region, or null for none; read by the differential suite's catalog. */
+	public Integer getPlane()
+	{
+		return conditions.getPlane();
+	}
+
+	/**
+	 * The escape crystal does not work past this entrance, so it warns that it does not and has no crystal limit.
+	 * Set by its area's {@code teleportDisabled()}, not written in the table.
+	 */
 	public EntranceDefinition crystalDisabled()
 	{
 		this.escapeCrystalDisabled = true;
 		return this;
 	}
 
+	/** Logging out past this entrance could hit a logout bug. Set by its area's {@code safeguard(...)}. */
 	public EntranceDefinition logoutBug()
 	{
 		this.logoutBugPossible = true;
@@ -158,12 +179,6 @@ public class EntranceDefinition
 	public EntranceDefinition closest()
 	{
 		this.closest = true;
-		return this;
-	}
-
-	public EntranceDefinition instancedBoss()
-	{
-		this.bossInstanced = true;
 		return this;
 	}
 
@@ -236,13 +251,8 @@ public class EntranceDefinition
 	/** Only counts while this varbit has this value. Several calls must all match. */
 	public EntranceDefinition whenVarbit(int varbitId, int value)
 	{
-		if (varbitConstraints == null) varbitConstraints = new HashMap<>();
-		varbitConstraints.put(varbitId, current -> current == value);
+		conditionRules.whenVarbit(varbitId, value);
+		conditions = conditionRules.build(null);
 		return this;
-	}
-
-	public Set<Integer> getConstraintVarbitIds()
-	{
-		return varbitConstraints == null ? Collections.emptySet() : varbitConstraints.keySet();
 	}
 }

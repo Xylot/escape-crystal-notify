@@ -36,12 +36,6 @@ public class LocatedEntrance
 		return chunks == null || chunks.contains(Chunks.id(this.target.getWorldLocation()));
 	}
 
-	public boolean matchesPlayerPlane(int playerPlane)
-	{
-		Integer plane = this.definition.getPlane();
-		return plane == null || plane == playerPlane;
-	}
-
 	public boolean isPlayerPastEntrance(WorldPoint playerWorldPoint)
 	{
 		EntranceDirection direction = this.definition.getEntranceDirection();

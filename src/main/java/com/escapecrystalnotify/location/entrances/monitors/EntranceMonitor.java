@@ -11,7 +11,6 @@ import com.escapecrystalnotify.location.entrances.EntranceTarget;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.util.RealMap;
-import com.escapecrystalnotify.util.VarbitConstraints;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -248,7 +247,7 @@ public class EntranceMonitor
 	{
 		removeChangedEntrances();
 
-		if (!location.isAtEntranceLocation() && !location.getState().isInAlwaysTrackedEntranceRegion())
+		if (!location.isAtEntranceLocation())
 		{
 			resetLocatedEntrance();
 			return;
@@ -278,7 +277,7 @@ public class EntranceMonitor
 		updateNearbyBosses(nearby);
 	}
 
-	/** True when the entrance counts for this account and where the player is now: right debug mode, chunk, side, floor and varbits. */
+	/** True when the entrance counts for this account and where the player is now: right debug mode, chunk, side and conditions. */
 	private boolean isValid(LocatedEntrance entrance, WorldPoint playerPoint)
 	{
 		return !(entrance.getDefinition().isDebug() && !debugMode.isEnabled())
@@ -286,8 +285,7 @@ public class EntranceMonitor
 			&& entrance.isEntranceInValidChunk()
 			&& !entrance.hasMoved()
 			&& !entrance.isPlayerPastEntrance(playerPoint)
-			&& entrance.matchesPlayerPlane(location.getState().getPlaneId())
-			&& VarbitConstraints.matches(client, entrance.getDefinition().getVarbitConstraints());
+			&& entrance.getDefinition().getConditions().holdAt(location.getState().getPlace(), id -> client.getVarbitValue(id));
 	}
 
 	/**

@@ -86,13 +86,13 @@ public class LocationMonitor
 			.regionId(regionId)
 			.planeId(point.getPlane())
 			.instancePlaneId(instancePlane)
+			.instanced(place.isInstanced())
 			.chunkId(chunkId)
 			.z(z)
 			.match(match)
 			.inWarningRegion(result == AreaResult.DANGEROUS)
 			.inSafeRegion(result == AreaResult.SAFE)
 			.inEntranceRegion(entranceRegion)
-			.inAlwaysTrackedEntranceRegion(match.isAlwaysTrackedEntrance())
 			.inTeleportDisabledRegion(match.isTeleportDisabled())
 			.build();
 	}

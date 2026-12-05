@@ -63,7 +63,7 @@ public class SelectedRegions
 	/** What the area table says about this place for the current selection, with safe rules read live. */
 	public PlaceMatch match(Place place)
 	{
-		return AreaIndex.match(place, selection, this::isSafeNow);
+		return AreaIndex.match(place, id -> client.getVarbitValue(id), selection, this::isSafeNow);
 	}
 
 	/** True while this safe rule makes its area safe. */

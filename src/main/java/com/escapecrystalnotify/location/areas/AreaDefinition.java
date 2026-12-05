@@ -3,13 +3,12 @@ package com.escapecrystalnotify.location.areas;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import lombok.AccessLevel;
 import lombok.Getter;
 import net.runelite.api.Quest;
 import net.runelite.api.gameval.ItemID;
@@ -51,9 +50,6 @@ public final class AreaDefinition
 	/** True where the escape crystal cannot teleport the player out. */
 	@Getter
 	private final boolean teleportDisabled;
-	/** True when the entrance is tracked even where it does not warn; see {@link AreaBuilder#alwaysTrackEntrance}. */
-	@Getter
-	private final boolean entranceAlwaysTracked;
 	/** When the area counts as safe instead of dangerous, or null for never; see {@link AreaBuilder#safe}. */
 	@Getter
 	private final AreaSafeRule safeRule;
@@ -64,11 +60,12 @@ public final class AreaDefinition
 	private final int icon;
 	/** The default crystal limit of a boss or raid, or -1 for the usual default. */
 	private final int crystalLimit;
-	/** The floor the player must be on in each region with a floor rule. */
-	@Getter(AccessLevel.PACKAGE)
-	private final Map<Integer, Integer> planeRules;
-	/** The floors of the scene where the area applies, or null for all. */
-	private final Set<Integer> instancePlanes;
+	/** The floor, scene floor and varbit rules of the area, its entrance's regions included. */
+	@Getter
+	private final PlaceConditions conditions;
+	/** True when the area is only dangerous inside an instance; see {@link AreaBuilder#onlyInInstance}. */
+	@Getter
+	private final boolean onlyInInstance;
 
 	AreaDefinition(String key, AreaBuilder builder)
 	{
@@ -78,17 +75,17 @@ public final class AreaDefinition
 		this.deathType = builder.deathType;
 		this.untilQuest = builder.untilQuest;
 		this.teleportDisabled = builder.teleportDisabled;
-		this.entranceAlwaysTracked = builder.entranceAlwaysTracked;
 		this.safeRule = builder.safeRule;
 		this.icon = builder.icon;
 		this.crystalLimit = builder.crystalLimit;
 		this.entrance = builder.entrance;
 		this.safeguard = builder.safeguard;
+		if (builder.teleportDisabled && builder.entrance != null) builder.entrance.crystalDisabled();
 		if (builder.safeguard != null)
 		{
 			// The six-hour warning is shown at the entrance; AreaTableTest checks a safeguarded boss has one.
 			if (builder.entrance != null) builder.entrance.logoutBug();
-			builder.safeguard.attach(this, builder.regionIds);
+			builder.safeguard.attach(this);
 		}
 		this.ownRegionIds = builder.regionIds;
 		this.entranceRegionIds = builder.entrance != null ? builder.entrance.getRegionIds() : new int[0];
@@ -97,15 +94,8 @@ public final class AreaDefinition
 		this.entranceChunkIds = builder.entrance == null || builder.entrance.getWarnChunkIds() == null ? null
 			: Set.copyOf(builder.entrance.getWarnChunkIds());
 		this.excludedChunkIds = Arrays.stream(builder.excludedChunkIds).boxed().collect(Collectors.toUnmodifiableSet());
-		Map<Integer, Integer> planeRules = new HashMap<>();
-		for (AreaBuilder.PlaneRule rule : builder.planeRules)
-		{
-			int[] ruled = rule.getRegionIds().length > 0 ? rule.getRegionIds() : builder.regionIds;
-			for (int regionId : ruled) planeRules.put(regionId, rule.getPlane());
-		}
-		this.planeRules = Map.copyOf(planeRules);
-		this.instancePlanes = builder.instancePlanes == null ? null
-			: Arrays.stream(builder.instancePlanes).boxed().collect(Collectors.toUnmodifiableSet());
+		this.conditions = builder.conditions.build(builder.regionIds);
+		this.onlyInInstance = builder.onlyInInstance;
 	}
 
 	/** True while the area is considered: it has no quest, or its quest is not among these completed ones. */
@@ -114,18 +104,16 @@ public final class AreaDefinition
 		return untilQuest == null || !completedQuests.contains(untilQuest);
 	}
 
-	/** Which part of an area a place is in. */
-	enum Part { OWN, ENTRANCE }
+	/** Which part of an area a place is in: the area's own regions, or its entrance's. */
+	public enum Part { OWN, ENTRANCE }
 
 	/**
-	 * The part of the area the place is in with every one of its rules met: its region, chunk, floor and scene
-	 * floor rules. Null when it is in neither.
+	 * The part of the area the place is in with every one of its rules met: its region and chunk rules and its
+	 * {@link #conditions}, with varbits read from {@code varbits}. Null when it is in neither.
 	 */
-	Part partAt(Place place)
+	public Part partAt(Place place, IntUnaryOperator varbits)
 	{
-		if (instancePlanes != null && !instancePlanes.contains(place.getInstancePlane())) return null;
-		Integer plane = planeRules.get(place.getRegionId());
-		if (plane != null && plane != place.getPlane()) return null;
+		if (!conditions.holdAt(place, varbits)) return null;
 		int chunkId = place.getChunkId();
 		if (contains(ownRegionIds, place.getRegionId()))
 		{
@@ -146,28 +134,29 @@ public final class AreaDefinition
 	 * <li>{@link AreaResult#SAFE} while its safe rule holds, whatever the settings select; and for a
 	 * group-hardcore-only area, for an account its deaths do not cost when the selection makes those safe.</li>
 	 * <li>Otherwise nothing unless the settings select its type and it is dangerous for the account. Then
-	 * {@link AreaResult#ENTRANCE} where only its entrance warns: in a lobby that does not warn, or outside an
-	 * instanced boss's instance; and {@link AreaResult#DANGEROUS} everywhere else in it.</li>
+	 * {@link AreaResult#ENTRANCE} where only its entrance warns: in a lobby that does not warn, or outside the
+	 * instance of an area only dangerous in one; and {@link AreaResult#DANGEROUS} everywhere else in it.</li>
 	 * </ul>
 	 */
-	public AreaResult resultAt(Place place, AreaSelection selection, Predicate<AreaSafeRule> safeNow)
+	public AreaResult resultAt(Place place, IntUnaryOperator varbits, AreaSelection selection, Predicate<AreaSafeRule> safeNow)
 	{
-		return resultAt(place, selection, safeNow, false);
+		return resultAt(place, varbits, selection, safeNow, false);
 	}
 
 	/**
 	 * As {@link #resultAt}, but as if every area type were switched on: where this area's entrances warn, which the
 	 * area type settings do not change.
 	 */
-	public AreaResult entranceResultAt(Place place, AreaSelection selection, Predicate<AreaSafeRule> safeNow)
+	public AreaResult entranceResultAt(Place place, IntUnaryOperator varbits, AreaSelection selection, Predicate<AreaSafeRule> safeNow)
 	{
-		return resultAt(place, selection, safeNow, true);
+		return resultAt(place, varbits, selection, safeNow, true);
 	}
 
-	private AreaResult resultAt(Place place, AreaSelection selection, Predicate<AreaSafeRule> safeNow, boolean everyType)
+	private AreaResult resultAt(Place place, IntUnaryOperator varbits, AreaSelection selection, Predicate<AreaSafeRule> safeNow,
+		boolean everyType)
 	{
 		if (!selection.considers(this)) return AreaResult.NONE;
-		Part part = partAt(place);
+		Part part = partAt(place, varbits);
 		if (part == null) return AreaResult.NONE;
 		if (safeRule != null && safeNow.test(safeRule)) return AreaResult.SAFE;
 		if (!deathType.countsFor(selection.getAccountType()))
@@ -176,8 +165,20 @@ public final class AreaDefinition
 		}
 		if (!everyType && !selection.selectsType(this)) return AreaResult.NONE;
 		if (part == Part.ENTRANCE && entrance.isOnlyEntranceWarns()) return AreaResult.ENTRANCE;
-		if (entrance != null && entrance.isBossInstanced() && !place.isInstanced()) return AreaResult.ENTRANCE;
+		if (onlyInInstance && !place.isInstanced()) return entrance != null ? AreaResult.ENTRANCE : AreaResult.NONE;
 		return AreaResult.DANGEROUS;
+	}
+
+	/** True where the place is in the area's own part: inside the encounter, its lobby included if the lobby is there. */
+	public boolean isInEncounterAt(Place place, IntUnaryOperator varbits)
+	{
+		return partAt(place, varbits) == Part.OWN;
+	}
+
+	/** True where the place is in this safeguarded boss's lobby: a lobby chunk, in either part of the area. */
+	public boolean isInLobbyAt(Place place, IntUnaryOperator varbits)
+	{
+		return safeguard != null && safeguard.isLobbyChunk(place.getChunkId()) && partAt(place, varbits) != null;
 	}
 
 	private static boolean contains(int[] ids, int id)
@@ -198,10 +199,16 @@ public final class AreaDefinition
 		return excludedChunkIds;
 	}
 
+	/** The floor the player must be on in each region with a floor rule. */
+	Map<Integer, Integer> getPlaneRules()
+	{
+		return conditions.getPlaneByRegion();
+	}
+
 	/** The floors of the scene where the area applies, or null for all. */
 	Set<Integer> getInstancePlanes()
 	{
-		return instancePlanes;
+		return conditions.getInstancePlanes();
 	}
 
 	/** The only chunks of this region of the area where it applies, or null for all of them or outside it. */

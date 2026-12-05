@@ -90,13 +90,12 @@ public class AreaTableTest
 		}
 	}
 
-	/** Tracking an entrance, and the six-hour warning shown at one, both need the area to have an entrance. */
+	/** The six-hour warning is shown at an entrance, so a safeguarded boss needs one. */
 	@Test
 	public void areasThatRelyOnTheirEntranceHaveOne()
 	{
 		for (AreaDefinition area : SupportedAreas.definitions())
 		{
-			if (area.isEntranceAlwaysTracked()) assertNotNull(area.getName() + " always tracks its entrance", area.getEntrance());
 			if (area.getSafeguard() != null) assertNotNull(area.getName() + " has a safeguard", area.getEntrance());
 		}
 	}
@@ -163,6 +162,14 @@ public class AreaTableTest
 			assertNotNull(boss + "'s entrance must have chunks", found);
 			for (int chunk : found) assertTrue(boss + "'s entrance chunk " + chunk + " is outside its lobby", boss.isLobbyChunk(chunk));
 		}
+		for (SafeguardDefinition boss : safeguards)
+		{
+			for (int chunk : boss.getLobbyChunkIds())
+			{
+				assertNotNull(boss + "'s lobby chunk " + chunk + " is outside its area",
+					boss.getArea().partAt(new Place(region(chunk), chunk, 0, 0, false), id -> 0));
+			}
+		}
 		assertUnique("lobby chunk", safeguards, boss -> new ArrayList<>(boss.getLobbyChunkIds()));
 		assertUnique("encounter region", safeguards, boss -> new ArrayList<>(boss.getArea().getOwnRegionIdSet()));
 	}
@@ -175,11 +182,11 @@ public class AreaTableTest
 	public void nightmareZoneIsOnlySafeOnTheFloorsItsDreamsAreBuiltOn()
 	{
 		Place lair = Places.place(9033);
-		assertEquals("King Black Dragon's lair", AreaResult.DANGEROUS, AreaIndex.match(lair, REGULAR, rule -> false).getResult());
+		assertEquals("King Black Dragon's lair", AreaResult.DANGEROUS, AreaIndex.match(lair, id -> 0, REGULAR, rule -> false).getResult());
 		for (int plane = 1; plane < 4; plane++)
 		{
 			Place dream = new Place(9033, lair.getChunkId(), 0, plane, true);
-			assertEquals("floor " + plane, AreaResult.SAFE, AreaIndex.match(dream, REGULAR, rule -> false).getResult());
+			assertEquals("floor " + plane, AreaResult.SAFE, AreaIndex.match(dream, id -> 0, REGULAR, rule -> false).getResult());
 		}
 	}
 
@@ -191,7 +198,7 @@ public class AreaTableTest
 		for (int plane = 0; plane < 4; plane++)
 		{
 			Place place = new Place(9043, inferno.getChunkId(), 0, plane, true);
-			assertEquals("floor " + plane, AreaResult.SAFE, AreaIndex.match(place, REGULAR, rule -> false).getResult());
+			assertEquals("floor " + plane, AreaResult.SAFE, AreaIndex.match(place, id -> 0, REGULAR, rule -> false).getResult());
 		}
 	}
 

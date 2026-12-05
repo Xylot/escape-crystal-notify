@@ -29,6 +29,6 @@ public final class Places
 	/** What the table says in the middle of a region, with no safe rule holding. */
 	public static AreaResult result(int regionId, AreaSelection selection)
 	{
-		return AreaIndex.match(place(regionId), selection, rule -> false).getResult();
+		return AreaIndex.match(place(regionId), id -> 0, selection, rule -> false).getResult();
 	}
 }

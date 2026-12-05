@@ -143,6 +143,7 @@ public final class PluginTestSupport
 	/**
 	 * Sets every field with this name in the plugin and its monitors, such as the shared config or client. A
 	 * {@link LocationState} property, such as "inWarningRegion", replaces the published location state instead.
+	 * Setting "chunkId" also sets "regionId" to the region the chunk is in, as a real location always has them agree.
 	 */
 	public static void set(EscapeCrystalNotifyPlugin plugin, String name, Object value) throws ReflectiveOperationException
 	{
@@ -151,6 +152,11 @@ public final class PluginTestSupport
 		{
 			LocationState.LocationStateBuilder builder = location(plugin).getState().toBuilder();
 			locationProperty.invoke(builder, value);
+			if (name.equals("chunkId"))
+			{
+				int chunk = (Integer) value;
+				builder.regionId(((chunk >> 14) << 8) | ((chunk & 2047) >> 3));
+			}
 			setLocationState(plugin, builder.build());
 			return;
 		}

@@ -4,7 +4,6 @@ import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import com.escapecrystalnotify.util.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -34,16 +33,14 @@ public final class AreaBuilder
 	Quest untilQuest;
 	/** True where the escape crystal cannot teleport the player out. */
 	boolean teleportDisabled;
-	/** True when the entrance is tracked even where it does not warn. */
-	boolean entranceAlwaysTracked;
 	/** When the area counts as safe instead of dangerous, or null for never. */
 	AreaSafeRule safeRule;
 	EntranceDefinition entrance;
 	SafeguardDefinition safeguard;
-	/** Each floor rule in the order given: the floor, then its regions, or none for all of the area's regions. */
-	final List<PlaneRule> planeRules = new ArrayList<>();
-	/** The floors of the scene where the area applies, or null for all. */
-	int[] instancePlanes;
+	/** The floor, scene floor and varbit rules; a floor rule without regions covers all of the area's own. */
+	final PlaceConditions.Builder conditions = new PlaceConditions.Builder();
+	/** True when the area is only dangerous inside an instance. */
+	boolean onlyInInstance;
 	/** The side panel icon, or -1 for none. */
 	int icon = -1;
 	/** The default crystal limit of a boss or raid, or -1 for the usual default. */
@@ -80,17 +77,8 @@ public final class AreaBuilder
 	 */
 	public AreaBuilder onPlane(int plane, int... regionIds)
 	{
-		this.planeRules.add(new PlaneRule(plane, regionIds));
+		conditions.onPlane(plane, regionIds);
 		return this;
-	}
-
-	/** One {@link #onPlane} call. */
-	@lombok.Value
-	static class PlaneRule
-	{
-		int plane;
-		/** Empty for all of the area's regions. */
-		int[] regionIds;
 	}
 
 	/**
@@ -101,7 +89,24 @@ public final class AreaBuilder
 	 */
 	public AreaBuilder onInstancePlanes(int... planes)
 	{
-		this.instancePlanes = instancePlanes == null ? planes : Lists.append(instancePlanes, planes);
+		conditions.onInstancePlanes(planes);
+		return this;
+	}
+
+	/** The area only applies while this varbit has this value. Several calls must all match. */
+	public AreaBuilder whenVarbit(int varbitId, int value)
+	{
+		conditions.whenVarbit(varbitId, value);
+		return this;
+	}
+
+	/**
+	 * The area is only dangerous inside an instance, as a boss fought in one while its region is otherwise safe.
+	 * Outside an instance only its entrance warns.
+	 */
+	public AreaBuilder onlyInInstance()
+	{
+		this.onlyInInstance = true;
 		return this;
 	}
 
@@ -124,21 +129,12 @@ public final class AreaBuilder
 
 	/**
 	 * The escape crystal cannot teleport the player out of here. Shows the teleport disabled warning, and the
-	 * Teleport Disabled setting selects the area even with its own type's setting off.
+	 * Teleport Disabled setting selects the area even with its own type's setting off. Its entrance warns that the
+	 * crystal does not work there, and a boss or raid gets no crystal limit.
 	 */
 	public AreaBuilder teleportDisabled()
 	{
 		this.teleportDisabled = true;
-		return this;
-	}
-
-	/**
-	 * The entrance is tracked in its regions even where it does not warn, such as for an account type it does not
-	 * warn for or with its area type switched off, so "Set crystal limit" and the side panel still find it.
-	 */
-	public AreaBuilder alwaysTrackEntrance()
-	{
-		this.entranceAlwaysTracked = true;
 		return this;
 	}
 

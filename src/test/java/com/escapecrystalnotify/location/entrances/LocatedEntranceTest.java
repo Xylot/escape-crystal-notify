@@ -4,7 +4,8 @@ import com.escapecrystalnotify.PluginTestSupport;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceDirection;
 import com.escapecrystalnotify.util.Chunks;
-import com.escapecrystalnotify.util.VarbitConstraints;
+import com.escapecrystalnotify.location.areas.Place;
+import com.escapecrystalnotify.location.areas.PlaceConditions;
 import java.lang.reflect.Proxy;
 import java.util.Map;
 import java.util.Set;
@@ -66,14 +67,20 @@ public class LocatedEntranceTest
 	@Test
 	public void theFloorRuleMatchesOnlyItsFloor()
 	{
-		LocatedEntrance anyFloor = located(EntranceDefinition.object(1), DOOR, 1);
-		assertTrue(anyFloor.matchesPlayerPlane(0));
-		assertTrue(anyFloor.matchesPlayerPlane(3));
+		EntranceDefinition anyFloor = EntranceDefinition.object(1);
+		assertTrue(anyFloor.getConditions().holdAt(onFloor(0), id -> 0));
+		assertTrue(anyFloor.getConditions().holdAt(onFloor(3), id -> 0));
 
-		LocatedEntrance roof = located(EntranceDefinition.object(1).onPlane(2), DOOR, 1);
-		assertTrue(roof.matchesPlayerPlane(2));
-		assertFalse(roof.matchesPlayerPlane(1));
-		assertFalse(roof.matchesPlayerPlane(0));
+		EntranceDefinition roof = EntranceDefinition.object(1).onPlane(2);
+		assertEquals(Integer.valueOf(2), roof.getPlane());
+		assertTrue(roof.getConditions().holdAt(onFloor(2), id -> 0));
+		assertFalse(roof.getConditions().holdAt(onFloor(1), id -> 0));
+		assertFalse(roof.getConditions().holdAt(onFloor(0), id -> 0));
+	}
+
+	private static Place onFloor(int plane)
+	{
+		return new Place(DOOR.getRegionID(), Chunks.id(DOOR), plane, plane, false);
 	}
 
 	@Test
@@ -135,20 +142,16 @@ public class LocatedEntranceTest
 	public void varbitRulesMustAllMatch()
 	{
 		Map<Integer, Integer> varbits = new java.util.HashMap<>(Map.of(10, 0, 11, 0));
-		Client client = PluginTestSupport.fakeClient((proxy, method, args) -> method.getName().equals("getVarbitValue") ? varbits.getOrDefault((Integer) args[0], 0) : null);
-		EntranceDefinition definition = EntranceDefinition.object(1).whenVarbit(10, 0).whenVarbit(11, 0);
-		assertEquals(Set.of(10, 11), definition.getConstraintVarbitIds());
-		assertTrue(VarbitConstraints.matches(client, definition.getVarbitConstraints()));
+		PlaceConditions conditions = EntranceDefinition.object(1).whenVarbit(10, 0).whenVarbit(11, 0).getConditions();
+		assertEquals(Set.of(10, 11), conditions.getVarbits().keySet());
+		assertTrue(conditions.holdAt(onFloor(0), id -> varbits.getOrDefault(id, 0)));
 		varbits.put(11, 1);
-		assertFalse(VarbitConstraints.matches(client, definition.getVarbitConstraints()));
+		assertFalse(conditions.holdAt(onFloor(0), id -> varbits.getOrDefault(id, 0)));
 		varbits.put(10, 1);
 		varbits.put(11, 0);
-		assertFalse(VarbitConstraints.matches(client, definition.getVarbitConstraints()));
-		assertTrue("No rules", VarbitConstraints.matches(client, null));
-		assertEquals(Set.of(), EntranceDefinition.object(1).getConstraintVarbitIds());
-
-		assertEquals(Map.of(10, 1, 11, 0), VarbitConstraints.currentValues(client, Set.of(10, 11)));
-		assertEquals(Map.of(), VarbitConstraints.currentValues(client, null));
+		assertFalse(conditions.holdAt(onFloor(0), id -> varbits.getOrDefault(id, 0)));
+		assertTrue("No rules", EntranceDefinition.object(1).getConditions().holdAt(onFloor(0), id -> 1));
+		assertEquals(Map.of(), EntranceDefinition.object(1).getConditions().getVarbits());
 	}
 
 	@Test

@@ -28,7 +28,7 @@ public class EntranceAreaTest
 		assertEquals(AreaResult.DANGEROUS, Places.result(9008, BOSSES));
 		assertEquals("Outside the boat's chunks", AreaResult.NONE, Places.result(8751, BOSSES));
 		Place boat = Places.at(new WorldPoint(274 * 8 + 4, 381 * 8 + 4, 0));
-		assertEquals(AreaResult.DANGEROUS, AreaIndex.match(boat, BOSSES, rule -> false).getResult());
+		assertEquals(AreaResult.DANGEROUS, AreaIndex.match(boat, id -> 0, BOSSES, rule -> false).getResult());
 	}
 
 	@Test
