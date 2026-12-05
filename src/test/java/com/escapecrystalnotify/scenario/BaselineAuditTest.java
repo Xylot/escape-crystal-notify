@@ -48,7 +48,18 @@ public class BaselineAuditTest
 	static final class Finding
 	{
 		final AtomicInteger count = new AtomicInteger();
-		volatile String example;
+		/** The first example in sort order, so the report is the same on every run although cases play in parallel. */
+		private String example;
+
+		synchronized void offer(String candidate)
+		{
+			if (example == null || candidate.compareTo(example) < 0) example = candidate;
+		}
+
+		synchronized String example()
+		{
+			return example;
+		}
 	}
 
 	@BeforeClass
@@ -77,7 +88,7 @@ public class BaselineAuditTest
 			for (Map.Entry<String, Finding> each : new TreeMap<>(found).entrySet())
 			{
 				report.append("- **").append(each.getValue().count).append(" ×** ").append(each.getKey()).append("\n  e.g. ")
-					.append(each.getValue().example).append("\n");
+					.append(each.getValue().example()).append("\n");
 			}
 			report.append("\n");
 		}
@@ -249,6 +260,6 @@ public class BaselineAuditTest
 	{
 		Finding finding = FINDINGS.computeIfAbsent(group, k -> new ConcurrentHashMap<>()).computeIfAbsent(pattern, k -> new Finding());
 		finding.count.incrementAndGet();
-		finding.example = example;
+		finding.offer(example);
 	}
 }
