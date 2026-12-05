@@ -20,17 +20,12 @@ public class EntranceDefinition
 {
 	private final EntranceKind kind;
 	private final int[] entranceIds;
-	/** Highlighted like any entrance, but its "Enter" option keeps its place instead of being moved down. */
 	private boolean prioritized;
-	/** The chunks the entrance itself must be found in, or null to accept anywhere in its regions. */
 	private List<Integer> foundInChunkIds;
-	/** The regions outside the encounter that count as being at its entrance, such as a lobby, or none. */
 	private int[] regionIds = new int[0];
-	/** Only these chunks of the entrance's regions warn, or null for all of them. */
 	private List<Integer> warnChunkIds;
-	/** Being in the entrance's regions does not warn: only the entrance itself is warned about there. */
 	private boolean onlyEntranceWarns;
-	/** The side of the entrance that counts as already inside, or null when there is none. */
+	/** Null when no side counts as inside. */
 	private EntranceDirection entranceDirection;
 	/** The floor, scene floor and varbit rules the player's place must meet for the entrance to count. */
 	@Getter(lombok.AccessLevel.NONE)
@@ -41,21 +36,15 @@ public class EntranceDefinition
 	private boolean logoutBugPossible;
 	/** Added from the developer debug settings rather than the area table. */
 	private boolean debug;
-	/** Only the nearest copy of each entrance ID is warned about. */
 	private boolean closest;
-	/** IDs that respawn in place: a new copy replaces the old one, and a despawn removes every copy in its region. */
 	private Set<Integer> respawnIds = Set.of();
-	/** NPC IDs whose despawn removes every copy, wherever it was recorded. */
 	private Set<Integer> despawnClearIds = Set.of();
-	/** IDs that stop being an entrance once their NPC changes into something else. */
 	private Set<Integer> goneWhenChangedIds = Set.of();
-	/** Matched wherever it is seen, such as from a neighbouring region, rather than only in its own regions. */
 	private boolean fromAnyRegion;
-	/** The object ID it despawns as, when that differs from the ID it spawned with, or -1. */
+	/** -1 when it despawns under the ID it spawned with. */
 	private int despawnId = -1;
-	/** The NPC whose spawn means this is no longer an entrance, such as a fight starting, or -1. */
+	/** -1 for none. */
 	private int endingNpcId = -1;
-	/** Copies next to each other, such as the halves of a gate, show one copy of the warning text between them. */
 	private boolean sharedText;
 
 	private EntranceDefinition(EntranceKind kind, int... entranceIds)
@@ -176,13 +165,17 @@ public class EntranceDefinition
 		return this;
 	}
 
+	/** Only the nearest copy of each entrance ID is warned about. */
 	public EntranceDefinition closest()
 	{
 		this.closest = true;
 		return this;
 	}
 
-	/** These IDs, or all of the entrance's IDs when none are given, respawn in place. */
+	/**
+	 * These IDs, or all of the entrance's IDs when none are given, respawn in place: a new copy replaces the old one,
+	 * and a despawn removes every copy in its region.
+	 */
 	public EntranceDefinition respawnsInPlace(int... ids)
 	{
 		this.respawnIds = Lists.append(this.respawnIds, idsOrAll(ids));

@@ -10,10 +10,7 @@ public class PlaceMatch
 	public static final PlaceMatch NONE = new PlaceMatch(AreaResult.NONE, AreaResult.NONE, false, Map.of());
 
 	AreaResult result;
-	/**
-	 * Every area's result together with every area type switched on: where entrances warn, which the area type
-	 * settings do not change.
-	 */
+	/** Every area's result together with every area type switched on: where entrances warn. */
 	AreaResult entranceResult;
 	/** True where an area marked teleportDisabled() and still considered applies. */
 	boolean teleportDisabled;

@@ -42,9 +42,9 @@ public final class EntranceIndex
 	 */
 	private final Set<Integer> npcEntranceIds;
 	private final Set<Integer> objectEntranceIds;
-	/** IDs that respawn in place: a new copy replaces the old one. */
+	/** IDs given {@link EntranceDefinition#respawnsInPlace}. */
 	private final Set<Integer> respawnIds;
-	/** NPC IDs whose despawn removes every copy. */
+	/** IDs given {@link EntranceDefinition#clearedOnDespawn}. */
 	private final Set<Integer> despawnClearIds;
 	/** Entrances that despawn as a different object ID, by that ID. */
 	private final Map<Integer, EntranceDefinition> despawnAliases;

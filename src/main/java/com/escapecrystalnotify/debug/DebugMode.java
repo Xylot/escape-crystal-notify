@@ -48,7 +48,6 @@ public class DebugMode
 			? Collections.unmodifiableSet(IdParser.parseIds(config.debugEntranceNpcs())) : Set.of();
 	}
 
-	/** True when this object or NPC ID is a debug entrance. */
 	public boolean isDebugEntrance(int id, boolean npc)
 	{
 		return (npc ? debugNpcEntranceIds : debugGameObjectEntranceIds).contains(id);

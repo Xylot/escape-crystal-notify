@@ -143,7 +143,7 @@ public class DebugReport
 		lines.untracked().row("Expected Ticks Until Teleport:", state.getExpectedTicksUntilTeleport(),
 			state.getExpectedTicksUntilTeleport() <= 0 ? Color.RED : Color.WHITE);
 		lines.panel().untracked().row("Expected Seconds Until Teleport:", state.getExpectedSecondsUntilTeleport());
-		lines.untracked().row("Client Inactivity Ticks:", state.getClientInactivityTicks());
+		lines.untracked().row("Client Idle Cycles:", state.getClientIdleCycles());
 		lines.untracked().row("Expected Server Inactivity:", state.getExpectedServerInactivityTicks());
 		lines.panel().untracked().row("Expected Server Inactivity Seconds:", state.getExpectedServerInactivitySeconds());
 		lines.panel().flag("Inactivity Teleport Active:", state.isInactivityTeleportActive());

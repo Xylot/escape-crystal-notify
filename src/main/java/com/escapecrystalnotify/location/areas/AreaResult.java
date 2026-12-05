@@ -6,7 +6,6 @@ package com.escapecrystalnotify.location.areas;
  */
 public enum AreaResult
 {
-	/** No area applies. */
 	NONE,
 	/** Only the entrance warns here, as in a lobby or outside an instanced boss's instance. */
 	ENTRANCE,

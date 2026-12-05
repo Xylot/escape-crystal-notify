@@ -27,11 +27,9 @@ import lombok.Value;
  * crystal does not work) and the crystal warnings on PvP worlds, so the overlay can show a warning the menu does
  * not.
  *
- * <p>There are two independent warnings. The crystal warning ({@link #warningFor}) follows the crystal and the
- * encounter's limit, and only applies where {@link #applyHere()}. The six-hour warning
- * ({@link #logoutBugWarningFor}) is a safeguarded boss's: it applies in its lobby whatever the crystal, the
- * hardcore-only setting or the entrance settings. The entrance overlay and the menu each show one of them per
- * entrance ({@link #topWarningFor}), the crystal warning first; the overlay draws it as its {@link Kind} says.
+ * <p>The crystal warning ({@link #warningFor}) only applies where {@link #applyHere()}; a safeguarded boss's
+ * six-hour warning ({@link #logoutBugWarningFor}) applies whatever the hardcore-only or entrance settings.
+ * {@link #topWarningFor} picks one per entrance.
  */
 @Singleton
 public class EntranceWarnings

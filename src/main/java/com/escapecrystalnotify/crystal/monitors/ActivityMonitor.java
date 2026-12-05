@@ -30,7 +30,7 @@ final class ActivityMonitor implements KeyListener
 	private int previousZoomResizable;
 	private boolean previousCutscene;
 	@Getter
-	private int clientInactivityTicks;
+	private int clientIdleCycles;
 	@Getter
 	private int expectedServerInactivityTicks;
 
@@ -68,7 +68,7 @@ final class ActivityMonitor implements KeyListener
 		previousZoomFixed = zoomFixed;
 		previousZoomResizable = zoomResizable;
 		previousCutscene = cutscene;
-		clientInactivityTicks = idleCycles;
+		clientIdleCycles = idleCycles;
 	}
 
 	/**
@@ -78,7 +78,7 @@ final class ActivityMonitor implements KeyListener
 	{
 		heldKeys.clear();
 		sampled = false;
-		clientInactivityTicks = 0;
+		clientIdleCycles = 0;
 		expectedServerInactivityTicks = 0;
 	}
 

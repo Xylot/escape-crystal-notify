@@ -29,21 +29,15 @@ public final class AreaBuilder
 	int[] regionIds = new int[0];
 	List<Integer> warnChunkIds;
 	int[] excludedChunkIds = new int[0];
-	/** The quest whose completion removes the area, or null for none. */
 	Quest untilQuest;
-	/** True where the escape crystal cannot teleport the player out. */
 	boolean teleportDisabled;
-	/** When the area counts as safe instead of dangerous, or null for never. */
 	AreaSafeRule safeRule;
 	EntranceDefinition entrance;
 	SafeguardDefinition safeguard;
 	/** The floor, scene floor and varbit rules; a floor rule without regions covers all of the area's own. */
 	final PlaceConditions.Builder conditions = new PlaceConditions.Builder();
-	/** True when the area is only dangerous inside an instance. */
 	boolean onlyInInstance;
-	/** The side panel icon, or -1 for none. */
 	int icon = -1;
-	/** The default crystal limit of a boss or raid, or -1 for the usual default. */
 	int crystalLimit = -1;
 
 	public static AreaBuilder boss(String name) { return new AreaBuilder(name, AreaType.BOSS); }
@@ -82,9 +76,8 @@ public final class AreaBuilder
 	}
 
 	/**
-	 * The area only applies on these floors of the scene: the floor the game built an instance on, not the floor of
-	 * the map it was copied from. Outside an instance the two are the same. This tells apart an instance that
-	 * shares its region and floor with another area, such as Nightmare Zone's dreams and the King Black Dragon's
+	 * The area only applies on these floors of the scene, as {@link Place} describes them. This tells apart an
+	 * instance that shares its region and floor with another area, such as Nightmare Zone's dreams and the King Black Dragon's
 	 * lair.
 	 */
 	public AreaBuilder onInstancePlanes(int... planes)

@@ -261,7 +261,7 @@ public class InactivityTest
 			fixture.gameState(GameState.LOGGED_IN);
 			fixture.tick(15, 15);
 			assertEquals(leave.name(), 10, fixture.ticksUntilTeleport());
-			assertEquals(15, PluginTestSupport.crystalState(fixture.plugin).getClientInactivityTicks());
+			assertEquals(15, PluginTestSupport.crystalState(fixture.plugin).getClientIdleCycles());
 		}
 	}
 

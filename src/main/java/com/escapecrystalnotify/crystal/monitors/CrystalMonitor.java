@@ -75,7 +75,7 @@ public final class CrystalMonitor
 			.ringOfLifeActive(client.getVarbitValue(VarbitID.TELEPORT_CRYSTAL_ROL) == 1)
 			.leftClickTeleportEnabled(leftClickTeleportEnabled)
 			.inactivityTicks(inactivityTicks)
-			.clientInactivityTicks(activityMonitor.getClientInactivityTicks())
+			.clientIdleCycles(activityMonitor.getClientIdleCycles())
 			.expectedServerInactivityTicks(expectedServerInactivityTicks)
 			.expectedTicksUntilTeleport(Math.max(0, inactivityTicks - expectedServerInactivityTicks))
 			.build();

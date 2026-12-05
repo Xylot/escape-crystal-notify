@@ -31,7 +31,7 @@ public class AreaSelection
 		this.safeForRegularHardcore = safeForRegularHardcore;
 	}
 
-	/** As above, with group-hardcore-only areas never safe for other accounts. */
+	/** With {@code safeForRegularHardcore} false: group-hardcore-only areas are never safe for other accounts. */
 	public AreaSelection(Set<AreaType> types, boolean teleportDisabled, HardcoreType accountType, Set<Quest> completedQuests)
 	{
 		this(types, teleportDisabled, accountType, completedQuests, false);

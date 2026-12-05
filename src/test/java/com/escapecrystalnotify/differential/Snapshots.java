@@ -98,7 +98,7 @@ final class Snapshots
 		probe("crystal.ringOfLife", "escapeCrystalRingOfLifeActive", "state:CrystalState.ringOfLifeActive");
 		probe("crystal.leftClickTeleport", "escapeCrystalLeftClickTeleportEnabled", "state:CrystalState.leftClickTeleportEnabled");
 		probe("crystal.inactivityTicks", "escapeCrystalInactivityTicks", "state:CrystalState.inactivityTicks");
-		probe("crystal.clientInactivityTicks", "state:CrystalState.clientInactivityTicks", "clientInactivityTicks");
+		probe("crystal.clientInactivityTicks", "state:CrystalState.clientIdleCycles", "state:CrystalState.clientInactivityTicks", "clientInactivityTicks");
 		probe("crystal.expectedServerInactivityTicks", "state:CrystalState.expectedServerInactivityTicks", "expectedServerInactivityTicks");
 		probe("crystal.expectedTicksUntilTeleport", "state:CrystalState.expectedTicksUntilTeleport", "expectedTicksUntilTeleport");
 		probe("notify.missing", "notifyMissing");

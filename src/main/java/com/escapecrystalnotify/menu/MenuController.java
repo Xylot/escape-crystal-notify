@@ -1,7 +1,6 @@
 package com.escapecrystalnotify.menu;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
-import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.limits.ui.CrystalLimitInput;
 import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
@@ -45,8 +44,6 @@ public class MenuController
 	@Inject
 	private EscapeCrystalNotifyConfig config;
 	@Inject
-	private AccountMonitor account;
-	@Inject
 	private EntranceMonitor entrance;
 	@Inject
 	private SafeguardMonitor safeguard;
@@ -60,9 +57,7 @@ public class MenuController
 	public void onMenuOpened(MenuOpened event)
 	{
 		addFixConfirmationMenuEntry(event);
-		// Valid entrances are only kept where entrances warn, so with the account gate this is where
-		// EntranceWarnings.applyHere holds.
-		if (!config.showSetCrystalMaximumOption() || !account.isAccountTypeEnabled()
+		if (!config.showSetCrystalMaximumOption() || !warnings.applyHere()
 			|| entrance.getValidEntrances().isEmpty()) return;
 		Set<AreaDefinition> added = new HashSet<>();
 		for (LocatedEntrance located : entrance.getValidEntrances())
@@ -73,7 +68,7 @@ public class MenuController
 			for (MenuEntry entry : event.getMenuEntries())
 			{
 				if (!located.getTarget().matches(entry)) continue;
-				// Only add this after right-click opens the menu; preserve normal left-click and safeguards.
+				// Index 1 keeps it off the left-click slot.
 				client.createMenuEntry(1).setOption("Set crystal limit")
 					.setTarget(ColorUtil.wrapWithColorTag(encounter.getName(), Color.ORANGE))
 					.setType(MenuAction.RUNELITE).onClick(e -> limitInput.openLimitInput(encounter));

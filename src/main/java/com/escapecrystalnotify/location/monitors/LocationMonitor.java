@@ -109,10 +109,7 @@ public class LocationMonitor
 		return config.displayEverywhere() ? AreaResult.DANGEROUS : table;
 	}
 
-	/**
-	 * True where entrances are warned about: in a warning region, and wherever an area of any type makes being here
-	 * dangerous or only its entrance warns. The area type settings do not hide entrances.
-	 */
+	/** True where entrances are warned about: in a warning region or an entrance region. */
 	public boolean isAtEntranceLocation()
 	{
 		return state.isInWarningRegion() || state.isInEntranceRegion();

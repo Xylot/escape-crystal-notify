@@ -50,25 +50,21 @@ public final class PlaceConditions
 		return true;
 	}
 
-	/** The floor rules given for particular regions. */
 	public Map<Integer, Integer> getPlaneByRegion()
 	{
 		return planeByRegion;
 	}
 
-	/** The floor rule for every region without its own, or null for none. */
 	public Integer getPlane()
 	{
 		return plane;
 	}
 
-	/** The floors of the scene where the rules hold, or null for all. */
 	public Set<Integer> getInstancePlanes()
 	{
 		return instancePlanes;
 	}
 
-	/** The varbits read, and the value each must have. */
 	public Map<Integer, Integer> getVarbits()
 	{
 		return varbits;

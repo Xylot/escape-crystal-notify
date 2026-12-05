@@ -62,9 +62,8 @@ class CrystalClearance
 
 	static int overheadPixels(boolean skull, boolean prayer, boolean health, boolean hint, boolean chat)
 	{
-		// Public Actor API exposes health presence, not the full bar stack or final sprite rectangles.
-		// Empty slots must not lift the crystal. The grace period below handles prayer flicking.
-		// Hitsplats sit below this head anchor; custom name overlays can use the padding setting.
+		// The Actor API only says which overheads are present, not where they are drawn, so each takes a fixed height.
+		// Hitsplats sit below the head anchor, and CLEARANCE_HOLD_NANOS smooths over prayer flicking.
 		int pixels = 0;
 		if (health) pixels += HEALTH_PIXELS; // Space for stacked standard health/status bars.
 		if (skull) pixels += SKULL_PIXELS;
@@ -125,8 +124,7 @@ class CrystalClearance
 		}
 		if (low == high)
 		{
-			// Validate against this frame's projection, then check downward to avoid retaining excess padding.
-			// An unchanged scene needs just the previous height and the unit immediately below it.
+			// Check downward too, so the crystal does not keep padding it no longer needs.
 			step = 1;
 			while (low > minimum)
 			{

@@ -22,12 +22,8 @@ public class LocationState
 	int regionId;
 	/** The floor of the real-map tile, as the region, chunk and entrance rules use it. */
 	int planeId;
-	/**
-	 * The floor the player stands on in the scene. It equals planeId outside instances; inside one it is the floor
-	 * the game built the instance on, which can differ from the floor of the map it was copied from.
-	 */
+	/** The floor of the scene, as {@link Place} describes it. */
 	int instancePlaneId;
-	/** True inside an instance. */
 	boolean instanced;
 	int chunkId;
 	/** Height of the ground under the player, in local units. */
@@ -39,10 +35,7 @@ public class LocationState
 	boolean inWarningRegion;
 	/** True where the place is safe: the player excluded its region, or an area makes it safe and none dangerous. */
 	boolean inSafeRegion;
-	/**
-	 * True where the table warns about entrances, whatever the area type settings: where an area of any type makes
-	 * being here dangerous, or only its entrance warns. False in a region the player excluded.
-	 */
+	/** True where entrances warn, as {@link PlaceMatch} works out, unless the player excluded the region. */
 	boolean inEntranceRegion;
 	boolean inTeleportDisabledRegion;
 

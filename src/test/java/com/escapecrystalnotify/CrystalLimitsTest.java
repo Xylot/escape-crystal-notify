@@ -59,6 +59,7 @@ public class CrystalLimitsTest
 		plugin.onMenuOpened(event);
 		assertEquals(3, menu[0].length); // Possible entrances alone must not expose the editor.
 		PluginTestSupport.entrance(plugin).getValidEntrances().addAll(Arrays.asList(entrance, entrance));
+		set(plugin, "inEntranceRegion", true); // Valid entrances are only kept where entrances warn.
 		plugin.onMenuOpened(event);
 		assertEquals(3, menu[0].length); // Nor a non-hardcore account while the plugin requires a hardcore one.
 		set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);

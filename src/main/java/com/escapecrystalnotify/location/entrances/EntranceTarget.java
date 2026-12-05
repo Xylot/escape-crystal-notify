@@ -26,7 +26,6 @@ public class EntranceTarget
 		MenuAction.GAME_OBJECT_FIFTH_OPTION, MenuAction.EXAMINE_OBJECT, MenuAction.WIDGET_TARGET_ON_GAME_OBJECT,
 		MenuAction.ITEM_USE_ON_GAME_OBJECT);
 
-	/** A game, wall or decorative object. */
 	private final TileObject object;
 	@Getter
 	private final NPC npc;

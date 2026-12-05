@@ -30,15 +30,12 @@ public final class AreaDefinition
 	/** The area's own regions, then its entrance's. */
 	@Getter
 	private final int[] regionIds;
-	/** The area's own regions, without its entrance's. */
 	private final int[] ownRegionIds;
-	/** The entrance's regions, outside the area's own. */
 	private final int[] entranceRegionIds;
 	/** The only chunks of the area's own regions where it applies, or null for all of them. */
 	private final Set<Integer> ownChunkIds;
 	/** The only chunks of the entrance's regions where it applies, or null for all of them. */
 	private final Set<Integer> entranceChunkIds;
-	/** Chunks of the area's own regions where it never applies. */
 	private final Set<Integer> excludedChunkIds;
 	@Getter
 	private final AreaDeathType deathType;
@@ -143,10 +140,7 @@ public final class AreaDefinition
 		return resultAt(place, varbits, selection, safeNow, false);
 	}
 
-	/**
-	 * As {@link #resultAt}, but as if every area type were switched on: where this area's entrances warn, which the
-	 * area type settings do not change.
-	 */
+	/** As {@link #resultAt}, but with every area type switched on: where this area's entrances warn. */
 	public AreaResult entranceResultAt(Place place, IntUnaryOperator varbits, AreaSelection selection, Predicate<AreaSafeRule> safeNow)
 	{
 		return resultAt(place, varbits, selection, safeNow, true);
@@ -242,7 +236,6 @@ public final class AreaDefinition
 	/** The crystal limit of a boss or raid whose entry sets none, in seconds. */
 	public static final int DEFAULT_LIMIT_SECONDS = 4;
 
-	/** True for a boss or raid. */
 	public boolean isEncounter()
 	{
 		return type == AreaType.BOSS || type == AreaType.RAID;

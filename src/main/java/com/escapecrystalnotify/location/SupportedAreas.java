@@ -350,7 +350,6 @@ public enum SupportedAreas
 		raid("Theatre of Blood").icon(ItemID.VERZIKPET).crystalLimit(2).regions(12611, 12612, 12613, 12867, 12869, 13122, 13123, 13125, 13379),
 		object(ObjectID.TOB_SURFACE_RAID_ENTRANCE).regions(14642).onlyEntranceWarns().foundInChunks(940434)
 	),
-	// 14672 is Osmumten's Burial Chamber.
 	RAIDS_TOMBS_OF_AMASCUT(
 		raid("Tombs of Amascut").icon(ItemID.WARDENPET_TUMEKEN).crystalLimit(2).regions(14160, 14162, 14164, 14672, 14674, 14676, 15184, 15186, 15188, 15696, 15698, 15700),
 		object(ObjectID.TOA_LOBBY_RAID_ENTRY).regions(13454).foundInChunks(859251, 861299)
@@ -399,7 +398,6 @@ public enum SupportedAreas
 		this.definition = area.build(name(), entrance, safeguard);
 	}
 
-	/** This area's definition. */
 	public AreaDefinition definition()
 	{
 		return definition;
