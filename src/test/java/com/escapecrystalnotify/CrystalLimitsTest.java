@@ -602,6 +602,52 @@ public class CrystalLimitsTest
 		assertEquals(0, safe.getRGB(15, 15));
 	}
 
+	@Test public void neighbouringCopiesMarkedSharedTextDrawTheirWarningOnceBetweenThem() throws Exception
+	{
+		// Hydra's door halves are marked sharedText; Araxxor's entrance is not.
+		AreaDefinition shared = SupportedAreas.BOSS_HYDRA.definition();
+		AreaDefinition own = SupportedAreas.BOSS_ARAXXOR.definition();
+		assertTrue(shared.getEntrance().isSharedText());
+		assertFalse(own.getEntrance().isSharedText());
+
+		assertEquals("next to each other", List.of("middle"), warningTexts(shared, 1));
+		assertEquals("at the farthest that shares", List.of("middle"), warningTexts(shared, 2));
+		assertEquals("too far apart", List.of("left", "right"), warningTexts(shared, 3));
+		assertEquals("not marked", List.of("left", "right"), warningTexts(own, 1));
+	}
+
+	/**
+	 * Where two copies of the area's entrance, this many tiles apart with labels far apart on screen, draw their
+	 * "setting too high" text: under the left copy, under the right, or once in the middle.
+	 */
+	private List<String> warningTexts(AreaDefinition area, int tilesApart) throws Exception
+	{
+		limits.set(area, 4, profile); // Below the crystal's 6 seconds, so each copy warns with text.
+		EscapeCrystalNotifyPlugin plugin = plugin();
+		set(plugin, "entranceIcon", new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB));
+		List<LocatedEntrance> valid = PluginTestSupport.entrance(plugin).getValidEntrances();
+		valid.add(entrance(area, new WorldPoint(3200, 3200, 0), new net.runelite.api.Point(150, 100)));
+		valid.add(entrance(area, new WorldPoint(3200 + tilesApart, 3200, 0), new net.runelite.api.Point(650, 100)));
+		EscapeCrystalNotifyConfig config = new EscapeCrystalNotifyConfig() {};
+		int text = config.highSettingOverlayTextColor().getRGB();
+		BufferedImage image = Canvas.paint(800, 250, PluginTestSupport.entranceOverlay(plugin, config)::render);
+		List<String> found = new ArrayList<>();
+		if (drawsAround(image, text, 150)) found.add("left");
+		if (drawsAround(image, text, 400)) found.add("middle");
+		if (drawsAround(image, text, 650)) found.add("right");
+		return found;
+	}
+
+	/** True when the colour is drawn within 20 pixels of this column, below the labels. */
+	private static boolean drawsAround(BufferedImage image, int colour, int x)
+	{
+		for (int column = x - 20; column <= x + 20; column++)
+		{
+			for (int row = 110; row < image.getHeight(); row++) if (image.getRGB(column, row) == colour) return true;
+		}
+		return false;
+	}
+
 	@Test public void safeEntranceHighlightsWithoutRegionNotifications() throws Exception
 	{
 		EscapeCrystalNotifyPlugin plugin = plugin();
@@ -661,6 +707,12 @@ public class CrystalLimitsTest
 
 	private LocatedEntrance entrance(AreaDefinition area)
 	{
+		return entrance(area, new WorldPoint(3200, 3200, 0), new net.runelite.api.Point(200, 100));
+	}
+
+	/** A copy of the area's entrance on this tile, its label at this point on screen. */
+	private LocatedEntrance entrance(AreaDefinition area, WorldPoint tile, net.runelite.api.Point label)
+	{
 		EntranceDefinition definition = area.getEntrance();
 		int id = definition.getEntranceIds()[0];
 		GameObject target = answering(GameObject.class, (name, a) ->
@@ -668,16 +720,16 @@ public class CrystalLimitsTest
 				switch (name)
 				{
 					case "getId": return id;
-					case "getWorldLocation": return new WorldPoint(3200, 3200, 0);
+					case "getWorldLocation": return tile;
 					case "getLocalLocation": return new net.runelite.api.coords.LocalPoint(10 * 128, 20 * 128);
 					case "getSceneMinLocation": return new net.runelite.api.Point(10, 20);
 					case "getWorldView": return TOP_LEVEL_VIEW;
 					case "getConvexHull": return new Rectangle(10, 10, 20, 20);
-					case "getCanvasTextLocation": return new net.runelite.api.Point(200, 100);
+					case "getCanvasTextLocation": return label;
 					default: return null;
 				}
 			});
-		return new LocatedEntrance(new EntranceTarget(target), definition, new WorldPoint(3200, 3200, 0), id);
+		return new LocatedEntrance(new EntranceTarget(target), definition, tile, id);
 	}
 
 	private void installClient(EscapeCrystalNotifyPlugin plugin, MenuEntry[][] menu, EnumSet<WorldType> worlds) throws Exception

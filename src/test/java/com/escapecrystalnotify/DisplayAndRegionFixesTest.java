@@ -48,6 +48,34 @@ public class DisplayAndRegionFixesTest
 	}
 
 	@Test
+	public void anActiveCrystalOutOfTimeShowsTheExpiredTextInRed() throws Exception
+	{
+		EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
+		CrystalStatusText text = PluginTestSupport.statusText(plugin);
+		CrystalTestSupport.updateState(plugin, s -> s.withPlayer(true).active(true)
+			.inactivityTicks(100).expectedTicksUntilTeleport(0));
+
+		for (InactivityTimeFormat format : InactivityTimeFormat.values())
+		{
+			assertEquals(format.name(), "Tele", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, format, "Tele"));
+		}
+		assertEquals(java.awt.Color.RED, text.getItemModelDisplayTextColor(OverlayDisplayType.REMAINING_TIME));
+		// The current setting shows whatever the time left.
+		assertEquals("01:00", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
+		assertEquals(java.awt.Color.WHITE, text.getItemModelDisplayTextColor(OverlayDisplayType.CURRENT_SETTING));
+
+		// One tick left is not expired.
+		CrystalTestSupport.updateState(plugin, s -> s.expectedTicksUntilTeleport(1));
+		assertEquals("1", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.GAME_TICKS, "Tele"));
+		assertEquals(java.awt.Color.WHITE, text.getItemModelDisplayTextColor(OverlayDisplayType.REMAINING_TIME));
+
+		// Switched off, it shows its setting instead, in white.
+		CrystalTestSupport.updateState(plugin, s -> s.active(false).expectedTicksUntilTeleport(0));
+		assertEquals("01:00", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
+		assertEquals(java.awt.Color.WHITE, text.getItemModelDisplayTextColor(OverlayDisplayType.REMAINING_TIME));
+	}
+
+	@Test
 	public void notificationThresholdUsesTheNotificationTimeFormat() throws Exception
 	{
 		assertThreshold(InactivityTimeFormat.SECONDS, InactivityTimeFormat.GAME_TICKS, 17, "10 seconds");

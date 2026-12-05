@@ -58,7 +58,7 @@ public class RuleCoverageTest
 		entry("despawnsAs", "EntranceRemovalTest"),
 		entry("goneWhenNpcSpawns", "EntranceRemovalTest"),
 		entry("fromAnyRegion", "DebugSpawnTest"),
-		entry("sharedText", "the differential suite only, on the real table's entrances"));
+		entry("sharedText", "CrystalLimitsTest; the differential suite, on the real table's entrances"));
 
 	/**
 	 * Every {@link AreaBuilder} rule, and where it is tested. One that changes whether a place warns belongs in
@@ -96,15 +96,15 @@ public class RuleCoverageTest
 		entry("isActive", "Crystal.active"),
 		entry("isInactivityTeleportActive", "Crystal.location and Crystal.active"),
 		entry("isLeftClickTeleportEnabled", "Crystal.leftClick"),
-		entry("getInactivityTicks", "Crystal.delay: SingleInputsTest; the display texts in InactivityTest"),
+		entry("getInactivityTicks", "Crystal.delay: SingleInputsTest; DebugReportTest"),
 		entry("getInactivitySeconds", "Crystal.delay: EntrancesTest's limits"),
 		entry("getExpectedServerInactivityTicks", "ticks played: SingleInputsTest, ChangesWhilePlayingTest"),
-		entry("getExpectedServerInactivitySeconds", "the debug report only"),
+		entry("getExpectedServerInactivitySeconds", "DebugReportTest"),
 		entry("getExpectedTicksUntilTeleport", "ticks played: SingleInputsTest, ChangesWhilePlayingTest"),
-		entry("getExpectedSecondsUntilTeleport", "the display texts in InactivityTest"),
-		entry("isTimeExpired", "the display texts in InactivityTest"),
-		entry("isRingOfLifeActive", "the debug report only"),
-		entry("getClientIdleCycles", "the debug report only; InactivityTest"));
+		entry("getExpectedSecondsUntilTeleport", "DisplayAndRegionFixesTest; DebugReportTest"),
+		entry("isTimeExpired", "DisplayAndRegionFixesTest; InactivityTest; DebugReportTest"),
+		entry("isRingOfLifeActive", "InactivityTest; DebugReportTest"),
+		entry("getClientIdleCycles", "InactivityTest; DebugReportTest"));
 
 	/**
 	 * Which crystal facts each class outside {@code crystal/monitors} reads. A new reader, or a reader reading a
