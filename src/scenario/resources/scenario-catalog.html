@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape Crystal Notify · scenarios tested</title>
+<style>
+	:root {
+		--bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e3e2dc; --accent: #3a5bd9;
+		--accent-soft: #e8ecfb; --row-hover: #f2f1ec; --sel: #fff6d6;
+		--chip-missing: #fde2e1; --chip-missing-ink: #9b1c17; --chip-inactive: #fdebd3; --chip-inactive-ink: #8a4b00;
+		--chip-left: #e4e9fd; --chip-left-ink: #2a3f99; --chip-time: #dff3e6; --chip-time-ink: #1b6b3a;
+		--good: #1b6b3a; --bad: #9b1c17;
+	}
+	@media (prefers-color-scheme: dark) {
+		:root {
+			--bg: #161615; --panel: #1f1f1d; --ink: #ecebe6; --muted: #9c9b94; --line: #33322f; --accent: #8ea4ff;
+			--accent-soft: #262c45; --row-hover: #262624; --sel: #3a3420;
+			--chip-missing: #4a2220; --chip-missing-ink: #ffb4ae; --chip-inactive: #47331a; --chip-inactive-ink: #ffcf8f;
+			--chip-left: #252d52; --chip-left-ink: #b8c5ff; --chip-time: #1d3a28; --chip-time-ink: #9fe0b5;
+			--good: #8fe0a8; --bad: #ffb4ae;
+		}
+	}
+	* { box-sizing: border-box; }
+	body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+	.app { display: grid; grid-template-columns: 290px 1fr; height: 100vh; }
+	nav { border-right: 1px solid var(--line); overflow-y: auto; padding: 20px 12px; background: var(--panel); }
+	nav h1 { font-size: 15px; margin: 0 8px 4px; }
+	nav .total { color: var(--muted); font-size: 12px; margin: 0 8px 16px; }
+	nav a { display: flex; justify-content: space-between; gap: 8px; padding: 7px 8px; border-radius: 6px; color: var(--ink);
+		text-decoration: none; font-size: 13px; }
+	nav a:hover { background: var(--row-hover); }
+	nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+	nav a .n { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 400; white-space: nowrap; }
+	main { overflow-y: auto; padding: 24px 32px 48px; }
+	header h2 { margin: 0 0 4px; font-size: 20px; }
+	header .test { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted); }
+	header p { max-width: 900px; color: var(--muted); margin: 8px 0 18px; }
+	.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 18px; }
+	.card h3 { margin: 0 0 10px; font-size: 14px; }
+	.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+	.toolbar input[type=search] { padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg);
+		color: var(--ink); min-width: 260px; }
+	.count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+	.pager { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+	button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 4px 10px;
+		cursor: pointer; font: inherit; font-size: 12px; }
+	button:disabled { opacity: .4; cursor: default; }
+	button.link { border: none; background: none; color: var(--accent); padding: 0; }
+	.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+	table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+	th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
+	th { position: sticky; top: 0; background: var(--panel); font-weight: 600; z-index: 1; }
+	thead tr.filters th { padding: 4px 6px; font-weight: 400; }
+	th.lead { color: var(--accent); }
+	thead select, thead input { width: 100%; min-width: 80px; font: inherit; font-size: 12px; padding: 3px 4px; border: 1px solid var(--line);
+		border-radius: 5px; background: var(--bg); color: var(--ink); }
+	thead select.on, thead input.on { border-color: var(--accent); background: var(--accent-soft); }
+	tbody tr:hover { background: var(--row-hover); }
+	tbody tr.clickable { cursor: pointer; }
+	tbody tr.selected { background: var(--sel); }
+	td.wrap { white-space: normal; min-width: 260px; }
+	.chip { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11.5px; margin: 1px 3px 1px 0; font-weight: 500; }
+	.chip.missing { background: var(--chip-missing); color: var(--chip-missing-ink); }
+	.chip.inactive { background: var(--chip-inactive); color: var(--chip-inactive-ink); }
+	.chip.left-click { background: var(--chip-left); color: var(--chip-left-ink); }
+	.chip.time-remaining { background: var(--chip-time); color: var(--chip-time-ink); }
+	.nothing { color: var(--muted); }
+	.res-Dangerous { color: var(--bad); font-weight: 600; }
+	.res-Safe { color: var(--good); font-weight: 600; }
+	.res-Entrance { color: var(--accent); font-weight: 600; }
+	.res-None { color: var(--muted); }
+	.stats { display: flex; flex-wrap: wrap; gap: 8px; }
+	.stat { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 12px; }
+	.stat b { font-variant-numeric: tabular-nums; }
+	.overview td.num { text-align: right; font-variant-numeric: tabular-nums; }
+	.overview td.summary { white-space: normal; color: var(--muted); }
+	.overview td.summary .test { margin-top: 2px; font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+	.overview td:first-child { font-weight: 600; }
+	.hint { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+	#loading { padding: 40px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="loading">Loading scenarios…</div>
+<div class="app" id="app" hidden>
+	<nav id="nav"></nav>
+	<main id="main"></main>
+</div>
+<script>
+const DATA = "%%DATA%%";
+const PAGE = 100;
+let data;
+
+async function load() {
+	if (DATA.startsWith('%%')) {
+		// This is the template, opened before ScenarioCatalog filled it in.
+		document.getElementById('loading').textContent = 'This is the page template, with no scenarios in it. Run ' +
+			'./gradlew scenarioCatalog and open build/reports/scenarios/index.html instead.';
+		return;
+	}
+	const bytes = Uint8Array.from(atob(DATA), c => c.charCodeAt(0));
+	const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+	data = JSON.parse(await new Response(stream).text());
+	document.getElementById('loading').remove();
+	document.getElementById('app').hidden = false;
+	buildNav();
+	window.addEventListener('hashchange', route);
+	route();
+}
+
+const fmt = n => n.toLocaleString('en-US');
+const el = (tag, attrs = {}, ...children) => {
+	const node = document.createElement(tag);
+	for (const [k, v] of Object.entries(attrs)) {
+		if (k === 'class') node.className = v; else if (k.startsWith('on')) node.addEventListener(k.slice(2), v); else node.setAttribute(k, v);
+	}
+	for (const child of children.flat()) if (child != null) node.append(child.nodeType ? child : document.createTextNode(child));
+	return node;
+};
+
+function buildNav() {
+	const total = data.sections.reduce((sum, s) => sum + s.checks, 0);
+	const nav = document.getElementById('nav');
+	nav.append(el('h1', {}, 'Scenarios tested'), el('div', {class: 'total'}, fmt(total) + ' checks in ' + data.sections.length + ' groups'));
+	nav.append(el('a', {href: '#overview', 'data-id': 'overview', onclick: go}, el('span', {}, 'Overview'), el('span', {class: 'n'}, '')));
+	for (const s of data.sections) {
+		nav.append(el('a', {href: '#' + s.id, 'data-id': s.id, onclick: go}, el('span', {}, s.title), el('span', {class: 'n'}, fmt(s.checks))));
+	}
+}
+
+/** Shows a section without relying on the address changing, which a page opened from a snapshot cannot do. */
+function go(event) {
+	event.preventDefault();
+	show(event.currentTarget.dataset.id);
+}
+
+function show(id) {
+	try { history.replaceState(null, '', '#' + id); } catch (e) { /* a snapshot has no address to change */ }
+	render(id);
+}
+
+function route() {
+	render(location.hash.slice(1) || 'overview');
+}
+
+function render(id) {
+	document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active', a.dataset.id === id));
+	const main = document.getElementById('main');
+	main.replaceChildren();
+	main.scrollTop = 0;
+	const section = data.sections.find(s => s.id === id);
+	if (!section) return overview(main);
+	main.append(el('header', {}, el('h2', {}, section.title), el('div', {class: 'test'}, section.test + ' · ' + fmt(section.checks) + ' checks'),
+		el('p', {}, section.summary)));
+	if (section.kind === 'matrix') matrix(main, section); else main.append(tableView(section.columns, section.rows, {}));
+}
+
+function overview(main) {
+	main.append(el('header', {}, el('h2', {}, 'Every scenario the scenario tests check'),
+		el('p', {}, 'Each group lists its scenarios with what each expects. Notifications are written notice@tick, counting the ' +
+			'arrival tick as 1. Every table can be filtered by any column. Step 1 is checked directly against the area rules ' +
+			'(about 15.7 million checks); pick an area there to see each of its situations.')));
+	const body = data.sections.map(s => el('tr', {class: 'clickable', onclick: () => show(s.id)},
+		el('td', {}, s.title), el('td', {class: 'num'}, fmt(s.checks)), el('td', {class: 'summary'}, s.summary,
+			el('div', {class: 'test'}, s.test))));
+	main.append(el('div', {class: 'scroll overview'}, el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, 'Group'),
+		el('th', {}, 'Checks'), el('th', {}, 'What it covers'))), el('tbody', {}, body))));
+}
+
+/** Renders a value: notifications as chips, area results coloured. */
+function cell(value, column) {
+	if (/^Expected/.test(column)) {
+		if (value === 'nothing') return el('span', {class: 'nothing'}, 'nothing');
+		const parts = value.split(', ');
+		if (parts.every(p => /^[a-z-]+@\d+$/.test(p))) return parts.map(p => el('span', {class: 'chip ' + p.split('@')[0]}, p));
+	}
+	if (['Dangerous', 'Safe', 'Entrance', 'None'].includes(value)) return el('span', {class: 'res-' + value}, value);
+	return value;
+}
+
+/**
+ * A filterable, paged table. A column with few distinct values gets a drop-down, others a text box. rows is an
+ * array of arrays; options.onPick(index) makes rows clickable.
+ */
+function tableView(columns, rows, options) {
+	// What is expected comes first, so it is in view however many columns there are.
+	const leads = c => /^Expected/.test(c) || (options.lead || []).includes(c);
+	const order = columns.map((c, i) => i).sort((a, b) => leads(columns[b]) - leads(columns[a]));
+	const filters = columns.map(() => '');
+	let search = '', page = 0, shown = [];
+	const distinct = columns.map((_, i) => {
+		const values = new Set();
+		for (const row of rows) { values.add(row[i]); if (values.size > 40) return null; }
+		return [...values].sort((a, b) => String(a).localeCompare(String(b), undefined, {numeric: true}));
+	});
+	const wide = columns.map((c, i) => rows.some(r => String(r[i]).length > 60));
+	const searchBox = el('input', {type: 'search', placeholder: 'Search every column…'});
+	const count = el('span', {class: 'count'});
+	const prev = el('button', {}, '‹ Prev'), next = el('button', {}, 'Next ›'), pageLabel = el('span', {class: 'count'});
+	const tbody = el('tbody');
+	const filterRow = el('tr', {class: 'filters'}, order.map(i => {
+		const input = distinct[i]
+			? el('select', {}, el('option', {value: ''}, 'All'), distinct[i].map(v => el('option', {value: v}, v)))
+			: el('input', {type: 'text', placeholder: 'filter'});
+		input.addEventListener('input', () => { filters[i] = input.value; input.classList.toggle('on', !!input.value); page = 0; apply(); });
+		return el('th', {}, input);
+	}));
+	searchBox.addEventListener('input', () => { search = searchBox.value.toLowerCase(); page = 0; apply(); });
+	prev.addEventListener('click', () => { page--; draw(); });
+	next.addEventListener('click', () => { page++; draw(); });
+	let selected = -1;
+	function apply() {
+		shown = [];
+		for (let r = 0; r < rows.length; r++) {
+			const row = rows[r];
+			let ok = true;
+			for (let i = 0; i < columns.length && ok; i++) {
+				if (!filters[i]) continue;
+				ok = distinct[i] ? String(row[i]) === filters[i] : String(row[i]).toLowerCase().includes(filters[i].toLowerCase());
+			}
+			if (ok && search) ok = row.some(v => String(v).toLowerCase().includes(search));
+			if (ok) shown.push(r);
+		}
+		draw();
+	}
+	function draw() {
+		const pages = Math.max(1, Math.ceil(shown.length / PAGE));
+		page = Math.min(page, pages - 1);
+		count.textContent = shown.length === rows.length ? fmt(rows.length) + ' rows' : fmt(shown.length) + ' of ' + fmt(rows.length) + ' rows';
+		pageLabel.textContent = 'page ' + (page + 1) + ' of ' + fmt(pages);
+		prev.disabled = page === 0; next.disabled = page >= pages - 1;
+		tbody.replaceChildren(...shown.slice(page * PAGE, page * PAGE + PAGE).map(r => {
+			const tr = el('tr', {}, order.map(i => el('td', wide[i] ? {class: 'wrap'} : {}, cell(rows[r][i], columns[i]))));
+			if (options.onPick) {
+				tr.classList.add('clickable');
+				if (r === selected) tr.classList.add('selected');
+				tr.addEventListener('click', () => { selected = r; draw(); options.onPick(r); });
+			}
+			return tr;
+		}));
+	}
+	apply();
+	return el('div', {}, el('div', {class: 'toolbar'}, searchBox, count, el('div', {class: 'pager'}, prev, pageLabel, next)),
+		el('div', {class: 'scroll'}, el('table', {}, el('thead', {}, el('tr', {}, order.map(i => el('th', leads(columns[i]) ? {class: 'lead'} : {}, columns[i]))), filterRow), tbody)));
+}
+
+/** Items (areas and parts, or places), each expanding to every situation it was checked in. */
+function matrix(main, section) {
+	const detail = el('div');
+	const itemRows = section.items;
+	main.append(el('div', {class: 'card'}, el('h3', {}, 'Pick one of ' + fmt(itemRows.length) + (section.id === 'made-up' ? ' areas and parts' : ' places')),
+		tableView(section.itemColumns, itemRows, {onPick: i => showItem(i, true)}),
+		el('p', {class: 'hint'}, 'Each one is checked in all ' + fmt(section.situations.length) + ' situations below.')));
+	main.append(detail);
+	function showItem(i, scroll) {
+		const pattern = section.patterns[section.itemPatterns[i]];
+		const rows = section.situations.map((s, k) => s.concat(section.legend[pattern.charCodeAt(k) - 65]));
+		const tally = new Map();
+		for (const row of rows) { const key = row.slice(section.situationColumns.length).join(' · '); tally.set(key, (tally.get(key) || 0) + 1); }
+		const label = section.itemColumns.map((c, k) => c + ': ' + itemRows[i][k]).join(' · ');
+		detail.replaceChildren(el('div', {class: 'card'}, el('h3', {}, label),
+			el('div', {class: 'stats'}, [...tally].map(([k, n]) => el('div', {class: 'stat'}, el('b', {}, fmt(n)), ' × ' + k))),
+			el('div', {style: 'height:12px'}),
+			tableView(section.situationColumns.concat(section.outputColumns), rows, {lead: section.outputColumns})));
+		if (scroll) detail.scrollIntoView({behavior: 'smooth', block: 'start'});
+	}
+	showItem(0, false);
+}
+
+load();
+</script>
+</body>
+</html>

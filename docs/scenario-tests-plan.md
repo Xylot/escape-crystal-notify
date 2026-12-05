@@ -1,6 +1,6 @@
 # Scenario tests: plan
 
-Draft, in three parts: the simulation structure the scenario tests run on, every player/config/place permutation with its expected result, and made-up areas covering every combination of area rules. Built so far (`./gradlew scenarioTest`, in `src/scenario`): Part 1's harness, Part 2's matrix (sections A and B) and part of section C.
+Parts 1 to 3 are the original draft: the simulation structure, every player/config/place permutation with its expected result, and made-up areas covering every combination of area rules. **Part 4 is what is built** (`./gradlew scenarioTest`, in `src/scenario`), and replaces Part 2's single matrix and `Oracle` with a full cross-product per decision step. `./gradlew scenarioCatalog` writes `build/reports/scenarios/index.html`, a page listing every scenario checked, with what each expects.
 
 ---
 
@@ -421,3 +421,34 @@ static Expected oracle(AreaSpec s, PlayerState p, ConfigState c, Stand where)
 5. **Teleport-disabled panel ignores the account.** It shows for a non-hardcore account with "hardcore only" on, and for HC in a GH-only teleport-disabled area that is safe for HC. The crystal really doesn't work there, so this may be right.
 6. **A safe rule beats the GH-only rule:** a safe GH-only area is SAFE even for GH. Correct by intent, but the oracle has to encode the order.
 7. **Instance-only with no entrance** gives NONE outside an instance, so it warns nowhere until instanced, even at its own doors. The real table never combines these (`AreaTableTest` requires an entrance), so the synthetic table is the only place it gets tested.
+
+---
+
+## Part 4: As built: a full cross-product per step
+
+A literal cross-product of every setting, player state and place is about 2.7 × 10¹¹ visits. The plugin decides in three steps, and each reads only some inputs, so each step is crossed fully on its own. Single inputs that reach only one rule are tested once. A random sample of whole scenarios guards the split, and so does a test that reads the split from the source.
+
+| Step | What it decides | Reads | Test | Checks |
+|---|---|---|---|---|
+| 1 | Does this place warn? | The area's rules; account type (4); quests (4); diary (3); 4 area type settings; Teleport Disabled; GH-only areas safe; Zulrah setting | `AreaRulesTest` (768 made-up area kinds × each part × 6,144 situations, called directly); `RealAreasTest` (the real table, the same situations) | ≈15.7 M + 104 k |
+| 1 | The player's own region settings over the table | Exclude/include lists, Display Everywhere | `PlayerSettingsTest` (4 lists × 4 table results × 2) | 32 |
+| 1 + 2 | Is the account on? | "Hardcore accounts only", account type | `AccountsTest` (8 accounts × 2 × 3 places) | 48 |
+| 3 | What is sent | Warns (yes/no); crystal with player, active, left click; 3 notify toggles; threshold (off, not reached, reached); combat required; in combat | `NotificationSendingTest` | 1,536 |
+
+Tested once (`SingleInputsTest`): where the crystal is (7), the time-remaining format × delay × threshold (27), input restarting and dropping the countdown, combat grace period edges (9), each area quest (8), hopping, logging in again and restarting the plugin. Over time: `TransitionScenariosTest`.
+
+Guards:
+- `RandomSampleTest` plays 2,000 whole scenarios drawn from every axis at once. Half are redrawn until they notify something. The draws are seeded and can be changed with `-Dscenario.seed` and `-Dscenario.samples`.
+- `DecisionBoundariesTest` reads the plugin's source. It fails if a step starts reading a setting or fact its cross-product does not vary. When that happens, add the input to the step's axes and to `Rules`.
+
+`Rules` holds the expected results for all three steps, written from the spec. `Place.Area` describes both real places (checked against the table by `PlacesTest`) and made-up ones (built by `SyntheticAreas` with the plugin's own `AreaBuilder`).
+
+Six deliberate bugs, one at a time, were each caught by the targeted test and by the random sample:
+- a safe rule ignored in GH-only areas
+- a left-click warning without a crystal
+- the ticks format read as seconds
+- include beating exclude
+- the grace period off by one
+- step 3 reading a step 1 fact (also caught by the boundaries test)
+
+Not covered here: ring of life (only the debug report reads it); cutscenes and camera zoom, which `ActivityMonitor`'s unit tests cover; place resolution (chunks, floors, scene floors, area varbits), which `PlaceConditionsTest` and `AreaBuilderTest` cover; the entrance, menu, overlay and safeguard outputs.

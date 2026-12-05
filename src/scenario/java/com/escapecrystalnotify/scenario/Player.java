@@ -2,7 +2,7 @@ package com.escapecrystalnotify.scenario;
 
 import com.escapecrystalnotify.differential.FakeGame;
 import com.escapecrystalnotify.differential.Settings;
-import com.escapecrystalnotify.location.AreaTable;
+import java.util.function.IntUnaryOperator;
 import net.runelite.api.Quest;
 import net.runelite.api.gameval.VarbitID;
 
@@ -12,11 +12,35 @@ import net.runelite.api.gameval.VarbitID;
  */
 public final class Player
 {
-	/** Quests that remove an area once completed. */
-	public enum Quests { NONE, ALL }
+	/** The quests that remove an area once completed, and which of them are done. */
+	public enum Quests
+	{
+		NONE, ARM_ONLY, FINAL_DAWN_ONLY, ALL;
+
+		/** Removes the made-up areas' "own" quest in the synthetic tables. */
+		public static final Quest ARM = Quest.MAKING_FRIENDS_WITH_MY_ARM;
+		/** The other quest, which must not remove an area that names ARM. */
+		public static final Quest FINAL_DAWN = Quest.THE_FINAL_DAWN;
+
+		public boolean done(Quest quest)
+		{
+			if (quest == ARM) return this == ARM_ONLY || this == ALL;
+			if (quest == FINAL_DAWN) return this == FINAL_DAWN_ONLY || this == ALL;
+			return false;
+		}
+	}
 
 	/** The Western Provinces elite diary, whose free revive makes Zulrah safe until it is used. */
-	public enum Diary { NO_ELITE, ELITE_REVIVE_UNUSED, ELITE_REVIVE_USED }
+	public enum Diary
+	{
+		NO_ELITE, ELITE_REVIVE_UNUSED, ELITE_REVIVE_USED;
+
+		/** True while the diary's safe rule varbits hold: the diary done and its revive unused. */
+		public boolean reviveAvailable()
+		{
+			return this == ELITE_REVIVE_UNUSED;
+		}
+	}
 
 	/** Notifications are only sent in combat by default; the health bar showing is what the plugin reads. */
 	public enum Combat { IN_COMBAT, OUT_OF_COMBAT }
@@ -49,20 +73,32 @@ public final class Player
 		return new Player(account, Crystal.ACTIVE, Quests.NONE, Diary.NO_ELITE, Combat.IN_COMBAT);
 	}
 
+	public Player with(Account account) { return new Player(account, crystal, quests, diary, combat); }
 	public Player with(Crystal crystal) { return new Player(account, crystal, quests, diary, combat); }
 	public Player with(Quests quests) { return new Player(account, crystal, quests, diary, combat); }
 	public Player with(Diary diary) { return new Player(account, crystal, quests, diary, combat); }
 	public Player with(Combat combat) { return new Player(account, crystal, quests, diary, combat); }
+
+	/** The diary varbits as the game would report them, for the tests that call the area rules directly. */
+	IntUnaryOperator varbits()
+	{
+		return id ->
+		{
+			if (id == VarbitID.WESTERN_DIARY_ELITE_COMPLETE) return diary == Diary.NO_ELITE ? 0 : 1;
+			if (id == VarbitID.ZULRAH_REVIVE) return diary == Diary.ELITE_REVIVE_USED ? 1 : 0;
+			return 0;
+		};
+	}
 
 	/** Sets up the game and the other plugins' settings for this player, before the plugin starts. */
 	void applyTo(FakeGame game, Settings settings)
 	{
 		account.applyTo(game);
 		crystal.applyTo(game, settings);
-		for (Quest quest : AreaTable.supported().getAreas().getAreaQuests())
+		for (Quest quest : new Quest[]{Quests.ARM, Quests.FINAL_DAWN})
 		{
 			// The quest state script answers 2 for finished and 1 for not started.
-			game.setQuestState(quest.getId(), quests == Quests.ALL ? 2 : 1);
+			game.setQuestState(quest.getId(), quests.done(quest) ? 2 : 1);
 		}
 		game.setVarbit(VarbitID.WESTERN_DIARY_ELITE_COMPLETE, diary == Diary.NO_ELITE ? 0 : 1);
 		game.setVarbit(VarbitID.ZULRAH_REVIVE, diary == Diary.ELITE_REVIVE_USED ? 1 : 0);

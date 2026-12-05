@@ -7,10 +7,24 @@ import net.runelite.api.coords.WorldPoint;
 /**
  * Somewhere the player can stand: a tile on the real map, whether it is reached as an instance, and a description,
  * written by hand, of the area that applies there. The description is what the expected results are worked out
- * from, so they do not repeat the area table they test; {@code PlacesTest} checks it still matches the table.
+ * from, so they do not repeat the area table they test; {@code PlacesTest} checks it still matches the table, and
+ * {@link SyntheticAreas} builds made-up areas from the same descriptions.
  */
 public final class Place
 {
+	/** When an area counts as safe instead of dangerous. */
+	public enum SafeRule
+	{
+		/** Never. */
+		NONE,
+		/** Always, whatever the settings select. */
+		ALWAYS,
+		/** While the Western Provinces elite diary's free revive is unused. */
+		WHILE_REVIVE_UNUSED,
+		/** As {@link #WHILE_REVIVE_UNUSED}, and only with "Exclude Zulrah with elite diary" on, as Zulrah. */
+		WHILE_REVIVE_UNUSED_WITH_SETTING
+	}
+
 	/** What an area is, as far as whether it warns goes. */
 	public static final class Area
 	{
@@ -19,13 +33,14 @@ public final class Place
 		boolean groupHardcoreOnly;
 		boolean teleportDisabled;
 		Quest quest;
-		/** Safe while the Western Provinces elite diary's free revive is unused, with its setting on. */
-		boolean zulrahDiarySafe;
+		SafeRule safe = SafeRule.NONE;
 		boolean onlyInInstance;
+		/** It has an entrance: outside its instance, an area only dangerous in one then gives ENTRANCE, not NONE. */
+		boolean hasEntrance;
 		/** Its entrance's region only warns about the entrance. */
 		boolean onlyEntranceWarns;
 
-		private Area(String name, AreaType type)
+		Area(String name, AreaType type)
 		{
 			this.name = name;
 			this.type = type;
@@ -39,9 +54,25 @@ public final class Place
 		Area groupHardcoreOnly() { groupHardcoreOnly = true; return this; }
 		Area teleportDisabled() { teleportDisabled = true; return this; }
 		Area untilQuest(Quest quest) { this.quest = quest; return this; }
-		Area zulrahDiarySafe() { zulrahDiarySafe = true; return this; }
-		Area onlyInInstance() { onlyInInstance = true; return this; }
-		Area onlyEntranceWarns() { onlyEntranceWarns = true; return this; }
+		Area safe(SafeRule rule) { safe = rule; return this; }
+		Area zulrahDiarySafe() { return safe(SafeRule.WHILE_REVIVE_UNUSED_WITH_SETTING); }
+		Area onlyInInstance() { onlyInInstance = true; hasEntrance = true; return this; }
+		Area withEntrance() { hasEntrance = true; return this; }
+		Area onlyEntranceWarns() { onlyEntranceWarns = true; hasEntrance = true; return this; }
+
+		@Override
+		public String toString()
+		{
+			StringBuilder text = new StringBuilder(type.name().toLowerCase());
+			if (groupHardcoreOnly) text.append(", group-hardcore-only");
+			if (teleportDisabled) text.append(", teleport-disabled");
+			if (quest != null) text.append(", until ").append(quest == Player.Quests.ARM ? "Arm" : quest.getName());
+			if (safe != SafeRule.NONE) text.append(", safe ").append(safe.name().toLowerCase().replace('_', ' '));
+			if (onlyInInstance) text.append(", only-in-instance");
+			if (onlyEntranceWarns) text.append(", only-entrance-warns");
+			else if (hasEntrance) text.append(", with entrance");
+			return text.toString();
+		}
 	}
 
 	final String name;

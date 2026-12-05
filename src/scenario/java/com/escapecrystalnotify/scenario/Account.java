@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.scenario;
 
+import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.differential.FakeGame;
 import java.util.EnumSet;
 import net.runelite.api.WorldType;
@@ -10,13 +11,12 @@ public enum Account
 {
 	REGULAR("main", 0, false),
 	IRONMAN("iron", 1, false),
-	GROUP_IRONMAN("GIM", 4, false),
+	ULTIMATE_IRONMAN("UIM", 2, false),
 	HARDCORE("HC", 3, false),
+	GROUP_IRONMAN("GIM", 4, false),
 	GROUP_HARDCORE("HCGIM", 5, false),
+	UNRANKED_GROUP_IRONMAN("unranked GIM", 6, false),
 	HARDCORE_MAIN("HC main", 0, true);
-
-	/** Which rules apply: an account's deaths cost it nothing, cost a hardcore, or cost a group hardcore. */
-	public enum Group { NOT_HARDCORE, HARDCORE, GROUP_HARDCORE }
 
 	final String label;
 	private final int varbit;
@@ -29,25 +29,50 @@ public enum Account
 		this.hardcoreWorld = hardcoreWorld;
 	}
 
-	public Group group()
+	/** The type the plugin should read this account as, written out here rather than taken from the plugin. */
+	public HardcoreType type()
 	{
 		switch (this)
 		{
-			case HARDCORE: return Group.HARDCORE;
-			case GROUP_HARDCORE:
-			case HARDCORE_MAIN: return Group.GROUP_HARDCORE;
-			default: return Group.NOT_HARDCORE;
+			case HARDCORE: return HardcoreType.STANDARD_HARDCORE;
+			case GROUP_HARDCORE: return HardcoreType.GROUP_HARDCORE;
+			case HARDCORE_MAIN: return HardcoreType.HARDCORE_MAIN;
+			default: return HardcoreType.NON_HARDCORE;
 		}
 	}
 
 	public boolean isHardcore()
 	{
-		return group() != Group.NOT_HARDCORE;
+		return type() != HardcoreType.NON_HARDCORE;
+	}
+
+	/** True when a death in a group-hardcore-only area, such as the Fight Caves, costs this account its status. */
+	public boolean atRiskInGroupHardcoreAreas()
+	{
+		return type() == HardcoreType.GROUP_HARDCORE || type() == HardcoreType.HARDCORE_MAIN;
+	}
+
+	/** One account of each type the plugin tells apart, for the tests where the varbit no longer matters. */
+	public static Account of(HardcoreType type)
+	{
+		switch (type)
+		{
+			case STANDARD_HARDCORE: return HARDCORE;
+			case GROUP_HARDCORE: return GROUP_HARDCORE;
+			case HARDCORE_MAIN: return HARDCORE_MAIN;
+			default: return REGULAR;
+		}
 	}
 
 	void applyTo(FakeGame game)
 	{
 		game.setVarbit(VarbitID.IRONMAN, varbit);
 		game.setWorldTypes(hardcoreWorld ? EnumSet.of(WorldType.MEMBERS, WorldType.HARDCORE_MAIN) : EnumSet.of(WorldType.MEMBERS));
+	}
+
+	@Override
+	public String toString()
+	{
+		return label;
 	}
 }

@@ -44,7 +44,8 @@ public class PlacesTest
 				area.getDeathType() == AreaDeathType.GROUP_HARDCORE_ONLY);
 			assertEquals(facts.name + " teleport disabled", facts.teleportDisabled, area.isTeleportDisabled());
 			assertEquals(facts.name + " quest", facts.quest, area.getUntilQuest());
-			assertEquals(facts.name + " safe rule", facts.zulrahDiarySafe, area.getSafeRule() != null);
+			assertEquals(facts.name + " safe rule", facts.safe != Place.SafeRule.NONE, area.getSafeRule() != null);
+			if (facts.onlyInInstance) assertEquals(facts.name + " entrance", facts.hasEntrance, area.getEntrance() != null);
 			assertEquals(facts.name + " only in an instance", facts.onlyInInstance, area.isOnlyInInstance());
 			assertEquals(facts.name + " part", place.entrancePart ? AreaDefinition.Part.ENTRANCE : AreaDefinition.Part.OWN,
 				area.partAt(where(place), id -> 0));

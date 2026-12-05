@@ -30,6 +30,10 @@ public final class Config
 	boolean notifyMissing = true;
 	boolean notifyInactive = true;
 	boolean notifyLeftClick = true;
+	/** The time-remaining notification's threshold, in {@link #timeFormat}; 0 is off. */
+	int threshold = 0;
+	EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat = EscapeCrystalNotifyConfig.InactivityTimeFormat.SECONDS;
+	int graceSeconds = 10;
 	private final List<String> changes = new ArrayList<>();
 
 	private Config()
@@ -52,6 +56,9 @@ public final class Config
 		copy.notifyMissing = notifyMissing;
 		copy.notifyInactive = notifyInactive;
 		copy.notifyLeftClick = notifyLeftClick;
+		copy.threshold = threshold;
+		copy.timeFormat = timeFormat;
+		copy.graceSeconds = graceSeconds;
 		copy.changes.addAll(changes);
 		copy.changes.add(change);
 		return copy;
@@ -152,6 +159,34 @@ public final class Config
 		return c;
 	}
 
+	/** The time-remaining notification on, at this threshold in this format. */
+	public Config timeRemaining(int threshold, EscapeCrystalNotifyConfig.InactivityTimeFormat format)
+	{
+		Config c = copy("time remaining " + threshold + " " + format.name().toLowerCase());
+		c.threshold = threshold;
+		c.timeFormat = format;
+		return c;
+	}
+
+	/** The combat grace period, in seconds. */
+	public Config grace(int seconds)
+	{
+		Config c = copy("grace " + seconds + "s");
+		c.graceSeconds = seconds;
+		return c;
+	}
+
+	/**
+	 * A copy with any fields changed by {@code edit}, named by {@code change}: for the cross-product tests, which set
+	 * every field from their axes.
+	 */
+	Config with(String change, java.util.function.Consumer<Config> edit)
+	{
+		Config c = copy(change);
+		edit.accept(c);
+		return c;
+	}
+
 	/** Writes every setting this profile decides. */
 	void applyTo(Settings settings)
 	{
@@ -171,6 +206,9 @@ public final class Config
 		settings.put(group, "notifyMissing", String.valueOf(notifyMissing));
 		settings.put(group, "notifyInactive", String.valueOf(notifyInactive));
 		settings.put(group, "notifyNonLeftClickTeleport", String.valueOf(notifyLeftClick));
+		settings.put(group, "notifyTimeUntilTeleportThreshold", String.valueOf(threshold));
+		settings.put(group, "notificationInactivityTimeFormat", timeFormat.name());
+		settings.put(group, "combatGracePeriodSeconds", String.valueOf(graceSeconds));
 	}
 
 	private static String ids(Set<Integer> ids)

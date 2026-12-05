@@ -28,11 +28,14 @@ public final class Game implements AutoCloseable
 	{
 		public final int tick;
 		public final Notice notice;
+		/** The message as sent. */
+		public final String message;
 
-		Sent(int tick, Notice notice)
+		Sent(int tick, Notice notice, String message)
 		{
 			this.tick = tick;
 			this.notice = notice;
+			this.message = message;
 		}
 
 		@Override
@@ -163,6 +166,37 @@ public final class Game implements AutoCloseable
 		return this;
 	}
 
+	/** Logs in afresh at the place and waits; returns what was sent, as "notice@tick" counting the arrival as 1. */
+	public List<String> arriveAndWait(Place place, int ticks)
+	{
+		loginAt(place);
+		int arrival = tick;
+		ticks(ticks);
+		return since(arrival);
+	}
+
+	/** The player moves the mouse or presses a key before the next tick. */
+	public Game input()
+	{
+		driver.input();
+		return this;
+	}
+
+	/** Hops to another world where the player stands. */
+	public Game hop()
+	{
+		act("hop", driver::hop);
+		return this;
+	}
+
+	/** Switches the plugin off and on again. */
+	public Game restartPlugin()
+	{
+		act("shut down", driver::shutDown);
+		act("start up", driver::startUp);
+		return this;
+	}
+
 	/** The player's health bar shows, as it does in combat. */
 	public Game fight()
 	{
@@ -188,6 +222,12 @@ public final class Game implements AutoCloseable
 	public List<Notice> sentAfter(int tick)
 	{
 		return sent.stream().filter(s -> s.tick > tick).map(s -> s.notice).collect(Collectors.toList());
+	}
+
+	/** Each notification sent after this tick, as "notice@n" where n counts ticks from it. */
+	public List<String> since(int tick)
+	{
+		return sent.stream().filter(s -> s.tick > tick).map(s -> s.notice + "@" + (s.tick - tick)).collect(Collectors.toList());
 	}
 
 	/** The current tick, counted from the start; 0 before the first. */
@@ -228,8 +268,9 @@ public final class Game implements AutoCloseable
 		for (String output : session.outputs())
 		{
 			if (!output.startsWith("notify ")) continue;
-			Notice notice = Notice.of(output.substring("notify ".length()));
-			if (notice != null) sent.add(new Sent(tick, notice));
+			String message = output.substring("notify ".length());
+			Notice notice = Notice.of(message);
+			if (notice != null) sent.add(new Sent(tick, notice, message));
 		}
 	}
 }
