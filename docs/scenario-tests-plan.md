@@ -451,4 +451,14 @@ Six deliberate bugs, one at a time, were each caught by the targeted test and by
 - the grace period off by one
 - step 3 reading a step 1 fact (also caught by the boundaries test)
 
+**Audit against master** (`./gradlew scenarioBaselineAudit`, writes `build/reports/scenarios/baseline-audit.md`): `BaselineAuditTest` plays the real-place scenarios through master and this build with the same steps, and compares both with `Rules`. Master predates `Rules`, so it checks the expectations independently. In the audit of 4 December 2026 this build matched `Rules` in all 158,000 arrivals. Every difference from master was a change made on purpose:
+- the inactivity estimate and stored crystal (e3569f6)
+- the threshold read in the notification's own format, with MM:SS meaning seconds (72da1b9)
+- Zulrah's diary decided live (72da1b9)
+- teleport-disabled areas being dungeons
+- quests removing their area
+- King Black Dragon and Nightmare Zone
+
+One more difference was never recorded as a change: the include list now beats the table's safe rules. On master an included Fight Caves, Zulrah or Wintertodt door stayed safe for a regular hardcore; here it warns, as architecture.md describes. This is kept on purpose: a region the player adds to the include list is one they asked to be warned in, so it warns whatever the table says, just as an excluded region never warns. The combat grace period is not audited, because master timed combat on the wall clock.
+
 Not covered here: ring of life (only the debug report reads it); cutscenes and camera zoom, which `ActivityMonitor`'s unit tests cover; place resolution (chunks, floors, scene floors, area varbits), which `PlaceConditionsTest` and `AreaBuilderTest` cover; the entrance, menu, overlay and safeguard outputs.

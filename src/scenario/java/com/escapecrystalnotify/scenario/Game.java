@@ -71,13 +71,22 @@ public final class Game implements AutoCloseable
 	/** As above, on this area table instead, or the supported areas when it is null. */
 	public static Game start(Player player, Config config, AreaTable table) throws Exception
 	{
+		return start(PluginVersion.current(), player, config, table);
+	}
+
+	/**
+	 * As above, on this build of the plugin, such as master's for {@code BaselineAuditTest}. A table can only be
+	 * given to a build that has {@link AreaTable}.
+	 */
+	public static Game start(PluginVersion version, Player player, Config config, AreaTable table) throws Exception
+	{
 		FakeGame fake = new FakeGame();
 		fake.movePlayer(Places.NOWHERE.point);
 		fake.recentre();
 		Settings settings = new Settings();
 		player.applyTo(fake, settings);
 		config.applyTo(settings);
-		Session session = new Session(PluginVersion.current(), fake, settings, false,
+		Session session = new Session(version, fake, settings, false,
 			binder -> { if (table != null) binder.bind(AreaTable.class).toInstance(table); });
 		Game game = new Game(fake, session, player + " | " + config);
 		game.sceneCentre = Places.NOWHERE.point;

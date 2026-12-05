@@ -110,11 +110,45 @@ public final class PluginVersion
 	 * Separate loader classes so JaCoCo can be told to skip the baseline by loader name, and so stack traces
 	 * show which version a class came from.
 	 */
+	/**
+	 * Loads the plugin's own classes from the baseline first, and everything else, RuneLite and the harness, from
+	 * the harness's class path. The differential suite's class path has no plugin classes, but the scenario tests'
+	 * has the working tree's, which a parent-first loader would hand out in place of the baseline's.
+	 */
 	static final class BaselineLoader extends URLClassLoader
 	{
+		private static final String PLUGIN_PACKAGE = "com.escapecrystalnotify.";
+
 		BaselineLoader(URL[] urls)
 		{
 			super(urls, PluginVersion.class.getClassLoader());
+		}
+
+		@Override
+		protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException
+		{
+			if (!name.startsWith(PLUGIN_PACKAGE) || name.startsWith(PLUGIN_PACKAGE + "differential.")
+				|| name.startsWith(PLUGIN_PACKAGE + "scenario."))
+			{
+				return super.loadClass(name, resolve);
+			}
+			synchronized (getClassLoadingLock(name))
+			{
+				Class<?> loaded = findLoadedClass(name);
+				if (loaded == null)
+				{
+					try
+					{
+						loaded = findClass(name);
+					}
+					catch (ClassNotFoundException notInBaseline)
+					{
+						return super.loadClass(name, resolve);
+					}
+				}
+				if (resolve) resolveClass(loaded);
+				return loaded;
+			}
 		}
 	}
 
