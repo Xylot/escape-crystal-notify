@@ -22,6 +22,10 @@ public class CrystalState
 	boolean active;
 	boolean ringOfLifeActive;
 	boolean leftClickTeleportEnabled;
+	/** True while the game holds the player's items. */
+	boolean itemsStored;
+	/** True while the game holds the player's items and a crystal is among them. */
+	boolean crystalStored;
 	/** Configured inactivity delay, in game ticks. */
 	int inactivityTicks;
 	/** Since the most recent keyboard or mouse input. */

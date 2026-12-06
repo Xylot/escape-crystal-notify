@@ -11,14 +11,16 @@ import static org.junit.Assert.assertEquals;
 public class DebugReportTest
 {
 	/**
-	 * The crystal section shows every fact of the crystal's state, some of which nothing else shows: the ring of
-	 * life, the client's idle cycles and the server's expected inactivity in seconds.
+	 * The crystal section shows every fact of the crystal's state, some of which nothing else shows: whether the
+	 * game holds the player's items and a crystal among them, the ring of life, the client's idle cycles and the server's expected inactivity in seconds.
 	 */
 	@Test
 	public void theCrystalSectionShowsEveryFactOfTheCrystalsState() throws Exception
 	{
 		CrystalState state = CrystalState.builder()
 			.withPlayer(true)
+			.itemsStored(true)
+			.crystalStored(true)
 			.active(false)
 			.ringOfLifeActive(true)
 			.leftClickTeleportEnabled(false)
@@ -30,6 +32,8 @@ public class DebugReportTest
 
 		Map<String, String> expected = new LinkedHashMap<>();
 		expected.put("With Player", "true");
+		expected.put("Items Stored", "true");
+		expected.put("Crystal Stored", "true");
 		expected.put("Active", "false");
 		expected.put("Ring of Life", "true");
 		expected.put("Left Click Teleport", "false");

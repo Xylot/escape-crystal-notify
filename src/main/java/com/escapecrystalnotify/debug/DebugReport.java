@@ -135,6 +135,8 @@ public class DebugReport
 	{
 		CrystalState state = crystal.getState();
 		lines.flag("With Player:", state.isWithPlayer());
+		lines.panel().row("Items Stored:", state.isItemsStored(), state.isItemsStored() ? WARNING : Color.WHITE);
+		lines.panel().row("Crystal Stored:", state.isCrystalStored(), state.isCrystalStored() ? WARNING : Color.WHITE);
 		lines.flag("Active:", state.isActive());
 		lines.flag("Ring of Life:", state.isRingOfLifeActive());
 		lines.flag("Left Click Teleport:", state.isLeftClickTeleportEnabled());

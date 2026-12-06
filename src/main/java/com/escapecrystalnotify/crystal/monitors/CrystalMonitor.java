@@ -71,6 +71,8 @@ public final class CrystalMonitor
 		int expectedServerInactivityTicks = activityMonitor.getExpectedServerInactivityTicks();
 		state = CrystalState.builder()
 			.withPlayer(inventoryMonitor.isWithPlayer())
+			.itemsStored(inventoryMonitor.isItemsStored())
+			.crystalStored(inventoryMonitor.isCrystalStored())
 			.active(client.getVarbitValue(VarbitID.TELEPORT_CRYSTAL_AFK_MODE) == 1)
 			.ringOfLifeActive(client.getVarbitValue(VarbitID.TELEPORT_CRYSTAL_ROL) == 1)
 			.leftClickTeleportEnabled(leftClickTeleportEnabled)

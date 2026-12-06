@@ -93,6 +93,8 @@ public class RuleCoverageTest
 	 */
 	private static final Map<String, String> CRYSTAL_FACTS = Map.ofEntries(
 		entry("isWithPlayer", "Crystal.location"),
+		entry("isItemsStored", "DebugReportTest"),
+		entry("isCrystalStored", "DebugReportTest"),
 		entry("isActive", "Crystal.active"),
 		entry("isInactivityTeleportActive", "Crystal.location and Crystal.active"),
 		entry("isLeftClickTeleportEnabled", "Crystal.leftClick"),

@@ -18,15 +18,23 @@ final class InventoryMonitor
 	private final Client client;
 	@Getter
 	private boolean withPlayer = true;
+	/** True while the game holds the player's items, such as after a death in some areas. */
+	@Getter
+	private boolean itemsStored;
+	/** True while the game holds the player's items and a crystal is among them. */
+	@Getter
+	private boolean crystalStored;
 	private int previousCount = -1;
 	private boolean crystalCountDecreased;
 
 	void update()
 	{
-		if (itemsStored())
+		itemsStored = itemsStored();
+		crystalStored = itemsStored && client.getVarbitValue(VarbitID.HOLDING_INVENTORY_CONTAINS_TELEPORT_CRYSTAL) == 1;
+		if (itemsStored)
 		{
 			// While the game holds the player's items, it reports whether a crystal is among them.
-			withPlayer = client.getVarbitValue(VarbitID.HOLDING_INVENTORY_CONTAINS_TELEPORT_CRYSTAL) == 1;
+			withPlayer = crystalStored;
 			return;
 		}
 		ItemContainer inventory = client.getItemContainer(InventoryID.INVENTORY);
@@ -75,6 +83,8 @@ final class InventoryMonitor
 	void reset()
 	{
 		withPlayer = true;
+		itemsStored = false;
+		crystalStored = false;
 		resetConsumption();
 	}
 
