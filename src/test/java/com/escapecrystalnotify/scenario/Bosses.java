@@ -26,8 +26,8 @@ public final class Bosses
 		public final boolean entranceIsNpc;
 		/** Where the entrance stands, in the lobby. */
 		public final WorldPoint entrance;
-		public final List<Integer> floorBossNpcs;
-		public final List<Integer> floorClearedObjects;
+		public final List<Integer> enableSpawnIds;
+		public final List<Integer> disableSpawnIds;
 
 		Boss(SafeguardDefinition safeguard)
 		{
@@ -39,8 +39,8 @@ public final class Bosses
 			entranceId = door.getEntranceIds()[0];
 			entranceIsNpc = door.getKind() == EntranceKind.NPC;
 			entrance = chunkCentre(new TreeSet<>(door.getFoundInChunkIds()).first());
-			floorBossNpcs = new ArrayList<>(new TreeSet<>(safeguard.getFloorBossNpcIds()));
-			floorClearedObjects = new ArrayList<>(new TreeSet<>(safeguard.getFloorClearedObjectIds()));
+			enableSpawnIds = new ArrayList<>(new TreeSet<>(safeguard.getEnableSpawnIds()));
+			disableSpawnIds = new ArrayList<>(new TreeSet<>(safeguard.getDisableSpawnIds()));
 		}
 
 		@Override

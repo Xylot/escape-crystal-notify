@@ -61,9 +61,9 @@ public class AreaBuilderTest
 	public void aSafeguardsListRulesAddUp()
 	{
 		SafeguardDefinition boss = SafeguardDefinition.safeguard("Split").lobby(1).lobby(2)
-			.unblockedBetweenFloors(new int[]{5}, 6).unblockedBetweenFloors(new int[]{7}, 8);
+			.enableOnSpawn(5).disableOnSpawn(6).enableOnSpawn(7).disableOnSpawn(8);
 		assertEquals(Set.of(1, 2), boss.getLobbyChunkIds());
-		assertEquals(Set.of(5, 7), boss.getFloorBossNpcIds());
-		assertEquals(Set.of(6, 8), boss.getFloorClearedObjectIds());
+		assertEquals(Set.of(5, 7), boss.getEnableSpawnIds());
+		assertEquals(Set.of(6, 8), boss.getDisableSpawnIds());
 	}
 }

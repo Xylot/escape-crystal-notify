@@ -101,9 +101,9 @@ public class SafeguardTest
 		set("chunkId", lobbyChunk(DOOM));
 		assertFalse("In the Doom lobby, which is inside a Doom region", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
 		set("chunkId", SafeguardRulesTest.fightChunk(DOOM));
-		set("floorCleared", true);
+		set("disabledBySpawn", true);
 		assertFalse("Between Doom floors", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
-		set("floorCleared", false);
+		set("disabledBySpawn", false);
 		manager.setConfiguration(GROUP, "doomLogoutSafeguardMode", DISABLED);
 		assertFalse("With the safeguard off", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
 	}
@@ -121,7 +121,7 @@ public class SafeguardTest
 			for (SafeguardDefinition other : SafeguardDefinition.all()) manager.setConfiguration(GROUP, Setting.LOGOUT_MODE.key(other), DISABLED);
 			set("regionId", SafeguardRulesTest.regionOf(fight));
 			set("chunkId", fight);
-			set("floorCleared", false);
+			set("disabledBySpawn", false);
 			assertFalse(boss + " with its safeguard off", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
 			for (SafeguardDefinition other : SafeguardDefinition.all())
 			{
@@ -130,11 +130,11 @@ public class SafeguardTest
 			assertFalse(boss + " with only the other bosses' safeguards on", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
 			manager.setConfiguration(GROUP, Setting.LOGOUT_MODE.key(boss), ALWAYS);
 			assertTrue("In the " + boss + " fight", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
-			if (boss.hasFloors())
+			if (boss.isDisabledBySpawns())
 			{
-				set("floorCleared", true);
+				set("disabledBySpawn", true);
 				assertFalse("Between " + boss + " floors", PluginTestSupport.safeguard(plugin).isLogoutBlocked());
-				set("floorCleared", false);
+				set("disabledBySpawn", false);
 			}
 			set("regionId", SafeguardRulesTest.regionOf(lobby));
 			set("chunkId", lobby);

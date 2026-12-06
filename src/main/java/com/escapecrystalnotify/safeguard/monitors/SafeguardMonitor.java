@@ -39,35 +39,41 @@ public class SafeguardMonitor
 	private Client client;
 
 	/**
-	 * True once the current floor of a boss with floors has no boss left, so logging out is safe again.
-	 * Only one boss's encounter can hold the player at a time, so one flag covers them all.
+	 * True once one of the encounter's {@code disableOnSpawn} spawns has turned its safeguard off, until one of its
+	 * {@code enableOnSpawn} spawns. Only one boss's encounter can hold the player at a time, so one flag covers them all.
 	 */
 	@Getter
-	private boolean floorCleared = false;
+	private boolean disabledBySpawn = false;
 
-	/** Forgets the floor state, as the plugin starts: it may have changed while the plugin was switched off. */
+	/** Forgets the spawn state, as the plugin starts: it may have changed while the plugin was switched off. */
 	public void reset()
 	{
-		this.floorCleared = false;
+		this.disabledBySpawn = false;
 	}
 
 	public void onGameObjectSpawned(GameObject spawnedObject)
 	{
 		SafeguardDefinition boss = getRegionBoss();
-		if (boss == null || !boss.hasFloors()) return;
+		if (boss == null || !boss.isDisabledBySpawns()) return;
 
-		if (boss.clearsFloor(spawnedObject.getId())) this.floorCleared = true;
+		onSpawn(boss, spawnedObject.getId());
 	}
 
 	public void onNpcSpawned(NPC spawnedNpc)
 	{
 		SafeguardDefinition boss = getRegionBoss();
-		if (boss == null || !boss.hasFloors())
+		if (boss == null || !boss.isDisabledBySpawns())
 		{
-			this.floorCleared = true;
+			this.disabledBySpawn = true;
 			return;
 		}
-		if (boss.isFloorBoss(spawnedNpc.getId())) this.floorCleared = false;
+		onSpawn(boss, spawnedNpc.getId());
+	}
+
+	private void onSpawn(SafeguardDefinition boss, int id)
+	{
+		if (boss.disablesOnSpawn(id)) this.disabledBySpawn = true;
+		else if (boss.enablesOnSpawn(id)) this.disabledBySpawn = false;
 	}
 
 	/** True while a logout or world hop could hit the logout bug. */
@@ -75,10 +81,9 @@ public class SafeguardMonitor
 	{
 		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
-			// A boss with floors unblocks logout between them, once the current floor has no boss left.
 			// Read every frame: the region lookups come first, so the settings are only read inside a boss's regions.
-			boolean between = boss.hasFloors() && this.floorCleared;
-			if (isAtRegion(boss) && !isAtLobby(boss) && !between && isSafeguardEnabled(boss)) return true;
+			boolean disabled = boss.isDisabledBySpawns() && this.disabledBySpawn;
+			if (isAtRegion(boss) && !isAtLobby(boss) && !disabled && isSafeguardEnabled(boss)) return true;
 		}
 		return false;
 	}

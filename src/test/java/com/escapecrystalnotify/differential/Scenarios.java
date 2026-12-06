@@ -486,14 +486,14 @@ final class Scenarios
 			.arrive(fight[0], fight[1], 0)
 			.hover("logout in fight", cancel(), widget("Logout"))
 			.hover("logout only entry", widget("Logout"));
-		if (!boss.floorBossNpcs.isEmpty())
+		if (!boss.enableSpawnIds.isEmpty())
 		{
-			int firstBoss = boss.floorBossNpcs.get(0);
-			int nextBoss = boss.floorBossNpcs.get(boss.floorBossNpcs.size() - 1);
+			int firstBoss = boss.enableSpawnIds.get(0);
+			int nextBoss = boss.enableSpawnIds.get(boss.enableSpawnIds.size() - 1);
 			scenario.spawn("floor boss", NPC, firstBoss, fight[0] + 3, fight[1], 0)
 				.tick()
 				.hover("logout while the floor boss is up", cancel(), widget("Logout"))
-				.spawn("floor cleared", GAME_OBJECT, boss.floorClearedObjects.get(0), fight[0], fight[1] + 2, 0)
+				.spawn("floor cleared", GAME_OBJECT, boss.disableSpawnIds.get(0), fight[0], fight[1] + 2, 0)
 				.tick()
 				.hover("logout between floors", cancel(), widget("Logout"))
 				.spawn("next floor boss", NPC, nextBoss, fight[0] + 3, fight[1], 0)
@@ -521,9 +521,9 @@ final class Scenarios
 			.change("display" + boss.name + "FixInfo", true)
 			.tick()
 			.arrive(NEUTRAL.getX(), NEUTRAL.getY(), 0);
-		if (!boss.floorBossNpcs.isEmpty())
+		if (!boss.enableSpawnIds.isEmpty())
 		{
-			scenario.spawn("floor boss elsewhere", NPC, boss.floorBossNpcs.get(0), NEUTRAL.getX() + 1, NEUTRAL.getY(), 0);
+			scenario.spawn("floor boss elsewhere", NPC, boss.enableSpawnIds.get(0), NEUTRAL.getX() + 1, NEUTRAL.getY(), 0);
 		}
 		return scenario.tick();
 	}

@@ -28,8 +28,8 @@ final class Safeguards
 		final int entranceChunk;
 		/** The ID the entrance despawns as, or -1 when it despawns as itself. */
 		final int entranceDespawnId;
-		final List<Integer> floorBossNpcs;
-		final List<Integer> floorClearedObjects;
+		final List<Integer> enableSpawnIds;
+		final List<Integer> disableSpawnIds;
 
 		private Boss(Object region)
 		{
@@ -44,8 +44,8 @@ final class Safeguards
 			entranceIsNpc = Catalog.typeName(Snapshots.callFirst(entrance, "getKind", "getObjectType")).equals("NPC");
 			entranceChunk = sorted(Snapshots.call(entrance, "getFoundInChunkIds")).get(0);
 			entranceDespawnId = (Integer) Snapshots.call(entrance, "getDespawnId");
-			floorBossNpcs = sorted(Snapshots.call(safeguard, "getFloorBossNpcIds"));
-			floorClearedObjects = sorted(Snapshots.call(safeguard, "getFloorClearedObjectIds"));
+			enableSpawnIds = sorted(Snapshots.call(safeguard, "getEnableSpawnIds"));
+			disableSpawnIds = sorted(Snapshots.call(safeguard, "getDisableSpawnIds"));
 		}
 	}
 

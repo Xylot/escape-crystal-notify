@@ -66,25 +66,25 @@ public class SafeguardRulesTest
 	{
 		PluginTestSupport.set(plugin, "regionId", DOOM_REGION);
 		monitor().onGameObjectSpawned(object(ObjectID.DOM_DESCEND_HOLE + 1000));
-		assertFalse(monitor().isFloorCleared());
+		assertFalse(monitor().isDisabledBySpawn());
 		monitor().onGameObjectSpawned(object(ObjectID.DOM_DESCEND_HOLE));
-		assertTrue(monitor().isFloorCleared());
+		assertTrue(monitor().isDisabledBySpawn());
 
 		monitor().onNpcSpawned(npc(NpcID.DOM_BOSS + 1000));
-		assertTrue("Another NPC on the floor", monitor().isFloorCleared());
+		assertTrue("Another NPC on the floor", monitor().isDisabledBySpawn());
 		monitor().onNpcSpawned(npc(NpcID.DOM_BOSS_SHIELDED));
-		assertFalse("Doom is back on the next floor", monitor().isFloorCleared());
+		assertFalse("Doom is back on the next floor", monitor().isDisabledBySpawn());
 		monitor().onGameObjectSpawned(object(ObjectID.DOM_DESCEND_HOLE_UNIQUE));
-		assertTrue(monitor().isFloorCleared());
+		assertTrue(monitor().isDisabledBySpawn());
 	}
 
 	/** The floor may have changed while the plugin was switched off, so starting it forgets the floor state. */
 	@Test
 	public void startingForgetsAClearedFloor() throws Exception
 	{
-		PluginTestSupport.set(plugin, "floorCleared", true);
+		PluginTestSupport.set(plugin, "disabledBySpawn", true);
 		monitor().reset();
-		assertFalse(monitor().isFloorCleared());
+		assertFalse(monitor().isDisabledBySpawn());
 	}
 
 	/** Outside the Doom regions nothing about Doom is tracked, and any NPC spawn there counts as cleared. */
@@ -93,10 +93,10 @@ public class SafeguardRulesTest
 	{
 		PluginTestSupport.set(plugin, "regionId", 1234);
 		monitor().onNpcSpawned(npc(NpcID.DOM_BOSS));
-		assertTrue(monitor().isFloorCleared());
-		PluginTestSupport.set(plugin, "floorCleared", false);
+		assertTrue(monitor().isDisabledBySpawn());
+		PluginTestSupport.set(plugin, "disabledBySpawn", false);
 		monitor().onGameObjectSpawned(object(ObjectID.DOM_DESCEND_HOLE));
-		assertFalse(monitor().isFloorCleared());
+		assertFalse(monitor().isDisabledBySpawn());
 	}
 
 	@Test
@@ -199,7 +199,7 @@ public class SafeguardRulesTest
 		assertTrue(LEVIATHAN.getFixInfoText().startsWith("The Leviathan logout bug"));
 		assertEquals("Doom logout bug", DOOM.getFixTarget());
 		assertNull(LEVIATHAN.getProtectedNote());
-		assertEquals("Left-Click enabled between floors", DOOM.getProtectedNote());
+		assertEquals("Left-Click enabled when safe", DOOM.getProtectedNote());
 	}
 
 	/**

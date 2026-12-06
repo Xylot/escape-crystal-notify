@@ -27,7 +27,7 @@ public final class SafeguardDefinition
 	private static final String FIX_INFO = "{The Full Name} logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting.";
 	private static final String INSTRUCTION = "Navigate to the '{Name} Safeguards' section in the 'Escape Crystal Notify' settings to enable left-click logout prevention and/or hide this panel";
 	private static final String FIX_TARGET = "{Name} logout bug";
-	private static final String BETWEEN_FLOORS_NOTE = "Left-Click enabled between floors";
+	private static final String DISABLED_BY_SPAWN_NOTE = "Left-Click enabled when safe";
 
 	/** The name used in menus, notices and the settings section, such as "Doom". */
 	@Getter
@@ -37,12 +37,12 @@ public final class SafeguardDefinition
 	private AreaDefinition area;
 	@Getter
 	private Set<Integer> lobbyChunkIds = Set.of();
-	/** NPCs whose spawn starts a floor, for bosses whose logout is safe again once a floor is cleared. */
+	/** NPCs or objects whose spawn in the encounter turns the safeguard back on after a disabling spawn. */
 	@Getter
-	private Set<Integer> floorBossNpcIds = Set.of();
-	/** Objects whose spawn means the current floor is cleared. */
+	private Set<Integer> enableSpawnIds = Set.of();
+	/** NPCs or objects whose spawn in the encounter turns the safeguard off until an enabling spawn. */
 	@Getter
-	private Set<Integer> floorClearedObjectIds = Set.of();
+	private Set<Integer> disableSpawnIds = Set.of();
 
 	/**
 	 * A safeguard whose settings section and notices use this name. It becomes part of the settings' keys and the
@@ -66,13 +66,22 @@ public final class SafeguardDefinition
 	}
 
 	/**
-	 * Logout is safe again once a floor has no boss left: a floor starts when one of the boss NPCs spawns,
-	 * and is cleared when one of the objects spawns.
+	 * NPCs or objects whose spawn in the encounter turns the safeguard back on after {@link #disableOnSpawn}
+	 * turned it off. Each call adds to the last.
 	 */
-	public SafeguardDefinition unblockedBetweenFloors(int[] bossNpcIds, int... clearedObjectIds)
+	public SafeguardDefinition enableOnSpawn(int... ids)
 	{
-		this.floorBossNpcIds = Lists.append(this.floorBossNpcIds, ids(bossNpcIds));
-		this.floorClearedObjectIds = Lists.append(this.floorClearedObjectIds, ids(clearedObjectIds));
+		this.enableSpawnIds = Lists.append(this.enableSpawnIds, ids(ids));
+		return this;
+	}
+
+	/**
+	 * NPCs or objects whose spawn in the encounter turns the safeguard off, so logout is no longer blocked, until
+	 * one of {@link #enableOnSpawn}'s spawns. Each call adds to the last.
+	 */
+	public SafeguardDefinition disableOnSpawn(int... ids)
+	{
+		this.disableSpawnIds = Lists.append(this.disableSpawnIds, ids(ids));
 		return this;
 	}
 
@@ -104,9 +113,10 @@ public final class SafeguardDefinition
 	}
 
 	public boolean isLobbyChunk(int chunkId) { return lobbyChunkIds.contains(chunkId); }
-	public boolean hasFloors() { return !floorBossNpcIds.isEmpty(); }
-	public boolean isFloorBoss(int npcId) { return floorBossNpcIds.contains(npcId); }
-	public boolean clearsFloor(int objectId) { return floorClearedObjectIds.contains(objectId); }
+	/** True when some spawn can turn this safeguard off. */
+	public boolean isDisabledBySpawns() { return !disableSpawnIds.isEmpty(); }
+	public boolean enablesOnSpawn(int id) { return enableSpawnIds.contains(id); }
+	public boolean disablesOnSpawn(int id) { return disableSpawnIds.contains(id); }
 
 	/** The target of this boss's "Confirm fix" menu entry. */
 	public String getFixTarget() { return fill(FIX_TARGET); }
@@ -114,8 +124,8 @@ public final class SafeguardDefinition
 	public String getFixedHeader() { return fill(FIXED_HEADER); }
 	public String getFixInfoText() { return fill(FIX_INFO); }
 	public String getInstructionText() { return fill(INSTRUCTION); }
-	/** Extra protected-status line for bosses whose logout is unblocked between floors, or null. */
-	public String getProtectedNote() { return hasFloors() ? BETWEEN_FLOORS_NOTE : null; }
+	/** Extra protected-status line for bosses whose safeguard a spawn can turn off, or null. */
+	public String getProtectedNote() { return isDisabledBySpawns() ? DISABLED_BY_SPAWN_NOTE : null; }
 
 	/**
 	 * Fills in a template with this boss's name. For Doom: {@code {Name}} is "Doom", {@code {name}} is "doom",

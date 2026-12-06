@@ -139,7 +139,7 @@ public class SafeguardsTest
 
 	static List<Rules.BossSpot> spots(Bosses.Boss boss)
 	{
-		return boss.floorBossNpcs.isEmpty() ? List.of(Rules.BossSpot.LOBBY, Rules.BossSpot.FIGHT) : List.of(Rules.BossSpot.values());
+		return boss.enableSpawnIds.isEmpty() ? List.of(Rules.BossSpot.LOBBY, Rules.BossSpot.FIGHT) : List.of(Rules.BossSpot.values());
 	}
 
 	static Seen play(Case each) throws Exception
@@ -165,11 +165,11 @@ public class SafeguardsTest
 			WorldPoint fight = boss.fight;
 			game.teleportTo(at("fight", fight)).tick();
 			seen.logoutBlocked.put(Rules.BossSpot.FIGHT, logoutBlocked(game));
-			if (!boss.floorBossNpcs.isEmpty())
+			if (!boss.enableSpawnIds.isEmpty())
 			{
-				game.spawn("floor boss", FakeGame.Kind.NPC, boss.floorBossNpcs.get(0), fight.dx(3)).tick();
+				game.spawn("floor boss", FakeGame.Kind.NPC, boss.enableSpawnIds.get(0), fight.dx(3)).tick();
 				seen.logoutBlocked.put(Rules.BossSpot.FLOOR_BOSS_UP, logoutBlocked(game));
-				game.spawn("hole", FakeGame.Kind.GAME_OBJECT, boss.floorClearedObjects.get(0), fight.dy(2)).tick();
+				game.spawn("hole", FakeGame.Kind.GAME_OBJECT, boss.disableSpawnIds.get(0), fight.dy(2)).tick();
 				seen.logoutBlocked.put(Rules.BossSpot.BETWEEN_FLOORS, logoutBlocked(game));
 			}
 		}

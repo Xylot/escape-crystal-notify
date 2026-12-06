@@ -106,7 +106,7 @@ public enum SupportedAreas
 	BOSS_DOOM_OF_MOKHAIOTL(
 		boss("Doom of Mokhaiotl").icon(ItemID.DOMPET).crystalLimit(2).regions(5268, 5269, 13668, 14180),
 		object(ObjectID.DOM_ENTRANCE).foundInChunks(335018, 337066),
-		safeguard("Doom").lobby(335016, 335017, 335018, 337064, 337065, 337066).unblockedBetweenFloors(Ids.DOOM_BOSS_NPCS, ObjectID.DOM_DESCEND_HOLE, ObjectID.DOM_DESCEND_HOLE_UNIQUE)
+		safeguard("Doom").lobby(335016, 335017, 335018, 337064, 337065, 337066).enableOnSpawn(Ids.DOOM_BOSS_NPCS).disableOnSpawn(ObjectID.DOM_DESCEND_HOLE, ObjectID.DOM_DESCEND_HOLE_UNIQUE)
 	),
 	BOSS_DUKE_SUCELLUS(
 		boss("Duke Sucellus").icon(ItemID.DUKESUCELLUSPET).crystalLimit(2).regions(12132),

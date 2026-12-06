@@ -270,7 +270,7 @@ public class DebugReport
 			lines.flag("At " + boss.getShortName() + " Region:", safeguard.isAtRegion(boss));
 			lines.flag("At " + boss.getShortName() + " Lobby:", safeguard.isAtLobby(boss));
 		}
-		lines.flag("Floor Cleared:", safeguard.isFloorCleared());
+		lines.flag("Disabled By Spawn:", safeguard.isDisabledBySpawn());
 		lines.flag("In Safe Region:", location.getState().isInSafeRegion());
 		boolean teleportDisabled = location.getState().isInTeleportDisabledRegion();
 		lines.panel().row("In Teleport Disabled Region:", teleportDisabled, teleportDisabled ? WARNING : Color.WHITE);

@@ -59,7 +59,7 @@ final class EdgeCases
 				all.add(stackedEntranceWarnings(boss, account, Scenarios.Crystal.INACTIVE));
 				all.add(stackedEntranceWarnings(boss, account, Scenarios.Crystal.ACTIVE));
 			}
-			if (!boss.floorBossNpcs.isEmpty()) all.add(reloadBetweenFloors(boss));
+			if (!boss.enableSpawnIds.isEmpty()) all.add(reloadBetweenFloors(boss));
 		}
 		return all;
 	}
@@ -315,15 +315,15 @@ final class EdgeCases
 		return base("reload between floors " + boss.key, Scenario.Account.HARDCORE, Scenarios.Crystal.ACTIVE)
 			.setting(boss.key + "LogoutSafeguardMode", "ALWAYS")
 			.arrive(fight[0], fight[1], 0)
-			.spawn("floor boss", NPC, boss.floorBossNpcs.get(0), fight[0] + 3, fight[1], 0)
+			.spawn("floor boss", NPC, boss.enableSpawnIds.get(0), fight[0] + 3, fight[1], 0)
 			.tick()
-			.spawn("floor cleared", GAME_OBJECT, boss.floorClearedObjects.get(0), fight[0], fight[1] + 2, 0)
+			.spawn("floor cleared", GAME_OBJECT, boss.disableSpawnIds.get(0), fight[0], fight[1] + 2, 0)
 			.tick()
 			.hover("logout between floors", cancel(), widget("Logout"))
 			.step("scene reloads between floors", Driver::reloadKeepingScene)
 			.tick()
 			.hover("logout after the reload", cancel(), widget("Logout"))
-			.spawn("next floor boss", NPC, boss.floorBossNpcs.get(boss.floorBossNpcs.size() - 1), fight[0] + 3, fight[1], 0)
+			.spawn("next floor boss", NPC, boss.enableSpawnIds.get(boss.enableSpawnIds.size() - 1), fight[0] + 3, fight[1], 0)
 			.tick()
 			.hover("logout with the next floor's boss up", cancel(), widget("Logout"))
 			.step("scene reloads with the boss up", Driver::reloadKeepingScene)
