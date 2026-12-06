@@ -5,14 +5,14 @@ The in-game pictures in `resources/images/` and the settings pictures in `resour
 - **Added in:** `6318345` "Add a developer-mode sweep that takes the README and docs screenshots"
 - **Removed in:** `13b3c54` "Remove the docs screenshot sweep"
 
-Both are on the `crystal-monitor-restructure` branch. A squash merge keeps neither commit on `master`, so if the branch is squashed, find them on the branch or tag `6318345` first.
+Both are on the `crystal-monitor-restructure` branch. The tag `docs-screenshot-sweep` points at `6318345`, so it stays reachable after a squash merge or once the branch is deleted, as long as the tag is pushed.
 
 ## Bringing it back
 
 Apply the sweep onto the current code:
 
 ```
-git cherry-pick 6318345
+git cherry-pick docs-screenshot-sweep
 ```
 
 `git revert 13b3c54` does the same. Either may conflict where the plugin, `CrystalMonitor`, the overlays or the debug panel have changed since; the sweep's lines are all marked `DELETE BEFORE MERGE`. Remove it again with `git revert` of the new commit once the pictures are taken.
