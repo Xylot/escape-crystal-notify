@@ -687,7 +687,7 @@ public final class ScenarioCatalog
 		switch (format)
 		{
 			case GAME_TICKS: return "ticks";
-			case SECONDS_MMSS: return "seconds (MM:SS)";
+			case SECONDS_MMSS: return "seconds (M:SS)";
 			default: return "seconds";
 		}
 	}

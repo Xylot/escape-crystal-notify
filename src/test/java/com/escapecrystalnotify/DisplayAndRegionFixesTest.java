@@ -40,11 +40,11 @@ public class DisplayAndRegionFixesTest
 		CrystalTestSupport.updateState(plugin, s -> s.withPlayer(true).active(true)
 			.inactivityTicks(100).expectedTicksUntilTeleport(50));
 
-		assertEquals("00:30", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
+		assertEquals("0:30", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
 		assertEquals("30s", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS, "Tele"));
 
 		CrystalTestSupport.updateState(plugin, s -> s.active(false));
-		assertEquals("01:00", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
+		assertEquals("1:00", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
 	}
 
 	@Test
@@ -61,7 +61,7 @@ public class DisplayAndRegionFixesTest
 		}
 		assertEquals(java.awt.Color.RED, text.getItemModelDisplayTextColor(OverlayDisplayType.REMAINING_TIME));
 		// The current setting shows whatever the time left.
-		assertEquals("01:00", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
+		assertEquals("1:00", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
 		assertEquals(java.awt.Color.WHITE, text.getItemModelDisplayTextColor(OverlayDisplayType.CURRENT_SETTING));
 
 		// One tick left is not expired.
@@ -71,7 +71,7 @@ public class DisplayAndRegionFixesTest
 
 		// Switched off, it shows its setting instead, in white.
 		CrystalTestSupport.updateState(plugin, s -> s.active(false).expectedTicksUntilTeleport(0));
-		assertEquals("01:00", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
+		assertEquals("1:00", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
 		assertEquals(java.awt.Color.WHITE, text.getItemModelDisplayTextColor(OverlayDisplayType.REMAINING_TIME));
 	}
 

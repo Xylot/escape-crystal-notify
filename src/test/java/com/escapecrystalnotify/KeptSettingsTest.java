@@ -105,14 +105,14 @@ public class KeptSettingsTest
 		CrystalTestSupport.updateState(plugin, s -> s.withPlayer(true).active(true).expectedTicksUntilTeleport(150));
 		CrystalStatusText text = PluginTestSupport.statusText(plugin);
 		String first = text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, "");
-		assertEquals("01:30", first);
+		assertEquals("1:30", first);
 		assertSame("Kept for the same state", first,
 			text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, ""));
 		assertEquals("Each format is kept apart", "150",
 			text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.GAME_TICKS, ""));
 
 		CrystalTestSupport.updateState(plugin, s -> s.expectedTicksUntilTeleport(149));
-		assertEquals("01:29", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, ""));
+		assertEquals("1:29", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, ""));
 		assertEquals("149", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.GAME_TICKS, ""));
 	}
 

@@ -26,7 +26,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@RequiredArgsConstructor
 	enum InactivityTimeFormat {
 		SECONDS ("Seconds"),
-		SECONDS_MMSS ("Seconds (MM:SS)"),
+		SECONDS_MMSS ("Seconds (M:SS)"),
 		GAME_TICKS ("Ticks");
 
 		private final String formatName;

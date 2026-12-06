@@ -58,7 +58,7 @@ public class CrystalStatusTextTest
 	{
 		assertEquals("100t", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.GAME_TICKS, "Tele"));
 		assertEquals("60s", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS, "Tele"));
-		assertEquals("01:00", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
+		assertEquals("1:00", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
 
 		// Switched off, the time-left display shows the setting instead.
 		CrystalTestSupport.updateState(plugin, s -> s.active(false));
