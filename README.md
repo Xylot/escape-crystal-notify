@@ -9,7 +9,7 @@ Useful for HCIM/HCGIM and Hardcore Main. Hardcore Main is detected by world type
 - Inventory & equipment tab highlighting and info
 - Floating 3D crystal above, left of or right of your character, in your active/inactive colors, filled to show the remaining inactivity time, your hitpoints or your prayer
 - Independent player outline and glowing ground circle, each with its own active/inactive colors, width, and location settings; the circle also supports a crystal image
-- Optional client-only NPC saying "-75k" during the player's escape crystal teleport animation
+- Optional client-only NPC saying "-10k" during the player's escape crystal teleport animation
 - Boss entrance highlight and overlay reminder
 - Deprioritized left-click entry on boss entrances when an Escape Crystal is not active (Wilderness bosses are always left-click entry)
 - Crystal limits: a side panel to set the highest crystal setting you want for each boss, raid, dungeon and minigame

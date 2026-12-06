@@ -1036,7 +1036,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		description = "Text displayed above the teleport NPC. Leave blank to hide the text.",
 		section = teleportNpcSettings, position = 3
 	)
-	default String teleportNpcText() { return "-75k"; }
+	default String teleportNpcText() { return "-10k"; }
 
 	@ConfigSection(
 		name = "Notification Settings",
