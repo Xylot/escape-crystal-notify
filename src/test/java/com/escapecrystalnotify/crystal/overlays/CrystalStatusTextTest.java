@@ -68,4 +68,11 @@ public class CrystalStatusTextTest
 		CrystalTestSupport.updateState(plugin, s -> s.inactivityTicks(200));
 		assertEquals("200t", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.GAME_TICKS, "Tele"));
 	}
+
+	@Test
+	public void aNegativeSettingShowsAsZeroInMinutesAndSeconds() throws Exception
+	{
+		CrystalTestSupport.updateState(plugin, s -> s.inactivityTicks(-5));
+		assertEquals("0:00", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
+	}
 }

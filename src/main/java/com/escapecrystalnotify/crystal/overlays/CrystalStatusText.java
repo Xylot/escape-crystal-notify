@@ -93,7 +93,7 @@ public class CrystalStatusText
 			case GAME_TICKS: return state.getInactivityTicks() + "t";
 			case SECONDS: return state.getInactivitySeconds() + "s";
 			case SECONDS_MMSS:
-				if (state.getInactivitySeconds() < 0) return "00:00";
+				if (state.getInactivitySeconds() < 0) return "0:00";
 				return formatMinutesSeconds(state.getInactivitySeconds());
 			default: return "";
 		}
