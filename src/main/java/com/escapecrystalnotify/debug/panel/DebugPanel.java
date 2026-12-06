@@ -73,37 +73,10 @@ public final class DebugPanel extends PluginPanel
 
 	public DebugPanel(Supplier<List<DebugChangeLog.Change>> changes, Runnable clearChanges)
 	{
-		this(changes, clearChanges, null, null);
-	}
-
-	/** The two capture runnables: DELETE BEFORE MERGE, with their buttons. Null leaves the buttons out. */
-	public DebugPanel(Supplier<List<DebugChangeLog.Change>> changes, Runnable clearChanges, Runnable captureDocScreenshots,
-		Runnable captureEquipmentScreenshots)
-	{
 		this.changes = changes;
 		this.clearChanges = clearChanges;
 		addHeader();
 		addControls();
-		if (captureDocScreenshots != null)
-		{
-			JPanel captures = new JPanel(new GridLayout(1, 2, 4, 0));
-			captures.setOpaque(false);
-			JButton capture = new JButton("Doc shots");
-			capture.setToolTipText("Start or cancel the README/docs screenshot sweep. Carry an escape crystal "
-				+ "with the inventory tab open.");
-			capture.addActionListener(e -> captureDocScreenshots.run());
-			JButton equipment = new JButton("Equipment shots");
-			equipment.setToolTipText("Start or cancel the inventory screenshots again in the worn equipment tab. "
-				+ "Wear the escape crystal and open the equipment tab first.");
-			equipment.addActionListener(e -> captureEquipmentScreenshots.run());
-			for (JButton button : new JButton[]{capture, equipment})
-			{
-				button.setFont(FONT);
-				button.setFocusPainted(false);
-				captures.add(button);
-			}
-			add(captures);
-		}
 		addSearch();
 		for (DebugTopic topic : DebugTopic.values())
 		{

@@ -277,16 +277,6 @@ public class Crystal3d
 		clearance.clear();
 	}
 
-	/** DELETE BEFORE MERGE: where the crystal is drawn on the canvas, for the doc screenshot sweep. Client thread. */
-	public java.awt.Rectangle canvasBounds()
-	{
-		Player player = client.getLocalPlayer();
-		if (crystal == null || !crystal.isActive() || player == null || crystal.getModel() == null) return null;
-		java.awt.Shape box = net.runelite.api.Perspective.getClickbox(client, player.getWorldView(), crystal.getModel(),
-			crystal.getOrientation(), crystal.getX(), crystal.getY(), crystal.getZ());
-		return box == null ? null : box.getBounds();
-	}
-
 	/** Release scene resources; display metrics are refreshed by the next game tick. */
 	public void reset()
 	{
