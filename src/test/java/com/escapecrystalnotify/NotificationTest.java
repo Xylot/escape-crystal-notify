@@ -365,6 +365,42 @@ public class NotificationTest
 		assertTrue(monitor().isNotifyMissing());
 	}
 
+	/** Switched on again while still inside the time-remaining threshold, the player is warned again, as on entering. */
+	@Test
+	public void startingInsideTheThresholdWarnsAgain() throws Exception
+	{
+		settings.threshold = 5;
+		settings.format = EscapeCrystalNotifyConfig.InactivityTimeFormat.GAME_TICKS;
+		monitor().refreshNotificationSettings();
+		crystal(s -> s.expectedTicksUntilTeleport(3));
+		enter();
+		assertTrue(monitor().isNotifyTimeRemainingThreshold());
+		monitor().sendRequestedNotifications();
+
+		monitor().reset();
+		monitor().refreshNotificationSettings();
+		stay();
+		assertTrue(monitor().isNotifyTimeRemainingThreshold());
+	}
+
+	/** Combat before a login or world hop does not count towards the grace period after it; region loading keeps it. */
+	@Test
+	public void loggingInOrHoppingStartsTheGracePeriodAgain() throws Exception
+	{
+		for (net.runelite.api.GameState state : new net.runelite.api.GameState[]{
+			net.runelite.api.GameState.LOGGING_IN, net.runelite.api.GameState.HOPPING})
+		{
+			enter();
+			assertEquals(state.name(), 0, monitor().getSecondsSinceLastCombat());
+			plugin.onGameStateChanged(gameState(state));
+			assertEquals(state.name(), NotificationMonitor.NO_COMBAT_SECONDS, monitor().getSecondsSinceLastCombat());
+		}
+
+		enter();
+		plugin.onGameStateChanged(gameState(net.runelite.api.GameState.LOADING));
+		assertEquals(0, monitor().getSecondsSinceLastCombat());
+	}
+
 	private NotificationMonitor monitor()
 	{
 		return PluginTestSupport.component(plugin, NotificationMonitor.class);

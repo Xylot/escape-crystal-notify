@@ -160,6 +160,22 @@ public class InactivityTest
 	}
 
 	@Test
+	public void releasingOneOfTwoHeldKeysKeepsTheOtherHeld() throws Exception
+	{
+		Fixture fixture = new Fixture();
+		fixture.crystal.startUp();
+		fixture.press(KeyEvent.VK_W, KeyEvent.KEY_LOCATION_STANDARD);
+		fixture.press(KeyEvent.VK_A, KeyEvent.KEY_LOCATION_STANDARD);
+		fixture.release(KeyEvent.VK_W, KeyEvent.KEY_LOCATION_STANDARD);
+		fixture.tick(30, 30);
+		assertEquals("A is still held", 10, fixture.ticksUntilTeleport());
+
+		fixture.release(KeyEvent.VK_A, KeyEvent.KEY_LOCATION_STANDARD);
+		fixture.tick(60, 60);
+		assertEquals(9, fixture.ticksUntilTeleport());
+	}
+
+	@Test
 	public void focusLossClearsHeldKeys() throws Exception
 	{
 		Fixture fixture = new Fixture();
