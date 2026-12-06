@@ -92,7 +92,9 @@ final class Scenarios
 				case MISSING:
 					break;
 				case STORED:
+					// The game holds the player's items, with the crystal among them.
 					g.setVarbit(VarbitID.HOLDING_INVENTORY_LOCATION, 1);
+					g.setVarbit(VarbitID.HOLDING_INVENTORY_CONTAINS_TELEPORT_CRYSTAL, 1);
 					break;
 				case EQUIPPED:
 					g.setContainer(InventoryID.WORN, ItemID.TOB_TELEPORT);

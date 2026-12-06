@@ -43,13 +43,6 @@ edge six-hour warning after a lost connection @ tick | infobox.* | The countdown
 edge six-hour warning after a lost connection @ tick | notify.*Threshold | The countdown counts the time the connection was lost, so the warning threshold is reached (e3569f6)
 edge six-hour warning after a lost connection @ tick | notify.timeRemaining | The countdown counts the time the connection was lost, so the time-remaining notification is due (e3569f6)
 
-# ---- Crystal kept in storage (e3569f6) ----
-*crystal STORED | crystal.withPlayer | The stored-items varbit decides possession while items are stored (e3569f6) | false
-*crystal STORED | notify.inactive | A stored crystal now notifies "missing" first, so "inactive" stays pending (e3569f6)
-*crystal STORED | infobox.* | The stored-items varbit decides possession while items are stored (e3569f6)
-*crystal STORED | out | A stored crystal notifies "missing" (e3569f6) | *You are missing an escape crystal!*
-*crystal STORED | out | A stored crystal also notifies "inactive" on the next tick, as a missing one does (e3569f6) | *Your escape crystal is inactive!*
-
 # ---- Regions ----
 zulrah diary true exclude true* | targets.regions | Zulrah's diary exclusion is decided live instead of by editing the region set (72da1b9)
 sweep regions * @ region 12698 * | location.* | Edgeville Dungeon warns across region 12698, not only in Bryophyta's chunk (e3f66f0)
