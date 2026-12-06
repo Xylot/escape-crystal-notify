@@ -29,6 +29,11 @@ public class DebugPanelController
 	private ClientToolbar clientToolbar;
 	@Inject
 	private DebugReport report;
+	// DELETE BEFORE MERGE: the doc screenshot sweep.
+	@Inject
+	private com.escapecrystalnotify.debug.screenshots.DocScreenshotSweep docScreenshots;
+	@Inject
+	private net.runelite.client.callback.ClientThread clientThread;
 
 	private final DebugChangeLog changeLog = new DebugChangeLog();
 	/** True while the panel is wanted; read on the client thread. */
@@ -89,7 +94,9 @@ public class DebugPanelController
 		}
 		if (navigation == null)
 		{
-			panel = new DebugPanel(changeLog::getChanges, changeLog::clear);
+			panel = new DebugPanel(changeLog::getChanges, changeLog::clear,
+				() -> clientThread.invoke(() -> docScreenshots.toggle(false)),
+				() -> clientThread.invoke(() -> docScreenshots.toggle(true)));
 			navigation = NavigationButton.builder().tooltip("Escape Crystal Notify Debug")
 				.icon(ImageUtil.resizeCanvas(ImageUtil.resizeImage(ImageCache.INACTIVE_CRYSTAL, 16, 16, true), 16, 16))
 				.priority(5).panel(panel).build(); // Same as the main panel, so the two buttons sit together (sorted by tooltip).

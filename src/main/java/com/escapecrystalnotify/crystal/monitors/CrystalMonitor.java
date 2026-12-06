@@ -3,7 +3,6 @@ package com.escapecrystalnotify.crystal.monitors;
 import java.util.function.BiFunction;
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import lombok.Getter;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.events.ItemContainerChanged;
@@ -31,8 +30,9 @@ public final class CrystalMonitor
 	private final ActivityMonitor activityMonitor;
 	// Written from whichever thread posts the config change, read on the client thread.
 	private volatile boolean leftClickTeleportEnabled = true;
-	@Getter
 	private volatile CrystalState state = CrystalState.INITIAL;
+	// DELETE BEFORE MERGE: only the doc screenshot sweep sets this, to show each crystal state on demand.
+	private volatile CrystalState stateOverride;
 
 	@Inject
 	public CrystalMonitor(Client client, ClientThread clientThread, KeyManager keyManager, ConfigManager configManager)
@@ -49,6 +49,19 @@ public final class CrystalMonitor
 		this.configLookup = configLookup;
 		inventoryMonitor = new InventoryMonitor(client);
 		activityMonitor = new ActivityMonitor(client);
+	}
+
+	/** The crystal's status, or the doc screenshot sweep's stand-in while it runs. */
+	public CrystalState getState()
+	{
+		CrystalState override = stateOverride;
+		return override != null ? override : state;
+	}
+
+	/** DELETE BEFORE MERGE: for the doc screenshot sweep only. Null goes back to the real state. */
+	public void setStateOverride(CrystalState override)
+	{
+		stateOverride = override;
 	}
 
 	public void startUp()
@@ -130,5 +143,6 @@ public final class CrystalMonitor
 		activityMonitor.reset();
 		inventoryMonitor.reset();
 		state = CrystalState.INITIAL;
+		stateOverride = null;
 	}
 }

@@ -31,6 +31,9 @@ public class InventoryOverlay extends WidgetItemOverlay
 	private final ItemManager itemManager;
 	private final Cache<Integer, Image> fillCache;
 	private final TextComponent textComponent = new TextComponent();
+	/** DELETE BEFORE MERGE: where the crystal item was last drawn, so the doc screenshot sweep can crop to it. */
+	@lombok.Getter
+	private volatile Rectangle lastCrystalBounds;
 
 	@Inject
 	public InventoryOverlay(ItemManager itemManager, EscapeCrystalNotifyConfig config, CrystalMonitor crystal,
@@ -56,6 +59,7 @@ public class InventoryOverlay extends WidgetItemOverlay
 		{
 			return;
 		}
+		lastCrystalBounds = new Rectangle(widgetItem.getCanvasBounds());
 
 		// Not isShown: the non-hardcore highlight is for exactly the accounts the hardcore-only setting turns off.
 		if (!visibility.isInDisplayArea(CrystalVisibility.Category.ALWAYS_WHEN_EVERYWHERE, config.alwaysDisplayInventory())) return;

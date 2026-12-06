@@ -44,6 +44,8 @@ final class GroundCircle
 	private BufferedImage warpedTexture, previousTexture;
 	private final Polygon corners = new Polygon(new int[4], new int[4], 4);
 	private final PlayerMask playerMask = new PlayerMask();
+	/** DELETE BEFORE MERGE: where the circle was last drawn, for the doc screenshot sweep. */
+	volatile Rectangle lastBounds;
 
 	void draw(Graphics2D graphics, Client client, LocalPoint location, int plane,
 		Color color, int width, int glow, PlayerCircleDisplay display, Player player)
@@ -59,6 +61,7 @@ final class GroundCircle
 		bounds = bounds.intersection(new Rectangle(client.getViewportXOffset(), client.getViewportYOffset(),
 			client.getViewportWidth(), client.getViewportHeight()));
 		if (bounds.isEmpty()) return;
+		lastBounds = new Rectangle(bounds);
 		BufferedImage frame = ground(image, corners, bounds);
 		Graphics2D g = frame.createGraphics();
 		try

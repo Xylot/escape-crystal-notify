@@ -18,6 +18,12 @@ import net.runelite.client.ui.overlay.outline.ModelOutlineRenderer;
 public class PlayerOutlineOverlay extends Overlay
 {
 	private final GroundCircle groundCircle = new GroundCircle();
+
+	/** DELETE BEFORE MERGE: where the ground circle was last drawn, for the doc screenshot sweep. */
+	public java.awt.Rectangle getLastGroundCircleBounds()
+	{
+		return groundCircle.lastBounds;
+	}
 	private final Client client;
 	private final EscapeCrystalNotifyConfig config;
 	private final CrystalMonitor crystal;

@@ -15,6 +15,7 @@ import com.escapecrystalnotify.crystal.teleport.TeleportNpcTrigger;
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.debug.DebugOverlay;
 import com.escapecrystalnotify.debug.panel.DebugPanelController;
+import com.escapecrystalnotify.debug.screenshots.DocScreenshotSweep;
 import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.limits.ui.CrystalLimitPanelController;
 import com.escapecrystalnotify.location.AreaTable;
@@ -134,6 +135,9 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	private DebugOverlay debugOverlay;
 	@Inject
 	private DebugPanelController debugPanel;
+	// DELETE BEFORE MERGE: the doc screenshot sweep.
+	@Inject
+	private DocScreenshotSweep docScreenshots;
 
 	@Provides
 	EscapeCrystalNotifyConfig provideConfig(ConfigManager configManager)
@@ -158,6 +162,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		refreshOnScreenWidgetSettings();
 		overlays().forEach(overlayManager::add);
 		if (debugMode.isDeveloperMode()) overlayManager.add(debugOverlay);
+		if (docScreenshots != null) docScreenshots.setOverlays(inventoryOverlay, activeOverlay, inactiveOverlay, playerOutlineOverlay, crystal3d);
 		debugPanel.startUp();
 		crystal.startUp();
 	}
@@ -165,6 +170,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Override
 	protected void shutDown() throws Exception
 	{
+		if (docScreenshots != null) clientThread.invoke(docScreenshots::shutDown);
 		crystal.shutDown();
 		overlays().forEach(overlayManager::remove);
 		overlayManager.remove(debugOverlay);
@@ -190,6 +196,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Subscribe
 	public void onGameTick(GameTick event)
 	{
+		if (docScreenshots != null) docScreenshots.onGameTick();
 		updateAccount();
 		if (!location.update()) return;
 		// NPCs still standing after a load sent no spawn event, so they are handled as new spawns now.

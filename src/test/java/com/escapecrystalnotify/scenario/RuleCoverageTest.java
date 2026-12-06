@@ -122,6 +122,10 @@ public class RuleCoverageTest
 		entry("crystal/overlays/widget/ActiveCrystalOverlay.java", Set.of("isInactivityTeleportActive", "isLeftClickTeleportEnabled")),
 		entry("crystal/overlays/widget/InactiveCrystalOverlay.java", Set.of("isInactivityTeleportActive")),
 		entry("crystal/teleport/TeleportNpcTrigger.java", Set.of()),
+		// DELETE BEFORE MERGE: the doc screenshot sweep sets crystal states and reads none.
+		entry("debug/screenshots/DocScreenshotSweep.java", Set.of()),
+		entry("debug/screenshots/DocShot.java", Set.of()),
+		entry("debug/screenshots/DocShots.java", Set.of()),
 		entry("debug/DebugReport.java", CRYSTAL_FACTS.keySet()),
 		entry("location/entrances/warnings/EntranceWarnings.java", Set.of("isInactivityTeleportActive", "getInactivitySeconds")),
 		entry("notification/NotificationMonitor.java", Set.of("isWithPlayer", "isActive", "isInactivityTeleportActive",
