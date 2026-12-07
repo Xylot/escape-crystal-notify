@@ -1,0 +1,156 @@
+package com.escapecrystalnotify.safeguard.overlays;
+
+import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
+import com.escapecrystalnotify.safeguard.SafeguardDefinition;
+import com.escapecrystalnotify.safeguard.SafeguardSettings;
+import com.escapecrystalnotify.safeguard.monitors.SafeguardMonitor;
+import com.escapecrystalnotify.util.PanelText;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics2D;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import net.runelite.api.MenuAction;
+import net.runelite.client.plugins.PluginInstantiationException;
+import net.runelite.client.ui.FontManager;
+import net.runelite.client.ui.JagexColors;
+import net.runelite.client.ui.overlay.OverlayPanel;
+import net.runelite.client.ui.overlay.OverlayPosition;
+import net.runelite.client.ui.overlay.OverlayPriority;
+import net.runelite.client.ui.overlay.components.LineComponent;
+
+/** The lobby notice for a safeguarded boss: the logout bug, its fix, the logout setting and the six-hour warning. */
+@Singleton
+public class SafeguardPanel extends OverlayPanel
+{
+	public static final String CONFIRM_FIX_OPTION = "Confirm fix";
+	private static final String FIX_INSTRUCTION_TEXT = "Right-click this panel and select 'Confirm fix' to hide this notice. Enable 'Display Fix Info' in the safeguard settings to show it again.";
+	private static final String BUG_INFO_TEXT = "Attempting to logout during the encounter can/will DISABLE ALL PLAYER ACTIONS (teleports, prayers, food, etc...) and cause an UNAVOIDABLE DEATH";
+	private static final String SIX_HOUR_WARNING_TEXT = "WARNING: You are approaching the 6-hour forced logout timer! You should re-log to avoid a potential forced death";
+	private static final String LOGOUT_STATUS_HEADER_TEXT = "Current Logout Setting:";
+	private static final String PROTECTED_TEXT = "Right-Click Required";
+	private static final Font OVERLAY_PANEL_FONT = FontManager.getRunescapeSmallFont();
+	private static final int OVERLAY_PANEL_WIDTH = 235;
+	private static final int OVERLAY_PANEL_HEIGHT = 100;
+
+	private final SafeguardMonitor safeguard;
+
+	@Inject
+	public SafeguardPanel(EscapeCrystalNotifyPlugin plugin, SafeguardMonitor safeguard) throws PluginInstantiationException
+	{
+		super(plugin);
+
+		setPosition(OverlayPosition.TOP_RIGHT);
+		setPriority(OverlayPriority.HIGH);
+
+		this.safeguard = safeguard;
+	}
+
+	@Override
+	public Dimension render(Graphics2D graphics)
+	{
+		getMenuEntries().clear();
+		panelComponent.getChildren().clear();
+		SafeguardDefinition boss = safeguard.getPanelBoss();
+		if (boss == null) return null;
+		SafeguardSettings settings = safeguard.getSettings();
+
+		String bugInfoHeaderText = null;
+		String bugInfoText = null;
+		String instructionText = null;
+		String fixInfoText = null;
+		boolean safeguardEnabled = safeguard.isSafeguardEnabled(boss);
+
+		if (safeguardEnabled && settings.displayBugInfo(boss))
+		{
+			bugInfoHeaderText = boss.getBugHeader();
+			bugInfoText = BUG_INFO_TEXT;
+			instructionText = boss.getInstructionText();
+		}
+
+		if (safeguard.isFixInfoShown(boss))
+		{
+			fixInfoText = boss.getFixInfoText();
+			if (bugInfoHeaderText == null) bugInfoHeaderText = boss.getFixedHeader();
+			instructionText = FIX_INSTRUCTION_TEXT;
+			addMenuEntry(MenuAction.RUNELITE_OVERLAY, CONFIRM_FIX_OPTION, boss.getFixTarget());
+		}
+
+		final FontMetrics metrics = graphics.getFontMetrics(OVERLAY_PANEL_FONT);
+		panelComponent.setPreferredSize(new Dimension(OVERLAY_PANEL_WIDTH, OVERLAY_PANEL_HEIGHT));
+
+		if (bugInfoHeaderText != null)
+		{
+			addLine(PanelText.centered(bugInfoHeaderText, metrics, OVERLAY_PANEL_WIDTH), JagexColors.YELLOW_INTERFACE_TEXT);
+		}
+
+		if (bugInfoText != null)
+		{
+			addLine(bugInfoText, JagexColors.YELLOW_INTERFACE_TEXT);
+		}
+
+		if (fixInfoText != null)
+		{
+			if (bugInfoText != null) addSpacer();
+			addLine(fixInfoText, JagexColors.YELLOW_INTERFACE_TEXT);
+		}
+
+		if (safeguardEnabled && settings.displayLogoutSetting(boss))
+		{
+			addSpacerAfterContent();
+			panelComponent.getChildren().add(LineComponent.builder()
+					.left(LOGOUT_STATUS_HEADER_TEXT)
+					.leftColor(JagexColors.DARK_ORANGE_INTERFACE_TEXT)
+					.leftFont(OVERLAY_PANEL_FONT)
+					.right(PROTECTED_TEXT)
+					.rightColor(Color.GREEN)
+					.rightFont(OVERLAY_PANEL_FONT)
+					.build());
+
+			String protectedNote = boss.getProtectedNote();
+			if (protectedNote != null)
+			{
+				panelComponent.getChildren().add(LineComponent.builder()
+						.right(protectedNote)
+						.rightFont(OVERLAY_PANEL_FONT)
+						.rightColor(Color.GREEN)
+						.build());
+			}
+		}
+
+		if (safeguard.isSixHourWarningShown(boss))
+		{
+			addSpacerAfterContent();
+			addLine(SIX_HOUR_WARNING_TEXT, JagexColors.CHAT_FC_TEXT_TRANSPARENT_BACKGROUND);
+		}
+
+		if (instructionText != null)
+		{
+			addSpacerAfterContent();
+			addLine(instructionText, JagexColors.YELLOW_INTERFACE_TEXT);
+		}
+
+		return panelComponent.render(graphics);
+	}
+
+	private void addLine(String text, Color color)
+	{
+		panelComponent.getChildren().add(LineComponent.builder()
+				.left(text)
+				.leftFont(OVERLAY_PANEL_FONT)
+				.leftColor(color)
+				.build());
+	}
+
+	private void addSpacer()
+	{
+		panelComponent.getChildren().add(LineComponent.builder().left("\n").build());
+	}
+
+	private void addSpacerAfterContent()
+	{
+		if (!panelComponent.getChildren().isEmpty()) addSpacer();
+	}
+}

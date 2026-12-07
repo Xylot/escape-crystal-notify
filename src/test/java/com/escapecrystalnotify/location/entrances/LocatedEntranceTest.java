@@ -1,0 +1,295 @@
+package com.escapecrystalnotify.location.entrances;
+
+import com.escapecrystalnotify.location.entrances.EntranceDefinition;
+import com.escapecrystalnotify.location.entrances.EntranceDirection;
+import com.escapecrystalnotify.util.Chunks;
+import com.escapecrystalnotify.location.areas.Place;
+import com.escapecrystalnotify.location.areas.PlaceConditions;
+import java.util.Map;
+import java.util.Set;
+import net.runelite.api.GameObject;
+import net.runelite.api.coords.WorldPoint;
+import org.junit.Test;
+import static com.escapecrystalnotify.testing.Stubs.answering;
+import static org.junit.Assert.*;
+
+/**
+ * What a located entrance decides on its own: which side of it counts as inside, its floor, whether it has
+ * moved or changed, and how it is warned about. Each rule is checked on both sides of its boundary.
+ */
+public class LocatedEntranceTest
+{
+	private static final WorldPoint DOOR = new WorldPoint(3200, 3200, 0);
+
+	@Test
+	public void eachDirectionCountsOnlyItsOwnSideAsInside()
+	{
+		assertInside(EntranceDirection.NORTHWARD, false, false, true);
+		assertInside(EntranceDirection.SOUTHWARD, true, false, false);
+		assertInside(EntranceDirection.EASTWARD, false, false, true);
+		assertInside(EntranceDirection.WESTWARD, true, false, false);
+	}
+
+	/** An inclusive direction also counts the entrance's own tile as inside, as for a door the player steps into. */
+	@Test
+	public void anInclusiveDirectionAlsoCountsTheEntrancesTile()
+	{
+		assertInside(EntranceDirection.NORTHWARD_INCLUSIVE, false, true, true);
+		assertInside(EntranceDirection.SOUTHWARD_INCLUSIVE, true, true, false);
+		assertInside(EntranceDirection.EASTWARD_INCLUSIVE, false, true, true);
+		assertInside(EntranceDirection.WESTWARD_INCLUSIVE, true, true, false);
+	}
+
+	@Test
+	public void anEntranceWithNoDirectionIsNeverPassed()
+	{
+		LocatedEntrance entrance = located(EntranceDefinition.object(1), DOOR, 1);
+		for (WorldPoint player : new WorldPoint[]{DOOR, DOOR.dx(5), DOOR.dx(-5), DOOR.dy(5), DOOR.dy(-5)})
+		{
+			assertFalse(String.valueOf(player), entrance.isPlayerPastEntrance(player));
+		}
+	}
+
+	/** A north or south rule reads only Y, and an east or west rule only X. */
+	@Test
+	public void eachDirectionReadsOnlyItsOwnAxis()
+	{
+		LocatedEntrance north = located(EntranceDefinition.object(1).insideWhen(EntranceDirection.NORTHWARD), DOOR, 1);
+		assertFalse(north.isPlayerPastEntrance(DOOR.dx(10)));
+		assertTrue(north.isPlayerPastEntrance(DOOR.dx(-10).dy(1)));
+		LocatedEntrance east = located(EntranceDefinition.object(1).insideWhen(EntranceDirection.EASTWARD), DOOR, 1);
+		assertFalse(east.isPlayerPastEntrance(DOOR.dy(10)));
+		assertTrue(east.isPlayerPastEntrance(DOOR.dy(-10).dx(1)));
+	}
+
+	@Test
+	public void theFloorRuleMatchesOnlyItsFloor()
+	{
+		EntranceDefinition anyFloor = EntranceDefinition.object(1);
+		assertTrue(anyFloor.getConditions().holdAt(onFloor(0), id -> 0));
+		assertTrue(anyFloor.getConditions().holdAt(onFloor(3), id -> 0));
+
+		EntranceDefinition roof = EntranceDefinition.object(1).onPlane(2);
+		assertEquals(Integer.valueOf(2), roof.getPlane());
+		assertTrue(roof.getConditions().holdAt(onFloor(2), id -> 0));
+		assertFalse(roof.getConditions().holdAt(onFloor(1), id -> 0));
+		assertFalse(roof.getConditions().holdAt(onFloor(0), id -> 0));
+	}
+
+	@Test
+	public void theRegionRuleMatchesOnlyItsRegions()
+	{
+		EntranceDefinition entrance = EntranceDefinition.object(1).onlyInRegions(DOOR.getRegionID());
+		assertTrue(entrance.getConditions().holdAt(onFloor(0), id -> 0));
+		Place elsewhere = new Place(DOOR.getRegionID() + 1, Chunks.id(DOOR.dx(64)), 0, 0, false);
+		assertFalse(entrance.getConditions().holdAt(elsewhere, id -> 0));
+	}
+
+	private static Place onFloor(int plane)
+	{
+		return new Place(DOOR.getRegionID(), Chunks.id(DOOR), plane, plane, false);
+	}
+
+	@Test
+	public void movingToAnotherChunkCountsAsMovedButMovingWithinOneDoesNot()
+	{
+		WorldPoint[] where = {DOOR};
+		LocatedEntrance entrance = new LocatedEntrance(new EntranceTarget(object(1, () -> where[0])),
+			EntranceDefinition.object(1), DOOR, 1);
+		assertFalse(entrance.hasMoved());
+		where[0] = new WorldPoint(3207, 3207, 0);
+		assertFalse("Same chunk", entrance.hasMoved());
+		where[0] = DOOR.dx(8);
+		assertTrue("Next chunk east", entrance.hasMoved());
+		where[0] = DOOR.dy(8);
+		assertTrue("Next chunk north", entrance.hasMoved());
+	}
+
+	@Test
+	public void aChangedIdIsNoticed()
+	{
+		int[] id = {1};
+		LocatedEntrance entrance = new LocatedEntrance(new EntranceTarget(object(() -> id[0], () -> DOOR)),
+			EntranceDefinition.object(1, 2), DOOR, 1);
+		assertFalse(entrance.hasChangedTargetId());
+		id[0] = 2;
+		assertTrue(entrance.hasChangedTargetId());
+	}
+
+	@Test
+	public void theChunkRuleAcceptsOnlyItsChunks()
+	{
+		int chunk = Chunks.id(DOOR);
+		assertEquals(((3200 >> 3) << 11) | (3200 >> 3), chunk);
+		assertTrue(located(EntranceDefinition.object(1), DOOR, 1).isEntranceInValidChunk());
+		assertTrue(located(EntranceDefinition.object(1).foundInChunks(chunk), DOOR, 1).isEntranceInValidChunk());
+		assertFalse(located(EntranceDefinition.object(1).foundInChunks(chunk + 1), DOOR, 1).isEntranceInValidChunk());
+	}
+
+	@Test
+	public void theWarningModeDecidesHighlightAndOrder()
+	{
+		LocatedEntrance normal = located(EntranceDefinition.object(1), DOOR, 1);
+		assertTrue(normal.getDefinition().canDeprioritize());
+		assertFalse(normal.getDefinition().isPrioritized());
+
+		LocatedEntrance prioritized = located(EntranceDefinition.object(1).prioritized(), DOOR, 1);
+		assertFalse(prioritized.getDefinition().canDeprioritize());
+		assertTrue(prioritized.getDefinition().isPrioritized());
+
+		// Where the crystal does not work, its "Enter" option is left alone, logout bug or not.
+		LocatedEntrance disabled = located(EntranceDefinition.object(1).crystalDisabled().logoutBug(), DOOR, 1);
+		assertFalse(disabled.getDefinition().canDeprioritize());
+		assertFalse(disabled.getDefinition().shouldDeprioritizeForLogoutBug());
+		assertTrue(located(EntranceDefinition.object(1).logoutBug(), DOOR, 1).getDefinition().shouldDeprioritizeForLogoutBug());
+		assertFalse(normal.getDefinition().shouldDeprioritizeForLogoutBug());
+	}
+
+	@Test
+	public void varbitRulesMustAllMatch()
+	{
+		Map<Integer, Integer> varbits = new java.util.HashMap<>(Map.of(10, 0, 11, 0));
+		PlaceConditions conditions = EntranceDefinition.object(1).whenVarbit(10, 0).whenVarbit(11, 0).getConditions();
+		assertEquals(Set.of(10, 11), conditions.getVarbits().keySet());
+		assertTrue(conditions.holdAt(onFloor(0), id -> varbits.getOrDefault(id, 0)));
+		varbits.put(11, 1);
+		assertFalse(conditions.holdAt(onFloor(0), id -> varbits.getOrDefault(id, 0)));
+		varbits.put(10, 1);
+		varbits.put(11, 0);
+		assertFalse(conditions.holdAt(onFloor(0), id -> varbits.getOrDefault(id, 0)));
+		assertTrue("No rules", EntranceDefinition.object(1).getConditions().holdAt(onFloor(0), id -> 1));
+		assertEquals(Map.of(), EntranceDefinition.object(1).getConditions().getVarbits());
+	}
+
+	@Test
+	public void aTargetIsTheObjectOrNpcItWasMadeFrom()
+	{
+		GameObject door = object(7, () -> DOOR);
+		EntranceTarget target = new EntranceTarget(door);
+		assertTrue(target.refersTo(door));
+		assertFalse(target.refersTo(object(7, () -> DOOR)));
+		assertFalse(target.refersTo(null));
+		assertTrue(target.sameAs(new EntranceTarget(door)));
+		assertFalse(target.sameAs(new EntranceTarget(object(7, () -> DOOR))));
+		assertFalse(target.sameAs(null));
+		assertNull(target.getNpc());
+		assertEquals(7, target.getId());
+		assertEquals(DOOR, target.getWorldLocation());
+		assertEquals("An object's own height", 0, target.getZ());
+	}
+
+	/** A menu entry is the target's own option only when it names that NPC, or is an action on that object's tile. */
+	@Test
+	public void aMenuEntryMatchesOnlyItsOwnObjectOrNpc()
+	{
+		net.runelite.api.NPC npc = answering(net.runelite.api.NPC.class, (name, args) -> name.equals("getId") ? 5 : null);
+		net.runelite.api.NPC twin = answering(net.runelite.api.NPC.class, (name, args) -> name.equals("getId") ? 5 : null);
+		EntranceTarget npcTarget = new EntranceTarget(npc);
+		assertTrue(npcTarget.matches(entry(net.runelite.api.MenuAction.NPC_FIRST_OPTION, 0, 0, 0, -1, npc)));
+		assertFalse("Another NPC with the same ID", npcTarget.matches(entry(net.runelite.api.MenuAction.NPC_FIRST_OPTION, 5, 0, 0, -1, twin)));
+		assertFalse(npcTarget.matches(null));
+
+		net.runelite.api.WorldView top = view(-1);
+		GameObject gate = answering(GameObject.class, (name, args) ->
+			{
+				switch (name)
+				{
+					case "getId": return 7;
+					case "getWorldView": return top;
+					// A two-tile object: its options are on its south-west tile, not its centre.
+					case "getSceneMinLocation": return new net.runelite.api.Point(10, 20);
+					case "getLocalLocation": return new net.runelite.api.coords.LocalPoint(11 * 128, 20 * 128, -1);
+					default: return null;
+				}
+			});
+		EntranceTarget object = new EntranceTarget(gate);
+		assertTrue(object.matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 7, 10, 20, -1, null)));
+		assertTrue(object.matches(entry(net.runelite.api.MenuAction.EXAMINE_OBJECT, 7, 10, 20, -1, null)));
+		assertTrue(object.matches(entry(net.runelite.api.MenuAction.WIDGET_TARGET_ON_GAME_OBJECT, 7, 10, 20, -1, null)));
+		assertFalse("Its centre tile", object.matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 7, 11, 20, -1, null)));
+		assertFalse("Another ID", object.matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 8, 10, 20, -1, null)));
+		assertFalse("Another world view", object.matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 7, 10, 20, 3, null)));
+		assertFalse("A ground item", object.matches(entry(net.runelite.api.MenuAction.GROUND_ITEM_THIRD_OPTION, 7, 10, 20, -1, null)));
+		assertFalse("An NPC option", object.matches(entry(net.runelite.api.MenuAction.NPC_FIRST_OPTION, 7, 10, 20, -1, null)));
+	}
+
+	/** A wall or decorative object's options are on its own tile. */
+	@Test
+	public void aWallObjectsOptionsAreOnItsOwnTile()
+	{
+		net.runelite.api.WallObject door = answering(net.runelite.api.WallObject.class, (name, args) ->
+			{
+				switch (name)
+				{
+					case "getId": return 9;
+					case "getLocalLocation": return new net.runelite.api.coords.LocalPoint(30 * 128 + 64, 40 * 128 + 64, -1);
+					default: return null;
+				}
+			});
+		EntranceTarget target = new EntranceTarget(door);
+		assertTrue(target.matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 9, 30, 40, -1, null)));
+		assertFalse(target.matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 9, 30, 41, -1, null)));
+
+		net.runelite.api.WallObject unplaced = answering(net.runelite.api.WallObject.class, (name, args) -> name.equals("getId") ? 9 : null);
+		assertFalse("Not in the scene", new EntranceTarget(unplaced).matches(entry(net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, 9, 0, 0, -1, null)));
+	}
+
+	private static net.runelite.api.WorldView view(int id)
+	{
+		return answering(net.runelite.api.WorldView.class, (name, args) -> name.equals("getId") ? id : null);
+	}
+
+	private static net.runelite.api.MenuEntry entry(net.runelite.api.MenuAction type, int identifier, int param0, int param1,
+		int worldViewId, net.runelite.api.NPC npc)
+	{
+		return answering(net.runelite.api.MenuEntry.class, (name, args) ->
+			{
+				switch (name)
+				{
+					case "getType": return type;
+					case "getIdentifier": return identifier;
+					case "getParam0": return param0;
+					case "getParam1": return param1;
+					case "getWorldViewId": return worldViewId;
+					case "getNpc": return npc;
+					default: return null;
+				}
+			});
+	}
+
+	/** Checks a direction on the tile before, on and after the entrance, along its axis. */
+	private static void assertInside(EntranceDirection direction, boolean before, boolean on, boolean after)
+	{
+		LocatedEntrance entrance = located(EntranceDefinition.object(1).insideWhen(direction), DOOR, 1);
+		boolean northSouth = direction.name().startsWith("NORTH") || direction.name().startsWith("SOUTH");
+		WorldPoint lower = northSouth ? DOOR.dy(-1) : DOOR.dx(-1);
+		WorldPoint higher = northSouth ? DOOR.dy(1) : DOOR.dx(1);
+		assertEquals(direction + " one tile below", before, entrance.isPlayerPastEntrance(lower));
+		assertEquals(direction + " on the tile", on, entrance.isPlayerPastEntrance(DOOR));
+		assertEquals(direction + " one tile above", after, entrance.isPlayerPastEntrance(higher));
+	}
+
+	private static LocatedEntrance located(EntranceDefinition definition, WorldPoint at, int id)
+	{
+		return new LocatedEntrance(new EntranceTarget(object(id, () -> at)), definition, at, id);
+	}
+
+	private static GameObject object(int id, java.util.function.Supplier<WorldPoint> where)
+	{
+		return object(() -> id, where);
+	}
+
+	private static GameObject object(java.util.function.IntSupplier id, java.util.function.Supplier<WorldPoint> where)
+	{
+		// Equal only to itself, as every stub is.
+		return answering(GameObject.class, (name, args) ->
+		{
+			switch (name)
+			{
+				case "getId": return id.getAsInt();
+				case "getWorldLocation": return where.get();
+				default: return null;
+			}
+		});
+	}
+}

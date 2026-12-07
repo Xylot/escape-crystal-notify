@@ -1,31 +1,42 @@
 package com.escapecrystalnotify;
 
-import net.runelite.client.config.*;
-import static com.escapecrystalnotify.EscapeCrystalNotifyCrystalDefaults.*;
+import com.escapecrystalnotify.account.HardcoreType;
+import com.escapecrystalnotify.crystal.teleport.TeleportNpcType;
+import com.escapecrystalnotify.safeguard.SafeguardDefaults;
+import java.awt.Color;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import net.runelite.client.config.Alpha;
+import net.runelite.client.config.Config;
+import net.runelite.client.config.ConfigGroup;
+import net.runelite.client.config.ConfigItem;
+import net.runelite.client.config.ConfigSection;
+import net.runelite.client.config.Range;
+import net.runelite.client.config.Units;
+import net.runelite.client.ui.overlay.Overlay;
+import net.runelite.client.ui.overlay.OverlayLayer;
+import static com.escapecrystalnotify.crystal.overlays.model.CrystalDefaults.*;
 
-import java.awt.*;
 
 @ConfigGroup(EscapeCrystalNotifyConfig.GROUP)
 public interface EscapeCrystalNotifyConfig extends Config
 {
 	String GROUP = "escapecrystalnotify";
 
+	@RequiredArgsConstructor
 	enum InactivityTimeFormat {
 		SECONDS ("Seconds"),
-		SECONDS_MMSS ("Seconds (MM:SS)"),
+		SECONDS_MMSS ("Seconds (M:SS)"),
 		GAME_TICKS ("Ticks");
 
 		private final String formatName;
-
-		InactivityTimeFormat(String formatName) {
-			this.formatName = formatName;
-		}
 
 		public String toString() {
 			return this.formatName;
 		}
 	}
 
+	@RequiredArgsConstructor
 	enum OverlayDisplayType {
 		REMAINING_TIME ("Remaining Time"),
 		CURRENT_SETTING ("Current Setting"),
@@ -33,15 +44,12 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 		private final String formatName;
 
-		OverlayDisplayType(String formatName) {
-			this.formatName = formatName;
-		}
-
 		public String toString() {
 			return this.formatName;
 		}
 	}
 
+	@RequiredArgsConstructor
 	enum ModelOverlayType {
 		ITEM_FILL ("Item Fill"),
 		BACKGROUND_FILL ("Background Fill"),
@@ -49,12 +57,42 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 		private final String formatName;
 
-		ModelOverlayType(String formatName) {
-			this.formatName = formatName;
-		}
-
 		public String toString() {
 			return this.formatName;
+		}
+	}
+
+	@RequiredArgsConstructor
+	enum WidgetPriority {
+		LOW("Low", Overlay.PRIORITY_LOW),
+		NORMAL("Normal", Overlay.PRIORITY_MED),
+		HIGH("High", Overlay.PRIORITY_HIGH),
+		HIGHEST("Highest", Overlay.PRIORITY_HIGHEST);
+
+		private final String displayName;
+		@Getter
+		private final float priority;
+
+		@Override
+		public String toString() {
+			return displayName;
+		}
+	}
+
+	@RequiredArgsConstructor
+	enum WidgetLayer {
+		ABOVE_SCENE("Above Scene", OverlayLayer.ABOVE_SCENE),
+		UNDER_WIDGETS("Under Widgets", OverlayLayer.UNDER_WIDGETS),
+		ABOVE_WIDGETS("Above Widgets", OverlayLayer.ABOVE_WIDGETS),
+		ALWAYS_ON_TOP("Always on Top", OverlayLayer.ALWAYS_ON_TOP);
+
+		private final String displayName;
+		@Getter
+		private final OverlayLayer layer;
+
+		@Override
+		public String toString() {
+			return displayName;
 		}
 	}
 
@@ -69,7 +107,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "showSidePanel",
 		name = "Show Side Panel",
-		description = "Show the sidebar icon and panel for configuring crystal warning thresholds",
+		description = "Show the sidebar icon and panel for configuring crystal limits",
 		position = 2
 	)
 	default boolean showSidePanel() { return true; }
@@ -183,7 +221,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "deprioritizeEntranceEnterOption",
 			name = "Deprioritize Entrance Enter Option",
-			description = "Deprioritize the enter menu option when your Escape Crystal is missing, inactive, or above the maximum set in the sidebar panel",
+			description = "Deprioritize the enter menu option when your Escape Crystal is missing, inactive, or above the limit set in the sidebar panel",
 			section = "entranceOverlaySettings",
 			position = 1
 	)
@@ -192,7 +230,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "displayEntranceOverlay",
 			name = "Display Entrance Overlay",
-			description = "Display entrance reminders when your Escape Crystal is missing, inactive, or above the maximum set in the sidebar panel",
+			description = "Display entrance reminders when your Escape Crystal is missing, inactive, or above the limit set in the sidebar panel",
 			section = "entranceOverlaySettings",
 			position = 2
 	)
@@ -263,7 +301,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "highSettingOverlayFillColor",
 			name = "High Setting Overlay Fill Color",
-			description = "Entrance fill color when your Escape Crystal setting exceeds the encounter's maximum",
+			description = "Entrance fill color when your Escape Crystal setting exceeds the encounter's limit",
 			section = "entranceOverlaySettings",
 			position = 9
 	)
@@ -273,7 +311,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "highSettingOverlayTextColor",
 			name = "High Setting Overlay Text Color",
-			description = "Color of the excessive-setting warning and current/maximum values above an entrance",
+			description = "Color of the excessive-setting warning and current/limit values above an entrance",
 			section = "entranceOverlaySettings",
 			position = 10
 	)
@@ -282,7 +320,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "highSettingMenuTextColor",
 			name = "High Setting Menu Text Color",
-			description = "Color of the entrance menu reminder when your Escape Crystal setting exceeds the encounter's maximum",
+			description = "Color of the entrance menu reminder when your Escape Crystal setting exceeds the encounter's limit",
 			section = "entranceOverlaySettings",
 			position = 11
 	)
@@ -290,8 +328,8 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigItem(
 			keyName = "showSetCrystalMaximumOption",
-			name = "Show Set Crystal Maximum Option",
-			description = "Add Set crystal maximum to supported entrances' right-click menus to edit their warning threshold",
+			name = "Show Set Crystal Limit Option",
+			description = "Add Set crystal limit to supported entrances' right-click menus to edit their crystal limit",
 			section = "entranceOverlaySettings",
 			position = 12
 	)
@@ -386,7 +424,8 @@ public interface EscapeCrystalNotifyConfig extends Config
 	)
 	default int inactiveCrystalWidgetScale()
 	{
-		return 4;
+		// Larger than the active widget so a switched-off crystal stands out.
+		return 5;
 	}
 
 	@ConfigItem(
@@ -397,6 +436,42 @@ public interface EscapeCrystalNotifyConfig extends Config
 		position = 9
 	)
 	default String onScreenWidgetTimeExpiredText() { return "Tele"; }
+
+	@ConfigItem(
+		keyName = "activeWidgetPriority",
+		name = "Active Widget Priority",
+		description = "Higher priority places the active widget closer to its chosen corner when overlays share a corner.",
+		section = onScreenWidgetSettings,
+		position = 10
+	)
+	default WidgetPriority activeWidgetPriority() { return WidgetPriority.NORMAL; }
+
+	@ConfigItem(
+		keyName = "activeWidgetLayer",
+		name = "Active Widget Layer",
+		description = "Controls where the active widget draws relative to the scene and game interface.",
+		section = onScreenWidgetSettings,
+		position = 11
+	)
+	default WidgetLayer activeWidgetLayer() { return WidgetLayer.ALWAYS_ON_TOP; }
+
+	@ConfigItem(
+		keyName = "inactiveWidgetPriority",
+		name = "Inactive Widget Priority",
+		description = "Higher priority places the inactive widget closer to its chosen corner when overlays share a corner.",
+		section = onScreenWidgetSettings,
+		position = 12
+	)
+	default WidgetPriority inactiveWidgetPriority() { return WidgetPriority.LOW; }
+
+	@ConfigItem(
+		keyName = "inactiveWidgetLayer",
+		name = "Inactive Widget Layer",
+		description = "Controls where the inactive widget draws relative to the scene and game interface.",
+		section = onScreenWidgetSettings,
+		position = 13
+	)
+	default WidgetLayer inactiveWidgetLayer() { return WidgetLayer.ABOVE_SCENE; }
 
 	@ConfigSection(
 		name = "Info Box",
@@ -792,16 +867,17 @@ public interface EscapeCrystalNotifyConfig extends Config
 	)
 	default int crystal3dLeftHeight() { return DEFAULT_SIDE_HEIGHT; }
 
+	@RequiredArgsConstructor
 	enum Crystal3dDisplayStyle {
 		ABOVE_HEAD("Above head"),
 		LEFT_OF_HEAD("Left of head"),
 		RIGHT_OF_HEAD("Right of head");
 
 		private final String displayName;
-		Crystal3dDisplayStyle(String displayName) { this.displayName = displayName; }
 		@Override public String toString() { return displayName; }
 	}
 
+	@RequiredArgsConstructor
 	enum Crystal3dFillMode {
 		INACTIVITY_TIME("Inactivity time remaining"),
 		HITPOINTS("Hitpoints"),
@@ -809,7 +885,6 @@ public interface EscapeCrystalNotifyConfig extends Config
 		DISABLED("Solid color");
 
 		private final String displayName;
-		Crystal3dFillMode(String displayName) { this.displayName = displayName; }
 		@Override public String toString() { return displayName; }
 	}
 
@@ -888,12 +963,12 @@ public interface EscapeCrystalNotifyConfig extends Config
 	)
 	default PlayerCircleDisplay playerCircleDisplay() { return PlayerCircleDisplay.CIRCLE_AND_CRYSTAL; }
 
+	@RequiredArgsConstructor
 	enum PlayerCircleDisplay {
 		CIRCLE_AND_CRYSTAL("Circle & Crystal"),
 		CIRCLE_ONLY("Circle Only"),
 		CRYSTAL_ONLY("Crystal Only");
 		private final String displayName;
-		PlayerCircleDisplay(String displayName) { this.displayName = displayName; }
 		@Override public String toString() { return displayName; }
 	}
 
@@ -954,14 +1029,14 @@ public interface EscapeCrystalNotifyConfig extends Config
 		description = "Choose the NPC that appears during your next escape crystal teleport",
 		section = teleportNpcSettings, position = 2
 	)
-	default EscapeCrystalNotifyTeleportNpcType teleportNpcType() { return EscapeCrystalNotifyTeleportNpcType.DEATH; }
+	default TeleportNpcType teleportNpcType() { return TeleportNpcType.DEATH; }
 
 	@ConfigItem(
 		keyName = "teleportNpcText", name = "NPC Text",
 		description = "Text displayed above the teleport NPC. Leave blank to hide the text.",
 		section = teleportNpcSettings, position = 3
 	)
-	default String teleportNpcText() { return "-75k"; }
+	default String teleportNpcText() { return "-10k"; }
 
 	@ConfigSection(
 		name = "Notification Settings",
@@ -1037,6 +1112,9 @@ public interface EscapeCrystalNotifyConfig extends Config
 	)
 	default boolean notifyNonLeftClickTeleport() { return true; }
 
+	// ---- Generated by ./gradlew generateSafeguardConfig: one section per boss given a safeguard(...) in
+	// SupportedAreas. Edit src/test/resources/com/escapecrystalnotify/safeguard-config-section.txt instead of this block.
+
 	@ConfigSection(
 		name = "Leviathan Safeguards",
 		description = "Configure optional safeguards for the fixed Leviathan logout bug",
@@ -1046,19 +1124,19 @@ public interface EscapeCrystalNotifyConfig extends Config
 	String leviathanSafeguardSettings = "leviathanSafeguardSettings";
 
 	@ConfigItem(
-			keyName = "leviathanLogoutSafeguardMode",
-			name = "Mode",
-			description = "Controls Leviathan left-click logout prevention. The logout bug has been fixed, so safeguards are disabled by default.",
-			section = "leviathanSafeguardSettings",
-			position = 1
+		keyName = "leviathanLogoutSafeguardMode",
+		name = "Mode",
+		description = "Controls Leviathan left-click logout prevention. The logout bug has been fixed, so safeguards are disabled by default.",
+		section = leviathanSafeguardSettings,
+		position = 1
 	)
-	default SafeguardAccountType leviathanLogoutSafeguardMode() { return SafeguardAccountType.DISABLED; }
+	default SafeguardAccountType leviathanLogoutSafeguardMode() { return SafeguardDefaults.LOGOUT_MODE; }
 
 	@ConfigItem(
 		keyName = "displayLeviathanBugInfo",
 		name = "Display Bug Info",
 		description = "Display information about Leviathan's logout bug",
-		section = "leviathanSafeguardSettings",
+		section = leviathanSafeguardSettings,
 		position = 2
 	)
 	default boolean displayLeviathanBugInfo() { return true; }
@@ -1067,7 +1145,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		keyName = "displayLeviathanFixInfo",
 		name = "Display Fix Info",
 		description = "Display that the Leviathan logout bug has been fixed. Right-click the notice and confirm to uncheck this setting.",
-		section = "leviathanSafeguardSettings",
+		section = leviathanSafeguardSettings,
 		position = 3
 	)
 	default boolean displayLeviathanFixInfo() { return true; }
@@ -1076,7 +1154,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		keyName = "displayLeviathanLogoutSetting",
 		name = "Display Logout Setting",
 		description = "Display information about the current configured logout setting",
-		section = "leviathanSafeguardSettings",
+		section = leviathanSafeguardSettings,
 		position = 4
 	)
 	default boolean displayLeviathanLogoutSetting() { return true; }
@@ -1085,39 +1163,39 @@ public interface EscapeCrystalNotifyConfig extends Config
 		keyName = "leviathanSixHourMode",
 		name = "6-Hour Mode",
 		description = "Controls Leviathan's 6-hour logout warnings and entrance safeguards independently of Mode. Enabled for hardcore accounts by default.",
-		section = "leviathanSafeguardSettings",
+		section = leviathanSafeguardSettings,
 		position = 5
 	)
-	default SafeguardAccountType leviathanSixHourMode() { return SafeguardAccountType.HC_ONLY; }
+	default SafeguardAccountType leviathanSixHourMode() { return SafeguardDefaults.SIX_HOUR_MODE; }
 
 	@Alpha
 	@ConfigItem(
 		keyName = "leviathanLogoutBugHighlightColor",
 		name = "6-Hour Entrance Highlight Color",
 		description = "Color used to highlight entrances when the 6-hour warning threshold is reached. Controlled by 6-Hour Mode.",
-		section = "leviathanSafeguardSettings",
+		section = leviathanSafeguardSettings,
 		position = 6
 	)
-	default Color leviathanLogoutBugHighlightColor() { return new Color(0, 142, 80, 75); }
+	default Color leviathanLogoutBugHighlightColor() { return SafeguardDefaults.HIGHLIGHT_COLOR; }
 
 	@ConfigItem(
 		keyName = "leviathanLogoutBugMessage",
 		name = "6-Hour Warning Message",
 		description = "Message displayed at entrances when the 6-hour warning threshold is reached. Controlled by 6-Hour Mode.",
-		section = "leviathanSafeguardSettings",
+		section = leviathanSafeguardSettings,
 		position = 7
 	)
-	default String leviathanLogoutBugMessage() { return "Relog - Close to 6 hour logout"; }
+	default String leviathanLogoutBugMessage() { return SafeguardDefaults.MESSAGE; }
 
-	@Range(min = 0, max = 36000)
+	@Range(min = 0, max = SafeguardDefaults.MAX_WARNING_TICKS)
 	@ConfigItem(
 		keyName = "leviathanSixHourWarningTicks",
 		name = "6-Hour Warning Ticks",
 		description = "Ticks elapsed since login before Leviathan's 6-hour warnings and entrance safeguards activate. One tick is about 0.6 seconds; 31500 ticks is 5 hours 15 minutes. Controlled by 6-Hour Mode.",
-		section = "leviathanSafeguardSettings",
+		section = leviathanSafeguardSettings,
 		position = 8
 	)
-	default int leviathanSixHourWarningTicks() { return 31500; }
+	default int leviathanSixHourWarningTicks() { return SafeguardDefaults.WARNING_TICKS; }
 
 	@ConfigSection(
 		name = "Doom Safeguards",
@@ -1128,19 +1206,19 @@ public interface EscapeCrystalNotifyConfig extends Config
 	String doomSafeguardSettings = "doomSafeguardSettings";
 
 	@ConfigItem(
-			keyName = "doomLogoutSafeguardMode",
-			name = "Mode",
-			description = "Controls Doom left-click logout prevention. The logout bug has been fixed, so safeguards are disabled by default.",
-			section = "doomSafeguardSettings",
-			position = 1
+		keyName = "doomLogoutSafeguardMode",
+		name = "Mode",
+		description = "Controls Doom left-click logout prevention. The logout bug has been fixed, so safeguards are disabled by default.",
+		section = doomSafeguardSettings,
+		position = 1
 	)
-	default SafeguardAccountType doomLogoutSafeguardMode() { return SafeguardAccountType.DISABLED; }
+	default SafeguardAccountType doomLogoutSafeguardMode() { return SafeguardDefaults.LOGOUT_MODE; }
 
 	@ConfigItem(
 		keyName = "displayDoomBugInfo",
 		name = "Display Bug Info",
 		description = "Display information about Doom's logout bug",
-		section = "doomSafeguardSettings",
+		section = doomSafeguardSettings,
 		position = 2
 	)
 	default boolean displayDoomBugInfo() { return true; }
@@ -1149,7 +1227,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		keyName = "displayDoomFixInfo",
 		name = "Display Fix Info",
 		description = "Display that the Doom logout bug has been fixed. Right-click the notice and confirm to uncheck this setting.",
-		section = "doomSafeguardSettings",
+		section = doomSafeguardSettings,
 		position = 3
 	)
 	default boolean displayDoomFixInfo() { return true; }
@@ -1158,7 +1236,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		keyName = "displayDoomLogoutSetting",
 		name = "Display Logout Setting",
 		description = "Display information about the current configured logout setting",
-		section = "doomSafeguardSettings",
+		section = doomSafeguardSettings,
 		position = 4
 	)
 	default boolean displayDoomLogoutSetting() { return true; }
@@ -1167,45 +1245,49 @@ public interface EscapeCrystalNotifyConfig extends Config
 		keyName = "doomSixHourMode",
 		name = "6-Hour Mode",
 		description = "Controls Doom's 6-hour logout warnings and entrance safeguards independently of Mode. Enabled for hardcore accounts by default.",
-		section = "doomSafeguardSettings",
+		section = doomSafeguardSettings,
 		position = 5
 	)
-	default SafeguardAccountType doomSixHourMode() { return SafeguardAccountType.HC_ONLY; }
+	default SafeguardAccountType doomSixHourMode() { return SafeguardDefaults.SIX_HOUR_MODE; }
 
 	@Alpha
 	@ConfigItem(
 		keyName = "doomLogoutBugHighlightColor",
 		name = "6-Hour Entrance Highlight Color",
 		description = "Color used to highlight entrances when the 6-hour warning threshold is reached. Controlled by 6-Hour Mode.",
-		section = "doomSafeguardSettings",
+		section = doomSafeguardSettings,
 		position = 6
 	)
-	default Color doomLogoutBugHighlightColor() { return new Color(0, 142, 80, 75); }
+	default Color doomLogoutBugHighlightColor() { return SafeguardDefaults.HIGHLIGHT_COLOR; }
 
 	@ConfigItem(
 		keyName = "doomLogoutBugMessage",
 		name = "6-Hour Warning Message",
 		description = "Message displayed at entrances when the 6-hour warning threshold is reached. Controlled by 6-Hour Mode.",
-		section = "doomSafeguardSettings",
+		section = doomSafeguardSettings,
 		position = 7
 	)
-	default String doomLogoutBugMessage() { return "Relog - Close to 6 hour logout"; }
+	default String doomLogoutBugMessage() { return SafeguardDefaults.MESSAGE; }
 
-	@Range(min = 0, max = 36000)
+	@Range(min = 0, max = SafeguardDefaults.MAX_WARNING_TICKS)
 	@ConfigItem(
 		keyName = "doomSixHourWarningTicks",
 		name = "6-Hour Warning Ticks",
 		description = "Ticks elapsed since login before Doom's 6-hour warnings and entrance safeguards activate. One tick is about 0.6 seconds; 31500 ticks is 5 hours 15 minutes. Controlled by 6-Hour Mode.",
-		section = "doomSafeguardSettings",
+		section = doomSafeguardSettings,
 		position = 8
 	)
-	default int doomSixHourWarningTicks() { return 31500; }
+	default int doomSixHourWarningTicks() { return SafeguardDefaults.WARNING_TICKS; }
+
+	/** The position of the first section after the safeguard sections. */
+	int AFTER_SAFEGUARD_SECTIONS = 19;
+	// ---- End of the generated safeguard sections ----
 
 	@ConfigSection(
 		name = "Non-HC Inventory Highlight",
 		description = "Settings for minimal inventory highlighting for non-hardcore accounts",
 		closedByDefault = true,
-		position = 19
+		position = AFTER_SAFEGUARD_SECTIONS
 	)
 	String nonHardcoreInventorySettings = "nonHardcoreInventorySettings";
 
@@ -1254,25 +1336,43 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Debug",
 		description = "Settings for testing and debugging the plugin",
 		closedByDefault = true,
-		position = 20
+		position = AFTER_SAFEGUARD_SECTIONS + 1
 	)
 	String debugSettings = "debugSettings";
 
 	@ConfigItem(
 		keyName = "enableDebugMode",
 		name = "Enable Testing Mode",
-		description = "Shows a comprehensive overlay with all plugin state information for debugging",
+		description = "Shows an overlay and a side panel with all plugin state information for debugging. Developer mode only.",
 		section = "debugSettings",
 		position = 1
 	)
 	default boolean enableDebugMode() { return false; }
 
 	@ConfigItem(
+		keyName = "showDebugOverlay",
+		name = "Show Debug Overlay",
+		description = "While Enable Testing Mode is on, shows the on-screen debug overlay with the sections chosen below",
+		section = "debugSettings",
+		position = 2
+	)
+	default boolean showDebugOverlay() { return true; }
+
+	@ConfigItem(
+		keyName = "showDebugPanel",
+		name = "Show Debug Panel",
+		description = "While Enable Testing Mode is on, adds a side panel with every overlay section and more: region rules, crystal limits, safeguards, selected regions, client state and a log of recent changes",
+		section = "debugSettings",
+		position = 3
+	)
+	default boolean showDebugPanel() { return true; }
+
+	@ConfigItem(
 		keyName = "showPlayerLocationSection",
 		name = "Show Player Location Section",
 		description = "Display player location information in the testing overlay",
 		section = "debugSettings",
-		position = 2
+		position = 4
 	)
 	default boolean showPlayerLocationSection() { return true; }
 
@@ -1281,7 +1381,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Show Escape Crystal Section",
 		description = "Display escape crystal status information in the testing overlay",
 		section = "debugSettings",
-		position = 3
+		position = 5
 	)
 	default boolean showEscapeCrystalSection() { return true; }
 
@@ -1290,7 +1390,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Show Account Info Section",
 		description = "Display account information in the testing overlay",
 		section = "debugSettings",
-		position = 4
+		position = 6
 	)
 	default boolean showAccountInfoSection() { return true; }
 
@@ -1299,7 +1399,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Show Possible Entrances Section",
 		description = "Display possible entrances information in the testing overlay",
 		section = "debugSettings",
-		position = 5
+		position = 7
 	)
 	default boolean showPossibleEntrancesSection() { return true; }
 
@@ -1308,7 +1408,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Show Valid Entrances Section",
 		description = "Display valid entrances information in the testing overlay",
 		section = "debugSettings",
-		position = 6
+		position = 8
 	)
 	default boolean showValidEntrancesSection() { return true; }
 
@@ -1317,7 +1417,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Show Special Region Section",
 		description = "Display special region status information in the testing overlay",
 		section = "debugSettings",
-		position = 7
+		position = 9
 	)
 	default boolean showSpecialRegionSection() { return true; }
 
@@ -1326,7 +1426,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Show Notification Section",
 		description = "Display notification status information in the testing overlay",
 		section = "debugSettings",
-		position = 8
+		position = 10
 	)
 	default boolean showNotificationSection() { return true; }
 
@@ -1335,16 +1435,25 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Testing Account Type Override",
 		description = "Override the detected account type for testing purposes. Set to 'Default' to use the actual account type.",
 		section = "debugSettings",
-		position = 9
+		position = 11
 	)
 	default TestingAccountType testingAccountTypeOverride() { return TestingAccountType.DEFAULT; }
+
+	@ConfigItem(
+		keyName = "testingZulrahDiaryOverride",
+		name = "Testing Zulrah Diary Override",
+		description = "Override the Western Elite Diary and Zulrah revive state for testing Exclude Zulrah With Elite Diary. Set to 'Default' to use the actual values.",
+		section = "debugSettings",
+		position = 12
+	)
+	default TestingZulrahDiary testingZulrahDiaryOverride() { return TestingZulrahDiary.DEFAULT; }
 
 	@ConfigItem(
 		keyName = "ticksSinceLoginOverride",
 		name = "Ticks Since Login Override",
 		description = "Override the ticks since login for testing logout bug warnings. Set to -1 to use actual value.",
 		section = "debugSettings",
-		position = 10
+		position = 13
 	)
 	default int ticksSinceLoginOverride() { return -1; }
 
@@ -1353,7 +1462,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Objects",
 		description = "Comma or whitespace-separated entrance object IDs to test while Enable Testing Mode is on. Uses the normal entrance overlay and crystal reminder settings. Leave blank to disable.",
 		section = "debugSettings",
-		position = 11
+		position = 14
 	)
 	default String debugEntranceObjects() { return ""; }
 
@@ -1362,7 +1471,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "NPCs",
 		description = "Comma or whitespace-separated entrance NPC IDs to test while Enable Testing Mode is on. Uses the normal entrance overlay and crystal reminder settings. Leave blank to disable.",
 		section = "debugSettings",
-		position = 12
+		position = 15
 	)
 	default String debugEntranceNpcs() { return ""; }
 
@@ -1371,38 +1480,52 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Teleport NPC on Any Teleport",
 		description = "While Enable Testing Mode and Enable Teleport NPC are on, show the NPC during any standard teleport animation (714), without consuming an escape crystal.",
 		section = "debugSettings",
-		position = 13
+		position = 16
 	)
 	default boolean debugTeleportNpcOnAnyTeleport() { return false; }
 
-	enum TestingAccountType {
-		DEFAULT ("Default (Actual Account Type)"),
-		NON_HARDCORE ("Non-Hardcore"),
-		STANDARD_HARDCORE ("Standard Hardcore"),
-		GROUP_HARDCORE ("Group Hardcore"),
-		HARDCORE_MAIN ("Hardcore Main");
+	@RequiredArgsConstructor
+	enum TestingZulrahDiary {
+		DEFAULT ("Default (Actual Values)", null),
+		NOT_COMPLETED ("Diary Not Completed", false),
+		REVIVE_UNUSED ("Diary Completed, Revive Unused", true),
+		REVIVE_USED ("Diary Completed, Revive Used", false);
 
 		private final String displayName;
-
-		TestingAccountType(String displayName) {
-			this.displayName = displayName;
-		}
+		/** Whether Zulrah counts as safe, as with these values, or null to read the real ones. */
+		@Getter
+		private final Boolean safe;
 
 		public String toString() {
 			return this.displayName;
 		}
 	}
 
+	@RequiredArgsConstructor
+	enum TestingAccountType {
+		DEFAULT ("Default (Actual Account Type)", null),
+		NON_HARDCORE ("Non-Hardcore", HardcoreType.NON_HARDCORE),
+		STANDARD_HARDCORE ("Standard Hardcore", HardcoreType.STANDARD_HARDCORE),
+		GROUP_HARDCORE ("Group Hardcore", HardcoreType.GROUP_HARDCORE),
+		HARDCORE_MAIN ("Hardcore Main", HardcoreType.HARDCORE_MAIN);
+
+		private final String displayName;
+		/** The account type to act as, or null to use the real one. */
+		@Getter
+		private final HardcoreType accountType;
+
+		public String toString() {
+			return this.displayName;
+		}
+	}
+
+	@RequiredArgsConstructor
 	enum SafeguardAccountType {
 		ALWAYS ("All Account Types"),
 		HC_ONLY ("Hardcore Only"),
 		DISABLED ("Disabled");
 
 		private final String displayName;
-
-		SafeguardAccountType(String displayName) {
-			this.displayName = displayName;
-		}
 
 		public String toString() {
 			return this.displayName;
