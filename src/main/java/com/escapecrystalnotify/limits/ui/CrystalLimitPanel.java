@@ -127,18 +127,6 @@ public final class CrystalLimitPanel extends PluginPanel
 	{
 		if (nearbyBosses.equals(nearby)) return;
 		nearbyBosses = Set.copyOf(nearby);
-		int nearbyIndex = 0;
-		int bossIndex = 0;
-		int raidIndex = 0;
-		for (EncounterRow row : rows.values())
-		{
-			boolean isNearby = nearbyBosses.contains(row.encounter);
-			JPanel parent = isNearby ? nearbyRows : sections.get(row.encounter.getType());
-			int index = isNearby ? nearbyIndex++ : row.encounter.getType() == AreaType.BOSS
-				? bossIndex++ : raidIndex++;
-			if (row.getParent() != parent) parent.add(row);
-			parent.setComponentZOrder(row, index);
-		}
 		applyFilter();
 	}
 
@@ -158,21 +146,32 @@ public final class CrystalLimitPanel extends PluginPanel
 		applyFilter();
 	}
 
+	/**
+	 * Puts each shown row in its section, nearby or its type's, in table order, and takes the hidden ones out:
+	 * {@link DynamicGridLayout} keeps a cell for a hidden row, which would leave a gap in the list.
+	 */
 	private void applyFilter()
 	{
 		boolean bossesVisible = false;
 		boolean raidsVisible = false;
 		boolean nearbyVisible = false;
+		Map<JPanel, Integer> next = new java.util.HashMap<>();
 		for (EncounterRow row : rows.values())
 		{
 			boolean visible = row.encounter.isConsidered(completedQuests) && row.searchName.contains(lastQuery);
 			row.setVisible(visible);
-			if (visible)
+			boolean isNearby = nearbyBosses.contains(row.encounter);
+			JPanel parent = !visible ? null : isNearby ? nearbyRows : sections.get(row.encounter.getType());
+			if (row.getParent() != parent)
 			{
-				if (nearbyBosses.contains(row.encounter)) nearbyVisible = true;
-				else if (row.encounter.getType() == AreaType.BOSS) bossesVisible = true;
-				else raidsVisible = true;
+				if (row.getParent() != null) row.getParent().remove(row);
+				if (parent != null) parent.add(row);
 			}
+			if (parent == null) continue;
+			parent.setComponentZOrder(row, next.merge(parent, 1, Integer::sum) - 1);
+			if (isNearby) nearbyVisible = true;
+			else if (row.encounter.getType() == AreaType.BOSS) bossesVisible = true;
+			else raidsVisible = true;
 		}
 		headings.get(AreaType.BOSS).setVisible(bossesVisible);
 		headings.get(AreaType.RAID).setVisible(raidsVisible);

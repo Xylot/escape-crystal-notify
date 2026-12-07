@@ -13,6 +13,7 @@ import com.escapecrystalnotify.location.entrances.EntranceTarget;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.overlays.EntranceOverlay;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
+import java.awt.Component;
 import java.awt.Container;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
@@ -375,9 +376,16 @@ public class CrystalLimitsTest
 			CrystalLimitPanel panel = new CrystalLimitPanel(limits, AreaTable.supported().getAreas().getEncounters(), (id, label) -> {});
 			Container figure = row(panel, "Mysterious Figure");
 			Container sire = row(panel, "Abyssal Sire");
+			Container bosses = figure.getParent();
+			int index = Arrays.asList(bosses.getComponents()).indexOf(figure);
+			Component after = bosses.getComponent(index + 1);
+			int rowsBefore = bosses.getComponentCount();
 			assertTrue(figure.isVisible());
 			panel.setCompletedQuests(Set.of(Quest.DESERT_TREASURE_II__THE_FALLEN_EMPIRE));
 			assertFalse(figure.isVisible());
+			assertNull("Out of the list, so its grid cell leaves no gap", figure.getParent());
+			assertEquals(rowsBefore - 1, bosses.getComponentCount());
+			assertSame("The next boss moves up", after, bosses.getComponent(index));
 			assertTrue("A boss without a quest", sire.isVisible());
 			IconTextField search = components(panel, IconTextField.class).get(0);
 			search.setText("mysterious");
@@ -387,6 +395,7 @@ public class CrystalLimitsTest
 			search.setText("");
 			panel.setCompletedQuests(Set.of());
 			assertTrue(figure.isVisible());
+			assertSame("Back in its place", figure, bosses.getComponent(index));
 		});
 	}
 
