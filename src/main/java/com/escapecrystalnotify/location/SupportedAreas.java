@@ -187,7 +187,7 @@ public enum SupportedAreas
 	),
 	BOSS_PERILOUS_MOONS(
 		boss("Perilous Moons").icon(ItemID.DUAL_MACUAHUITL).crystalLimit(3).regions(5525, 5526, 5527, 5528, 5782, 5783, 6037, 6038, 6039).onPlane(0, 5525, 5526, 5527, 5528, 5783, 6037, 6038, 6039),
-		object(ObjectID.PMOON_ENTRY_STATUE_BLOOD, ObjectID.PMOON_ENTRY_STATUE_BLUE, ObjectID.PMOON_ENTRY_STATUE_ECLIPSE).foundInChunks(361652, 369847, 375988).onPlane(0)
+		object(ObjectID.PMOON_ENTRY_STATUE_BLOOD, ObjectID.PMOON_ENTRY_STATUE_BLUE, ObjectID.PMOON_ENTRY_STATUE_ECLIPSE).foundInChunks(361652, 369847, 375988).onPlane(0).onlyInRegions(5782)
 	),
 	BOSS_PHANTOM_MUSPAH(
 		boss("Phantom Muspah").icon(ItemID.MUSPAHPET).crystalLimit(2).regions(11330, 11681),
