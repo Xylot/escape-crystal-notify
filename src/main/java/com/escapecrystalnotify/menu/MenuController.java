@@ -160,19 +160,12 @@ public class MenuController
 
 		MenuEntry[] menuEntries = client.getMenuEntries();
 
-		if (menuEntries.length == 0) return;
-
-		MenuEntry topEntry = menuEntries[menuEntries.length - 1];
-
+		// Any of the entrance's options, not only the top one: another object in front of the entrance
+		// (a tree over a cave) can take the left-click slot and push "Enter" down the menu.
 		String optionText = null;
-
-		for (LocatedEntrance located : entrance.getValidEntrances())
+		for (int i = menuEntries.length - 1; i >= 0 && optionText == null; i--)
 		{
-			if (located.getTarget().matches(topEntry))
-			{
-				optionText = getEntranceMenuWarning(located);
-				if (optionText != null) break;
-			}
+			optionText = warningForEntry(menuEntries[i]);
 		}
 
 		if (optionText == null) return;
@@ -182,6 +175,21 @@ public class MenuController
 		newEntries[newEntries.length - 1] = client.createMenuEntry(0).setType(MenuAction.CANCEL).setOption(optionText).setTarget("");
 
 		client.setMenuEntries(newEntries);
+	}
+
+	/**
+	 * The warning of the valid entrance this menu entry is an option on, or null for none. The warning is worked
+	 * out only for a matching entrance, since it reads that encounter's crystal limit.
+	 */
+	private String warningForEntry(MenuEntry entry)
+	{
+		for (LocatedEntrance located : entrance.getValidEntrances())
+		{
+			if (!located.getTarget().matches(entry)) continue;
+			String text = getEntranceMenuWarning(located);
+			if (text != null) return text;
+		}
+		return null;
 	}
 
 	/**

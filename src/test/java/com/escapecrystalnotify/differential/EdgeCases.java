@@ -48,7 +48,7 @@ final class EdgeCases
 	static List<Scenario> all()
 	{
 		List<Scenario> all = new ArrayList<>(List.of(nightmareEntryKeptThroughALoadFromNextDoor(), whispererKeptThroughAReload(),
-			oneDoorwayDespawns(), groundItemWithAnEntrancesId(), anotherLadderWithTheEntrancesId(),
+			oneDoorwayDespawns(), groundItemWithAnEntrancesId(), entranceBehindAnotherObject(), anotherLadderWithTheEntrancesId(),
 			switchEntries(), sixHourWarningAfterALostConnection(), sixHourWarningWhenStartedMidSession(),
 			sixHourWarningEarlyInASession(), tzhaarEntranceOutsideTheSelectedRegions(), notificationsHeldWhileSwitchedOff(),
 			notificationsHeldUntilCombat(), missingAndInactiveOnTheSameTick()));
@@ -129,6 +129,27 @@ final class EdgeCases
 			.hover("the entrance", cancel(), walkHere(), object("Jump-in", ObjectID.INFERNO_ENTRANCE))
 			.hover("the item", cancel(), walkHere(), groundItem("Take", ObjectID.INFERNO_ENTRANCE))
 			.rightClick("the item", cancel(), walkHere(), groundItem("Take", ObjectID.INFERNO_ENTRANCE));
+	}
+
+	/**
+	 * Another object stands in front of the Inferno's entrance, as a tree can in front of a cave, so its option
+	 * takes the left-click slot and the entrance's comes second. The warning still goes on top.
+	 */
+	static Scenario entranceBehindAnotherObject()
+	{
+		int[] inferno = INFERNO;
+		int other = ObjectID.INFERNO_ENTRANCE + 1;
+		Scenario.MenuSpec jump = object("Jump-in", ObjectID.INFERNO_ENTRANCE);
+		Scenario.MenuSpec chop = object("Chop down", other);
+		// The Inferno only costs group hardcore and Hardcore Main accounts their status.
+		return base("entrance behind another object", Scenario.Account.GROUP_HARDCORE, Scenarios.Crystal.INACTIVE)
+			.arrive(inferno[0] + 1, inferno[1], 0)
+			.spawn("inferno", GAME_OBJECT, ObjectID.INFERNO_ENTRANCE, inferno[0], inferno[1], 0)
+			.spawn("tree", GAME_OBJECT, other, inferno[0], inferno[1] + 1, 0)
+			.tick()
+			.hover("the other object over the entrance", cancel(), walkHere(), jump, chop)
+			.rightClick("the other object over the entrance", cancel(), walkHere(), jump, chop)
+			.hover("the other object alone", cancel(), walkHere(), chop);
 	}
 
 	/**

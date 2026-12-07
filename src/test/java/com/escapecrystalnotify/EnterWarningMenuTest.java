@@ -89,6 +89,20 @@ public class EnterWarningMenuTest
 		assertEquals("", warning.getTarget());
 	}
 
+	/** Another object in front of the entrance, as a tree can be in front of a cave, takes the left-click slot. */
+	@Test
+	public void aWarningGoesOnTopWhenAnotherObjectCoversTheEntrance()
+	{
+		MenuEntry cancel = entry("Cancel", MenuAction.CANCEL, 0, null);
+		MenuEntry enter = onTile(entry("Jump-in", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO, null));
+		MenuEntry chop = entry("Chop down", MenuAction.GAME_OBJECT_FIRST_OPTION, INFERNO + 1, null).setParam0(TILE_X).setParam1(TILE_Y + 1);
+		sort(cancel, enter, chop);
+		assertEquals(4, menu.size());
+		assertEquals(List.of(cancel, enter, chop), menu.subList(0, 3));
+		assertEquals(MenuAction.CANCEL, menu.get(3).getType());
+		assertTrue(menu.get(3).getOption(), menu.get(3).getOption().contains("Crystal off"));
+	}
+
 	@Test
 	public void anotherLeftClickEntryGetsNoWarning()
 	{

@@ -87,6 +87,16 @@ public class KnownBugTest
 			value(trace, "right-click the other ladder", "menu").contains("Set crystal limit"));
 	}
 
+	/** Another object in front of the entrance takes the left-click slot; the warning still goes on top. */
+	@Test
+	public void anEntranceBehindAnotherObjectIsWarnedAbout() throws Exception
+	{
+		Trace trace = play(EdgeCases.entranceBehindAnotherObject());
+		assertWarned(trace, "hover the other object over the entrance");
+		assertTrue(value(trace, "right-click the other object over the entrance", "menu").contains("Set crystal limit"));
+		assertNotWarned(trace, "hover the other object alone");
+	}
+
 	// ---- Bug 4: "Switch" entries without a widget (fixed) ----
 
 	/** The control: with logout blocked, a world switcher entry is moved below Cancel. */
