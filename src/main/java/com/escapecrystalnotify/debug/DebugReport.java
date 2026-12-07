@@ -11,6 +11,7 @@ import com.escapecrystalnotify.location.areas.PlaceConditions;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.areas.AreaResult;
 import com.escapecrystalnotify.location.areas.AreaSelection;
+import com.escapecrystalnotify.location.areas.Place;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
@@ -304,7 +305,7 @@ public class DebugReport
 	private String regionRules(Lines lines)
 	{
 		int regionId = location.getState().getRegionId();
-		lines.row("Regions In Table:", regionNames(regionId));
+		lines.row("Regions In Table:", regionNames(location.getState().getPlace()));
 		lines.row("Display Everywhere:", config.displayEverywhere(), config.displayEverywhere() ? WARNING : Color.WHITE);
 		location.getState().getMatch().getAreas().forEach((area, result) ->
 			lines.row(area.getName() + ":", result, result == AreaResult.DANGEROUS ? Color.RED : Color.WHITE));
@@ -403,10 +404,14 @@ public class DebugReport
 	}
 
 	/** The names of the area table's entries that cover this region. */
-	String regionNames(int regionId)
+	/**
+	 * The areas whose rules all hold at this place, not just those listing its region: Nightmare Zone and the King
+	 * Black Dragon share region 9033 and are only told apart by the floor of the scene.
+	 */
+	String regionNames(Place place)
 	{
 		String names = table.getDefinitions().stream()
-			.filter(area -> area.getRegionIdSet().contains(regionId))
+			.filter(area -> area.partAt(place, client::getVarbitValue) != null)
 			.map(AreaDefinition::getName)
 			.distinct()
 			.collect(Collectors.joining(", "));
