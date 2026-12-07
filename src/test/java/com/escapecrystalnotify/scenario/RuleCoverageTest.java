@@ -58,7 +58,8 @@ public class RuleCoverageTest
 		entry("despawnsAs", "EntranceRemovalTest"),
 		entry("goneWhenNpcSpawns", "EntranceRemovalTest; EntranceSituationsTest"),
 		entry("fromAnyRegion", "DebugSpawnTest; EntranceSituationsTest"),
-		entry("sharedText", "CrystalLimitsTest; the differential suite, on the real table's entrances"));
+		entry("sharedText", "CrystalLimitsTest; the differential suite, on the real table's entrances"),
+		entry("overlayText", "EntrancesTest: Case.overlayText; EntranceWarningsTest"));
 
 	/**
 	 * Every {@link AreaBuilder} rule, and where it is tested. One that changes whether a place warns belongs in

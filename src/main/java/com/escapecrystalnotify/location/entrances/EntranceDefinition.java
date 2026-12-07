@@ -46,6 +46,7 @@ public class EntranceDefinition
 	/** -1 for none. */
 	private int endingNpcId = -1;
 	private boolean sharedText;
+	private boolean overlayText;
 
 	private EntranceDefinition(EntranceKind kind, int... entranceIds)
 	{
@@ -221,6 +222,17 @@ public class EntranceDefinition
 	public EntranceDefinition sharedText()
 	{
 		this.sharedText = true;
+		return this;
+	}
+
+	/**
+	 * The overlay writes the "Deprioritized Menu Text" setting under the entrance while the crystal is missing or
+	 * inactive, as the menu would. For a prioritized entrance, whose "Enter" option keeps its place and so shows no
+	 * such warning, this is the only place the text appears. The other crystal warnings keep their own text.
+	 */
+	public EntranceDefinition overlayText()
+	{
+		this.overlayText = true;
 		return this;
 	}
 

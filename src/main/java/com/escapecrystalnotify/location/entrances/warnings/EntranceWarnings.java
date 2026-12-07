@@ -7,6 +7,7 @@ import com.escapecrystalnotify.crystal.monitors.CrystalState;
 import com.escapecrystalnotify.limits.CrystalLimits;
 import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
+import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
@@ -47,12 +48,15 @@ public class EntranceWarnings
 				config(EscapeCrystalNotifyConfig::escapeCrystalDisabledTextColor),
 				text("ESCAPE CRYSTAL", "DOES NOT WORK HERE")
 		),
-		/** The crystal is missing or its inactivity teleport is switched off. */
+		/**
+		 * The crystal is missing or its inactivity teleport is switched off. Only an entrance marked
+		 * {@link EntranceDefinition#overlayText} has text: the menu's warning text, in its colour.
+		 */
 		CRYSTAL_INACTIVE(
 				Kind::entranceFill,
 				ImageCache::getEntranceIcon,
-				config(EscapeCrystalNotifyConfig::escapeCrystalDisabledTextColor),
-				text()
+				config(EscapeCrystalNotifyConfig::deprioritizedMenuTextColor),
+				Kind::menuText
 		),
 		/** The crystal's inactivity setting is above the limit chosen for this encounter. */
 		SETTING_TOO_HIGH(
@@ -121,6 +125,14 @@ public class EntranceWarnings
 		private static Function<Highlight, String[]> text(String... lines)
 		{
 			return highlight -> lines;
+		}
+
+		/** The menu's warning text, for an entrance marked to show it; none when it is not, or the text is blank. */
+		private static String[] menuText(Highlight highlight)
+		{
+			String text = highlight.config.deprioritizedMenuText();
+			return highlight.entrance.getDefinition().isOverlayText() && text != null && !text.isBlank()
+				? new String[]{text} : new String[0];
 		}
 
 		/** The entrance's own fill: the prioritized colour for a prioritized entrance. */

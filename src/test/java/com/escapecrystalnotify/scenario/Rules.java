@@ -314,7 +314,8 @@ public final class Rules
 	 * option, and whether right-clicking it offers to set the limit. An entrance counts at the entrance location,
 	 * for an account its area's deaths cost, while the player is not already past it.
 	 * <ul>
-	 * <li>The overlay shows the crystal warning with its setting on, for an account the plugin is on for.</li>
+	 * <li>The overlay shows the crystal warning with its setting on, for an account the plugin is on for. At an
+	 * entrance marked to show it, a missing or inactive crystal's warning also writes the menu's text.</li>
 	 * <li>The menu puts a missing or inactive crystal's warning, or a setting above the limit, above "Enter", with its
 	 * setting on, for an account the plugin is on for, off PvP worlds, unless the entrance is prioritized or the
 	 * crystal does not work past it.</li>
@@ -322,8 +323,8 @@ public final class Rules
 	 * for an account the plugin is on for.</li>
 	 * </ul>
 	 */
-	public static EntranceShows entrance(EntranceKind kind, Place place, boolean past, Player player, Config config,
-		boolean pvp, int limitSeconds)
+	public static EntranceShows entrance(EntranceKind kind, boolean overlayText, Place place, boolean past, Player player,
+		Config config, boolean pvp, int limitSeconds)
 	{
 		boolean encounter = place.area.type == com.escapecrystalnotify.location.areas.AreaType.BOSS
 			|| place.area.type == com.escapecrystalnotify.location.areas.AreaType.RAID;
@@ -331,6 +332,7 @@ public final class Rules
 		boolean on = accountEnabled(player.account, config);
 		EntranceWarning warning = valid && on ? entranceWarning(kind, encounter, player.crystal, limitSeconds) : null;
 		EntranceWarning overlay = config.flag("displayEntranceOverlay") ? warning : null;
+		boolean text = overlayText && overlay == EntranceWarning.CRYSTAL_INACTIVE;
 		String menu = null;
 		if (warning != null && kind == EntranceKind.ORDINARY && config.flag("deprioritizeEntranceEnterOption") && !pvp)
 		{
@@ -339,19 +341,22 @@ public final class Rules
 				: "Where's Your Crystal?";
 		}
 		boolean setLimit = valid && on && encounter && kind != EntranceKind.CRYSTAL_DOES_NOT_WORK && config.flag("showSetCrystalMaximumOption");
-		return new EntranceShows(overlay, menu, setLimit);
+		return new EntranceShows(overlay, text, menu, setLimit);
 	}
 
 	/** What an entrance shows: see {@link #entrance}. */
 	public static final class EntranceShows
 	{
 		public final EntranceWarning overlay;
+		/** The overlay wrote the menu's warning text. */
+		public final boolean overlayText;
 		public final String menu;
 		public final boolean setLimit;
 
-		public EntranceShows(EntranceWarning overlay, String menu, boolean setLimit)
+		public EntranceShows(EntranceWarning overlay, boolean overlayText, String menu, boolean setLimit)
 		{
 			this.overlay = overlay;
+			this.overlayText = overlayText;
 			this.menu = menu;
 			this.setLimit = setLimit;
 		}
@@ -371,7 +376,7 @@ public final class Rules
 		@Override
 		public String toString()
 		{
-			return "overlay " + (overlay == null ? "none" : overlay.name().toLowerCase()) + ", menu " + (menu == null ? "unchanged" : "\"" + menu + "\"")
+			return "overlay " + (overlay == null ? "none" : overlay.name().toLowerCase()) + (overlayText ? " with the menu's text" : "") + ", menu " + (menu == null ? "unchanged" : "\"" + menu + "\"")
 				+ (setLimit ? ", set limit offered" : "");
 		}
 	}

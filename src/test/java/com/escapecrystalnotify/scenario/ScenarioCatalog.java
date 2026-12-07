@@ -415,17 +415,17 @@ public final class ScenarioCatalog
 	{
 		Section section = table("entrances", "Entrance warnings", "EntrancesTest",
 			"A made-up area's entrance of each kind, played through the plugin: the overlay, the warning above \"Enter\" and "
-				+ "\"Set crystal limit\". The three switches are set alike, as each output reads only its own.", "Entrance", "Area",
+				+ "\"Set crystal limit\". The three switches are set alike, as each output reads only its own.", "Entrance", "Overlay text rule", "Area",
 			"Group hardcore only", "Only entrance warns", "Player past it", "Region excluded", "Area types", "Account",
 			"Hardcore only", "Crystal", "Switches", "PvP world", "Overlay", "Menu", "Set limit");
 		for (EntrancesTest.Case each : EntrancesTest.cases())
 		{
 			Config c = each.config;
-			Rules.EntranceShows shows = Rules.entrance(each.kind, each.place, each.past, each.player, c, each.pvp, EntrancesTest.LIMIT_SECONDS);
-			section.rows.add(List.of(name(each.kind), name(each.area.type), yes(each.area.groupHardcoreOnly), yes(each.area.onlyEntranceWarns),
+			Rules.EntranceShows shows = Rules.entrance(each.kind, each.overlayText, each.place, each.past, each.player, c, each.pvp, EntrancesTest.LIMIT_SECONDS);
+			section.rows.add(List.of(name(each.kind), yes(each.overlayText), name(each.area.type), yes(each.area.groupHardcoreOnly), yes(each.area.onlyEntranceWarns),
 				yes(each.past), yes(c.excluded.contains(each.place.regionId())), c.types.isEmpty() ? "none" : "all",
 				each.player.account.label, onOff(c.requireHardcore), crystal(each.player.crystal), onOff(c.flag("displayEntranceOverlay")),
-				yes(each.pvp), shows.overlay == null ? "none" : name(shows.overlay), shows.menu == null ? "unchanged" : shows.menu,
+				yes(each.pvp), shows.overlay == null ? "none" : name(shows.overlay) + (shows.overlayText ? ", with the menu's text" : ""), shows.menu == null ? "unchanged" : shows.menu,
 				yes(shows.setLimit)));
 		}
 		return done(section);

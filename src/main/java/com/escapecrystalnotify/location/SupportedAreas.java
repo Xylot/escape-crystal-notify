@@ -59,7 +59,7 @@ public enum SupportedAreas
 	),
 	BOSS_ABYSSAL_SIRE(
 		boss("Abyssal Sire").icon(ItemID.ABYSSALSIRE_PET).crystalLimit(2).regions(11851, 11850, 12106, 12363, 12362),
-		object(ObjectID.NEXUS_EYE_YELLOW_MIDDLE, ObjectID.NEXUS_EYE_YELLOW_LEFT, ObjectID.NEXUS_EYE_YELLOW_RIGHT, ObjectID.NEXUS_EYE_GREEN_MIDDLE, ObjectID.NEXUS_EYE_GREEN_LEFT, ObjectID.NEXUS_EYE_GREEN_RIGHT).prioritized().foundInChunks(774740, 774742, 780884, 780886)
+		object(ObjectID.NEXUS_EYE_YELLOW_MIDDLE, ObjectID.NEXUS_EYE_YELLOW_LEFT, ObjectID.NEXUS_EYE_YELLOW_RIGHT, ObjectID.NEXUS_EYE_GREEN_MIDDLE, ObjectID.NEXUS_EYE_GREEN_LEFT, ObjectID.NEXUS_EYE_GREEN_RIGHT).prioritized().overlayText().foundInChunks(774740, 774742, 780884, 780886)
 	),
 	BOSS_AMOXLIATL(
 		boss("Amoxliatl").icon(ItemID.AMOXLIATLPET).regions(5446, 6294, 6550),
@@ -71,7 +71,7 @@ public enum SupportedAreas
 	),
 	BOSS_ARTIO(
 		boss("Artio").icon(ItemID.CALLISTO_PET).crystalLimit(2).regions(7092, 12345),
-		object(ObjectID.WILD_CALLISTO_SINGLES_ENTRANCE01).prioritized().foundInChunks(797131)
+		object(ObjectID.WILD_CALLISTO_SINGLES_ENTRANCE01).prioritized().overlayText().foundInChunks(797131)
 	),
 	BOSS_BARROWS(boss("Barrows").icon(ItemID.BARROWS_DHAROK_HEAD).crystalLimit(5).regions(14131, 14231)),
 	BOSS_BRYOPHYTA(
@@ -80,7 +80,7 @@ public enum SupportedAreas
 	),
 	BOSS_CALVARION(
 		boss("Calvar'ion").icon(ItemID.VETION_PET).crystalLimit(2).regions(7604, 12601),
-		object(ObjectID.WILD_VETION_SINGLES_ENTRANCE01).prioritized().foundInChunks(813516)
+		object(ObjectID.WILD_VETION_SINGLES_ENTRANCE01).prioritized().overlayText().foundInChunks(813516)
 	),
 	BOSS_CERBERUS(
 		boss("Cerberus").icon(ItemID.HELL_PET).crystalLimit(2).regions(4883, 5139, 5140, 5395),
@@ -147,7 +147,7 @@ public enum SupportedAreas
 	),
 	BOSS_KING_BLACK_DRAGON(
 		boss("King Black Dragon").icon(ItemID.KBDPET).crystalLimit(2).regions(9033, 12448).onInstancePlanes(0),
-		object(ObjectID.DRAGONKINGINLEVER).regions(12192).warnsInChunks(785665, 785666).prioritized().foundInChunks(785665)
+		object(ObjectID.DRAGONKINGINLEVER).regions(12192).warnsInChunks(785665, 785666).prioritized().overlayText().foundInChunks(785665)
 	),
 	BOSS_KQ(
 		boss("Kalphite Queen").icon(ItemID.KQPET_WALKING).crystalLimit(2).regions(13972),
@@ -212,7 +212,7 @@ public enum SupportedAreas
 	BOSS_SKOTIZO(boss("Skotizo").icon(ItemID.SKOTIZOPET).crystalLimit(2).regions(9048)),
 	BOSS_SPINDEL(
 		boss("Spindel").icon(ItemID.VENENATIS_PET).crystalLimit(2).regions(6580, 12602),
-		object(ObjectID.WILD_VENENATIS_SINGLES_ENTRANCE01).prioritized().foundInChunks(815572)
+		object(ObjectID.WILD_VENENATIS_SINGLES_ENTRANCE01).prioritized().overlayText().foundInChunks(815572)
 	),
 	BOSS_SMOKE_DEVIL(
 		boss("Thermonuclear smoke devil").icon(ItemID.SMOKEPET).regions(9363, 9619),

@@ -27,6 +27,7 @@ public class EntrancesTest
 	static final Color HIGH_FILL = new Color(0x42, 0x52, 0x62);
 	static final Color DOES_NOT_WORK_TEXT = new Color(0x43, 0x53, 0x63);
 	static final Color HIGH_TEXT = new Color(0x44, 0x54, 0x64);
+	static final Color MENU_TEXT = new Color(0x45, 0x55, 0x65);
 	static final int ENTRANCE_ID = 61000;
 	/** Every made-up encounter starts at the plugin's default limit. */
 	static final int LIMIT_SECONDS = AreaDefinition.DEFAULT_LIMIT_SECONDS;
@@ -38,6 +39,8 @@ public class EntrancesTest
 	static final class Case
 	{
 		final Rules.EntranceKind kind;
+		/** The entrance is marked {@code overlayText()}. */
+		final boolean overlayText;
 		final Place.Area area;
 		final Place place;
 		final boolean past;
@@ -45,9 +48,11 @@ public class EntrancesTest
 		final Config config;
 		final boolean pvp;
 
-		Case(Rules.EntranceKind kind, Place.Area area, Place place, boolean past, Player player, Config config, boolean pvp)
+		Case(Rules.EntranceKind kind, boolean overlayText, Place.Area area, Place place, boolean past, Player player, Config config,
+			boolean pvp)
 		{
 			this.kind = kind;
+			this.overlayText = overlayText;
 			this.area = area;
 			this.place = place;
 			this.past = past;
@@ -59,7 +64,7 @@ public class EntrancesTest
 		@Override
 		public String toString()
 		{
-			return kind.name().toLowerCase() + " entrance of " + area + (past ? ", player past it" : "") + (pvp ? ", PvP world" : "")
+			return kind.name().toLowerCase() + (overlayText ? " overlay-text" : "") + " entrance of " + area + (past ? ", player past it" : "") + (pvp ? ", PvP world" : "")
 				+ " | " + player + " | " + config;
 		}
 	}
@@ -77,6 +82,7 @@ public class EntrancesTest
 			c.others.put("highSettingOverlayFillColor", Config.saved(HIGH_FILL));
 			c.others.put("escapeCrystalDisabledTextColor", Config.saved(DOES_NOT_WORK_TEXT));
 			c.others.put("highSettingOverlayTextColor", Config.saved(HIGH_TEXT));
+			c.others.put("deprioritizedMenuTextColor", Config.saved(MENU_TEXT));
 		});
 	}
 
@@ -86,6 +92,7 @@ public class EntrancesTest
 		Object[][] accounts = {{Account.HARDCORE, true}, {Account.GROUP_HARDCORE, true}, {Account.REGULAR, true}, {Account.REGULAR, false}};
 		for (AreaType type : List.of(AreaType.BOSS, AreaType.DUNGEON))
 		for (Rules.EntranceKind kind : Rules.EntranceKind.values())
+		for (boolean overlayText : new boolean[]{false, true})
 		for (boolean groupHardcoreOnly : new boolean[]{false, true})
 		for (boolean onlyEntranceWarns : new boolean[]{true, false})
 		{
@@ -108,13 +115,13 @@ public class EntrancesTest
 				if (excluded) config = config.exclude(place);
 				if (!everyType) config = config.withoutAnyType().withoutTeleportDisabled();
 				config = switches(config, on);
-				cases.add(new Case(kind, area, place, past, Player.of((Account) account[0]).with(crystal), config, pvp));
+				cases.add(new Case(kind, overlayText, area, place, past, Player.of((Account) account[0]).with(crystal), config, pvp));
 			}
 		}
 		return cases;
 	}
 
-	/** The area table: the made-up area, its entrance an object given the case's kind, inside to its east. */
+	/** The area table: the made-up area, its entrance an object given the case's kind and rules, inside to its east. */
 	static AreaTable table(Case each)
 	{
 		return new AreaTable(List.of(SyntheticAreas.build(each.area, SyntheticAreas.OWN_REGION, SyntheticAreas.ENTRANCE_REGION,
@@ -122,6 +129,7 @@ public class EntrancesTest
 			{
 				if (each.kind == Rules.EntranceKind.PRIORITIZED) e.prioritized();
 				if (each.kind == Rules.EntranceKind.CRYSTAL_DOES_NOT_WORK) e.crystalDisabled();
+				if (each.overlayText) e.overlayText();
 				return e.insideWhen(EntranceDirection.EASTWARD);
 			})));
 	}
@@ -134,6 +142,12 @@ public class EntrancesTest
 		if (colours.contains(DisplaysTest.hex(DOES_NOT_WORK_TEXT))) return Rules.EntranceWarning.CRYSTAL_DOES_NOT_WORK;
 		if (colours.contains(DisplaysTest.hex(FILL)) || colours.contains(DisplaysTest.hex(PRIORITIZED_FILL))) return Rules.EntranceWarning.CRYSTAL_INACTIVE;
 		return null;
+	}
+
+	/** True when the overlay wrote the menu's text, told apart by the colour {@link #switches} gives it. */
+	static boolean overlayText(String colours)
+	{
+		return colours != null && colours.contains(DisplaysTest.hex(MENU_TEXT));
 	}
 
 	static String plain(String text)
@@ -153,13 +167,14 @@ public class EntrancesTest
 				game.spawn("entrance", FakeGame.Kind.GAME_OBJECT, ENTRANCE_ID, each.place.point).ticks(2);
 				Map<String, String> frame = game.displays();
 				Rules.EntranceWarning overlay = overlay(frame.get("EntranceOverlay"));
+				boolean overlayText = overlayText(frame.get("EntranceOverlay"));
 				List<String> hovered = game.hover(MenuSpec.cancel(), MenuSpec.walkHere(), MenuSpec.object("Enter", ENTRANCE_ID));
 				String top = plain(hovered.get(0));
 				String menu = top.startsWith("Enter") ? null : top;
 				List<String> rightClicked = game.rightClick(MenuSpec.cancel(), MenuSpec.walkHere(), MenuSpec.object("Enter", ENTRANCE_ID));
 				boolean setLimit = rightClicked.stream().anyMatch(e -> e.startsWith("Set crystal limit"));
-				Rules.EntranceShows actual = new Rules.EntranceShows(overlay, menu, setLimit);
-				Rules.EntranceShows expected = Rules.entrance(each.kind, each.place, each.past, each.player, each.config, each.pvp, LIMIT_SECONDS);
+				Rules.EntranceShows actual = new Rules.EntranceShows(overlay, overlayText, menu, setLimit);
+				Rules.EntranceShows expected = Rules.entrance(each.kind, each.overlayText, each.place, each.past, each.player, each.config, each.pvp, LIMIT_SECONDS);
 				return actual.equals(expected) ? List.of() : List.of(each + ": expected " + expected + "; got " + actual);
 			}
 		});
