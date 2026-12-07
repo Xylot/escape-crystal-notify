@@ -135,7 +135,7 @@ public enum SupportedAreas
 	),
 	BOSS_HUEYCOATL(
 		boss("The Hueycoatl").icon(ItemID.HUEYPET).regions(5939).warnsInChunks(383384, 383385, 383386, 383387, 383388, 385432, 385433, 385434, 385435, 385436, 387480, 387481, 387482, 387483, 387484, 389528, 389529, 389530, 389531, 389532, 391576, 391577, 391578, 391579, 391580),
-		object(ObjectID.HUEY_FIGHT_ENTRANCE_OUTAREA, ObjectID.HUEY_FIGHT_ENTRANCE).foundInChunks(389530, 391578).insideWhen(EntranceDirection.SOUTHWARD)
+		object(ObjectID.HUEY_FIGHT_ENTRANCE_OUTAREA, ObjectID.HUEY_FIGHT_ENTRANCE).foundInChunks(389530, 391578).whenVarbit(VarbitID.HUEY_IN_AREA, 0)
 	),
 	BOSS_HYDRA(
 		boss("Alchemical Hydra").icon(ItemID.HYDRAPET).crystalLimit(2).regions(5536),
