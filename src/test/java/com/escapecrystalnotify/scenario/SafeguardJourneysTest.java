@@ -79,6 +79,40 @@ public class SafeguardJourneysTest
 		}
 	}
 
+	@Test
+	public void disconnectCountsTowardsTheLobbyWarning() throws Exception
+	{
+		Bosses.Boss boss = Bosses.ALL.get(0);
+		Config config = Config.DEFAULTS.set(boss.key + "SixHourMode", SafeguardAccountType.ALWAYS)
+			.set(boss.key + "SixHourWarningTicks", 10);
+		try (Game game = Game.start(PLAYER, config))
+		{
+			game.login();
+			lobby(game, boss);
+			assertEquals("logout allowed, no six-hour warning", seen(game));
+			game.reconnectAfter(20).tick();
+			assertEquals("logout allowed, six-hour warning", seen(game));
+		}
+	}
+
+	@Test
+	public void disablingCrystalMenuWarningsLeavesTheSixHourWarning() throws Exception
+	{
+		Bosses.Boss boss = Bosses.ALL.stream().filter(b -> b.key.equals("leviathan")).findFirst().orElseThrow();
+		Config config = Config.DEFAULTS.set("leviathanSixHourMode", SafeguardAccountType.ALWAYS)
+			.set("leviathanSixHourWarningTicks", 1).set("deprioritizedMenuText", "Crystal off");
+		try (Game game = Game.start(PLAYER.with(Crystal.INACTIVE), config))
+		{
+			game.login();
+			lobby(game, boss);
+			assertTrue(entranceMenu(game, boss).contains("Crystal off"));
+			game.change("displayEntranceOverlay", false).tick();
+			assertTrue(entranceMenu(game, boss).contains("Crystal off"));
+			game.change("deprioritizeEntranceEnterOption", false).tick();
+			assertEquals(SafeguardsTest.MESSAGE, entranceMenu(game, boss));
+		}
+	}
+
 	/** Arrives in the boss's lobby, beside its entrance. */
 	private static void lobby(Game game, Bosses.Boss boss)
 	{

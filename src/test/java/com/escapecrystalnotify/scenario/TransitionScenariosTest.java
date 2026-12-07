@@ -18,6 +18,19 @@ public class TransitionScenariosTest
 	private static final Place WEST_OF_CERBERUS = Place.region("west of Cerberus", Places.CERBERUS.regionId() - 256, null);
 
 	@Test
+	public void enablingMissingWhileInsideDeliversThePendingWarningOnce() throws Exception
+	{
+		try (Game game = Game.start(Player.HC_NO_CRYSTAL, Config.DEFAULTS.set("notifyMissing", false)))
+		{
+			game.login().teleportTo(Places.CERBERUS).ticks(3);
+			assertTrue(game.sent().stream().noneMatch(sent -> sent.notice == Notice.MISSING));
+			int before = game.now();
+			game.change("notifyMissing", true).ticks(3);
+			assertEquals(List.of(Notice.MISSING), game.sentAfter(before));
+		}
+	}
+
+	@Test
 	public void theRegionWestOfCerberusIsInNoArea()
 	{
 		com.escapecrystalnotify.location.areas.Place where = new com.escapecrystalnotify.location.areas.Place(

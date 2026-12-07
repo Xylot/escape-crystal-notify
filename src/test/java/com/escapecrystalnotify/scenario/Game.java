@@ -118,6 +118,19 @@ public final class Game implements AutoCloseable
 		return this;
 	}
 
+	public Game reconnectAfter(int missedTicks)
+	{
+		act("connection lost and restored", () -> driver.connectionLost(missedTicks));
+		return this;
+	}
+
+	public Game reloadAt(WorldPoint point)
+	{
+		act("map rebuild after walking", () -> driver.reloadAround(point));
+		sceneCentre = point;
+		return this;
+	}
+
 	public Game logout()
 	{
 		act("log out", driver::logout);

@@ -81,6 +81,11 @@ public final class ScenarioCatalog
 			described("entrance-situations", "Entrances together", "EntranceSituationsTest",
 				"Several entrances at once, shared IDs, instances, borders, reloads and menus.", EntranceSituationsTest.class,
 				ENTRANCE_SITUATIONS),
+			described("real-entrance-regressions", "Real entrance menus", "EntranceRegressionTest",
+				"Menu targets after a reload, outside an enabled area, or sharing an ID.", EntranceRegressionTest.class, Map.of(
+					"nightmareAndWhispererWarnOnFirstHoverAfterReload", new String[]{"Reload with the entrance NPC still present", "first hover warns"},
+					"infernoOffersTheLimitOnlyOnTheEntranceWithBossesOff", new String[]{"Turn bosses off and hover the Inferno and a ground item", "only the entrance offers a limit"},
+					"anotherLadderWithTheSameIdHasNoEntranceActions", new String[]{"Two ladders with the same ID", "only the entrance warns and offers a limit"})),
 			described("place-situations", "Places that meet", "PlaceSituationsTest",
 				"Overlapping areas, a floor that counts alone, and excluded regions beside included ones.", PlaceSituationsTest.class,
 				PLACE_SITUATIONS),
@@ -505,6 +510,7 @@ public final class ScenarioCatalog
 			"time-remaining@15 (the one held for combat is dropped)"});
 
 	private static final Map<String, String[]> TRANSITIONS = Map.of(
+		"enablingMissingWhileInsideDeliversThePendingWarningOnce", new String[]{"Enable the missing-crystal notification after entering Cerberus", "one pending warning"},
 		"theRegionWestOfCerberusIsInNoArea", new String[]{"The walk's starting region is in no area", "no area"},
 		"walkingInNotifiesOnTheFirstTickInside", new String[]{"HC, no crystal: walk 64 tiles east into Cerberus over 8 ticks",
 			"missing@4, inactive@5"},
@@ -583,6 +589,8 @@ public final class ScenarioCatalog
 			"the same time-remaining warning as without the restart"});
 
 	private static final Map<String, String[]> SAFEGUARD_JOURNEYS = Map.of(
+		"disconnectCountsTowardsTheLobbyWarning", new String[]{"Disconnect in the lobby before the warning comes due", "the panel warns after reconnect"},
+		"disablingCrystalMenuWarningsLeavesTheSixHourWarning", new String[]{"Disable the crystal warning while both warnings apply", "the six-hour warning takes the top menu slot"},
 		"lobbyFightLobbyThenASecondBoss", new String[]{"Lobby, fight, lobby of one boss, then another's lobby and fight",
 			"logout blocked only in the fight of the boss that blocks it; each lobby's six-hour warning by its own boss"},
 		"theSixHourWarningComesDueInTheLobby", new String[]{"Warning at 10 ticks; wait in the lobby", "the warning and the menu message come up"});
