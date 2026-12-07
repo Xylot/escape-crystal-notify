@@ -226,27 +226,6 @@ tasks.register('differentialCoverage', JacocoReport) {
 // Scenario tests: play players with each account type, crystal and progress, under each settings profile, through
 // places of every kind, and check what the plugin notifies against expected results written independently of the
 // area table. Part of `check`.
-tasks.register('scenarioBaselineAudit', Test) {
-	description = "Plays the scenario tests' real-place scenarios through ${baselineRef} and reports where it differs from their expectations."
-	group = 'verification'
-	dependsOn 'compileBaseline'
-	testClassesDirs = sourceSets.test.output.classesDirs
-	classpath = sourceSets.test.runtimeClasspath
-	include scenarioPackage
-	filter { includeTestsMatching '*BaselineAuditTest' }
-	systemProperty 'differential.baseline.name', baselineRef
-	systemProperty 'differential.baseline.path',
-		[baselineDir.get().dir('classes').asFile, baselineDir.get().dir('source/src/main/resources').asFile].join(File.pathSeparator)
-	systemProperty 'java.awt.headless', 'true'
-	maxHeapSize = '3g'
-	outputs.upToDateWhen { false }
-	testLogging {
-		events 'failed'
-		exceptionFormat 'full'
-		showStandardStreams = false
-	}
-}
-
 tasks.register('scenarioCatalog', JavaExec) {
 	description = 'Writes build/reports/scenarios/index.html, a page listing every scenario the scenario tests check.'
 	group = 'documentation'
@@ -262,8 +241,6 @@ tasks.register('scenarioTest', Test) {
 	testClassesDirs = sourceSets.test.output.classesDirs
 	classpath = sourceSets.test.runtimeClasspath
 	include scenarioPackage
-	// Plays the build on its own class path; the audit, which needs a baseline, runs in scenarioBaselineAudit.
-	exclude '**/BaselineAuditTest*'
 	systemProperty 'java.awt.headless', 'true'
 	maxHeapSize = '2g'
 	testLogging {

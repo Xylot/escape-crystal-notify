@@ -1,12 +1,11 @@
 package com.escapecrystalnotify.scenario;
 
-import com.escapecrystalnotify.differential.Driver;
-import com.escapecrystalnotify.differential.FakeGame;
-import com.escapecrystalnotify.differential.PluginVersion;
-import com.escapecrystalnotify.differential.Session;
-import com.escapecrystalnotify.differential.Settings;
+import com.escapecrystalnotify.scenario.simulation.Driver;
+import com.escapecrystalnotify.scenario.simulation.FakeGame;
+import com.escapecrystalnotify.scenario.simulation.Session;
+import com.escapecrystalnotify.scenario.simulation.Settings;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
-import com.escapecrystalnotify.differential.Scenario;
+import com.escapecrystalnotify.scenario.simulation.MenuSpec;
 import com.escapecrystalnotify.location.AreaTable;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
@@ -33,7 +32,7 @@ import net.runelite.client.ui.overlay.WidgetItemOverlay;
 import net.runelite.client.ui.overlay.infobox.InfoBox;
 
 /**
- * The plugin running in the differential suite's fake game, driven by high-level events: arriving somewhere,
+ * The plugin running in the simulated RuneLite client, driven by high-level events: arriving somewhere,
  * walking from one place to another over some ticks, logging in, fighting. Each event sends what the real client
  * would, through the harness's {@link Driver}. Everything the plugin notifies is kept, with the tick it came on.
  * An exception thrown by the plugin fails the event that caused it.
@@ -91,22 +90,13 @@ public final class Game implements AutoCloseable
 	/** As above, on this area table instead, or the supported areas when it is null. */
 	public static Game start(Player player, Config config, AreaTable table) throws Exception
 	{
-		return start(PluginVersion.current(), player, config, table);
-	}
-
-	/**
-	 * As above, on this build of the plugin, such as master's for {@code BaselineAuditTest}. A table can only be
-	 * given to a build that has {@link AreaTable}.
-	 */
-	public static Game start(PluginVersion version, Player player, Config config, AreaTable table) throws Exception
-	{
 		FakeGame fake = new FakeGame();
 		fake.movePlayer(Places.NOWHERE.point);
 		fake.recentre();
 		Settings settings = new Settings();
 		player.applyTo(fake, settings);
 		config.applyTo(settings);
-		Session session = new Session(version, fake, settings, config.developerMode,
+		Session session = new Session(fake, settings, config.developerMode,
 			binder -> { if (table != null) binder.bind(AreaTable.class).toInstance(table); });
 		Game game = new Game(fake, session, player + " | " + config);
 		game.sceneCentre = Places.NOWHERE.point;
@@ -430,14 +420,14 @@ public final class Game implements AutoCloseable
 	}
 
 	/** Hovers over a menu with these entries, bottom first; returns the menu as the plugin leaves it, top first. */
-	public List<String> hover(Scenario.MenuSpec... entries)
+	public List<String> hover(MenuSpec... entries)
 	{
 		act("hover", () -> driver.hover(entries));
 		return menu();
 	}
 
 	/** Right-clicks with these entries, bottom first; returns the menu as the plugin leaves it, top first. */
-	public List<String> rightClick(Scenario.MenuSpec... entries)
+	public List<String> rightClick(MenuSpec... entries)
 	{
 		act("right-click", () -> driver.rightClick(entries));
 		return menu();

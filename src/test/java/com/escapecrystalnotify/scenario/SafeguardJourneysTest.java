@@ -1,8 +1,8 @@
 package com.escapecrystalnotify.scenario;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
-import com.escapecrystalnotify.differential.FakeGame;
-import com.escapecrystalnotify.differential.Scenario.MenuSpec;
+import com.escapecrystalnotify.scenario.simulation.FakeGame;
+import com.escapecrystalnotify.scenario.simulation.MenuSpec;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.Test;

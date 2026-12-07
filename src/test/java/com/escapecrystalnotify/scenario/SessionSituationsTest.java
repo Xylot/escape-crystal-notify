@@ -1,7 +1,7 @@
 package com.escapecrystalnotify.scenario;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.InactivityTimeFormat;
-import com.escapecrystalnotify.differential.FakeGame;
+import com.escapecrystalnotify.scenario.simulation.FakeGame;
 import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import java.util.List;

@@ -1,6 +1,6 @@
 package com.escapecrystalnotify.scenario;
 
-import com.escapecrystalnotify.differential.FakeGame;
+import com.escapecrystalnotify.scenario.simulation.FakeGame;
 import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.areas.AreaBuilder;
 import com.escapecrystalnotify.location.areas.AreaDefinition;

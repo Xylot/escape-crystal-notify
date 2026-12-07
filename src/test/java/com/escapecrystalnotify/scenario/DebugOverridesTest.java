@@ -3,7 +3,7 @@ package com.escapecrystalnotify.scenario;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.TestingAccountType;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.TestingZulrahDiary;
-import com.escapecrystalnotify.differential.FakeGame;
+import com.escapecrystalnotify.scenario.simulation.FakeGame;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

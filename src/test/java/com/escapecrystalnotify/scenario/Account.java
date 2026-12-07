@@ -1,7 +1,7 @@
 package com.escapecrystalnotify.scenario;
 
 import com.escapecrystalnotify.account.HardcoreType;
-import com.escapecrystalnotify.differential.FakeGame;
+import com.escapecrystalnotify.scenario.simulation.FakeGame;
 import java.util.EnumSet;
 import net.runelite.api.WorldType;
 import net.runelite.api.gameval.VarbitID;

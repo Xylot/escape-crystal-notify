@@ -1,7 +1,7 @@
 package com.escapecrystalnotify.scenario;
 
-import com.escapecrystalnotify.differential.FakeGame;
-import com.escapecrystalnotify.differential.Settings;
+import com.escapecrystalnotify.scenario.simulation.FakeGame;
+import com.escapecrystalnotify.scenario.simulation.Settings;
 import java.util.List;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.gameval.ItemID;

@@ -1,7 +1,7 @@
 package com.escapecrystalnotify.scenario;
 
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
-import com.escapecrystalnotify.differential.Settings;
+import com.escapecrystalnotify.scenario.simulation.Settings;
 import com.escapecrystalnotify.location.areas.AreaType;
 import java.util.ArrayList;
 import java.util.EnumSet;

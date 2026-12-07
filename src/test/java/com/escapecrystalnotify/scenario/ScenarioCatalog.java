@@ -547,6 +547,8 @@ public final class ScenarioCatalog
 			"both highlighted; marked closest, only the nearer, following the player"}),
 		Map.entry("anIdSharedByTwoBossesIsMatchedByWhereItStands", new String[]{"One ID, two bosses, each found in its own chunk",
 			"each copy warns and offers its own boss's limit"}),
+		Map.entry("anEntranceLimitedToRegionsIsHighlightedOnlyWhileThePlayerIsInThem", new String[]{
+			"Walk across the boundary of the entrance's allowed regions", "highlighted only on the allowed side"}),
 		Map.entry("onlyTheEntrancesAheadWarn", new String[]{"Entrances behind and ahead of the player", "only those ahead"}),
 		Map.entry("anEntranceInsideAnInstanceIsHighlighted", new String[]{"An entrance inside an instance", "highlighted"}),
 		Map.entry("aDoorOverTheBorderIsHighlightedOnlyWhenItMatchesFromAnyRegion", new String[]{
