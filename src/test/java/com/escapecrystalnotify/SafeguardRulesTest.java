@@ -223,6 +223,8 @@ public class SafeguardRulesTest
 				Method method = declared.get(key);
 				assertNotNull("No setting has the key " + key, method);
 				assertEquals(key, setting.getType(), Primitives.wrap(method.getReturnType()));
+				// A key never saved reads as the Setting's default, so it must be the one the settings screen shows.
+				assertEquals(key, method.invoke(new EscapeCrystalNotifyConfig() {}), setting.getDefaultValue());
 			}
 		}
 		assertEquals("doomSixHourWarningTicks", SafeguardSettings.Setting.SIX_HOUR_WARNING_TICKS.key(DOOM));

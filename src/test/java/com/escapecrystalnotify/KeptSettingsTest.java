@@ -48,7 +48,7 @@ public class KeptSettingsTest
 	}
 
 	@Test
-	public void eachSafeguardSettingIsReadThroughItsConfigMethod() throws Exception
+	public void eachSafeguardSettingIsReadUnderItsOwnKey() throws Exception
 	{
 		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig()
 		{

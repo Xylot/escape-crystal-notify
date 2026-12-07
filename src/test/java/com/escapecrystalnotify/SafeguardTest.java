@@ -2,6 +2,7 @@ package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.location.SupportedAreas;
+import com.escapecrystalnotify.safeguard.SafeguardDefaults;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardSettings.Setting;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
@@ -418,6 +419,20 @@ public class SafeguardTest
 				ImageIO.write(image.getSubimage(0, 0, size.width, size.height), "png",
 					new File(directory, boss.getShortName() + "-" + mode.name() + ".png"));
 			}
+		}
+	}
+
+	@Test public void settingsReadAsTheSettingsScreenShowsThem()
+	{
+		for (SafeguardDefinition boss : SafeguardDefinition.all())
+		{
+			assertEquals("Never saved", SafeguardDefaults.MESSAGE, settings().logoutBugMessage(boss));
+			manager.setConfiguration(GROUP, Setting.MESSAGE.key(boss), "");
+			assertEquals("An emptied text box stays empty", "", settings().logoutBugMessage(boss));
+			manager.setConfiguration(GROUP, Setting.SIX_HOUR_MODE.key(boss), "NOT_A_MODE");
+			assertEquals("Unreadable reads as the default", SafeguardDefaults.SIX_HOUR_MODE, settings().sixHourMode(boss));
+			manager.setConfiguration(GROUP, Setting.SIX_HOUR_WARNING_TICKS.key(boss), "12x");
+			assertEquals(SafeguardDefaults.WARNING_TICKS, settings().sixHourWarningTicks(boss));
 		}
 	}
 

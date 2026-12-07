@@ -37,6 +37,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -105,13 +106,45 @@ public final class PluginTestSupport
 				if (component != null && component != owner) field.set(owner, component);
 			}
 		}
-		// Only written to, by "Confirm fix"; a test that checks the write sets its own.
-		component(graph, SafeguardSettings.class, "configManager", org.mockito.Mockito.mock(ConfigManager.class));
+		// Answers from whatever config the test has set, so a test overrides a safeguard setting as it does any other.
+		// Writes, by "Confirm fix", go nowhere; a test that checks the write sets its own.
+		component(graph, SafeguardSettings.class, "configManager", configBackedManager(plugin));
 		if (get(plugin, "crystal") == null) CrystalTestSupport.installDefault(plugin);
 		Field clientThread = EscapeCrystalNotifyPlugin.class.getDeclaredField("clientThread");
 		clientThread.setAccessible(true);
 		if (clientThread.get(plugin) == null) clientThread.set(plugin, immediateClientThread());
 		return graph;
+	}
+
+	/**
+	 * A ConfigManager whose typed reads of the plugin's group call the config method declared with that key on the
+	 * plugin's current config, the way RuneLite's saved value and the config interface agree. Other reads give null.
+	 */
+	private static ConfigManager configBackedManager(EscapeCrystalNotifyPlugin plugin)
+	{
+		Map<String, Method> declared = new HashMap<>();
+		for (Method method : EscapeCrystalNotifyConfig.class.getDeclaredMethods())
+		{
+			net.runelite.client.config.ConfigItem item = method.getAnnotation(net.runelite.client.config.ConfigItem.class);
+			if (item != null) declared.put(item.keyName(), method);
+		}
+		ConfigManager manager = org.mockito.Mockito.mock(ConfigManager.class);
+		org.mockito.Mockito.doAnswer(call ->
+		{
+			Method method = declared.get(call.<String>getArgument(1));
+			if (!EscapeCrystalNotifyConfig.GROUP.equals(call.getArgument(0)) || method == null) return null;
+			return method.invoke(get(plugin, "config"));
+		}).when(manager).getConfiguration(org.mockito.ArgumentMatchers.anyString(),
+			org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.any(java.lang.reflect.Type.class));
+		// Untyped reads, used for text settings, give the text as saved.
+		org.mockito.Mockito.doAnswer(call ->
+		{
+			Method method = declared.get(call.<String>getArgument(1));
+			if (!EscapeCrystalNotifyConfig.GROUP.equals(call.getArgument(0)) || method == null
+				|| method.getReturnType() != String.class) return null;
+			return method.invoke(get(plugin, "config"));
+		}).when(manager).getConfiguration(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
+		return manager;
 	}
 
 	private static void component(Map<Class<?>, Object> graph, Class<?> owner, String name, Object value)
