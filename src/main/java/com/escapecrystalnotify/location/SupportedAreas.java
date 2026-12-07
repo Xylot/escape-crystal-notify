@@ -183,7 +183,7 @@ public enum SupportedAreas
 	),
 	BOSS_OBOR(
 		boss("Obor").icon(ItemID.HILLGIANT_BOSS_CLUB).regions(12441),
-		object(ObjectID.HILLGIANT_BOSS_ENTRANCE_R, ObjectID.HILLGIANT_BOSS_ENTRANCE_L).foundInChunks(791757)
+		object(ObjectID.HILLGIANT_BOSS_ENTRANCE_R, ObjectID.HILLGIANT_BOSS_ENTRANCE_L).foundInChunks(791757).sharedText()
 	),
 	BOSS_PERILOUS_MOONS(
 		boss("Perilous Moons").icon(ItemID.DUAL_MACUAHUITL).crystalLimit(3).regions(5525, 5526, 5527, 5528, 5782, 5783, 6037, 6038, 6039).onPlane(0, 5525, 5526, 5527, 5528, 5783, 6037, 6038, 6039),
