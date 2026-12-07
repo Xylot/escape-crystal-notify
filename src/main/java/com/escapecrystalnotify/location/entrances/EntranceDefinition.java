@@ -135,6 +135,17 @@ public class EntranceDefinition
 		return this;
 	}
 
+	/**
+	 * The entrance only counts while the player is in one of these regions, even where another area makes the
+	 * player's region warn. Several calls widen the set.
+	 */
+	public EntranceDefinition onlyInRegions(int... regionIds)
+	{
+		conditionRules.onlyInRegions(regionIds);
+		conditions = conditionRules.build(null);
+		return this;
+	}
+
 	/** The entrance only counts while the player is on one of these floors of the scene. */
 	public EntranceDefinition onInstancePlanes(int... planes)
 	{

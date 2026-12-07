@@ -4,7 +4,7 @@ import java.util.Map;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
-/** The floor, scene floor and varbit rules areas and entrances share, each checked on both sides of its boundary. */
+/** The region, floor, scene floor and varbit rules areas and entrances share, each checked on both sides of its boundary. */
 public class PlaceConditionsTest
 {
 	private static Place at(int regionId, int plane, int instancePlane)
@@ -16,6 +16,36 @@ public class PlaceConditionsTest
 	public void noRulesHoldEverywhere()
 	{
 		assertTrue(PlaceConditions.NONE.holdAt(at(1, 3, 1), id -> 7));
+	}
+
+	@Test
+	public void aRegionRuleHoldsOnlyInItsRegionsAndEachCallWidensThem()
+	{
+		PlaceConditions.Builder builder = new PlaceConditions.Builder();
+		assertNull("No rule allows any region", builder.build(null).getRegions());
+		builder.onlyInRegions(1);
+		PlaceConditions one = builder.build(null);
+		assertTrue(one.holdAt(at(1, 0, 0), id -> 0));
+		assertFalse(one.holdAt(at(2, 0, 0), id -> 0));
+
+		builder.onlyInRegions(2, 3);
+		PlaceConditions three = builder.build(null);
+		assertEquals(java.util.Set.of(1, 2, 3), three.getRegions());
+		assertTrue(three.holdAt(at(3, 0, 0), id -> 0));
+		assertFalse(three.holdAt(at(4, 0, 0), id -> 0));
+	}
+
+	/** A region rule and a floor rule must both hold. */
+	@Test
+	public void aRegionRuleAndAFloorRuleMustBothHold()
+	{
+		PlaceConditions.Builder builder = new PlaceConditions.Builder();
+		builder.onlyInRegions(1);
+		builder.onPlane(2);
+		PlaceConditions conditions = builder.build(null);
+		assertTrue(conditions.holdAt(at(1, 2, 2), id -> 0));
+		assertFalse("Wrong floor", conditions.holdAt(at(1, 0, 0), id -> 0));
+		assertFalse("Wrong region", conditions.holdAt(at(2, 2, 2), id -> 0));
 	}
 
 	@Test

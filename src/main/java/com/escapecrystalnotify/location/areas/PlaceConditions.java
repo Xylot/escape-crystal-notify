@@ -11,8 +11,8 @@ import java.util.function.IntUnaryOperator;
 import java.util.stream.Collectors;
 
 /**
- * The rules on where and when something applies, beyond its regions and chunks: the floor in each region, the
- * floors of the scene, and varbit values. Areas and entrances are written with the same rules and check them the
+ * The rules on where and when something applies, beyond its regions and chunks: the regions the player must be in,
+ * the floor in each region, the floors of the scene, and varbit values. Areas and entrances are written with the same rules and check them the
  * same way, with {@link #holdAt}. Built with a {@link Builder}; every rule left out allows anything.
  */
 public final class PlaceConditions
@@ -20,6 +20,8 @@ public final class PlaceConditions
 	/** No rules: holds everywhere. */
 	public static final PlaceConditions NONE = new Builder().build(null);
 
+	/** The regions the player must be in, or null for any. */
+	private final Set<Integer> regions;
 	/** The floor the player must be on in each region with a floor rule. */
 	private final Map<Integer, Integer> planeByRegion;
 	/** The floor the player must be on in every other region, or null for any. */
@@ -29,8 +31,10 @@ public final class PlaceConditions
 	/** The value each varbit must have. */
 	private final Map<Integer, Integer> varbits;
 
-	private PlaceConditions(Map<Integer, Integer> planeByRegion, Integer plane, Set<Integer> instancePlanes, Map<Integer, Integer> varbits)
+	private PlaceConditions(Set<Integer> regions, Map<Integer, Integer> planeByRegion, Integer plane, Set<Integer> instancePlanes,
+		Map<Integer, Integer> varbits)
 	{
+		this.regions = regions;
 		this.planeByRegion = planeByRegion;
 		this.plane = plane;
 		this.instancePlanes = instancePlanes;
@@ -40,6 +44,7 @@ public final class PlaceConditions
 	/** True when every rule holds at this place, with varbits read from {@code varbitValue}. */
 	public boolean holdAt(Place place, IntUnaryOperator varbitValue)
 	{
+		if (regions != null && !regions.contains(place.getRegionId())) return false;
 		if (instancePlanes != null && !instancePlanes.contains(place.getInstancePlane())) return false;
 		Integer required = planeByRegion.getOrDefault(place.getRegionId(), plane);
 		if (required != null && required != place.getPlane()) return false;
@@ -48,6 +53,11 @@ public final class PlaceConditions
 			if (varbitValue.applyAsInt(varbit.getKey()) != varbit.getValue()) return false;
 		}
 		return true;
+	}
+
+	public Set<Integer> getRegions()
+	{
+		return regions;
 	}
 
 	public Map<Integer, Integer> getPlaneByRegion()
@@ -73,9 +83,16 @@ public final class PlaceConditions
 	/** Collects the rules while an area or entrance is written. Each call adds to the earlier ones. */
 	public static final class Builder
 	{
+		private int[] regions;
 		private final List<int[]> planeRules = new ArrayList<>();
 		private int[] instancePlanes;
 		private final Map<Integer, Integer> varbits = new HashMap<>();
+
+		/** The rules only hold while the player is in one of these regions. Several calls widen the set. */
+		public void onlyInRegions(int... regionIds)
+		{
+			regions = regions == null ? regionIds : Lists.append(regions, regionIds);
+		}
 
 		/** The player must be on this floor in these regions or, when none are given, in all of them. */
 		public void onPlane(int plane, int... regionIds)
@@ -117,7 +134,9 @@ public final class PlaceConditions
 			}
 			Set<Integer> planes = instancePlanes == null ? null
 				: Arrays.stream(instancePlanes).boxed().collect(Collectors.toUnmodifiableSet());
-			return new PlaceConditions(Map.copyOf(byRegion), everywhere, planes, Map.copyOf(varbits));
+			Set<Integer> regionSet = regions == null ? null
+				: Arrays.stream(regions).boxed().collect(Collectors.toUnmodifiableSet());
+			return new PlaceConditions(regionSet, Map.copyOf(byRegion), everywhere, planes, Map.copyOf(varbits));
 		}
 	}
 }

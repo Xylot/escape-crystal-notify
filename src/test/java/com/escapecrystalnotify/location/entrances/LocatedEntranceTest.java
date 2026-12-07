@@ -76,6 +76,15 @@ public class LocatedEntranceTest
 		assertFalse(roof.getConditions().holdAt(onFloor(0), id -> 0));
 	}
 
+	@Test
+	public void theRegionRuleMatchesOnlyItsRegions()
+	{
+		EntranceDefinition entrance = EntranceDefinition.object(1).onlyInRegions(DOOR.getRegionID());
+		assertTrue(entrance.getConditions().holdAt(onFloor(0), id -> 0));
+		Place elsewhere = new Place(DOOR.getRegionID() + 1, Chunks.id(DOOR.dx(64)), 0, 0, false);
+		assertFalse(entrance.getConditions().holdAt(elsewhere, id -> 0));
+	}
+
 	private static Place onFloor(int plane)
 	{
 		return new Place(DOOR.getRegionID(), Chunks.id(DOOR), plane, plane, false);

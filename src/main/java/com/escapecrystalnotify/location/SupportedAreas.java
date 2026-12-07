@@ -59,7 +59,7 @@ public enum SupportedAreas
 	),
 	BOSS_ABYSSAL_SIRE(
 		boss("Abyssal Sire").icon(ItemID.ABYSSALSIRE_PET).crystalLimit(2).regions(11851, 11850, 12106, 12363, 12362),
-		object(ObjectID.NEXUS_EYE_YELLOW_MIDDLE, ObjectID.NEXUS_EYE_YELLOW_LEFT, ObjectID.NEXUS_EYE_YELLOW_RIGHT, ObjectID.NEXUS_EYE_GREEN_MIDDLE, ObjectID.NEXUS_EYE_GREEN_LEFT, ObjectID.NEXUS_EYE_GREEN_RIGHT).prioritized().overlayText().foundInChunks(774740, 774742, 780884, 780886)
+		object(ObjectID.NEXUS_EYE_YELLOW_MIDDLE, ObjectID.NEXUS_EYE_YELLOW_LEFT, ObjectID.NEXUS_EYE_YELLOW_RIGHT, ObjectID.NEXUS_EYE_GREEN_MIDDLE, ObjectID.NEXUS_EYE_GREEN_LEFT, ObjectID.NEXUS_EYE_GREEN_RIGHT).prioritized().overlayText().foundInChunks(774740, 774742, 780884, 780886).onlyInRegions(12106)
 	),
 	BOSS_AMOXLIATL(
 		boss("Amoxliatl").icon(ItemID.AMOXLIATLPET).regions(5446, 6294, 6550),
@@ -84,7 +84,7 @@ public enum SupportedAreas
 	),
 	BOSS_CERBERUS(
 		boss("Cerberus").icon(ItemID.HELL_PET).crystalLimit(2).regions(4883, 5139, 5140, 5395),
-		object(ObjectID.HELLHOUND_WINCH).foundInChunks(329884, 333982, 340124)
+		object(ObjectID.HELLHOUND_WINCH).foundInChunks(329884, 333982, 340124).onlyInRegions(5139)
 	),
 	BOSS_COMMANDER_ZILYANA(
 		boss("Commander Zilyana").icon(ItemID.SARADOMINPET).crystalLimit(2).regions(11601, 11602, 11858),

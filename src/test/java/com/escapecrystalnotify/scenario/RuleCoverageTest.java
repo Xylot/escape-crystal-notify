@@ -51,6 +51,7 @@ public class RuleCoverageTest
 		entry("onPlane", "LocatedEntranceTest, PlaceConditionsTest"),
 		entry("onInstancePlanes", "PlaceConditionsTest, AreaResultTest"),
 		entry("whenVarbit", "LocatedEntranceTest, PlaceConditionsTest"),
+		entry("onlyInRegions", "PlaceConditionsTest, LocatedEntranceTest; EntranceSituationsTest"),
 		entry("closest", "ClosestEntranceTest; EntranceSituationsTest"),
 		entry("respawnsInPlace", "EntranceRemovalTest"),
 		entry("clearedOnDespawn", "EntranceRemovalTest"),

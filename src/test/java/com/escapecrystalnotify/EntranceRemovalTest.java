@@ -170,6 +170,8 @@ public class EntranceRemovalTest
 		WorldPoint eyes = inChunk(first(SupportedAreas.BOSS_ABYSSAL_SIRE.definition()));
 		PluginTestSupport.set(plugin, "inWarningRegion", true);
 		PluginTestSupport.set(plugin, "worldPoint", eyes);
+		// Sets the region too: the eyes only count while the player is in theirs.
+		PluginTestSupport.set(plugin, "chunkId", first(SupportedAreas.BOSS_ABYSSAL_SIRE.definition()));
 
 		GameObject yellow = object(ObjectID.NEXUS_EYE_YELLOW_MIDDLE, eyes);
 		spawn(yellow);

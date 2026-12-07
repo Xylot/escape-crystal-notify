@@ -130,6 +130,26 @@ public class EntranceSituationsTest
 		}
 	}
 
+	/**
+	 * Two entrances in the region the player stands in: the one limited to that region is highlighted, the one
+	 * limited to another region is not, though the player's region warns for both.
+	 */
+	@Test
+	public void anEntranceLimitedToRegionsIsHighlightedOnlyWhileThePlayerIsInThem() throws Exception
+	{
+		AreaTable table = new AreaTable(List.of(
+			boss("here", SyntheticAreas.FIRST_SPARE_REGION, EntranceDefinition.object(61001).onlyInRegions(ENTRANCE_REGION)),
+			boss("elsewhere", SyntheticAreas.FIRST_SPARE_REGION + 1,
+				EntranceDefinition.object(61002).onlyInRegions(SyntheticAreas.FIRST_SPARE_REGION + 5))));
+		try (Game game = Game.start(Player.HC_NO_CRYSTAL.with(Crystal.INACTIVE), CONFIG, table))
+		{
+			game.loginAt(standing("by both", MIDDLE));
+			game.spawn("here", FakeGame.Kind.GAME_OBJECT, 61001, MIDDLE.dx(-3))
+				.spawn("elsewhere", FakeGame.Kind.GAME_OBJECT, 61002, MIDDLE.dx(3)).ticks(2);
+			assertEquals(Map.of("here", FILL), game.entranceHighlights());
+		}
+	}
+
 	/** Only the entrances the player is not already past warn. */
 	@Test
 	public void onlyTheEntrancesAheadWarn() throws Exception

@@ -260,4 +260,12 @@ public class AreaTableTest
 	{
 		return Arrays.stream(ids).boxed().collect(java.util.stream.Collectors.toList());
 	}
+
+	/** Abyssal Sire's and Cerberus's entrances only count while the player is in the region the entrance is in. */
+	@Test
+	public void sireAndCerberusEntrancesOnlyCountInTheirOwnRegion()
+	{
+		assertEquals(Set.of(12106), SupportedAreas.BOSS_ABYSSAL_SIRE.definition().getEntrance().getConditions().getRegions());
+		assertEquals(Set.of(5139), SupportedAreas.BOSS_CERBERUS.definition().getEntrance().getConditions().getRegions());
+	}
 }
