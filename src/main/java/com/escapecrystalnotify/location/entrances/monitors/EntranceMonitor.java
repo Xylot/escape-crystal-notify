@@ -67,6 +67,7 @@ public class EntranceMonitor
 	/** A game, wall or decorative object spawned. */
 	public void onObjectSpawned(TileObject spawnedObject)
 	{
+		if (match(spawnedObject.getId(), false) == Match.NONE) return;
 		add(spawn(new EntranceTarget(spawnedObject), spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation()));
 	}
 
@@ -91,13 +92,15 @@ public class EntranceMonitor
 
 	public void onNpcSpawned(NPC spawnedNpc)
 	{
-		EntranceDefinition ended = table.getEntrances().getEndingNpcs().get(spawnedNpc.getId());
+		int id = spawnedNpc.getId();
+		EntranceDefinition ended = table.getEntrances().getEndingNpcs().get(id);
 		if (ended != null)
 		{
 			// Such as a fight starting. The NPC is not an entrance itself.
 			remove(entrance -> entrance.getDefinition() == ended);
 			return;
 		}
+		if (match(id, true) == Match.NONE) return;
 		add(spawn(new EntranceTarget(spawnedNpc), spawnedNpc.getWorldLocation(), spawnedNpc.getLocalLocation()));
 	}
 

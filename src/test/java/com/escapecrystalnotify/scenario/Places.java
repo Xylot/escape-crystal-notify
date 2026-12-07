@@ -20,7 +20,8 @@ public final class Places
 	public static final Place KING_BLACK_DRAGON = Place.region("King Black Dragon", 9033, Area.boss("King Black Dragon"));
 
 	public static final Place LUNAR_DREAMS = Place.region("Lunar Dreams", 7247, Area.dungeon("Lunar Dreams").teleportDisabled());
-	public static final Place MYSTERIOUS_FIGURE = Place.region("Mysterious Figure", 12432, Area.boss("Mysterious Figure").teleportDisabled());
+	public static final Place MYSTERIOUS_FIGURE = Place.region("Mysterious Figure", 12432,
+		Area.boss("Mysterious Figure").teleportDisabled().untilQuest(Quest.DESERT_TREASURE_II__THE_FALLEN_EMPIRE));
 	public static final Place EMISSARY_ENFORCER = Place.region("Emissary Enforcer", 6807,
 		Area.dungeon("Emissary Enforcer").teleportDisabled().untilQuest(Quest.THE_FINAL_DAWN));
 	public static final Place ZULRAH = Place.region("Zulrah", 9007, Area.boss("Zulrah").zulrahDiarySafe());
