@@ -274,3 +274,36 @@ sweep entrances * @ Tzhaar Fight Caves * | location.atSafeRegion | The TzHaar ci
 sweep entrances * @ The Inferno * | location.atSafeRegion | The TzHaar city is no longer safe because the Fight Caves and Inferno are | false
 tzhaar entrances HARDCORE | location.atSafeRegion | The TzHaar city is no longer safe because the Fight Caves and Inferno are | false
 fuzz seed 1 REGULAR | location.atSafeRegion | The TzHaar city is no longer safe because the Fight Caves and Inferno are | false
+
+# ---- Mor Ul Rek is a dungeon (this branch) ----
+# Regions 9552, 9807, 9808, 10063 and 10064 now warn whenever dungeons are selected, for every hardcore account.
+sweep regions * @ region 9807 * | location.atNotifyRegion | Mor Ul Rek is a dungeon | true
+sweep regions * @ region 9808 * | location.atNotifyRegion | Mor Ul Rek is a dungeon | true
+sweep regions * @ region 10063 * | location.atNotifyRegion | Mor Ul Rek is a dungeon | true
+sweep regions * @ region 10064 * | location.atNotifyRegion | Mor Ul Rek is a dungeon | true
+sweep regions * @ region 9807 * | location.atEntranceLocation | Mor Ul Rek is a dungeon | true
+sweep regions * @ region 9808 * | location.atEntranceLocation | Mor Ul Rek is a dungeon | true
+sweep regions * @ region 10063 * | location.atEntranceLocation | Mor Ul Rek is a dungeon | true
+sweep regions * @ region 10064 * | location.atEntranceLocation | Mor Ul Rek is a dungeon | true
+sweep regions HARDCORE* @ region 9807 * | notify.inactive | Mor Ul Rek is a dungeon, so arriving there with an inactive crystal is noticed | true
+sweep regions HARDCORE* @ region 9808 * | notify.inactive | Mor Ul Rek is a dungeon, so arriving there with an inactive crystal is noticed | true
+sweep regions HARDCORE* @ region 10063 * | notify.inactive | Mor Ul Rek is a dungeon, so arriving there with an inactive crystal is noticed | true
+sweep regions HARDCORE* @ region 10064 * | notify.inactive | Mor Ul Rek is a dungeon, so arriving there with an inactive crystal is noticed | true
+sweep regions HARDCORE* @ region 9807 * | out | Mor Ul Rek is a dungeon, so arriving there is noticed | notify *
+sweep regions HARDCORE* @ region 9808 * | out | Mor Ul Rek is a dungeon, so arriving there is noticed | notify *
+sweep regions HARDCORE* @ region 10063 * | out | Mor Ul Rek is a dungeon, so arriving there is noticed | notify *
+sweep regions HARDCORE* @ region 10064 * | out | Mor Ul Rek is a dungeon, so arriving there is noticed | notify *
+sweep entrances * @ Tzhaar Fight Caves * | location.atNotifyRegion | Mor Ul Rek is a dungeon | true
+sweep entrances * @ The Inferno * | location.atNotifyRegion | Mor Ul Rek is a dungeon | true
+sweep entrances * @ Tzhaar Fight Caves * | location.atEntranceLocation | Mor Ul Rek is a dungeon | true
+sweep entrances * @ The Inferno * | location.atEntranceLocation | Mor Ul Rek is a dungeon | true
+tzhaar entrances HARDCORE | location.atNotifyRegion | Mor Ul Rek is a dungeon | true
+tzhaar entrances HARDCORE | location.atEntranceLocation | Mor Ul Rek is a dungeon | true
+tzhaar entrances HARDCORE | render.ActiveCrystalOverlay | Mor Ul Rek is a dungeon, so the crystal overlay shows there
+edge inferno entrance with bosses switched off | location.atNotifyRegion | Mor Ul Rek is a dungeon, so it warns with bosses off | true
+edge inferno entrance with bosses switched off | notify.inTimeRemainingThreshold | Mor Ul Rek is a dungeon, so it warns with bosses off | true
+edge inferno entrance with bosses switched off | out | Mor Ul Rek is a dungeon, so the inactive crystal is noticed on arrival rather than once bosses are on
+fuzz seed 1 REGULAR | location.atNotifyRegion | Mor Ul Rek is a dungeon | true
+fuzz seed 1 REGULAR | location.atEntranceLocation | Mor Ul Rek is a dungeon | true
+fuzz seed 11 HARDCORE | location.atNotifyRegion | Mor Ul Rek is a dungeon | true
+fuzz seed 1 REGULAR @ load 2906,10316,0 * | out | Mor Ul Rek is a dungeon, so the inactive crystal was already noticed there and is not noticed again here

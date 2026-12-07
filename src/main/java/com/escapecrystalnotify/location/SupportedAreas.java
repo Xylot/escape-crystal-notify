@@ -306,6 +306,7 @@ public enum SupportedAreas
 	DUNGEON_LUMBRIDGE_SWAMP_CAVES(dungeon("Lumbridge Swamp Caves").regions(12693, 12949)),
 	DUNGEON_LUNAR_DREAMS(dungeon("Lunar Dreams").teleportDisabled().regions(7247, 7248)),
 	DUNGEON_LUNAR_ISLE_MINE(dungeon("Lunar Isle Mine").regions(9377)),
+	DUNGEON_MOR_UL_REK(dungeon("Mor Ul Rek").regions(9552, 9807, 9808, 10063, 10064)),
 	DUNGEON_MOS_LE_HARMLESS_CAVES(dungeon("Mos Le'Harmless Caves").regions(14994, 14995, 15251)),
 	DUNGEON_MOURNER_TUNNELS(dungeon("Mourner Tunnels").regions(7752, 8008)),
 	DUNGEON_MOVARIOS_BASE(dungeon("Movario's Base").teleportDisabled().regions(16461, 16717)),

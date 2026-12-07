@@ -844,6 +844,7 @@ region 9532
 region 9545
 region 9550
 region 9551
+region 9552
 region 9615
 region 9616
 region 9619

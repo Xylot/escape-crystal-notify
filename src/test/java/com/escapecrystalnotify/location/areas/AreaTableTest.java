@@ -38,7 +38,7 @@ public class AreaTableTest
 			for (AreaDefinition dangerous : SupportedAreas.definitions())
 			{
 				if (dangerous == safe || dangerous.getDeathType() != AreaDeathType.ALL_HARDCORE || dangerous.getSafeRule() != null) continue;
-				for (int regionId : safe.getRegionIdSet())
+				for (int regionId : canBeSafeIn(safe))
 				{
 					if (!dangerous.getRegionIdSet().contains(regionId)) continue;
 					assertTrue(dangerous.getName() + " would make " + safe.getName() + " dangerous in region " + regionId,
@@ -46,6 +46,15 @@ public class AreaTableTest
 				}
 			}
 		}
+	}
+
+	/**
+	 * The regions where the area can be safe: all of them with a safe rule, otherwise only its own, as a
+	 * group-hardcore-only area is never safe in its entrance's regions.
+	 */
+	private static Set<Integer> canBeSafeIn(AreaDefinition area)
+	{
+		return area.getSafeRule() != null ? area.getRegionIdSet() : area.getOwnRegionIdSet();
 	}
 
 	/** True when no place in this region is in both areas: their instance floors, floors or chunks never meet. */
@@ -205,18 +214,23 @@ public class AreaTableTest
 	}
 
 	/**
-	 * The Fight Caves and the Inferno are safe for a regular hardcore account, but the TzHaar city and Mor Ul Rek
-	 * around their entrances are not made safe by them; for a group hardcore account they still warn.
+	 * The Fight Caves and the Inferno are safe for a regular hardcore account, but Mor Ul Rek around their entrances
+	 * is not made safe by them: it is a dungeon, dangerous for every hardcore account while dungeons are selected.
 	 */
 	@Test
-	public void tzhaarCityIsNotSafeForARegularHardcoreJustBecauseItsCavesAre()
+	public void morUlRekIsADungeonNotMadeSafeByItsCaves()
 	{
+		AreaSelection noDungeons = new AreaSelection(Set.of(AreaType.BOSS, AreaType.RAID, AreaType.MINIGAME), false,
+			HardcoreType.STANDARD_HARDCORE, Set.of(), true);
 		AreaSelection group = new AreaSelection(Set.of(AreaType.values()), false, HardcoreType.GROUP_HARDCORE, Set.of(), true);
 		assertEquals("Fight Caves", AreaResult.SAFE, AreaTable.supported().getAreas().match(Places.place(9551), id -> 0, REGULAR, rule -> false).getResult());
-		for (int regionId : new int[] {9807, 9808, 10063, 10064})
+		assertEquals("Inferno", AreaResult.SAFE, AreaTable.supported().getAreas().match(Places.place(9043), id -> 0, REGULAR, rule -> false).getResult());
+		for (int regionId : new int[] {9552, 9807, 9808, 10063, 10064})
 		{
 			Place city = Places.place(regionId);
-			assertEquals("region " + regionId, AreaResult.NONE, AreaTable.supported().getAreas().match(city, id -> 0, REGULAR, rule -> false).getResult());
+			assertEquals("region " + regionId, AreaResult.DANGEROUS, AreaTable.supported().getAreas().match(city, id -> 0, REGULAR, rule -> false).getResult());
+			assertEquals("region " + regionId + " with dungeons off", AreaResult.NONE,
+				AreaTable.supported().getAreas().match(city, id -> 0, noDungeons, rule -> false).getResult());
 			assertEquals("region " + regionId + " for a group hardcore", AreaResult.DANGEROUS,
 				AreaTable.supported().getAreas().match(city, id -> 0, group, rule -> false).getResult());
 		}
