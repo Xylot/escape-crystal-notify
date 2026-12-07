@@ -39,7 +39,7 @@ public class EntranceWarningsTest
 	@Test
 	public void whereTheCrystalDoesNotWorkThatIsTheWarningWhateverItsState() throws Exception
 	{
-		LocatedEntrance altar = located(SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition().getEntrance());
+		LocatedEntrance altar = located(EntranceDefinition.object(61000).crystalDisabled());
 		assertEquals(Kind.CRYSTAL_DOES_NOT_WORK, warnings().warningFor(altar).getKind());
 		crystal(false, 10);
 		assertEquals(Kind.CRYSTAL_DOES_NOT_WORK, warnings().warningFor(altar).getKind());

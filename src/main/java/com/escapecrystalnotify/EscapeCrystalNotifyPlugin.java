@@ -405,6 +405,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	private void refreshSelectedRegions()
 	{
 		selectedRegions.refresh(account.getAccountType(), account.getCompletedQuests());
+		limitPanel.setCompletedQuests(account.getCompletedQuests());
 	}
 
 	private synchronized void refreshOnScreenWidgetSettings()

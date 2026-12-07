@@ -128,13 +128,6 @@ public class AreaTableTest
 		assertUnique("name", SupportedAreas.definitions(), area -> List.of(area.getName()));
 	}
 
-	/** The side panel lists every boss and raid all the time, so none may be removed by a quest. */
-	@Test
-	public void noBossOrRaidEndsWithAQuest()
-	{
-		for (AreaDefinition encounter : AreaTable.supported().getAreas().getEncounters()) assertNull(encounter.getName(), encounter.getUntilQuest());
-	}
-
 	/** {@code EntranceIndex#findEntrance} takes the first entrance with an ID, so no two may share one. */
 	@Test
 	public void noTwoEntrancesShareAnId()

@@ -57,7 +57,7 @@ public class RuleCoverageTest
 		entry("clearedOnDespawn", "EntranceRemovalTest"),
 		entry("goneWhenChanged", "EntranceLifecycleTest; EntranceSituationsTest"),
 		entry("despawnsAs", "EntranceRemovalTest"),
-		entry("goneWhenNpcSpawns", "EntranceRemovalTest; EntranceSituationsTest"),
+		entry("goneWhenNpcSpawns", "EntranceSituationsTest"),
 		entry("fromAnyRegion", "DebugSpawnTest; EntranceSituationsTest"),
 		entry("sharedText", "CrystalLimitsTest; the differential suite, on the real table's entrances"),
 		entry("overlayText", "EntrancesTest: Case.overlayText; EntranceWarningsTest"));

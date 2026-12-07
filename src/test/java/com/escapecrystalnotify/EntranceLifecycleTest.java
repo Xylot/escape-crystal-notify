@@ -41,19 +41,6 @@ public class EntranceLifecycleTest
 		selectedRegions.refresh(HardcoreType.STANDARD_HARDCORE, Set.of());
 	}
 
-	@Test
-	public void theMysteriousFigureFightClearsItsAltar()
-	{
-		WorldPoint altar = inRegion(SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition().getRegionIds()[0]);
-		GameObjectSpawned spawned = new GameObjectSpawned();
-		spawned.setGameObject(located(GameObject.class, ObjectID.DT2_HIDEOUT_ALTAR_OP, altar));
-		plugin.onGameObjectSpawned(spawned);
-		assertEquals(1, count(possible()));
-
-		plugin.onNpcSpawned(new NpcSpawned(located(NPC.class, NpcID.DT2_PURSUER_HIDEOUT_COMBAT, altar)));
-		assertEquals(0, count(possible()));
-	}
-
 	/** Entrances matched from any region are recorded once, wherever they are seen from, and removed on despawn. */
 	@Test
 	public void anEntranceSeenFromANeighbouringRegionIsRecordedOnce()

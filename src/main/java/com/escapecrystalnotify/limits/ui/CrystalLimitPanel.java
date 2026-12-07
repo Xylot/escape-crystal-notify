@@ -28,6 +28,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.DefaultFormatter;
 import javax.swing.text.DefaultFormatterFactory;
+import net.runelite.api.Quest;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.DynamicGridLayout;
 import net.runelite.client.ui.PluginPanel;
@@ -42,6 +43,8 @@ public final class CrystalLimitPanel extends PluginPanel
 	private final JPanel nearbyRows = createRowContainer();
 	private final JLabel nearbyEmpty = new JLabel("No supported entrances nearby");
 	private Set<AreaDefinition> nearbyBosses = Collections.emptySet();
+	/** The account's completed quests: an encounter removed by one of them is not listed. */
+	private Set<Quest> completedQuests = Collections.emptySet();
 	private final JLabel noMatches = new JLabel("No matching encounters");
 	private boolean refreshing;
 	private Object displayedProfile;
@@ -139,6 +142,14 @@ public final class CrystalLimitPanel extends PluginPanel
 		applyFilter();
 	}
 
+	/** Hides the encounters whose quest is among these completed ones, as they no longer warn. */
+	public void setCompletedQuests(Set<Quest> completed)
+	{
+		if (completedQuests.equals(completed)) return;
+		completedQuests = Set.copyOf(completed);
+		applyFilter();
+	}
+
 	private void filter(String text)
 	{
 		String query = text.trim().toLowerCase(Locale.ROOT);
@@ -154,7 +165,7 @@ public final class CrystalLimitPanel extends PluginPanel
 		boolean nearbyVisible = false;
 		for (EncounterRow row : rows.values())
 		{
-			boolean visible = row.searchName.contains(lastQuery);
+			boolean visible = row.encounter.isConsidered(completedQuests) && row.searchName.contains(lastQuery);
 			row.setVisible(visible);
 			if (visible)
 			{

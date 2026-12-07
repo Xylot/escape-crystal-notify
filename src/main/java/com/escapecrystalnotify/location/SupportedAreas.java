@@ -170,8 +170,7 @@ public enum SupportedAreas
 		object(ObjectID.TRAIL_MIMIC_ENABLER).regions(6455).warnsInChunks(420286).onlyEntranceWarns().foundInChunks(420286).onPlane(1)
 	),
 	BOSS_MYSTERIOUS_FIGURE(
-		boss("Mysterious Figure").icon(ItemID.ANCIENT_ICON).crystalLimit(2).teleportDisabled().regions(12432),
-		object(ObjectID.DT2_HIDEOUT_ALTAR_OP).goneWhenNpcSpawns(NpcID.DT2_PURSUER_HIDEOUT_COMBAT)
+		boss("Mysterious Figure").icon(ItemID.ANCIENT_ICON).teleportDisabled().regions(12432).untilQuestCompleted(Quest.DESERT_TREASURE_II__THE_FALLEN_EMPIRE)
 	),
 	BOSS_NEX(
 		boss("Nex").icon(ItemID.NEXPET).crystalLimit(2).regions(11344, 11345, 11600, 11601),

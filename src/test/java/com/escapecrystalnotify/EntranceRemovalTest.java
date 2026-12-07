@@ -143,14 +143,6 @@ public class EntranceRemovalTest
 		despawn(inferno);
 		assertTrue("Despawned", monitor().getValidEntrances().isEmpty());
 
-		WorldPoint altar = inRegion(SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition().getRegionIds()[0]);
-		PluginTestSupport.set(plugin, "worldPoint", altar.dx(1));
-		spawn(object(ObjectID.DT2_HIDEOUT_ALTAR_OP, altar));
-		monitor().update();
-		assertEquals(1, monitor().getValidEntrances().size());
-		plugin.onNpcSpawned(new NpcSpawned(npc(NpcID.DT2_PURSUER_HIDEOUT_COMBAT, altar.dx(3))));
-		assertTrue("Ended by a fight", monitor().getValidEntrances().isEmpty());
-
 		WorldPoint boat = inChunk(first(SupportedAreas.BOSS_THE_LEVIATHAN.definition()));
 		PluginTestSupport.set(plugin, "worldPoint", boat.dx(1));
 		spawn(object(ObjectID.DT2_SCAR_BOAT_CAMP, boat));
@@ -196,17 +188,6 @@ public class EntranceRemovalTest
 		spawn(object(ObjectID.DT2_SCAR_BOAT_CAMP, inChunk(first(SupportedAreas.BOSS_THE_LEVIATHAN.definition()))));
 		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(SupportedAreas.BOSS_INFERNO.definition()))));
 		despawn(object(ObjectID.DT2_SCAR_BOAT_ISLAND, inChunk(first(SupportedAreas.BOSS_THE_LEVIATHAN.definition()))));
-		assertEquals(List.of(ObjectID.INFERNO_ENTRANCE), ids());
-	}
-
-	/** The Mysterious Figure's fight starting ends its altar's entrance, and nothing else. */
-	@Test
-	public void anEndingNpcRemovesOnlyItsOwnEntrance()
-	{
-		WorldPoint altar = inRegion(SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition().getRegionIds()[0]);
-		spawn(object(ObjectID.DT2_HIDEOUT_ALTAR_OP, altar));
-		spawn(object(ObjectID.INFERNO_ENTRANCE, inChunk(first(SupportedAreas.BOSS_INFERNO.definition()))));
-		plugin.onNpcSpawned(new NpcSpawned(npc(NpcID.DT2_PURSUER_HIDEOUT_COMBAT, altar)));
 		assertEquals(List.of(ObjectID.INFERNO_ENTRANCE), ids());
 	}
 
@@ -279,7 +260,7 @@ public class EntranceRemovalTest
 	/**
 	 * After a load or the login screen, the NPCs still standing in the scene are handed back once so they can be
 	 * recorded again, wherever the player was before the load: entrance NPCs, and NPCs whose spawn ends an
-	 * entrance. Other NPCs are not.
+	 * entrance (none in the table today). Other NPCs are not.
 	 */
 	@Test
 	public void npcsStandingAfterALoadAreRecheckedOnce() throws Exception
@@ -287,12 +268,10 @@ public class EntranceRemovalTest
 		int chunk = SupportedAreas.BOSS_NIGHTMARE.definition().getEntrance().getFoundInChunkIds().get(0);
 		NPC entry = npc(NpcID.NIGHTMARE_ENTRY_READY, inChunk(chunk));
 		NPC whisperer = npc(NpcID.WHISPERER_SPAWN, inRegion(10595));
-		NPC fight = npc(NpcID.DT2_PURSUER_HIDEOUT_COMBAT, inRegion(12432));
 		sceneNpcs.add(entry);
 		sceneNpcs.add(npc(NpcID.WHISPERER, inChunk(chunk)));
 		sceneNpcs.add(null);
 		sceneNpcs.add(whisperer);
-		sceneNpcs.add(fight);
 		PluginTestSupport.set(plugin, "regionId", 1234);
 
 		assertEquals("Nothing loaded yet", List.of(), monitor().takeNpcsToRecheck());
@@ -300,31 +279,13 @@ public class EntranceRemovalTest
 		{
 			monitor().onGameStateChanged(state);
 			List<NPC> rechecked = monitor().takeNpcsToRecheck();
-			assertEquals(String.valueOf(state), 3, rechecked.size());
+			assertEquals(String.valueOf(state), 2, rechecked.size());
 			assertSame(entry, rechecked.get(0));
 			assertSame(whisperer, rechecked.get(1));
-			assertSame(fight, rechecked.get(2));
 			assertEquals("Only once per load", List.of(), monitor().takeNpcsToRecheck());
 		}
 		monitor().onGameStateChanged(GameState.LOGGED_IN);
 		assertEquals("No load, no recheck", List.of(), monitor().takeNpcsToRecheck());
-	}
-
-	/**
-	 * A fight that is already under way when the scene reloads: the altar is sent again while loading, and the
-	 * recheck of the fight's NPC ends it again.
-	 */
-	@Test
-	public void aFightStillUnderWayAfterAReloadEndsItsEntranceAgain() throws Exception
-	{
-		WorldPoint altar = inRegion(SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition().getRegionIds()[0]);
-		NPC fight = npc(NpcID.DT2_PURSUER_HIDEOUT_COMBAT, altar.dx(3));
-		sceneNpcs.add(fight);
-		monitor().onGameStateChanged(GameState.LOADING);
-		spawn(object(ObjectID.DT2_HIDEOUT_ALTAR_OP, altar));
-		assertEquals(1, count(possible()));
-		for (NPC npc : monitor().takeNpcsToRecheck()) plugin.onNpcSpawned(new NpcSpawned(npc));
-		assertEquals(0, count(possible()));
 	}
 
 	/** Each tick rebuilds the valid list from scratch, and drops an entrance whose NPC changed into something else. */

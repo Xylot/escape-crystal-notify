@@ -247,8 +247,10 @@ public class CrystalLimitsTest
 		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededLimitSeconds(entrance));
 		assertNotNull(PluginTestSupport.menus(plugin).getEntranceMenuWarning(PluginTestSupport.entrance(plugin).getValidEntrances().get(0)));
 		CrystalTestSupport.set(plugin, "escapeCrystalWithPlayer", true);
-		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededLimitSeconds(entrance(SupportedAreas.BOSS_MYSTERIOUS_FIGURE.definition())));
 		LocatedEntrance araxxor = entrance(SupportedAreas.BOSS_ARAXXOR.definition());
+		LocatedEntrance disabled = new LocatedEntrance(araxxor.getTarget(), EntranceDefinition.object(araxxor.getTarget().getId()).crystalDisabled(),
+			araxxor.getInitialWorldPoint(), araxxor.getInitialTargetId());
+		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededLimitSeconds(disabled));
 		LocatedEntrance debug = new LocatedEntrance(araxxor.getTarget(), EntranceDefinition.debug(araxxor.getTarget().getId()),
 			araxxor.getInitialWorldPoint(), araxxor.getInitialTargetId());
 		assertEquals(0, PluginTestSupport.warnings(plugin).getExceededLimitSeconds(debug));
@@ -363,6 +365,37 @@ public class CrystalLimitsTest
 				.anyMatch(label -> "No supported entrances nearby".equals(label.getText()) && label.isVisible()));
 			assertTrue(profile.isEmpty());
 		});
+	}
+
+	/** A boss removed by a completed quest no longer warns, so the panel hides it, and shows it again without the quest. */
+	@Test public void panelHidesEncountersWhoseQuestIsCompleted() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			CrystalLimitPanel panel = new CrystalLimitPanel(limits, AreaTable.supported().getAreas().getEncounters(), (id, label) -> {});
+			Container figure = row(panel, "Mysterious Figure");
+			Container sire = row(panel, "Abyssal Sire");
+			assertTrue(figure.isVisible());
+			panel.setCompletedQuests(Set.of(Quest.DESERT_TREASURE_II__THE_FALLEN_EMPIRE));
+			assertFalse(figure.isVisible());
+			assertTrue("A boss without a quest", sire.isVisible());
+			IconTextField search = components(panel, IconTextField.class).get(0);
+			search.setText("mysterious");
+			assertFalse("Not found by searching", figure.isVisible());
+			assertTrue(components(panel, JLabel.class).stream()
+				.anyMatch(label -> "No matching encounters".equals(label.getText()) && label.isVisible()));
+			search.setText("");
+			panel.setCompletedQuests(Set.of());
+			assertTrue(figure.isVisible());
+		});
+	}
+
+	/** The row of the boss or raid with this name. */
+	private Container row(CrystalLimitPanel panel, String name)
+	{
+		return components(panel, JLabel.class).stream()
+			.filter(label -> label.getText() != null && label.getText().contains(">" + name + "<"))
+			.findFirst().get().getParent().getParent();
 	}
 
 	@Test public void unsupportedEncountersHaveNoEditorAndRefreshPreservesTheirSavedSettings() throws Exception

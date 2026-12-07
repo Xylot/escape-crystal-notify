@@ -10,6 +10,7 @@ import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.swing.SwingUtilities;
+import net.runelite.api.Quest;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
@@ -92,6 +93,18 @@ public class CrystalLimitPanelController
 		{
 			clientToolbar.removeNavigation(navigation);
 		}
+	}
+
+	/** Hides the bosses and raids whose quest is among these completed ones, and shows the rest again. */
+	public void setCompletedQuests(Set<Quest> completedQuests)
+	{
+		CrystalLimitPanel current = panel;
+		if (current == null) return;
+		Set<Quest> quests = Set.copyOf(completedQuests);
+		SwingUtilities.invokeLater(() ->
+		{
+			if (panel == current) current.setCompletedQuests(quests);
+		});
 	}
 
 	private void showNearbyBosses(Set<AreaDefinition> nearby)
