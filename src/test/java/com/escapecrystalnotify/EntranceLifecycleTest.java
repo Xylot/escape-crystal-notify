@@ -36,6 +36,7 @@ public class EntranceLifecycleTest
 		CrystalTestSupport.installDefault(plugin);
 		PluginTestSupport.set(plugin, "config", new EscapeCrystalNotifyConfig() {});
 		PluginTestSupport.set(plugin, "developerMode", false);
+		PluginTestSupport.set(plugin, "client", PluginTestSupport.fakeClient((proxy, method, args) -> null));
 		SelectedRegions selectedRegions = PluginTestSupport.component(plugin, SelectedRegions.class);
 		selectedRegions.refresh(HardcoreType.STANDARD_HARDCORE, Set.of());
 	}

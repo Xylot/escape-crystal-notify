@@ -205,6 +205,10 @@ public class EntranceMonitor
 		if (table.getEntrances().getRespawnIds().contains(spawn.id) && spawn.point != null) removeCopiesInRegion(spawn.id, spawn.point);
 		if (possibleEntrances.stream().anyMatch(entrance -> entrance.getTarget().sameAs(spawn.target))) return;
 		possibleEntrances.add(new LocatedEntrance(spawn.target, spawn.definition, spawn.point, spawn.id));
+		// An entrance that swaps objects, such as the Abyssal Nexus eyes, leaves the valid list when the old object
+		// despawns. Pick the new one up now, or the overlay and menu lose it until the next tick. A loading scene
+		// waits for the tick, since the player's location is not known yet.
+		if (client.getGameState() == GameState.LOGGED_IN) refreshValidEntrances();
 	}
 
 	/**
@@ -247,7 +251,12 @@ public class EntranceMonitor
 	public void update()
 	{
 		removeChangedEntrances();
+		refreshValidEntrances();
+	}
 
+	/** Rebuilds the valid list from the possible list for where the player is now. */
+	private void refreshValidEntrances()
+	{
 		if (!location.isAtEntranceLocation())
 		{
 			resetLocatedEntrance();

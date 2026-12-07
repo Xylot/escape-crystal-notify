@@ -38,6 +38,7 @@ public class EntranceRemovalTest
 {
 	private final EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
 	private final List<NPC> sceneNpcs = new ArrayList<>();
+	private GameState gameState = GameState.LOGGED_IN;
 
 	public EntranceRemovalTest() throws Exception
 	{
@@ -157,6 +158,33 @@ public class EntranceRemovalTest
 		assertEquals(1, monitor().getValidEntrances().size());
 		despawn(object(ObjectID.DT2_SCAR_BOAT_ISLAND, boat));
 		assertTrue("Despawned under another ID", monitor().getValidEntrances().isEmpty());
+	}
+
+	/**
+	 * The Abyssal Nexus eyes swap between objects every few ticks. The new eye is valid as soon as it spawns, so the
+	 * overlay never goes a frame without it; while a scene loads, it waits for the tick.
+	 */
+	@Test
+	public void aSwappedEntranceObjectStaysValidWithoutATick() throws Exception
+	{
+		WorldPoint eyes = inChunk(first(SupportedAreas.BOSS_ABYSSAL_SIRE.definition()));
+		PluginTestSupport.set(plugin, "inWarningRegion", true);
+		PluginTestSupport.set(plugin, "worldPoint", eyes);
+
+		GameObject yellow = object(ObjectID.NEXUS_EYE_YELLOW_MIDDLE, eyes);
+		spawn(yellow);
+		assertEquals("Valid on spawn", 1, monitor().getValidEntrances().size());
+		despawn(yellow);
+		spawn(object(ObjectID.NEXUS_EYE_GREEN_MIDDLE, eyes));
+		assertEquals(1, monitor().getValidEntrances().size());
+		assertEquals(ObjectID.NEXUS_EYE_GREEN_MIDDLE, monitor().getValidEntrances().get(0).getTarget().getId());
+
+		gameState = GameState.LOADING;
+		monitor().onGameStateChanged(GameState.LOADING);
+		spawn(yellow);
+		assertTrue("Not while loading", monitor().getValidEntrances().isEmpty());
+		monitor().update();
+		assertEquals(1, monitor().getValidEntrances().size());
 	}
 
 	/** The Leviathan boat despawns under another ID; that removes the boat and nothing else. */
@@ -373,7 +401,8 @@ public class EntranceRemovalTest
 	private Client client()
 	{
 		WorldView view = answering(WorldView.class, (name, args) -> name.equals("npcs") ? npcSet() : null);
-		return PluginTestSupport.fakeClient((proxy, method, args) -> method.getName().equals("getTopLevelWorldView") ? view : null);
+		return PluginTestSupport.fakeClient((proxy, method, args) -> method.getName().equals("getTopLevelWorldView") ? view
+			: method.getName().equals("getGameState") ? gameState : null);
 	}
 
 	private IndexedObjectSet<NPC> npcSet()
