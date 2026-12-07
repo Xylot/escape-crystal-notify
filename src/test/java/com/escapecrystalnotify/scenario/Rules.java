@@ -37,7 +37,8 @@ public final class Rules
 		if (safeRuleHolds(area.safe, player, config)) return AreaResult.SAFE;
 		if (area.groupHardcoreOnly && !player.account.atRiskInGroupHardcoreAreas())
 		{
-			return config.groupHardcoreRegionsSafe ? AreaResult.SAFE : AreaResult.NONE;
+			// Only the encounter is safe; its entrance's regions, such as the TzHaar city, are not.
+			return config.groupHardcoreRegionsSafe && !entrancePart ? AreaResult.SAFE : AreaResult.NONE;
 		}
 		boolean selected = everyType || config.types.contains(area.type) || config.teleportDisabled && area.teleportDisabled;
 		if (!selected) return AreaResult.NONE;

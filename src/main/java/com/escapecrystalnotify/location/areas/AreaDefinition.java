@@ -128,8 +128,9 @@ public final class AreaDefinition
 	 * What this area alone says about the place, for this selection, before any other area is considered:
 	 * <ul>
 	 * <li>{@link AreaResult#NONE} outside it, with any of its rules unmet, or once its quest is completed.</li>
-	 * <li>{@link AreaResult#SAFE} while its safe rule holds, whatever the settings select; and for a
-	 * group-hardcore-only area, for an account its deaths do not cost when the selection makes those safe.</li>
+	 * <li>{@link AreaResult#SAFE} while its safe rule holds, whatever the settings select; and in a
+	 * group-hardcore-only area's own regions (not its entrance's), for an account its deaths do not cost when the
+	 * selection makes those safe.</li>
 	 * <li>Otherwise nothing unless the settings select its type and it is dangerous for the account. Then
 	 * {@link AreaResult#ENTRANCE} where only its entrance warns: in a lobby that does not warn, or outside the
 	 * instance of an area only dangerous in one; and {@link AreaResult#DANGEROUS} everywhere else in it.</li>
@@ -155,7 +156,9 @@ public final class AreaDefinition
 		if (safeRule != null && safeNow.test(safeRule)) return AreaResult.SAFE;
 		if (!deathType.countsFor(selection.getAccountType()))
 		{
-			return selection.isSafeForRegularHardcore() ? AreaResult.SAFE : AreaResult.NONE;
+			// Only the encounter itself is safe: its entrance's regions, such as the TzHaar city around the Fight
+			// Caves and the Inferno, stay as they would be without it.
+			return part == Part.OWN && selection.isSafeForRegularHardcore() ? AreaResult.SAFE : AreaResult.NONE;
 		}
 		if (!everyType && !selection.selectsType(this)) return AreaResult.NONE;
 		if (part == Part.ENTRANCE && entrance.isOnlyEntranceWarns()) return AreaResult.ENTRANCE;

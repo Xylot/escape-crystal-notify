@@ -204,6 +204,24 @@ public class AreaTableTest
 		}
 	}
 
+	/**
+	 * The Fight Caves and the Inferno are safe for a regular hardcore account, but the TzHaar city and Mor Ul Rek
+	 * around their entrances are not made safe by them; for a group hardcore account they still warn.
+	 */
+	@Test
+	public void tzhaarCityIsNotSafeForARegularHardcoreJustBecauseItsCavesAre()
+	{
+		AreaSelection group = new AreaSelection(Set.of(AreaType.values()), false, HardcoreType.GROUP_HARDCORE, Set.of(), true);
+		assertEquals("Fight Caves", AreaResult.SAFE, AreaTable.supported().getAreas().match(Places.place(9551), id -> 0, REGULAR, rule -> false).getResult());
+		for (int regionId : new int[] {9807, 9808, 10063, 10064})
+		{
+			Place city = Places.place(regionId);
+			assertEquals("region " + regionId, AreaResult.NONE, AreaTable.supported().getAreas().match(city, id -> 0, REGULAR, rule -> false).getResult());
+			assertEquals("region " + regionId + " for a group hardcore", AreaResult.DANGEROUS,
+				AreaTable.supported().getAreas().match(city, id -> 0, group, rule -> false).getResult());
+		}
+	}
+
 	private static List<EntranceDefinition> entrances()
 	{
 		List<EntranceDefinition> entrances = new ArrayList<>();

@@ -263,3 +263,14 @@ fuzz seed 16 GROUP_HARDCORE | notify.inTimeRemainingThreshold | With bosses off,
 
 # ---- The teleport-disabled panel follows "hardcore only" (this branch) ----
 sweep regions REGULAR | location.teleportDisabledPanel | A non-hardcore account with "hardcore accounts only" on no longer sees the teleport-disabled panel, like every other display | false
+
+# ---- Only the Fight Caves and the Inferno are safe for a regular hardcore, not the TzHaar city (this branch) ----
+# The entrance regions around them (9807, 9808, 10063, 10064) were safe for any account their deaths do not cost.
+sweep regions * @ region 9807 * | location.atSafeRegion | The TzHaar city is no longer safe because the Fight Caves and Inferno are | false
+sweep regions * @ region 9808 * | location.atSafeRegion | The TzHaar city is no longer safe because the Fight Caves and Inferno are | false
+sweep regions * @ region 10063 * | location.atSafeRegion | The TzHaar city is no longer safe because the Fight Caves and Inferno are | false
+sweep regions * @ region 10064 * | location.atSafeRegion | The TzHaar city is no longer safe because the Fight Caves and Inferno are | false
+sweep entrances * @ Tzhaar Fight Caves * | location.atSafeRegion | The TzHaar city is no longer safe because the Fight Caves and Inferno are | false
+sweep entrances * @ The Inferno * | location.atSafeRegion | The TzHaar city is no longer safe because the Fight Caves and Inferno are | false
+tzhaar entrances HARDCORE | location.atSafeRegion | The TzHaar city is no longer safe because the Fight Caves and Inferno are | false
+fuzz seed 1 REGULAR | location.atSafeRegion | The TzHaar city is no longer safe because the Fight Caves and Inferno are | false
