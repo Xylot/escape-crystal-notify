@@ -64,12 +64,6 @@ public class SafeguardSettings
 	public Color highlightColor(SafeguardDefinition boss) { return read(boss, Setting.HIGHLIGHT_COLOR); }
 	public String logoutBugMessage(SafeguardDefinition boss) { return read(boss, Setting.MESSAGE); }
 
-	/** True when the logout safeguard is set to anything but disabled, whatever the account type. */
-	public boolean isLogoutModeSelected(SafeguardDefinition boss)
-	{
-		return logoutMode(boss) != SafeguardAccountType.DISABLED;
-	}
-
 	/** Hides the boss's "has been fixed" notice, as unticking 'Display Fix Info' does. */
 	public void hideFixInfo(SafeguardDefinition boss)
 	{

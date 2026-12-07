@@ -125,9 +125,18 @@ public class SafeguardMonitor
 	{
 		SafeguardDefinition boss = getLobbyBoss();
 		if (boss == null) return null;
-		boolean shown = settings.displayFixInfo(boss) || isSixHourWarningShown(boss)
-			|| (settings.isLogoutModeSelected(boss) && (settings.displayBugInfo(boss) || settings.displayLogoutSetting(boss)));
+		boolean shown = isFixInfoShown(boss) || isSixHourWarningShown(boss)
+			|| (isSafeguardEnabled(boss) && (settings.displayBugInfo(boss) || settings.displayLogoutSetting(boss)));
 		return shown ? boss : null;
+	}
+
+	/**
+	 * True while the "has been fixed" notice shows: on a hardcore account, until it is confirmed. The bug never
+	 * cost a non-hardcore account its status.
+	 */
+	public boolean isFixInfoShown(SafeguardDefinition boss)
+	{
+		return account.isHardcoreAccountType() && settings.displayFixInfo(boss);
 	}
 
 	/** The boss whose lobby the player is in when its six-hour warning applies, or null. */

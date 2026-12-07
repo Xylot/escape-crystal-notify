@@ -275,10 +275,8 @@ public class SafeguardTest
 		for (SafeguardDefinition boss : SafeguardDefinition.all())
 		{
 			lobby(boss);
-			// HC_ONLY is still a non-disabled mode on a non-hardcore account.
 			for (EscapeCrystalNotifyConfig.SafeguardAccountType mode : Arrays.asList(ALWAYS, HC_ONLY))
 			{
-				set("accountType", HardcoreType.NON_HARDCORE);
 				manager.setConfiguration(GROUP, Setting.LOGOUT_MODE.key(boss), mode);
 				manager.setConfiguration(GROUP, Setting.DISPLAY_FIX_INFO.key(boss), true);
 				assertNotNull(render());
@@ -294,6 +292,29 @@ public class SafeguardTest
 				assertTrue(overlay.getMenuEntries().isEmpty());
 				assertEquals(mode, settings().logoutMode(boss));
 			}
+		}
+	}
+
+	@Test public void aNonHardcoreAccountSeesNoPanelUnlessItsSafeguardIsAlwaysOn() throws Exception
+	{
+		set("accountType", HardcoreType.NON_HARDCORE);
+		for (SafeguardDefinition boss : SafeguardDefinition.all())
+		{
+			lobby(boss);
+			for (EscapeCrystalNotifyConfig.SafeguardAccountType mode : Arrays.asList(DISABLED, HC_ONLY))
+			{
+				manager.setConfiguration(GROUP, Setting.LOGOUT_MODE.key(boss), mode);
+				assertNull(boss + " " + mode, render());
+				assertTrue(overlay.getMenuEntries().isEmpty());
+			}
+			manager.setConfiguration(GROUP, Setting.LOGOUT_MODE.key(boss), ALWAYS);
+			assertNotNull(render());
+			String text = text();
+			assertTrue(text.contains("UNAVOIDABLE DEATH"));
+			assertTrue(text.contains("Reminder: this bug has been fixed"));
+			assertFalse(text.contains("logout bug has been fixed"));
+			assertTrue(overlay.getMenuEntries().isEmpty());
+			assertTrue(settings().displayFixInfo(boss));
 		}
 	}
 

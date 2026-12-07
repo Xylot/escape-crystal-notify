@@ -423,34 +423,34 @@ public final class Rules
 	/** The parts of the lobby panel, each shown or not; see {@link #safeguardPanel}. */
 	public enum PanelPart
 	{
-		BUG_HEADER, FIXED_HEADER, BUG_INFO, FIX_INFO, PROTECTED, UNPROTECTED, SIX_HOUR_WARNING, BUG_INSTRUCTION, FIX_INSTRUCTION
+		BUG_HEADER, FIXED_HEADER, BUG_INFO, FIX_INFO, PROTECTED, SIX_HOUR_WARNING, BUG_INSTRUCTION, FIX_INSTRUCTION
 	}
 
 	/**
-	 * The lobby panel's parts. With the logout safeguard set to anything but disabled, whatever the account: the bug
-	 * notice and how to change the setting, with its "display bug info"; and the logout setting, protected or not
-	 * for this account, with its "display logout setting". With "display fix info": the fix notice and how to hide it,
-	 * which replaces the instruction, under the fixed header unless the bug header shows. The six-hour warning when
-	 * it is due. No panel without any part.
+	 * The lobby panel's parts. With the logout safeguard on for this account: the bug notice and how to change the
+	 * setting, with its "display bug info"; and the logout setting, always protected, with its "display logout
+	 * setting". With "display fix info", on a hardcore account: the fix notice and how to hide it, which replaces
+	 * the instruction, under the fixed header unless the bug header shows. The six-hour warning when it is due. No
+	 * panel without any part.
 	 */
 	public static java.util.SortedSet<PanelPart> safeguardPanel(com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType logoutMode,
 		boolean bugInfo, boolean fixInfo, boolean logoutSetting, boolean sixHourWarning, Account account)
 	{
 		java.util.SortedSet<PanelPart> parts = new java.util.TreeSet<>();
-		boolean selected = logoutMode != com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType.DISABLED;
+		boolean selected = modeOn(logoutMode, account);
 		if (selected && bugInfo)
 		{
 			parts.add(PanelPart.BUG_HEADER);
 			parts.add(PanelPart.BUG_INFO);
 		}
-		if (fixInfo)
+		if (fixInfo && account.isHardcore())
 		{
 			parts.add(PanelPart.FIX_INFO);
 			if (!parts.contains(PanelPart.BUG_HEADER)) parts.add(PanelPart.FIXED_HEADER);
 			parts.add(PanelPart.FIX_INSTRUCTION);
 		}
 		else if (selected && bugInfo) parts.add(PanelPart.BUG_INSTRUCTION);
-		if (selected && logoutSetting) parts.add(modeOn(logoutMode, account) ? PanelPart.PROTECTED : PanelPart.UNPROTECTED);
+		if (selected && logoutSetting) parts.add(PanelPart.PROTECTED);
 		if (sixHourWarning) parts.add(PanelPart.SIX_HOUR_WARNING);
 		return parts;
 	}

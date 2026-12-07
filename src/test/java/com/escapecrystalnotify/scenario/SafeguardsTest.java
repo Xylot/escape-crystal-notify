@@ -198,7 +198,6 @@ public class SafeguardsTest
 		if (text.contains(constant("BUG_INFO_TEXT"))) parts.add(Rules.PanelPart.BUG_INFO);
 		if (text.contains("logout bug has been fixed")) parts.add(Rules.PanelPart.FIX_INFO);
 		if (text.contains(constant("PROTECTED_TEXT"))) parts.add(Rules.PanelPart.PROTECTED);
-		if (text.contains(constant("UNPROTECTED_NOTE"))) parts.add(Rules.PanelPart.UNPROTECTED);
 		if (text.contains(constant("SIX_HOUR_WARNING_TEXT"))) parts.add(Rules.PanelPart.SIX_HOUR_WARNING);
 		if (text.contains("Safeguards' section")) parts.add(Rules.PanelPart.BUG_INSTRUCTION);
 		if (text.contains(constant("FIX_INSTRUCTION_TEXT"))) parts.add(Rules.PanelPart.FIX_INSTRUCTION);

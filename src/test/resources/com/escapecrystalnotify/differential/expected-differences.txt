@@ -317,3 +317,11 @@ threshold typed under another profile @ click set crystal maximum | out | The li
 * safeguard * | render.SafeguardPanel.text | The instruction reminds that the bug has been fixed | *Reminder: this bug has been fixed. Navigate to the '* Safeguards' section*
 * safeguard * | render.SafeguardPanel | The instruction's reminder adds a line to the panel | 235x212
 * safeguard * | render.SafeguardPanel | The instruction's reminder adds a line to the panel | 235x228
+
+# ---- On a non-hardcore account a safeguard shows nothing unless it protects that account (this branch) ----
+# The bug warning and logout setting need the safeguard on for the account, and the fix notice a hardcore account,
+# so these panels lose the fix notice and its "Confirm fix" entry, leaving the six-hour warning or nothing.
+* safeguard * REGULAR | render.SafeguardPanel* | A non-hardcore account sees no fix notice, and no bug warning unless its safeguard is always on
+edge stacked warnings * REGULAR * | render.SafeguardPanel* | A non-hardcore account sees no fix notice, and no bug warning unless its safeguard is always on
+* safeguard * REGULAR | menu | A non-hardcore account's safeguard panel has no "Confirm fix" entry | Cancel**CANCEL*0 / Walk here**WALK*0
+* safeguard * REGULAR @ confirm the fix * | out | A non-hardcore account's safeguard panel has no "Confirm fix" entry to click | no Confirm fix on SafeguardPanel

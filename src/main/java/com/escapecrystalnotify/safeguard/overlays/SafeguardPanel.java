@@ -31,8 +31,6 @@ public class SafeguardPanel extends OverlayPanel
 	private static final String SIX_HOUR_WARNING_TEXT = "WARNING: You are approaching the 6-hour forced logout timer! You should re-log to avoid a potential forced death";
 	private static final String LOGOUT_STATUS_HEADER_TEXT = "Current Logout Setting:";
 	private static final String PROTECTED_TEXT = "Right-Click Required";
-	private static final String UNPROTECTED_TEXT = "Left-Click";
-	private static final String UNPROTECTED_NOTE = "NOT PROTECTED";
 	private static final Font OVERLAY_PANEL_FONT = FontManager.getRunescapeSmallFont();
 	private static final int OVERLAY_PANEL_WIDTH = 235;
 	private static final int OVERLAY_PANEL_HEIGHT = 100;
@@ -63,16 +61,16 @@ public class SafeguardPanel extends OverlayPanel
 		String bugInfoText = null;
 		String instructionText = null;
 		String fixInfoText = null;
-		boolean modeSelected = settings.isLogoutModeSelected(boss);
+		boolean safeguardEnabled = safeguard.isSafeguardEnabled(boss);
 
-		if (modeSelected && settings.displayBugInfo(boss))
+		if (safeguardEnabled && settings.displayBugInfo(boss))
 		{
 			bugInfoHeaderText = boss.getBugHeader();
 			bugInfoText = BUG_INFO_TEXT;
 			instructionText = boss.getInstructionText();
 		}
 
-		if (settings.displayFixInfo(boss))
+		if (safeguard.isFixInfoShown(boss))
 		{
 			fixInfoText = boss.getFixInfoText();
 			if (bugInfoHeaderText == null) bugInfoHeaderText = boss.getFixedHeader();
@@ -99,29 +97,25 @@ public class SafeguardPanel extends OverlayPanel
 			addLine(fixInfoText, JagexColors.YELLOW_INTERFACE_TEXT);
 		}
 
-		if (modeSelected && settings.displayLogoutSetting(boss))
+		if (safeguardEnabled && settings.displayLogoutSetting(boss))
 		{
-			boolean protectedLogout = safeguard.isSafeguardEnabled(boss);
-			String statusText = protectedLogout ? PROTECTED_TEXT : UNPROTECTED_TEXT;
-			String statusNote = protectedLogout ? boss.getProtectedNote() : UNPROTECTED_NOTE;
-			Color statusColor = protectedLogout ? Color.GREEN : JagexColors.CHAT_FC_TEXT_TRANSPARENT_BACKGROUND;
-
 			addSpacerAfterContent();
 			panelComponent.getChildren().add(LineComponent.builder()
 					.left(LOGOUT_STATUS_HEADER_TEXT)
 					.leftColor(JagexColors.DARK_ORANGE_INTERFACE_TEXT)
 					.leftFont(OVERLAY_PANEL_FONT)
-					.right(statusText)
-					.rightColor(statusColor)
+					.right(PROTECTED_TEXT)
+					.rightColor(Color.GREEN)
 					.rightFont(OVERLAY_PANEL_FONT)
 					.build());
 
-			if (statusNote != null)
+			String protectedNote = boss.getProtectedNote();
+			if (protectedNote != null)
 			{
 				panelComponent.getChildren().add(LineComponent.builder()
-						.right(statusNote)
+						.right(protectedNote)
 						.rightFont(OVERLAY_PANEL_FONT)
-						.rightColor(statusColor)
+						.rightColor(Color.GREEN)
 						.build());
 			}
 		}
