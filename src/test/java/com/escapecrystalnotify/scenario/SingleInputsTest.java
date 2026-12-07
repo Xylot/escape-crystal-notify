@@ -12,7 +12,7 @@ import static org.junit.Assert.assertTrue;
 /**
  * The inputs that only reach one rule, each tested once on its own instead of crossed with everything: where the
  * crystal is, the time-remaining threshold's format and the crystal's delay, input restarting the countdown, the
- * combat grace period, each area quest, and the session events. See docs/scenario-tests-plan.md, Part 4.
+ * combat grace period, each area quest, and the session events. See docs/scenario-tests.md.
  */
 public class SingleInputsTest
 {

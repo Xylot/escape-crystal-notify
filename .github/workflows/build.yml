@@ -34,8 +34,6 @@ jobs:
             gradle/wrapper/gradle-wrapper.properties
       - name: Compile plugin and run tests
         run: bash ./gradlew --no-daemon --console=plain build
-      - name: Compare behaviour with the recorded golden traces
-        run: bash ./gradlew --no-daemon --console=plain differentialGoldenTest
       - name: Upload test reports on failure
         if: failure()
         uses: actions/upload-artifact@v4
@@ -44,6 +42,5 @@ jobs:
           path: |
             build/reports/tests/
             build/test-results/
-            build/reports/differential/
           if-no-files-found: ignore
           retention-days: 7

@@ -38,7 +38,6 @@ import net.runelite.client.game.SkillIconManager;
 import net.runelite.client.game.SpriteManager;
 import net.runelite.client.game.chatbox.ChatboxPanelManager;
 import net.runelite.client.game.chatbox.ChatboxTextInput;
-import net.runelite.client.input.KeyListener;
 import net.runelite.client.input.KeyManager;
 import net.runelite.client.input.MouseManager;
 import net.runelite.client.plugins.Plugin;
@@ -58,7 +57,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 
 /**
- * One plugin instance of one version, built through Guice the way RuneLite builds it, with every RuneLite
+ * A plugin instance, built through Guice the way RuneLite builds it, with every RuneLite
  * service replaced by a recording stand-in. Events go to the plugin's {@code @Subscribe} methods (and to
  * anything the plugin registers on the event bus) in priority order, exactly as the event bus would call them.
  */
@@ -79,7 +78,6 @@ public final class Session implements AutoCloseable
 	final List<Overlay> overlays = new ArrayList<>();
 	final List<InfoBox> infoBoxes = new ArrayList<>();
 	final List<NavigationButton> navigation = new ArrayList<>();
-	final List<KeyListener> keyListeners = new ArrayList<>();
 	final List<Object> subscribers = new ArrayList<>();
 	private final Deque<Object> clientThreadQueue = new ArrayDeque<>();
 	final Map<String, FakeGame.Entity> named = new HashMap<>();
@@ -105,7 +103,7 @@ public final class Session implements AutoCloseable
 		services.clientToolbar = clientToolbar();
 		services.chatboxPanelManager = chatbox();
 		services.itemManager = itemManager(clientThread);
-		services.keyManager = keyManager();
+		services.keyManager = mock(KeyManager.class);
 		services.eventBus = eventBus();
 		services.modelOutlineRenderer = outlineRenderer();
 		services.developerMode = developerMode;
@@ -141,7 +139,7 @@ public final class Session implements AutoCloseable
 		@Bind RuneLiteConfig runeLiteConfig = Stubs.deep(RuneLiteConfig.class, "runeliteConfig");
 		@Bind ScheduledExecutorService executor = mock(ScheduledExecutorService.class);
 		@Bind @Named("developerMode") boolean developerMode;
-		/** The fake game's clock, for a version that injects one instead of reading the system time. */
+		/** The fake game's clock, used for inactivity and logout timing. */
 		@Bind java.time.Clock clock;
 	}
 
@@ -202,7 +200,7 @@ public final class Session implements AutoCloseable
 	/**
 	 * Waits until the Swing thread has run everything queued before now. A latch with a time limit is used
 	 * rather than invokeAndWait, which was seen to miss its wake-up with many scenarios running at once; a
-	 * timeout is recorded as an error, so it shows up as a difference instead of hanging the run.
+	 * timeout is recorded as an error, so it fails the current scenario.
 	 */
 	private void waitForSwing()
 	{
@@ -217,23 +215,6 @@ public final class Session implements AutoCloseable
 			Thread.currentThread().interrupt();
 			throw new IllegalStateException(e);
 		}
-	}
-
-	public void pressKey(int keyCode)
-	{
-		java.awt.event.KeyEvent event = keyEvent(java.awt.event.KeyEvent.KEY_PRESSED, keyCode);
-		for (KeyListener listener : List.copyOf(keyListeners)) run("keyPressed", () -> listener.keyPressed(event));
-	}
-
-	public void releaseKey(int keyCode)
-	{
-		java.awt.event.KeyEvent event = keyEvent(java.awt.event.KeyEvent.KEY_RELEASED, keyCode);
-		for (KeyListener listener : List.copyOf(keyListeners)) run("keyReleased", () -> listener.keyReleased(event));
-	}
-
-	private static java.awt.event.KeyEvent keyEvent(int id, int keyCode)
-	{
-		return new java.awt.event.KeyEvent(new java.awt.Canvas(), id, 0L, 0, keyCode, java.awt.event.KeyEvent.CHAR_UNDEFINED);
 	}
 
 	/** Starts a new step: forgets what the previous step produced. */
@@ -346,29 +327,8 @@ public final class Session implements AutoCloseable
 	}
 
 	private final Map<String, List<Method>> resolved = new HashMap<>();
-	private Object chatboxDone;
 	private final Map<String, Object> profiles = new HashMap<>();
 	private Object profile;
-
-	/** Submits text to the chatbox input the plugin opened last, as pressing enter does. */
-	@SuppressWarnings("unchecked")
-	void submitChatbox(String text)
-	{
-		Object done = chatboxDone;
-		if (done instanceof Predicate)
-		{
-			run("chatboxDone", () -> outputs.add("chatbox.accepted " + ((Predicate<String>) done).test(text)));
-		}
-		else if (done instanceof java.util.function.Consumer)
-		{
-			run("chatboxDone", () -> ((java.util.function.Consumer<String>) done).accept(text));
-		}
-		else
-		{
-			outputs.add("chatbox.none");
-		}
-		flush();
-	}
 
 	void switchProfile(String name)
 	{
@@ -581,11 +541,9 @@ public final class Session implements AutoCloseable
 		doAnswer(call ->
 		{
 			outputs.add("chatbox.input " + call.getArgument(0));
-			chatboxDone = null;
 			return mock(ChatboxTextInput.class, input ->
 			{
 				String name = input.getMethod().getName();
-				if (name.equals("onDone")) chatboxDone = input.getArgument(0);
 				if (name.equals("value")) outputs.add("chatbox.value " + input.getArgument(0));
 				if (input.getMethod().getReturnType().isInstance(input.getMock())) return input.getMock();
 				Object zero = Stubs.zero(input.getMethod().getReturnType());
@@ -612,14 +570,6 @@ public final class Session implements AutoCloseable
 		// As if already cached: code waiting for the image to load runs straight away.
 		image.loaded();
 		return image;
-	}
-
-	private KeyManager keyManager()
-	{
-		KeyManager manager = mock(KeyManager.class);
-		doAnswer(call -> keyListeners.add(call.getArgument(0))).when(manager).registerKeyListener(any());
-		doAnswer(call -> keyListeners.remove((KeyListener) call.getArgument(0))).when(manager).unregisterKeyListener(any());
-		return manager;
 	}
 
 	private EventBus eventBus()

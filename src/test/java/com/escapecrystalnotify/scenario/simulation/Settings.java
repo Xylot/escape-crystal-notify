@@ -2,7 +2,6 @@ package com.escapecrystalnotify.scenario.simulation;
 
 import com.escapecrystalnotify.testing.Stubs;
 import java.awt.Color;
-import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -17,13 +16,6 @@ import net.runelite.client.config.Notification;
 public final class Settings
 {
 	private final Map<String, String> values = new LinkedHashMap<>();
-
-	public Settings copy()
-	{
-		Settings copy = new Settings();
-		copy.values.putAll(values);
-		return copy;
-	}
 
 	public String get(String group, String key)
 	{
@@ -65,24 +57,5 @@ public final class Settings
 		if (target == Notification.class) return Boolean.parseBoolean(value) ? Notification.ON : Notification.OFF;
 		if (target.isEnum()) return Enum.valueOf((Class<? extends Enum>) target, value);
 		return value;
-	}
-
-	/** The config group the plugin's settings live in. */
-	static String group(Class<?> configType)
-	{
-		ConfigGroup group = configType.getAnnotation(ConfigGroup.class);
-		return group == null ? "escapecrystalnotify" : group.value();
-	}
-
-	/** Every config item, by key, with the method that reads it. */
-	static Map<String, Method> items(Class<?> configType)
-	{
-		Map<String, Method> items = new LinkedHashMap<>();
-		for (Method method : configType.getMethods())
-		{
-			ConfigItem item = method.getAnnotation(ConfigItem.class);
-			if (item != null && method.getParameterCount() == 0) items.put(item.keyName(), method);
-		}
-		return items;
 	}
 }

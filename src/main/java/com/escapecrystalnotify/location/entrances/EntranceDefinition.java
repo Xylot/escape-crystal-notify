@@ -154,7 +154,7 @@ public class EntranceDefinition
 		return this;
 	}
 
-	/** The floor rule for every region, or null for none; read by the differential suite's catalog. */
+	/** The floor rule for every region, or null for none. */
 	public Integer getPlane()
 	{
 		return conditions.getPlane();

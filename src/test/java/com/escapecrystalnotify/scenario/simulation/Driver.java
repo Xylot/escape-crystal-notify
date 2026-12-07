@@ -79,16 +79,6 @@ public final class Driver
 		game.setIdleTicks(0, 0);
 	}
 
-	public void pressKey(int keyCode)
-	{
-		session.pressKey(keyCode);
-	}
-
-	public void releaseKey(int keyCode)
-	{
-		session.releaseKey(keyCode);
-	}
-
 	// ---- Where the player is ----
 
 	/** Teleports or walks into a new area: the scene loads, so every spawned object is gone. */
@@ -99,38 +89,6 @@ public final class Driver
 		session.named.clear();
 		game.movePlayer(point);
 		game.recentre();
-		gameState(GameState.LOGGED_IN);
-	}
-
-	/** Something to spawn as part of a region load. */
-	public static final class Spawn
-	{
-		final String name;
-		final FakeGame.Kind kind;
-		final int id;
-		final WorldPoint point;
-
-		public Spawn(String name, FakeGame.Kind kind, int id, WorldPoint point)
-		{
-			this.name = name;
-			this.kind = kind;
-			this.id = id;
-			this.point = point;
-		}
-	}
-
-	/**
-	 * Arrives the way the client loads a region: the scene's objects and NPCs spawn while the game state is still
-	 * LOADING, before LOGGED_IN, which is when the plugin's reload handling runs.
-	 */
-	public void arriveLoading(WorldPoint point, List<Spawn> spawns)
-	{
-		gameState(GameState.LOADING);
-		for (FakeGame.Entity entity : game.entities()) game.remove(entity);
-		session.named.clear();
-		game.movePlayer(point);
-		game.recentre();
-		for (Spawn spawn : spawns) spawn(spawn.name, spawn.kind, spawn.id, spawn.point, FakeGame.TOP_VIEW);
 		gameState(GameState.LOGGED_IN);
 	}
 
@@ -271,13 +229,6 @@ public final class Driver
 	}
 
 	/** Sets the crystal's three varbits: whether its inactivity teleport is on, its delay and the ring of life. */
-	public void crystalSettings(boolean active, int delayTicks, boolean ringOfLife)
-	{
-		varbit(net.runelite.api.gameval.VarbitID.TELEPORT_CRYSTAL_AFK_MODE, active ? 1 : 0);
-		varbit(net.runelite.api.gameval.VarbitID.TELEPORT_CRYSTAL_AFK_DELAY, delayTicks);
-		varbit(net.runelite.api.gameval.VarbitID.TELEPORT_CRYSTAL_ROL, ringOfLife ? 1 : 0);
-	}
-
 	// ---- Settings ----
 
 	public void setting(String group, String key, String value)
@@ -339,17 +290,6 @@ public final class Driver
 	}
 
 	/** Changes an object's ID without an event, as when the game despawns it under a different ID. */
-	public void setEntityId(String name, int id)
-	{
-		session.named.get(name).id = id;
-	}
-
-	/** The object or NPC moves without despawning. */
-	public void moveEntity(String name, WorldPoint point)
-	{
-		session.named.get(name).real = point;
-	}
-
 	private static Object spawnedEvent(FakeGame.Entity entity)
 	{
 		switch (entity.kind)
@@ -436,70 +376,11 @@ public final class Driver
 		session.flush();
 	}
 
-	/**
-	 * Clicks the first menu entry with one of these options, running the click handler the plugin gave it, if any.
-	 * Give each name the option has had, so the same step clicks it in both versions.
-	 */
-	public void click(String... options)
-	{
-		for (MenuEntry entry : game.menu())
-		{
-			if (!java.util.Arrays.asList(options).contains(entry.getOption())) continue;
-			Object handler = game.onClick(entry);
-			if (handler instanceof java.util.function.Consumer)
-			{
-				@SuppressWarnings("unchecked")
-				java.util.function.Consumer<MenuEntry> consumer = (java.util.function.Consumer<MenuEntry>) handler;
-				session.run("menuClick", () -> consumer.accept(entry));
-				session.flush();
-			}
-			return;
-		}
-	}
-
 	/** Switches RuneLite to another settings profile, as the profile panel does. */
 	public void switchProfile(String name)
 	{
 		session.switchProfile(name);
 		profileChanged();
-	}
-
-	/** Types into the chatbox input the plugin opened most recently and presses enter. */
-	public void submitChatbox(String text)
-	{
-		session.submitChatbox(text);
-	}
-
-	/**
-	 * Picks an entry from an overlay's own menu, as shift-right-clicking the overlay does: RuneLite sends
-	 * OverlayMenuClicked. The overlay's entries are those it set when it last drew.
-	 */
-	public void clickOverlayMenu(String role, String option)
-	{
-		for (net.runelite.client.ui.overlay.Overlay overlay : session.overlays)
-		{
-			if (!overlay.getClass().getSimpleName().equals(role)) continue;
-			for (net.runelite.client.ui.overlay.OverlayMenuEntry entry : overlay.getMenuEntries())
-			{
-				if (!option.equals(entry.getOption())) continue;
-				session.post(new net.runelite.client.events.OverlayMenuClicked(entry, overlay));
-				session.flush();
-				return;
-			}
-		}
-		session.outputs.add("no " + option + " on " + role);
-	}
-
-	/** Puts the mouse over the middle of an overlay, as placed when it last drew. */
-	public void mouseOver(String role)
-	{
-		for (net.runelite.client.ui.overlay.Overlay overlay : session.overlays)
-		{
-			if (!overlay.getClass().getSimpleName().equals(role)) continue;
-			java.awt.Rectangle bounds = overlay.getBounds();
-			game.setMouse((int) bounds.getCenterX(), (int) bounds.getCenterY());
-			return;
-		}
 	}
 
 	public void animation(int animationId)

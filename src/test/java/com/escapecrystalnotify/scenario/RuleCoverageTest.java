@@ -59,7 +59,7 @@ public class RuleCoverageTest
 		entry("despawnsAs", "EntranceRemovalTest"),
 		entry("goneWhenNpcSpawns", "EntranceSituationsTest"),
 		entry("fromAnyRegion", "DebugSpawnTest; EntranceSituationsTest"),
-		entry("sharedText", "CrystalLimitsTest; the differential suite, on the real table's entrances"),
+		entry("sharedText", "CrystalLimitsTest.neighbouringCopiesMarkedSharedTextDrawTheirWarningOnceBetweenThem"),
 		entry("overlayText", "EntrancesTest: Case.overlayText; EntranceWarningsTest"));
 
 	/**

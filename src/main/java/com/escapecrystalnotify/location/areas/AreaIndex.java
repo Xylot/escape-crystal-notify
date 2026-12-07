@@ -75,7 +75,7 @@ public final class AreaIndex
 
 	/**
 	 * Every floor rule in the table, by region; where two areas give one region a floor, the later one. The plugin
-	 * checks each area's own rules; this is for the differential suite's catalog and tests.
+	 * checks each area's own rules; tests use the combined map to verify the supported table.
 	 */
 	public Map<Integer, Integer> getRegionPlaneMap()
 	{

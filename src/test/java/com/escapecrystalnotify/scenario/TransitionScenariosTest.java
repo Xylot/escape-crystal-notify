@@ -10,7 +10,7 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * What changes over time rather than with where the player stands: walking in, staying, leaving and coming back,
- * moving between warning regions, and notifications held until combat. See docs/scenario-tests-plan.md, Part 2 C.
+ * moving between warning regions, and notifications held until combat. See docs/scenario-tests.md.
  */
 public class TransitionScenariosTest
 {

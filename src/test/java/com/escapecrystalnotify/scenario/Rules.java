@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * What the plugin should do, written out from the spec rather than taken from the plugin, in the three steps the
- * plugin decides in (see docs/scenario-tests-plan.md, Part 4):
+ * plugin decides in (see docs/scenario-tests.md):
  * <ol>
  * <li>{@link #area}, {@link #strongest} and {@link #warns}: does being at this place warn?</li>
  * <li>{@link #accountEnabled}: is the plugin switched on for this account?</li>
