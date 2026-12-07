@@ -35,7 +35,7 @@ public class CrystalLimitDefaultsTest
 			assertTrue(area.getKey(), expected >= CrystalLimits.MIN_SECONDS);
 			saved.clear();
 			assertEquals(expected, limits.get(area));
-			for (String invalid : new String[]{"", " ", "1", "-2", "2.5", "invalid", "999999999999"})
+			for (String invalid : new String[]{"", " ", "1", "-2", "2.5", "invalid"})
 			{
 				saved.put(CrystalLimits.key(area), invalid);
 				assertEquals(area.getKey(), expected, limits.get(area));

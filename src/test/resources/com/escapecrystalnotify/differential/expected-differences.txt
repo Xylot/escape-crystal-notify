@@ -307,3 +307,7 @@ fuzz seed 1 REGULAR | location.atNotifyRegion | Mor Ul Rek is a dungeon | true
 fuzz seed 1 REGULAR | location.atEntranceLocation | Mor Ul Rek is a dungeon | true
 fuzz seed 11 HARDCORE | location.atNotifyRegion | Mor Ul Rek is a dungeon | true
 fuzz seed 1 REGULAR @ load 2906,10316,0 * | out | Mor Ul Rek is a dungeon, so the inactive crystal was already noticed there and is not noticed again here
+
+# ---- Crystal limits are capped at 300 seconds (this branch) ----
+godwars door HARDCORE @ click set crystal maximum | out | The limit prompt gives its range now that limits are capped at 300 seconds | chatbox.input Commander Zilyana: crystal limit (whole seconds, 2 to 300)*chatbox.value 2
+threshold typed under another profile @ click set crystal maximum | out | The limit prompt gives its range now that limits are capped at 300 seconds | chatbox.input Commander Zilyana: crystal limit (whole seconds, 2 to 300)*chatbox.value 30

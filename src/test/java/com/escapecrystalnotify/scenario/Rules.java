@@ -26,9 +26,9 @@ public final class Rules
 
 	/**
 	 * What one area says about a place in it. Its rules are checked in this order, and the first that applies
-	 * decides: its quest done, its safe rule, group hardcore only, its type switched off, only its entrance
-	 * warning, only dangerous in an instance. {@code everyType} works out where its entrances warn, which the area
-	 * type settings do not change.
+	 * decides: its quest done, its safe rule, group hardcore only (safe only in its own part), its type switched
+	 * off, only its entrance warning, only dangerous in an instance. {@code everyType} works out where its entrances
+	 * warn, which the area type settings do not change.
 	 */
 	public static AreaResult area(Area area, boolean entrancePart, boolean instanced, Player player, Config config,
 		boolean everyType)
@@ -37,7 +37,6 @@ public final class Rules
 		if (safeRuleHolds(area.safe, player, config)) return AreaResult.SAFE;
 		if (area.groupHardcoreOnly && !player.account.atRiskInGroupHardcoreAreas())
 		{
-			// Only the encounter is safe; its entrance's regions, such as the TzHaar city, are not.
 			return config.groupHardcoreRegionsSafe && !entrancePart ? AreaResult.SAFE : AreaResult.NONE;
 		}
 		boolean selected = everyType || config.types.contains(area.type) || config.teleportDisabled && area.teleportDisabled;

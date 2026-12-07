@@ -268,7 +268,7 @@ public final class CrystalLimitPanel extends PluginPanel
 		private JSpinner createSpinner()
 		{
 			JSpinner spinner = new JSpinner(new SpinnerNumberModel(encounter.getDefaultLimitSeconds(),
-				CrystalLimits.MIN_SECONDS, Integer.MAX_VALUE, 1));
+				CrystalLimits.MIN_SECONDS, CrystalLimits.MAX_SECONDS, 1));
 			spinner.setEditor(new JSpinner.NumberEditor(spinner, "0"));
 			spinner.setPreferredSize(new Dimension(68, 24));
 			return spinner;
@@ -293,7 +293,7 @@ public final class CrystalLimitPanel extends PluginPanel
 			((DefaultFormatter) input.getFormatter()).setOverwriteMode(false);
 			input.setFocusLostBehavior(JFormattedTextField.PERSIST);
 			input.setToolTipText("Crystal limit in seconds (minimum: " + CrystalLimits.MIN_SECONDS
-				+ ", default: " + encounter.getDefaultLimitSeconds() + ")");
+				+ ", maximum: " + CrystalLimits.MAX_SECONDS + ", default: " + encounter.getDefaultLimitSeconds() + ")");
 			input.addActionListener(e -> commit());
 			input.addFocusListener(new FocusAdapter()
 			{

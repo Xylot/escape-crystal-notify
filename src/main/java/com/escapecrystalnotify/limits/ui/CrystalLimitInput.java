@@ -19,8 +19,8 @@ public class CrystalLimitInput
 	public void openLimitInput(AreaDefinition encounter)
 	{
 		Object editedProfile = limits.profile();
-		chatboxPanelManager.openTextInput(encounter.getName() + ": crystal limit (whole seconds, at least "
-				+ CrystalLimits.MIN_SECONDS + ")")
+		chatboxPanelManager.openTextInput(encounter.getName() + ": crystal limit (whole seconds, "
+				+ CrystalLimits.MIN_SECONDS + " to " + CrystalLimits.MAX_SECONDS + ")")
 			.value(Integer.toString(limits.get(encounter)))
 			.onDone((Predicate<String>) text -> saveLimitInput(encounter, text, editedProfile)).build();
 	}

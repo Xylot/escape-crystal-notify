@@ -92,12 +92,30 @@ public class CrystalLimitsTest
 		assertTrue(menu[0][1].getTarget().contains("Nightmare"));
 	}
 
+	@Test public void limitsAreCappedAtTheMaximum() throws Exception
+	{
+		AreaDefinition araxxor = SupportedAreas.BOSS_ARAXXOR.definition();
+		EscapeCrystalNotifyPlugin plugin = plugin();
+		for (String above : Arrays.asList("300", "301", "500", "999999999999"))
+		{
+			limits.set(araxxor, 7, profile);
+			assertTrue(above, PluginTestSupport.limitInput(plugin).saveLimitInput(araxxor, above, profile));
+			assertEquals(above, "300", profile.get(CrystalLimits.key(araxxor)));
+		}
+		limits.set(araxxor, 500, profile);
+		assertEquals("300", profile.get(CrystalLimits.key(araxxor)));
+		// Saved before the maximum existed: read as the maximum, not the default.
+		profile.put(CrystalLimits.key(araxxor), "500");
+		limits.refresh();
+		assertEquals(300, limits.get(araxxor));
+	}
+
 	@Test public void chatboxInputRejectsInvalidValuesAndDoesNotSaveToAnotherProfile() throws Exception
 	{
 		EscapeCrystalNotifyPlugin plugin = plugin();
 		assertTrue(PluginTestSupport.limitInput(plugin).saveLimitInput(SupportedAreas.BOSS_ARAXXOR.definition(), "7", profile));
 		assertEquals(7, limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
-		for (String invalid : Arrays.asList("", "0", "1", "-1", "1.5", "word", "999999999999"))
+		for (String invalid : Arrays.asList("", "0", "1", "-1", "1.5", "word"))
 		{
 			assertFalse(PluginTestSupport.limitInput(plugin).saveLimitInput(SupportedAreas.BOSS_ARAXXOR.definition(), invalid, profile));
 			assertEquals(7, limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
@@ -116,7 +134,7 @@ public class CrystalLimitsTest
 	@Test public void profilesPersistIndependentlyAndRejectStaleEdits()
 	{
 		assertEquals(SupportedAreas.BOSS_ARAXXOR.definition().getDefaultLimitSeconds(), limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
-		for (String invalid : Arrays.asList("", "-1", "0", "1", "2.5", "bad", "999999999999"))
+		for (String invalid : Arrays.asList("", "-1", "0", "1", "2.5", "bad"))
 		{
 			profile.put("maximumSeconds_BOSS_ARAXXOR", invalid);
 			limits.refresh(); // As the change event for the saved limit would.
@@ -169,12 +187,16 @@ public class CrystalLimitsTest
 			input.postActionEvent();
 			assertEquals(9, spinner.getValue());
 			assertEquals(1, profile.size());
-			for (String invalid : Arrays.asList("", "0", "1", "-1", "2.5", "oops", "999999999999"))
+			for (String invalid : Arrays.asList("", "0", "1", "-1", "2.5", "oops"))
 			{
 				input.setText(invalid);
 				input.postActionEvent();
 				assertEquals("9", input.getText());
 			}
+			input.setText("500");
+			input.postActionEvent();
+			assertEquals(300, spinner.getValue());
+			assertNull(spinner.getNextValue());
 			input.setText("2");
 			input.postActionEvent();
 			assertEquals(2, spinner.getValue());

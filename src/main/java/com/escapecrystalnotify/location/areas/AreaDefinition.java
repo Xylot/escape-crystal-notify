@@ -156,8 +156,6 @@ public final class AreaDefinition
 		if (safeRule != null && safeNow.test(safeRule)) return AreaResult.SAFE;
 		if (!deathType.countsFor(selection.getAccountType()))
 		{
-			// Only the encounter itself is safe: its entrance's regions, such as the TzHaar city around the Fight
-			// Caves and the Inferno, stay as they would be without it.
 			return part == Part.OWN && selection.isSafeForRegularHardcore() ? AreaResult.SAFE : AreaResult.NONE;
 		}
 		if (!everyType && !selection.selectsType(this)) return AreaResult.NONE;

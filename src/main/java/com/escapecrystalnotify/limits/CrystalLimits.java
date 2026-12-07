@@ -3,6 +3,7 @@ package com.escapecrystalnotify.limits;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.util.SettingsCache;
+import java.math.BigInteger;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -19,6 +20,8 @@ public final class CrystalLimits
 {
 	public static final String PREFIX = "maximumSeconds_";
 	public static final int MIN_SECONDS = 2;
+	/** Any higher limit, entered or saved, counts as this. */
+	public static final int MAX_SECONDS = 300;
 	private final Function<String, String> read;
 	private final BiConsumer<String, Integer> write;
 	private final Supplier<Object> profile;
@@ -69,17 +72,21 @@ public final class CrystalLimits
 	{
 		if (seconds >= MIN_SECONDS && editedProfile == profile())
 		{
-			write.accept(key(encounter), seconds);
+			write.accept(key(encounter), Math.min(seconds, MAX_SECONDS));
 			refresh();
 		}
 	}
 
+	/**
+	 * Whole seconds of at least {@link #MIN_SECONDS}, lowered to {@link #MAX_SECONDS} however many digits they have.
+	 * Anything else throws NumberFormatException.
+	 */
 	public static int parseSeconds(String text)
 	{
 		if (text == null || !text.trim().matches("[0-9]+")) throw new NumberFormatException();
-		int seconds = Integer.parseInt(text.trim());
-		if (seconds < MIN_SECONDS) throw new NumberFormatException();
-		return seconds;
+		BigInteger seconds = new BigInteger(text.trim());
+		if (seconds.compareTo(BigInteger.valueOf(MIN_SECONDS)) < 0) throw new NumberFormatException();
+		return seconds.min(BigInteger.valueOf(MAX_SECONDS)).intValue();
 	}
 
 	public static String key(AreaDefinition encounter)
