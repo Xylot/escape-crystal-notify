@@ -216,7 +216,7 @@ public enum SupportedAreas
 	),
 	BOSS_SMOKE_DEVIL(
 		boss("Thermonuclear smoke devil").icon(ItemID.SMOKEPET).regions(9363, 9619),
-		object(ObjectID.SLAYER_CAVE_SMOKEDEVIL_BOSS_ENTRANCE).prioritized().foundInChunks(609437).insideWhen(EntranceDirection.WESTWARD)
+		object(ObjectID.SLAYER_CAVE_SMOKEDEVIL_BOSS_ENTRANCE).prioritized().overlayText().foundInChunks(609437).insideWhen(EntranceDirection.WESTWARD)
 	),
 	BOSS_THE_LEVIATHAN(
 		boss("The Leviathan").icon(ItemID.LEVIATHANPET).crystalLimit(2).regions(8291),
