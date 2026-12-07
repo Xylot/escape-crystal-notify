@@ -195,7 +195,7 @@ public class SafeguardRulesTest
 	{
 		assertEquals("WARNING: LEVIATHAN BUG", LEVIATHAN.getBugHeader());
 		assertEquals("DOOM BUG FIXED", DOOM.getFixedHeader());
-		assertTrue(DOOM.getInstructionText().contains("'Doom Safeguards'"));
+		assertTrue(DOOM.getInstructionText().startsWith("Reminder: this bug has been fixed. Navigate to the 'Doom Safeguards'"));
 		assertTrue(LEVIATHAN.getFixInfoText().startsWith("The Leviathan logout bug"));
 		assertEquals("Doom logout bug", DOOM.getFixTarget());
 		assertNull(LEVIATHAN.getProtectedNote());

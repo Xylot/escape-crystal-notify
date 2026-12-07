@@ -25,7 +25,7 @@ public final class SafeguardDefinition
 	private static final String BUG_HEADER = "WARNING: {NAME} BUG";
 	private static final String FIXED_HEADER = "{NAME} BUG FIXED";
 	private static final String FIX_INFO = "{The Full Name} logout bug has been fixed. Safeguards are now disabled by default and remain available as an optional setting.";
-	private static final String INSTRUCTION = "Navigate to the '{Name} Safeguards' section in the 'Escape Crystal Notify' settings to enable left-click logout prevention and/or hide this panel";
+	private static final String INSTRUCTION = "Reminder: this bug has been fixed. Navigate to the '{Name} Safeguards' section in the 'Escape Crystal Notify' settings to enable left-click logout prevention and/or hide this panel";
 	private static final String FIX_TARGET = "{Name} logout bug";
 	private static final String DISABLED_BY_SPAWN_NOTE = "Left-Click enabled when safe";
 

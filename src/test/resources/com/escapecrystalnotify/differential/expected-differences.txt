@@ -311,3 +311,9 @@ fuzz seed 1 REGULAR @ load 2906,10316,0 * | out | Mor Ul Rek is a dungeon, so th
 # ---- Crystal limits are capped at 300 seconds (this branch) ----
 godwars door HARDCORE @ click set crystal maximum | out | The limit prompt gives its range now that limits are capped at 300 seconds | chatbox.input Commander Zilyana: crystal limit (whole seconds, 2 to 300)*chatbox.value 2
 threshold typed under another profile @ click set crystal maximum | out | The limit prompt gives its range now that limits are capped at 300 seconds | chatbox.input Commander Zilyana: crystal limit (whole seconds, 2 to 300)*chatbox.value 30
+
+# ---- The safeguard panel's settings instruction reminds that the bug is fixed (this branch) ----
+# The instruction only shows while the fix info is hidden, so it now says so first; the reminder adds a line.
+* safeguard * | render.SafeguardPanel.text | The instruction reminds that the bug has been fixed | *Reminder: this bug has been fixed. Navigate to the '* Safeguards' section*
+* safeguard * | render.SafeguardPanel | The instruction's reminder adds a line to the panel | 235x212
+* safeguard * | render.SafeguardPanel | The instruction's reminder adds a line to the panel | 235x228
