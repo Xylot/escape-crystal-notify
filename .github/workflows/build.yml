@@ -44,3 +44,35 @@ jobs:
             build/test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  # The content editor at crystal.emmi.sh reads and writes SupportedAreas.java without running the plugin. This runs
+  # its check against this change: every entry must read and write back unchanged, pass the table rules, and match
+  # contract/supported-areas.json. A failure means the editor needs an update before it can edit this version of the
+  # table. Advisory for now, so it never blocks a plugin change on the editor.
+  content-editor:
+    name: Content editor can read the area table
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: plugin
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: Xylot/escape-crystal-notify-helper
+          ref: main
+          path: helper
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: helper/package-lock.json
+      - name: Install the editor's dependencies
+        working-directory: helper
+        run: npm ci --ignore-scripts
+      - name: Check the area table with the editor
+        working-directory: helper
+        run: node scripts/check-plugin.mjs "$GITHUB_WORKSPACE/plugin"

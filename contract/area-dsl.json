@@ -1,0 +1,212 @@
+{
+  "format": "supported-areas/1",
+  "generatedBy": "./gradlew generateAreaContract",
+  "factories": {
+    "area": [
+      {
+        "name": "boss",
+        "params": "String"
+      },
+      {
+        "name": "dungeon",
+        "params": "String"
+      },
+      {
+        "name": "minigame",
+        "params": "String"
+      },
+      {
+        "name": "raid",
+        "params": "String"
+      }
+    ],
+    "entrance": [
+      {
+        "name": "npc",
+        "params": "int..."
+      },
+      {
+        "name": "object",
+        "params": "int..."
+      },
+      {
+        "name": "objectOrNpc",
+        "params": "int..."
+      }
+    ],
+    "safeguard": [
+      {
+        "name": "safeguard",
+        "params": "String"
+      }
+    ]
+  },
+  "chains": {
+    "area": [
+      {
+        "name": "crystalLimit",
+        "params": "int"
+      },
+      {
+        "name": "excludeChunks",
+        "params": "int..."
+      },
+      {
+        "name": "groupHardcoreOnly",
+        "params": ""
+      },
+      {
+        "name": "icon",
+        "params": "int"
+      },
+      {
+        "name": "onInstancePlanes",
+        "params": "int..."
+      },
+      {
+        "name": "onPlane",
+        "params": "int, int..."
+      },
+      {
+        "name": "onlyInInstance",
+        "params": ""
+      },
+      {
+        "name": "onlyWithSetting",
+        "params": "Predicate<EscapeCrystalNotifyConfig>"
+      },
+      {
+        "name": "onlyWithSetting",
+        "params": "Predicate<EscapeCrystalNotifyConfig>, Function<EscapeCrystalNotifyConfig, Boolean>"
+      },
+      {
+        "name": "regions",
+        "params": "int..."
+      },
+      {
+        "name": "safe",
+        "params": ""
+      },
+      {
+        "name": "safeWhileVarbits",
+        "params": "Map<Integer, Integer>"
+      },
+      {
+        "name": "teleportDisabled",
+        "params": ""
+      },
+      {
+        "name": "untilQuestCompleted",
+        "params": "Quest"
+      },
+      {
+        "name": "warnsInChunks",
+        "params": "Integer..."
+      },
+      {
+        "name": "whenVarbit",
+        "params": "int, int"
+      }
+    ],
+    "entrance": [
+      {
+        "name": "clearedOnDespawn",
+        "params": "int..."
+      },
+      {
+        "name": "closest",
+        "params": ""
+      },
+      {
+        "name": "crystalDisabled",
+        "params": ""
+      },
+      {
+        "name": "despawnsAs",
+        "params": "int"
+      },
+      {
+        "name": "foundInChunks",
+        "params": "Integer..."
+      },
+      {
+        "name": "fromAnyRegion",
+        "params": ""
+      },
+      {
+        "name": "goneWhenChanged",
+        "params": "int..."
+      },
+      {
+        "name": "goneWhenNpcSpawns",
+        "params": "int"
+      },
+      {
+        "name": "insideWhen",
+        "params": "EntranceDirection"
+      },
+      {
+        "name": "logoutBug",
+        "params": ""
+      },
+      {
+        "name": "onInstancePlanes",
+        "params": "int..."
+      },
+      {
+        "name": "onPlane",
+        "params": "int, int..."
+      },
+      {
+        "name": "onlyEntranceWarns",
+        "params": ""
+      },
+      {
+        "name": "onlyInRegions",
+        "params": "int..."
+      },
+      {
+        "name": "overlayText",
+        "params": ""
+      },
+      {
+        "name": "prioritized",
+        "params": ""
+      },
+      {
+        "name": "regions",
+        "params": "int..."
+      },
+      {
+        "name": "respawnsInPlace",
+        "params": "int..."
+      },
+      {
+        "name": "sharedText",
+        "params": ""
+      },
+      {
+        "name": "warnsInChunks",
+        "params": "Integer..."
+      },
+      {
+        "name": "whenVarbit",
+        "params": "int, int"
+      }
+    ],
+    "safeguard": [
+      {
+        "name": "disableOnSpawn",
+        "params": "int..."
+      },
+      {
+        "name": "enableOnSpawn",
+        "params": "int..."
+      },
+      {
+        "name": "lobby",
+        "params": "Integer..."
+      }
+    ]
+  }
+}
