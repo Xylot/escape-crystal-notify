@@ -1,0 +1,1936 @@
+{
+  "submission": "8ec38539-79ed-4815-b9ff-abab06c3705a",
+  "revision": "sotbKpYgZdLrtN-WaMNy-QrsNSBoRLdhbSf6JUNZ3nw",
+  "base": "0a7203b6b7cc6ff969e717301897e65dab91b13f",
+  "evidence": {
+    "panels": [
+      {
+        "id": "DUNGEON_BUCCANEERS_LABORATORY-arena-1",
+        "bossId": "DUNGEON_BUCCANEERS_LABORATORY",
+        "name": "Buccaneers' Laboratory",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 2081,
+          "y": 10073,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Buccaneers'_Laboratory",
+          "revision": 15356366
+        },
+        "regions": [
+          8349
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 32,
+        "maxY": 157,
+        "columns": 1,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_CHARRED_DUNGEON-arena-1",
+        "bossId": "DUNGEON_CHARRED_DUNGEON",
+        "name": "Charred Dungeon",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 2684,
+          "y": 8864,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Charred_Dungeon",
+          "revision": 15369999
+        },
+        "regions": [
+          10634,
+          10890
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 41,
+        "maxY": 138,
+        "columns": 2,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_CRANDOR_AND_KARAMJA_DUNGEON-arena-1",
+        "bossId": "DUNGEON_CRANDOR_AND_KARAMJA_DUNGEON",
+        "name": "Crandor and Karamja Dungeon",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 2867,
+          "y": 9600,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Crandor_and_Karamja_Dungeon",
+          "revision": 15351498
+        },
+        "regions": [
+          11414
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 44,
+        "maxY": 150,
+        "columns": 1,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_CREATURE_CREATION-arena-1",
+        "bossId": "DUNGEON_CREATURE_CREATION",
+        "name": "Creature Creation",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 3039,
+          "y": 4384,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Creature_Creation",
+          "revision": 15385895
+        },
+        "regions": [
+          12100
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 47,
+        "maxY": 68,
+        "columns": 1,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_DIGSITE_DUNGEON-arena-1",
+        "bossId": "DUNGEON_DIGSITE_DUNGEON",
+        "name": "Digsite Dungeon",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 3368,
+          "y": 9760,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": 10042,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Digsite_Dungeon",
+          "revision": 15365828
+        },
+        "regions": [
+          13464
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 52,
+        "maxY": 152,
+        "columns": 1,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_DRAYNOR_SEWERS-arena-1",
+        "bossId": "DUNGEON_DRAYNOR_SEWERS",
+        "name": "Draynor Sewers",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 3103,
+          "y": 9670,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": 12,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Draynor_Sewers",
+          "revision": 15241686
+        },
+        "regions": [
+          12438,
+          12439
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 48,
+        "maxY": 151,
+        "columns": 1,
+        "rows": 2
+      },
+      {
+        "id": "DUNGEON_ENTRANA_DUNGEON-arena-1",
+        "bossId": "DUNGEON_ENTRANA_DUNGEON",
+        "name": "Entrana Dungeon",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 2848,
+          "y": 9760,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Underground_(music_track)",
+          "revision": 15383234
+        },
+        "regions": [
+          11416
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 44,
+        "maxY": 152,
+        "columns": 1,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_GRIMSTONE_DUNGEON-arena-1",
+        "bossId": "DUNGEON_GRIMSTONE_DUNGEON",
+        "name": "Grimstone Dungeon",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 2908,
+          "y": 10466,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": 51,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Grimstone_Dungeon",
+          "revision": 15367865
+        },
+        "regions": [
+          11427,
+          11683
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 44,
+        "maxY": 163,
+        "columns": 2,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_GRYPHON_CAVES-arena-1",
+        "bossId": "DUNGEON_GRYPHON_CAVES",
+        "name": "Gryphon Caves",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 3107,
+          "y": 8868,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Gryphon_Caves",
+          "revision": 15411752
+        },
+        "regions": [
+          12426
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 48,
+        "maxY": 138,
+        "columns": 1,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_GRYPHON_CAVES-arena-2",
+        "bossId": "DUNGEON_GRYPHON_CAVES",
+        "name": "Gryphon Caves",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 3107,
+          "y": 8868,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Gryphon_Caves",
+          "revision": 15411752
+        },
+        "regions": [
+          12938
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 50,
+        "maxY": 138,
+        "columns": 1,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_HEADLESS_BEASTS_LAIR-arena-1",
+        "bossId": "DUNGEON_HEADLESS_BEASTS_LAIR",
+        "name": "Headless Beast's Lair",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 1189,
+          "y": 10022,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Headless_Beast's_Lair",
+          "revision": 14898117
+        },
+        "regions": [
+          4764
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 18,
+        "maxY": 156,
+        "columns": 1,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_JORMUNGANDS_PRISON-arena-1",
+        "bossId": "DUNGEON_JORMUNGANDS_PRISON",
+        "name": "Jormungand's Prison",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 2621,
+          "y": 3691,
+          "plane": 0,
+          "source": "https://oldschool.runescape.wiki/w/Jormungand's_Prison",
+          "revision": 15271568
+        },
+        "regions": [
+          9634,
+          9635,
+          9890,
+          9891
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 37,
+        "maxY": 163,
+        "columns": 2,
+        "rows": 2
+      },
+      {
+        "id": "DUNGEON_KARAMJAN_TEMPLE-arena-1",
+        "bossId": "DUNGEON_KARAMJAN_TEMPLE",
+        "name": "Karamjan Temple",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 2848,
+          "y": 9256,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Karamjan_Temple",
+          "revision": 15358253
+        },
+        "regions": [
+          11408,
+          11409
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 44,
+        "maxY": 145,
+        "columns": 1,
+        "rows": 2
+      },
+      {
+        "id": "DUNGEON_KRAKEN_COVE-arena-1",
+        "bossId": "DUNGEON_KRAKEN_COVE",
+        "name": "Kraken Cove",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 2272,
+          "y": 10016,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": 19,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Kraken_Cove",
+          "revision": 15414716
+        },
+        "regions": [
+          9116
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 35,
+        "maxY": 156,
+        "columns": 1,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_KURASK_LAIR-arena-1",
+        "bossId": "DUNGEON_KURASK_LAIR",
+        "name": "Kurask Lair",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 1182,
+          "y": 9200,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Kurask_Lair",
+          "revision": 15389275
+        },
+        "regions": [
+          4751
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 18,
+        "maxY": 143,
+        "columns": 1,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_MINOTAURS_REST_CAVE-arena-1",
+        "bossId": "DUNGEON_MINOTAURS_REST_CAVE",
+        "name": "Minotaurs' Rest Cave",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 1951,
+          "y": 9508,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Minotaurs'_Rest_Cave",
+          "revision": 15389732
+        },
+        "regions": [
+          7828
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 30,
+        "maxY": 148,
+        "columns": 1,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_MORYTANIA_SPIDER_CAVE-arena-1",
+        "bossId": "DUNGEON_MORYTANIA_SPIDER_CAVE",
+        "name": "Morytania Spider Cave",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 3675,
+          "y": 9830,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Morytania_Spider_Cave",
+          "revision": 15211899
+        },
+        "regions": [
+          14745,
+          14746
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 57,
+        "maxY": 154,
+        "columns": 1,
+        "rows": 2
+      },
+      {
+        "id": "DUNGEON_RUINS_OF_TAPOYAUIK-arena-1",
+        "bossId": "DUNGEON_RUINS_OF_TAPOYAUIK",
+        "name": "Ruins of Tapoyauik",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 1648,
+          "y": 9632,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Lost_to_Time",
+          "revision": 15341386
+        },
+        "regions": [
+          6294,
+          6550,
+          6806
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 24,
+        "maxY": 150,
+        "columns": 3,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_STALKER_DEN-arena-1",
+        "bossId": "DUNGEON_STALKER_DEN",
+        "name": "Stalker Den",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 1292,
+          "y": 9780,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Stalkers",
+          "revision": 15253273
+        },
+        "regions": [
+          5016,
+          5272,
+          5273
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 19,
+        "maxY": 153,
+        "columns": 2,
+        "rows": 2
+      },
+      {
+        "id": "DUNGEON_WHITE_WOLF_MOUNTAIN_CAVES-before-arena-1",
+        "bossId": "DUNGEON_WHITE_WOLF_MOUNTAIN_CAVES",
+        "name": "White Wolf Mountain Caves",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 2848,
+          "y": 9888,
+          "plane": 0
+        },
+        "regions": [
+          11418,
+          11419
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 44,
+        "maxY": 155,
+        "columns": 1,
+        "rows": 2,
+        "state": "before"
+      },
+      {
+        "id": "DUNGEON_WHITE_WOLF_MOUNTAIN_CAVES-after-arena-1",
+        "bossId": "DUNGEON_WHITE_WOLF_MOUNTAIN_CAVES",
+        "name": "White Wolf Mountain Caves",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 2848,
+          "y": 9888,
+          "plane": 0
+        },
+        "regions": [
+          11418,
+          11419,
+          11675
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 44,
+        "maxY": 155,
+        "columns": 2,
+        "rows": 2,
+        "state": "after"
+      },
+      {
+        "id": "DUNGEON_WILDERNESS_GOD_WARS_DUNGEON-arena-1",
+        "bossId": "DUNGEON_WILDERNESS_GOD_WARS_DUNGEON",
+        "name": "Wilderness God Wars Dungeon",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 3016,
+          "y": 3739,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": 0,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Wilderness_God_Wars_Dungeon",
+          "revision": 15303152
+        },
+        "regions": [
+          12090
+        ],
+        "chunks": [
+          770514,
+          770515,
+          770516,
+          772562,
+          772563,
+          772564
+        ],
+        "restrictChunks": true,
+        "renderScale": 2,
+        "minX": 47,
+        "maxY": 58,
+        "columns": 1,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_WOLF_DEN-arena-1",
+        "bossId": "DUNGEON_WOLF_DEN",
+        "name": "Wolf Den",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 1480,
+          "y": 9500,
+          "plane": 1,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": 43,
+            "plane": 1
+          },
+          "source": "https://oldschool.runescape.wiki/w/Wolf_Den",
+          "revision": 15347767
+        },
+        "regions": [
+          6036
+        ],
+        "chunks": [
+          378019,
+          378020,
+          380067,
+          380068,
+          382116
+        ],
+        "restrictChunks": true,
+        "renderScale": 2,
+        "minX": 23,
+        "maxY": 148,
+        "columns": 1,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_WYRMSCRAIG_CAVERN-arena-1",
+        "bossId": "DUNGEON_WYRMSCRAIG_CAVERN",
+        "name": "Wyrmscraig Cavern",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 2590,
+          "y": 8615,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Wyrmscraig_Cavern",
+          "revision": 15398402
+        },
+        "regions": [
+          10374
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 40,
+        "maxY": 134,
+        "columns": 1,
+        "rows": 1
+      },
+      {
+        "id": "DUNGEON_YNYSDAIL_CAVERN-arena-1",
+        "bossId": "DUNGEON_YNYSDAIL_CAVERN",
+        "name": "Ynysdail Cavern",
+        "kind": "arena",
+        "label": "Dungeon coverage",
+        "context": {
+          "x": 2275,
+          "y": 9880,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Ynysdail_Cavern",
+          "revision": 15212230
+        },
+        "regions": [
+          9113,
+          9114
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 35,
+        "maxY": 154,
+        "columns": 1,
+        "rows": 2
+      }
+    ],
+    "contexts": {
+      "DUNGEON_BUCCANEERS_LABORATORY": {
+        "arena": {
+          "x": 2081,
+          "y": 10073,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Buccaneers'_Laboratory",
+          "revision": 15356366
+        }
+      },
+      "DUNGEON_CHARRED_DUNGEON": {
+        "arena": {
+          "x": 2684,
+          "y": 8864,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Charred_Dungeon",
+          "revision": 15369999
+        }
+      },
+      "DUNGEON_CRANDOR_AND_KARAMJA_DUNGEON": {
+        "arena": {
+          "x": 2867,
+          "y": 9600,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Crandor_and_Karamja_Dungeon",
+          "revision": 15351498
+        }
+      },
+      "DUNGEON_CREATURE_CREATION": {
+        "arena": {
+          "x": 3039,
+          "y": 4384,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Creature_Creation",
+          "revision": 15385895
+        }
+      },
+      "DUNGEON_DIGSITE_DUNGEON": {
+        "arena": {
+          "x": 3368,
+          "y": 9760,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": 10042,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Digsite_Dungeon",
+          "revision": 15365828
+        }
+      },
+      "DUNGEON_DRAYNOR_SEWERS": {
+        "arena": {
+          "x": 3103,
+          "y": 9670,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": 12,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Draynor_Sewers",
+          "revision": 15241686
+        }
+      },
+      "DUNGEON_ENTRANA_DUNGEON": {
+        "arena": {
+          "x": 2848,
+          "y": 9760,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Underground_(music_track)",
+          "revision": 15383234
+        }
+      },
+      "DUNGEON_GRIMSTONE_DUNGEON": {
+        "arena": {
+          "x": 2908,
+          "y": 10466,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": 51,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Grimstone_Dungeon",
+          "revision": 15367865
+        }
+      },
+      "DUNGEON_GRYPHON_CAVES": {
+        "arena": {
+          "x": 3107,
+          "y": 8868,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Gryphon_Caves",
+          "revision": 15411752
+        }
+      },
+      "DUNGEON_HEADLESS_BEASTS_LAIR": {
+        "arena": {
+          "x": 1189,
+          "y": 10022,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Headless_Beast's_Lair",
+          "revision": 14898117
+        }
+      },
+      "DUNGEON_JORMUNGANDS_PRISON": {
+        "arena": {
+          "x": 2621,
+          "y": 3691,
+          "plane": 0,
+          "source": "https://oldschool.runescape.wiki/w/Jormungand's_Prison",
+          "revision": 15271568
+        }
+      },
+      "DUNGEON_KARAMJAN_TEMPLE": {
+        "arena": {
+          "x": 2848,
+          "y": 9256,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Karamjan_Temple",
+          "revision": 15358253
+        }
+      },
+      "DUNGEON_KRAKEN_COVE": {
+        "arena": {
+          "x": 2272,
+          "y": 10016,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": 19,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Kraken_Cove",
+          "revision": 15414716
+        }
+      },
+      "DUNGEON_KURASK_LAIR": {
+        "arena": {
+          "x": 1182,
+          "y": 9200,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Kurask_Lair",
+          "revision": 15389275
+        }
+      },
+      "DUNGEON_MINOTAURS_REST_CAVE": {
+        "arena": {
+          "x": 1951,
+          "y": 9508,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Minotaurs'_Rest_Cave",
+          "revision": 15389732
+        }
+      },
+      "DUNGEON_MORYTANIA_SPIDER_CAVE": {
+        "arena": {
+          "x": 3675,
+          "y": 9830,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Morytania_Spider_Cave",
+          "revision": 15211899
+        }
+      },
+      "DUNGEON_RUINS_OF_TAPOYAUIK": {
+        "arena": {
+          "x": 1648,
+          "y": 9632,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Lost_to_Time",
+          "revision": 15341386
+        }
+      },
+      "DUNGEON_STALKER_DEN": {
+        "arena": {
+          "x": 1292,
+          "y": 9780,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Stalkers",
+          "revision": 15253273
+        }
+      },
+      "DUNGEON_WHITE_WOLF_MOUNTAIN_CAVES": {
+        "arena": {
+          "x": 2848,
+          "y": 9888,
+          "plane": 0
+        }
+      },
+      "DUNGEON_WILDERNESS_GOD_WARS_DUNGEON": {
+        "arena": {
+          "x": 3016,
+          "y": 3739,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": 0,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Wilderness_God_Wars_Dungeon",
+          "revision": 15303152
+        }
+      },
+      "DUNGEON_WOLF_DEN": {
+        "arena": {
+          "x": 1480,
+          "y": 9500,
+          "plane": 1,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": 43,
+            "plane": 1
+          },
+          "source": "https://oldschool.runescape.wiki/w/Wolf_Den",
+          "revision": 15347767
+        }
+      },
+      "DUNGEON_WYRMSCRAIG_CAVERN": {
+        "arena": {
+          "x": 2590,
+          "y": 8615,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Wyrmscraig_Cavern",
+          "revision": 15398402
+        }
+      },
+      "DUNGEON_YNYSDAIL_CAVERN": {
+        "arena": {
+          "x": 2275,
+          "y": 9880,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Ynysdail_Cavern",
+          "revision": 15212230
+        }
+      }
+    },
+    "sources": {
+      "DUNGEON_BUCCANEERS_LABORATORY": [
+        "https://oldschool.runescape.wiki/w/Buccaneers'_Laboratory",
+        "https://oldschool.runescape.wiki/w/Buccaneers'_Laboratory?oldid=15356366"
+      ],
+      "DUNGEON_CHARRED_DUNGEON": [
+        "https://oldschool.runescape.wiki/w/Charred_Dungeon",
+        "https://oldschool.runescape.wiki/w/Charred_Dungeon?oldid=15369999"
+      ],
+      "DUNGEON_CRANDOR_AND_KARAMJA_DUNGEON": [
+        "https://oldschool.runescape.wiki/w/Crandor_and_Karamja_Dungeon",
+        "https://oldschool.runescape.wiki/w/Crandor_and_Karamja_Dungeon?oldid=15351498"
+      ],
+      "DUNGEON_CREATURE_CREATION": [
+        "https://oldschool.runescape.wiki/w/Creature_Creation",
+        "https://oldschool.runescape.wiki/w/Creature_Creation?oldid=15385895"
+      ],
+      "DUNGEON_DIGSITE_DUNGEON": [
+        "https://oldschool.runescape.wiki/w/Digsite_Dungeon",
+        "https://oldschool.runescape.wiki/w/Digsite_Dungeon?oldid=15365828"
+      ],
+      "DUNGEON_DRAYNOR_SEWERS": [
+        "https://oldschool.runescape.wiki/w/Draynor_Sewers",
+        "https://oldschool.runescape.wiki/w/Draynor_Sewers?oldid=15241686"
+      ],
+      "DUNGEON_ENTRANA_DUNGEON": [
+        "https://oldschool.runescape.wiki/w/Entrana_Dungeon",
+        "https://oldschool.runescape.wiki/w/Underground_(music_track)",
+        "https://oldschool.runescape.wiki/w/Underground_(music_track)?oldid=15383234"
+      ],
+      "DUNGEON_GRIMSTONE_DUNGEON": [
+        "https://oldschool.runescape.wiki/w/Grimstone_Dungeon",
+        "https://oldschool.runescape.wiki/w/Grimstone_Dungeon?oldid=15367865"
+      ],
+      "DUNGEON_GRYPHON_CAVES": [
+        "https://oldschool.runescape.wiki/w/Gryphon_Caves",
+        "https://oldschool.runescape.wiki/w/Gryphon_Caves?oldid=15411752"
+      ],
+      "DUNGEON_HEADLESS_BEASTS_LAIR": [
+        "https://oldschool.runescape.wiki/w/Headless_Beast's_Lair",
+        "https://oldschool.runescape.wiki/w/Headless_Beast's_Lair?oldid=14898117"
+      ],
+      "DUNGEON_JORMUNGANDS_PRISON": [
+        "https://oldschool.runescape.wiki/w/Jormungand's_Prison",
+        "https://oldschool.runescape.wiki/w/Jormungand's_Prison?oldid=15271568"
+      ],
+      "DUNGEON_KARAMJAN_TEMPLE": [
+        "https://oldschool.runescape.wiki/w/Karamjan_Temple",
+        "https://oldschool.runescape.wiki/w/Karamjan_Temple?oldid=15358253"
+      ],
+      "DUNGEON_KRAKEN_COVE": [
+        "https://oldschool.runescape.wiki/w/Kraken_Cove",
+        "https://oldschool.runescape.wiki/w/Kraken_Cove?oldid=15414716"
+      ],
+      "DUNGEON_KURASK_LAIR": [
+        "https://oldschool.runescape.wiki/w/Kurask_Lair",
+        "https://oldschool.runescape.wiki/w/Kurask_Lair?oldid=15389275"
+      ],
+      "DUNGEON_MINOTAURS_REST_CAVE": [
+        "https://oldschool.runescape.wiki/w/Minotaurs'_Rest_Cave",
+        "https://oldschool.runescape.wiki/w/Minotaurs'_Rest_Cave?oldid=15389732"
+      ],
+      "DUNGEON_MORYTANIA_SPIDER_CAVE": [
+        "https://oldschool.runescape.wiki/w/Morytania_Spider_Cave",
+        "https://oldschool.runescape.wiki/w/Morytania_Spider_Cave?oldid=15211899"
+      ],
+      "DUNGEON_RUINS_OF_TAPOYAUIK": [
+        "https://oldschool.runescape.wiki/w/Lost_to_Time",
+        "https://oldschool.runescape.wiki/w/Lost_to_Time?oldid=15341386",
+        "https://oldschool.runescape.wiki/w/Ruins_of_Tapoyauik"
+      ],
+      "DUNGEON_STALKER_DEN": [
+        "https://oldschool.runescape.wiki/w/Stalker_Den",
+        "https://oldschool.runescape.wiki/w/Stalkers",
+        "https://oldschool.runescape.wiki/w/Stalkers?oldid=15253273"
+      ],
+      "DUNGEON_WHITE_WOLF_MOUNTAIN_CAVES": [
+        "https://oldschool.runescape.wiki/w/White_Wolf_Mountain_Caves"
+      ],
+      "DUNGEON_WILDERNESS_GOD_WARS_DUNGEON": [
+        "https://oldschool.runescape.wiki/w/Wilderness_God_Wars_Dungeon",
+        "https://oldschool.runescape.wiki/w/Wilderness_God_Wars_Dungeon?oldid=15303152"
+      ],
+      "DUNGEON_WOLF_DEN": [
+        "https://oldschool.runescape.wiki/w/Wolf_Den",
+        "https://oldschool.runescape.wiki/w/Wolf_Den?oldid=15347767"
+      ],
+      "DUNGEON_WYRMSCRAIG_CAVERN": [
+        "https://oldschool.runescape.wiki/w/Wyrmscraig_Cavern",
+        "https://oldschool.runescape.wiki/w/Wyrmscraig_Cavern?oldid=15398402"
+      ],
+      "DUNGEON_YNYSDAIL_CAVERN": [
+        "https://oldschool.runescape.wiki/w/Ynysdail_Cavern",
+        "https://oldschool.runescape.wiki/w/Ynysdail_Cavern?oldid=15212230"
+      ]
+    }
+  },
+  "presentation": {
+    "DUNGEON_BUCCANEERS_LABORATORY": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_CHARRED_DUNGEON": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_CRANDOR_AND_KARAMJA_DUNGEON": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_CREATURE_CREATION": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_DIGSITE_DUNGEON": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_DRAYNOR_SEWERS": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_ENTRANA_DUNGEON": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_GRIMSTONE_DUNGEON": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_GRYPHON_CAVES": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_HEADLESS_BEASTS_LAIR": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_JORMUNGANDS_PRISON": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_KARAMJAN_TEMPLE": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_KRAKEN_COVE": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_KURASK_LAIR": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_MINOTAURS_REST_CAVE": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_MORYTANIA_SPIDER_CAVE": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_RUINS_OF_TAPOYAUIK": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_STALKER_DEN": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_WHITE_WOLF_MOUNTAIN_CAVES": {
+      "scope": "dungeon",
+      "images": [],
+      "beforeImages": []
+    },
+    "DUNGEON_WILDERNESS_GOD_WARS_DUNGEON": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_WOLF_DEN": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_WYRMSCRAIG_CAVERN": {
+      "scope": "dungeon",
+      "images": []
+    },
+    "DUNGEON_YNYSDAIL_CAVERN": {
+      "scope": "dungeon",
+      "images": []
+    }
+  },
+  "states": {
+    "DUNGEON_BUCCANEERS_LABORATORY": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_BUCCANEERS_LABORATORY",
+        "type": "DUNGEON",
+        "name": "Buccaneers' Laboratory",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          8349
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_CHARRED_DUNGEON": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_CHARRED_DUNGEON",
+        "type": "DUNGEON",
+        "name": "Charred Dungeon",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          10634,
+          10890
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_CRANDOR_AND_KARAMJA_DUNGEON": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_CRANDOR_AND_KARAMJA_DUNGEON",
+        "type": "DUNGEON",
+        "name": "Crandor and Karamja Dungeon",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          11414
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_CREATURE_CREATION": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_CREATURE_CREATION",
+        "type": "DUNGEON",
+        "name": "Creature Creation",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          12100
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_DIGSITE_DUNGEON": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_DIGSITE_DUNGEON",
+        "type": "DUNGEON",
+        "name": "Digsite Dungeon",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          13464
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_DRAYNOR_SEWERS": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_DRAYNOR_SEWERS",
+        "type": "DUNGEON",
+        "name": "Draynor Sewers",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          12438,
+          12439
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_ENTRANA_DUNGEON": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_ENTRANA_DUNGEON",
+        "type": "DUNGEON",
+        "name": "Entrana Dungeon",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          11416
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_GRIMSTONE_DUNGEON": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_GRIMSTONE_DUNGEON",
+        "type": "DUNGEON",
+        "name": "Grimstone Dungeon",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          11427,
+          11683
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_GRYPHON_CAVES": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_GRYPHON_CAVES",
+        "type": "DUNGEON",
+        "name": "Gryphon Caves",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          12426,
+          12938
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_HEADLESS_BEASTS_LAIR": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_HEADLESS_BEASTS_LAIR",
+        "type": "DUNGEON",
+        "name": "Headless Beast's Lair",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          4764
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_JORMUNGANDS_PRISON": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_JORMUNGANDS_PRISON",
+        "type": "DUNGEON",
+        "name": "Jormungand's Prison",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          9634,
+          9635,
+          9890,
+          9891
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_KARAMJAN_TEMPLE": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_KARAMJAN_TEMPLE",
+        "type": "DUNGEON",
+        "name": "Karamjan Temple",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          11408,
+          11409
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_KRAKEN_COVE": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_KRAKEN_COVE",
+        "type": "DUNGEON",
+        "name": "Kraken Cove",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          9116
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_KURASK_LAIR": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_KURASK_LAIR",
+        "type": "DUNGEON",
+        "name": "Kurask Lair",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          4751
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_MINOTAURS_REST_CAVE": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_MINOTAURS_REST_CAVE",
+        "type": "DUNGEON",
+        "name": "Minotaurs' Rest Cave",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          7828
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_MORYTANIA_SPIDER_CAVE": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_MORYTANIA_SPIDER_CAVE",
+        "type": "DUNGEON",
+        "name": "Morytania Spider Cave",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          14745,
+          14746
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [
+          941266,
+          941267,
+          941268,
+          941269,
+          943314,
+          943315,
+          943316,
+          943317
+        ],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_RUINS_OF_TAPOYAUIK": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_RUINS_OF_TAPOYAUIK",
+        "type": "DUNGEON",
+        "name": "Ruins of Tapoyauik",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          6294,
+          6550,
+          6806
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_STALKER_DEN": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_STALKER_DEN",
+        "type": "DUNGEON",
+        "name": "Stalker Den",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          5016,
+          5272,
+          5273
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_WHITE_WOLF_MOUNTAIN_CAVES": {
+      "before": {
+        "id": "DUNGEON_WHITE_WOLF_MOUNTAIN_CAVES",
+        "type": "DUNGEON",
+        "name": "White Wolf Mountain Caves",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          11418,
+          11419
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      },
+      "after": {
+        "id": "DUNGEON_WHITE_WOLF_MOUNTAIN_CAVES",
+        "type": "DUNGEON",
+        "name": "White Wolf Mountain Caves",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          11418,
+          11419,
+          11675
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [
+          722128,
+          722129,
+          722130,
+          722131,
+          724176,
+          724177,
+          724178,
+          724179,
+          726224,
+          726225,
+          728272,
+          728273,
+          728274,
+          728275,
+          730321,
+          730322,
+          730323,
+          732370,
+          732371,
+          734417,
+          734418,
+          734419,
+          736465,
+          736466,
+          736467
+        ],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_WILDERNESS_GOD_WARS_DUNGEON": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_WILDERNESS_GOD_WARS_DUNGEON",
+        "type": "DUNGEON",
+        "name": "Wilderness God Wars Dungeon",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          12090
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": [
+          770514,
+          770515,
+          770516,
+          772562,
+          772563,
+          772564
+        ],
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_WOLF_DEN": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_WOLF_DEN",
+        "type": "DUNGEON",
+        "name": "Wolf Den",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          6036
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": [
+          378019,
+          378020,
+          380067,
+          380068,
+          382116
+        ],
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_WYRMSCRAIG_CAVERN": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_WYRMSCRAIG_CAVERN",
+        "type": "DUNGEON",
+        "name": "Wyrmscraig Cavern",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          10374
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "DUNGEON_YNYSDAIL_CAVERN": {
+      "before": null,
+      "after": {
+        "id": "DUNGEON_YNYSDAIL_CAVERN",
+        "type": "DUNGEON",
+        "name": "Ynysdail Cavern",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          9113,
+          9114
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    }
+  }
+}
