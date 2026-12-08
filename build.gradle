@@ -59,8 +59,8 @@ tasks.register('generateSafeguardConfig', JavaExec) {
 
 // Writes contract/area-dsl.json and contract/supported-areas.json: the area table's builder methods and what each
 // entry resolves to, for tools that edit SupportedAreas.java without running the plugin (the content editor at
-// crystal.emmi.sh). Run it after changing the table or a builder, and commit the result. AreaContractTest fails
-// while the committed files are out of date.
+// crystal.emmi.sh). Run it after changing a builder and commit area-dsl.json; AreaContractTest fails while it is out
+// of date. supported-areas.json is not committed: the content-editor CI job generates it before its check.
 tasks.register('generateAreaContract', JavaExec) {
 	group = 'build setup'
 	description = 'Rewrites the area table contract files in contract/.'
