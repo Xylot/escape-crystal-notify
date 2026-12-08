@@ -1,0 +1,174 @@
+{
+  "submission": "c34672e5-867d-48fd-8157-7fd1a79677be",
+  "revision": "DukZ5VtmEeyVl1MlSBCU4c00-cwdH6tDNKqsXxJCSwA",
+  "base": "fe610e53b1ee199e25a0e1ee617078c851929c54",
+  "evidence": {
+    "panels": [
+      {
+        "id": "RAIDS_THE_FRACTURED_ARCHIVE-arena-1",
+        "bossId": "RAIDS_THE_FRACTURED_ARCHIVE",
+        "name": "The Fractured Archive",
+        "kind": "arena",
+        "label": "Arena coverage",
+        "context": {
+          "x": 4125,
+          "y": 5585,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/The_Fractured_Archive",
+          "revision": 15428624
+        },
+        "regions": [
+          16214,
+          16215,
+          16216,
+          16470,
+          16471,
+          16472,
+          16726,
+          16727,
+          16728
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 63,
+        "maxY": 88,
+        "columns": 3,
+        "rows": 3
+      },
+      {
+        "id": "RAIDS_THE_FRACTURED_ARCHIVE-entrance-1",
+        "bossId": "RAIDS_THE_FRACTURED_ARCHIVE",
+        "name": "The Fractured Archive",
+        "kind": "entrance",
+        "label": "Entrance object detection",
+        "context": {
+          "x": 4123,
+          "y": 5562,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          }
+        },
+        "regions": [
+          16470
+        ],
+        "chunks": [
+          1055415
+        ],
+        "restrictChunks": true,
+        "renderScale": 2,
+        "minX": 64,
+        "maxY": 86,
+        "columns": 1,
+        "rows": 1
+      }
+    ],
+    "contexts": {
+      "RAIDS_THE_FRACTURED_ARCHIVE": {
+        "arena": {
+          "x": 4125,
+          "y": 5585,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/The_Fractured_Archive",
+          "revision": 15428624
+        },
+        "entrance": {
+          "x": 4123,
+          "y": 5562,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": -1,
+            "plane": 0
+          }
+        }
+      }
+    },
+    "sources": {
+      "RAIDS_THE_FRACTURED_ARCHIVE": [
+        "https://oldschool.runescape.wiki/w/The_Fractured_Archive",
+        "https://oldschool.runescape.wiki/w/The_Fractured_Archive?oldid=15428624"
+      ]
+    }
+  },
+  "presentation": {
+    "RAIDS_THE_FRACTURED_ARCHIVE": {
+      "scope": "raid",
+      "images": [
+        "62768"
+      ],
+      "pet": {
+        "name": "Orion",
+        "itemId": "34646",
+        "source": "https://oldschool.runescape.wiki/w/Orion",
+        "revision": 15418641
+      }
+    }
+  },
+  "states": {
+    "RAIDS_THE_FRACTURED_ARCHIVE": {
+      "before": null,
+      "after": {
+        "id": "RAIDS_THE_FRACTURED_ARCHIVE",
+        "type": "RAID",
+        "name": "The Fractured Archive",
+        "icon": "ItemID.OCELLUSPET",
+        "crystalLimit": 2,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          16214,
+          16215,
+          16216,
+          16470,
+          16471,
+          16472,
+          16726,
+          16727,
+          16728
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": {
+          "kind": "OBJECT",
+          "ids": [
+            "ObjectID.TFA_LOBBY_RAID_ENTRY"
+          ],
+          "regions": [],
+          "warnChunks": null,
+          "onlyEntranceWarns": false,
+          "prioritized": false,
+          "overlayText": false,
+          "foundInChunks": [
+            1055415
+          ],
+          "direction": null,
+          "plane": null,
+          "onlyInRegions": null,
+          "sharedText": false
+        },
+        "layout": "inside",
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    }
+  }
+}
