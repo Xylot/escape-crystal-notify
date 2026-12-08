@@ -29,12 +29,14 @@ import java.util.stream.Collectors;
  * plugin, such as the content editor at crystal.emmi.sh:
  * <ul>
  * <li>{@code contract/area-dsl.json}: every factory and chained method an entry can be written with, for the area,
- * its entrance and its safeguard. A tool that meets a method it doesn't know keeps the call as written.</li>
+ * its entrance and its safeguard. A tool that meets a method it doesn't know keeps the call as written. Committed:
+ * run {@code ./gradlew generateAreaContract} after changing a builder, and commit the result; {@code AreaContractTest}
+ * fails while it is out of date.</li>
  * <li>{@code contract/supported-areas.json}: what each entry resolves to once built, so a tool can check that its
- * own reading of the Java agrees with the plugin's.</li>
+ * own reading of the Java agrees with the plugin's. It changes with every table edit, so it is not committed: the
+ * {@code content-editor} CI job generates it before comparing, and a table change needs no extra step.</li>
  * </ul>
- * Run {@code ./gradlew generateAreaContract} after changing the table or a builder, and commit the result;
- * {@code AreaContractTest} fails while the committed files are out of date. The Plugin Hub never reads them.
+ * The Plugin Hub never reads either file.
  */
 public final class AreaContractGenerator
 {

@@ -11,3 +11,4 @@ nbproject/
 /null-ignored.json
 .vscode/
 /.gradle-cache
+/contract/supported-areas.json

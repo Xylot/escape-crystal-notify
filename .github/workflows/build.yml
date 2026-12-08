@@ -47,12 +47,13 @@ jobs:
 
   # The content editor at crystal.emmi.sh reads and writes SupportedAreas.java without running the plugin. This runs
   # its check against this change: every entry must read and write back unchanged, pass the table rules, and match
-  # contract/supported-areas.json. A failure means the editor needs an update before it can edit this version of the
-  # table. Advisory for now, so it never blocks a plugin change on the editor.
+  # contract/supported-areas.json, generated here from what the plugin builds. A failure means the editor needs an
+  # update before it can edit this version of the table. Advisory for now, so it never blocks a plugin change on the
+  # editor.
   content-editor:
     name: Content editor can read the area table
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     continue-on-error: true
     steps:
       - uses: actions/checkout@v6
@@ -65,6 +66,19 @@ jobs:
           ref: main
           path: helper
           persist-credentials: false
+      - name: Set up Java 11
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+          cache: gradle
+          cache-dependency-path: |
+            plugin/build.gradle
+            plugin/settings.gradle
+            plugin/gradle/wrapper/gradle-wrapper.properties
+      - name: Generate the area contract from the plugin
+        working-directory: plugin
+        run: bash ./gradlew --no-daemon --console=plain generateAreaContract
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

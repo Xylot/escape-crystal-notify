@@ -1,5 +1,6 @@
 package com.escapecrystalnotify.location.areas;
 
+import com.escapecrystalnotify.location.SupportedAreas;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -7,7 +8,10 @@ import java.nio.file.Path;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
-/** The committed area table contract matches the table and builders; see {@link AreaContractGenerator}. */
+/**
+ * The committed builder contract matches the builders, and the generated area contract covers the whole table; see
+ * {@link AreaContractGenerator}.
+ */
 public class AreaContractTest
 {
 	@Test
@@ -17,9 +21,16 @@ public class AreaContractTest
 	}
 
 	@Test
-	public void areasFileIsUpToDate() throws IOException
+	public void areasListEveryEntryInTableOrder()
 	{
-		assertUpToDate(AreaContractGenerator.AREAS, AreaContractGenerator.areas());
+		String areas = AreaContractGenerator.areas();
+		int at = -1;
+		for (SupportedAreas entry : SupportedAreas.values())
+		{
+			int next = areas.indexOf("\"id\": \"" + entry.name() + "\"");
+			assertTrue(entry.name() + " is missing or out of order", next > at);
+			at = next;
+		}
 	}
 
 	@Test
