@@ -160,7 +160,7 @@ function overview(main) {
 	main.append(el('header', {}, el('h2', {}, 'Every scenario the scenario tests check'),
 		el('p', {}, 'Each group lists its scenarios with what each expects. Notifications are written notice@tick, counting the ' +
 			'arrival tick as 1. Every table can be filtered by any column. Step 1 is checked directly against the area rules ' +
-			'(about 15.7 million checks); pick an area there to see each of its situations.')));
+			'(about 39 million checks); pick an area there to see each of its situations.')));
 	const body = data.sections.map(s => el('tr', {class: 'clickable', onclick: () => show(s.id)},
 		el('td', {}, s.title), el('td', {class: 'num'}, fmt(s.checks)), el('td', {class: 'summary'}, s.summary,
 			el('div', {class: 'test'}, s.test))));

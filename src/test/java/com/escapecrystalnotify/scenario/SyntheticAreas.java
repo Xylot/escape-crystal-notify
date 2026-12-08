@@ -32,9 +32,9 @@ public final class SyntheticAreas
 	}
 
 	/**
-	 * Every kind of area: 4 types × group hardcore only or not × teleport disabled or not × removed by a quest or
+	 * Every kind of area: 5 types × group hardcore only or not × teleport disabled or not × removed by a quest or
 	 * not × 4 safe rules × only dangerous in an instance or not × no entrance, an entrance, or an entrance whose
-	 * region only warns about it. 768 kinds.
+	 * region only warns about it. 960 kinds.
 	 */
 	public static List<Area> allKinds()
 	{
@@ -79,6 +79,7 @@ public final class SyntheticAreas
 			case BOSS: builder = AreaBuilder.boss(area.name); break;
 			case RAID: builder = AreaBuilder.raid(area.name); break;
 			case DUNGEON: builder = AreaBuilder.dungeon(area.name); break;
+			case AREA: builder = AreaBuilder.area(area.name); break;
 			default: builder = AreaBuilder.minigame(area.name); break;
 		}
 		builder.regions(ownRegion);

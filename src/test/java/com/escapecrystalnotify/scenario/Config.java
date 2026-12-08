@@ -247,6 +247,7 @@ public final class Config
 		settings.put(group, "displayRaids", String.valueOf(types.contains(AreaType.RAID)));
 		settings.put(group, "displayDungeons", String.valueOf(types.contains(AreaType.DUNGEON)));
 		settings.put(group, "displayMinigames", String.valueOf(types.contains(AreaType.MINIGAME)));
+		settings.put(group, "displayAreas", String.valueOf(types.contains(AreaType.AREA)));
 		settings.put(group, "displayTeleportDisabled", String.valueOf(teleportDisabled));
 		settings.put(group, "displayEverywhere", String.valueOf(everywhere));
 		settings.put(group, "excludeZulrahWithEliteDiary", String.valueOf(excludeZulrahWithDiary));

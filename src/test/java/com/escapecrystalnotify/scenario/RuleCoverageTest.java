@@ -72,6 +72,7 @@ public class RuleCoverageTest
 		entry("raid", "AreaRulesTest: Place.Area.type"),
 		entry("dungeon", "AreaRulesTest: Place.Area.type"),
 		entry("minigame", "AreaRulesTest: Place.Area.type"),
+		entry("area", "AreaRulesTest: Place.Area.type"),
 		entry("regions", "SyntheticAreas.build"),
 		entry("groupHardcoreOnly", "AreaRulesTest: Place.Area.groupHardcoreOnly"),
 		entry("teleportDisabled", "AreaRulesTest: Place.Area.teleportDisabled"),

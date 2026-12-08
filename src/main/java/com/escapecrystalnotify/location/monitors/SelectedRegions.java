@@ -57,6 +57,7 @@ public class SelectedRegions
 		if (config.displayRaids()) types.add(AreaType.RAID);
 		if (config.displayDungeons()) types.add(AreaType.DUNGEON);
 		if (config.displayMinigames()) types.add(AreaType.MINIGAME);
+		if (config.displayAreas()) types.add(AreaType.AREA);
 		this.selection = new AreaSelection(types, config.displayTeleportDisabled(), accountType, completedQuests,
 			config.excludeSafeForRegularHardcoreRegions());
 		this.includedRegionIds = Set.copyOf(IdParser.parseIds(config.includeRegionIds()));

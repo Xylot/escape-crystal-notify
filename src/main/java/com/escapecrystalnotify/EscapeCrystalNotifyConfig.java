@@ -157,11 +157,20 @@ public interface EscapeCrystalNotifyConfig extends Config
 	default boolean displayMinigames() { return true; }
 
 	@ConfigItem(
+			keyName = "displayAreas",
+			name = "Enable in Unsafe Areas",
+			description = "Enable the overlays in unsafe areas that are not a boss, raid, dungeon or minigame",
+			section = "displayRegionFilter",
+			position = 5
+	)
+	default boolean displayAreas() { return true; }
+
+	@ConfigItem(
 			keyName = "displayTeleportDisabled",
 			name = "Enable in Teleport Disabled Areas",
 			description = "Enable the reminder overlay when in areas where your escape crystal cannot teleport you out",
 			section = "displayRegionFilter",
-			position = 5
+			position = 6
 	)
 	default boolean displayTeleportDisabled() { return true; }
 
@@ -170,7 +179,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 			name = "Enable Everywhere",
 			description = "Enable the overlays at all times",
 			section = "displayRegionFilter",
-			position = 6
+			position = 7
 	)
 	default boolean displayEverywhere() { return false; }
 
@@ -179,7 +188,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 			name = "Exclude Zulrah With Elite Diary",
 			description = "Don't display at Zulrah when you have completed the Western Elite Diary. Note: This exclusion is removed if you die and proc the revival.",
 			section = "displayRegionFilter",
-			position = 7
+			position = 8
 	)
 	default boolean excludeZulrahWithEliteDiary() { return true; }
 
@@ -188,7 +197,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 			name = "Exclude Safe Regular HC Regions",
 			description = "Don't display at regions that are explicitly safe for regular hardcores (Cox, inferno, etc..). Displays will still be enabled when playing on a HCGIM or Hardcore Main.",
 			section = "displayRegionFilter",
-			position = 8
+			position = 9
 	)
 	default boolean excludeSafeForRegularHardcoreRegions() { return true; }
 
@@ -197,7 +206,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 			name = "Exclude Region IDs",
 			description = "Region IDs to exclude, separated by commas or whitespace.",
 			section = "displayRegionFilter",
-			position = 9
+			position = 10
 	)
 	default String excludeRegionIds() { return ""; }
 
@@ -206,7 +215,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 			name = "Include Region IDs",
 			description = "Region IDs to include, separated by commas or whitespace.",
 			section = "displayRegionFilter",
-			position = 10
+			position = 11
 	)
 	default String includeRegionIds() { return ""; }
 

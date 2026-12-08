@@ -28,7 +28,7 @@ import org.junit.Test;
 /**
  * Writes a page listing every scenario the scenario tests check, with what each expects. It takes the cases from
  * the tests themselves and the expectations from {@link Rules}, so the page shows what runs. The direct step 1
- * checks, about 15.7 million, are stored as one row of results per area and place, which the page expands on demand.
+ * checks, about 39 million, are stored as one row of results per area and place, which the page expands on demand.
  * Run with {@code ./gradlew scenarioCatalog}; the page is build/reports/scenarios/index.html.
  */
 public final class ScenarioCatalog
