@@ -57,6 +57,18 @@ tasks.register('generateSafeguardConfig', JavaExec) {
 	workingDir = projectDir
 }
 
+// Writes contract/area-dsl.json and contract/supported-areas.json: the area table's builder methods and what each
+// entry resolves to, for tools that edit SupportedAreas.java without running the plugin (the content editor at
+// crystal.emmi.sh). Run it after changing the table or a builder, and commit the result. AreaContractTest fails
+// while the committed files are out of date.
+tasks.register('generateAreaContract', JavaExec) {
+	group = 'build setup'
+	description = 'Rewrites the area table contract files in contract/.'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.escapecrystalnotify.location.areas.AreaContractGenerator'
+	workingDir = projectDir
+}
+
 // Mutation testing: `./gradlew pitest` makes small changes to the plugin's logic, one at a time, and runs the unit
 // tests against each. A change no test notices ("survived") marks code the tests run without checking. Not part
 // of `check`; it takes a few minutes. Report: build/reports/pitest/index.html. -PpitTargets=<package glob> narrows it.
