@@ -355,7 +355,7 @@ public enum SupportedAreas
 	DUNGEON_WATERBIRTH(dungeon("Waterbirth Dungeon").regions(9886, 10142, 7492, 7748)),
 	DUNGEON_WATERFALL(dungeon("Waterfall Dungeon").regions(10394)),
 	DUNGEON_WHITE_WOLF_MOUNTAIN_CAVES(dungeon("White Wolf Mountain Caves").regions(11418, 11419, 11675).excludeChunks(722128, 722129, 722130, 722131, 724176, 724177, 724178, 724179, 726224, 726225, 728272, 728273, 728274, 728275, 730321, 730322, 730323, 732370, 732371, 734417, 734418, 734419, 736465, 736466, 736467)),
-	DUNGEON_WILDERNESS_GOD_WARS_DUNGEON(dungeon("Wilderness God Wars Dungeon").regions(12090).warnsInChunks(770514, 770515, 770516, 772562, 772563, 772564)),
+	DUNGEON_WILDERNESS_GOD_WARS_DUNGEON(dungeon("Wilderness God Wars Dungeon").regions(12190)),
 	DUNGEON_WITCHAVEN_SHRINE(dungeon("Witchhaven Shrine Dungeon").regions(10903)),
 	DUNGEON_WOLF_DEN(dungeon("Wolf Den").regions(6036).warnsInChunks(378019, 378020, 380067, 380068, 382116)),
 	DUNGEON_WOODCUTTING_GUILD(dungeon("Woodcutting Guild Dungeon").regions(6298)),
