@@ -286,7 +286,7 @@ public enum SupportedAreas
 	DUNGEON_ELEMENTAL_WORKSHOP(dungeon("Elemental Workshop").regions(10906, 7760)),
 	DUNGEON_ELVEN_RABBIT_CAVE(dungeon("Elven rabbit cave").regions(13252)),
 	DUNGEON_EMISSARY_ENFORCER(dungeon("Emissary Enforcer").teleportDisabled().untilQuestCompleted(Quest.THE_FINAL_DAWN).regions(6807)),
-	DUNGEON_ENTRANA_DUNGEON(dungeon("Entrana Dungeon").regions(11316, 12858)),
+	DUNGEON_ENTRANA_DUNGEON(dungeon("Entrana Dungeon").regions(11416)),
 	DUNGEON_EVIL_CHICKENS_LAIR(dungeon("Evil Chicken's Lair").regions(9796)),
 	DUNGEON_EXPERIMENT_CAVE(dungeon("Experiment Cave").regions(14235, 13979)),
 	DUNGEON_FORTHOS(dungeon("Forthos Dungeon").regions(7323)),
