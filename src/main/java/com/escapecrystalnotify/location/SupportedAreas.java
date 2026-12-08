@@ -340,7 +340,7 @@ public enum SupportedAreas
 	DUNGEON_SMOKE(dungeon("Smoke Dungeon").regions(12690, 12946, 13202)),
 	DUNGEON_SOPHANEM(dungeon("Sophanem Dungeon").regions(13200)),
 	DUNGEON_SOURHOG_CAVE(dungeon("Sourhog Cave").regions(12695)),
-	DUNGEON_STALKER_DEN(dungeon("Stalker Den").regions(5172)),
+	DUNGEON_STALKER_DEN(dungeon("Stalker Den").regions(5016, 5272, 5273)),
 	DUNGEON_STRONGHOLD_SECURITY(dungeon("Stronghold of Security").regions(7505, 8017, 8530, 9297)),
 	DUNGEON_STRONGHOLD_SLAYER(dungeon("Stronghold Slayer Cave").regions(9624, 9625, 9880, 9881)),
 	DUNGEON_TARNS_LAIR(dungeon("Tarn's Lair").regions(12616, 12615)),
