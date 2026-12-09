@@ -13,6 +13,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
+import java.util.List;
 import javax.inject.Inject;
 import lombok.Value;
 import net.runelite.client.plugins.PluginInstantiationException;
@@ -25,6 +26,12 @@ public class ActiveCrystalOverlay extends Overlay
 	/** What the last image was drawn from, and the image; it is drawn again only when what it shows changes. */
 	private Drawn drawn;
 	private BufferedImage drawnImage;
+	/** The texts and scale the kept width was measured for, and the width. */
+	private List<String> measuredTexts;
+	private double measuredScale;
+	private int measuredWidth;
+	/** Texts measured so far, for tests. */
+	int measurements;
 	private final EscapeCrystalNotifyConfig config;
 	private final CrystalMonitor crystal;
 	private final CrystalVisibility visibility;
@@ -72,10 +79,11 @@ public class ActiveCrystalOverlay extends Overlay
 		boolean displayLeftClickWarning = !crystal.getState().isLeftClickTeleportEnabled() && config.displayDisabledLeftClickTeleportText();
 
 		BufferedImage scaledEscapeCrystalImage = images.getWidget(true, config.activeCrystalWidgetScale());
-		Drawn next = new Drawn(scaledEscapeCrystalImage, overlayText, textColor, displayLeftClickWarning);
+		int width = widestText(targetScale);
+		Drawn next = new Drawn(scaledEscapeCrystalImage, overlayText, textColor, displayLeftClickWarning, width);
 		if (!next.equals(drawn))
 		{
-			drawnImage = drawInfoTextOnImage(scaledEscapeCrystalImage, targetScale, overlayText, textColor, displayLeftClickWarning);
+			drawnImage = drawInfoTextOnImage(scaledEscapeCrystalImage, targetScale, overlayText, textColor, displayLeftClickWarning, width);
 			drawn = next;
 		}
 		return drawnImage;
@@ -86,16 +94,54 @@ public class ActiveCrystalOverlay extends Overlay
 		return statusText.getItemModelDisplayText(config.onScreenWidgetDisplayFormat(), config.onScreenWidgetInactivityTimeFormat(), config.onScreenWidgetTimeExpiredText());
 	}
 
-	private BufferedImage drawInfoTextOnImage(BufferedImage image, double scale, String overlayText, Color textColor, boolean addLeftClickWarning)
+	/**
+	 * The width, margins included, of the widest text the widget can show with the current settings. Measured again
+	 * only when those settings or the size change, so the widget keeps one width whatever it shows.
+	 */
+	private int widestText(double scale)
 	{
-		BufferedImage imageWithInfoText = new BufferedImage(image.getWidth(), image.getHeight(), image.getType());
+		List<String> texts = statusText.getPossibleDisplayTexts(config.onScreenWidgetDisplayFormat(),
+			config.onScreenWidgetInactivityTimeFormat(), config.onScreenWidgetTimeExpiredText());
+		if (!texts.equals(measuredTexts) || scale != measuredScale)
+		{
+			int widest = 0;
+			for (String text : texts) widest = Math.max(widest, textWidth(text, scale));
+			measurements += texts.size();
+			measuredTexts = texts;
+			measuredScale = scale;
+			measuredWidth = widest;
+		}
+		return measuredWidth;
+	}
 
+	/** The width this text takes in the font it is drawn in, plus margins for the shadow. */
+	static int textWidth(String text, double scale)
+	{
+		if (text == null || text.isEmpty()) return 0;
+		BufferedImage measure = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+		Graphics measuring = measure.getGraphics();
+		int width = measuring.getFontMetrics(font(text, scale)).stringWidth(text);
+		measuring.dispose();
+		return width + 2 * ((int) Math.ceil(scale) + 1);
+	}
+
+	/** Shorter texts are drawn a size larger. */
+	private static Font font(String text, double scale)
+	{
+		int fontSize = text.length() >= 4 ? 5 : 6;
+		return new Font("Arial", Font.BOLD, fontSize * (int) Math.ceil(scale));
+	}
+
+	private BufferedImage drawInfoTextOnImage(BufferedImage image, double scale, String overlayText, Color textColor,
+		boolean addLeftClickWarning, int textWidth)
+	{
+		Font font = font(overlayText, scale);
+		// Text wider than the crystal widens the image around the centred crystal instead of being cut off.
+		int width = Math.max(image.getWidth(), textWidth);
+
+		BufferedImage imageWithInfoText = new BufferedImage(width, image.getHeight(), image.getType());
 		Graphics g = imageWithInfoText.getGraphics();
-		g.drawImage(image, 0, 0, null);
-
-		int fontSize = overlayText.length() >= 4 ? 5 : 6;
-
-		Font font = new Font("Arial", Font.BOLD, fontSize * (int) Math.ceil(scale));
+		g.drawImage(image, (width - image.getWidth()) / 2, 0, null);
 
 		g.setFont(font);
 		g.setColor(Color.BLACK);
@@ -150,5 +196,6 @@ public class ActiveCrystalOverlay extends Overlay
 		String text;
 		Color textColor;
 		boolean leftClickWarning;
+		int width;
 	}
 }

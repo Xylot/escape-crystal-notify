@@ -3,8 +3,16 @@ package com.escapecrystalnotify.crystal.overlays;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
+import com.escapecrystalnotify.limits.CrystalLimits;
+import com.escapecrystalnotify.util.Ticks;
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -21,6 +29,15 @@ public class CrystalStatusText
 	private CrystalState formattedState;
 	private final String[] remainingTexts = new String[EscapeCrystalNotifyConfig.InactivityTimeFormat.values().length];
 	private final String[] settingTexts = new String[EscapeCrystalNotifyConfig.InactivityTimeFormat.values().length];
+	/** The longest delay the game allows, 300 seconds. */
+	static final int MAX_DELAY_TICKS = Ticks.toTicks(CrystalLimits.MAX_SECONDS);
+
+	/** The settings the kept possible texts were built from, and the texts. Client thread only. */
+	private EscapeCrystalNotifyConfig.OverlayDisplayType possibleDisplayFormat;
+	private EscapeCrystalNotifyConfig.InactivityTimeFormat possibleTimeFormat;
+	private String possibleExpiredText;
+	private String possibleMissingText;
+	private List<String> possibleTexts;
 
 	public String getItemModelDisplayText(EscapeCrystalNotifyConfig.OverlayDisplayType displayFormat,
 		EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat, String timeExpiredText)
@@ -48,6 +65,43 @@ public class CrystalStatusText
 			return getItemModelCurrentSettingDisplayText(timeFormat);
 		}
 		return "";
+	}
+
+	/**
+	 * Every text {@link #getItemModelDisplayText} can give with these settings for any delay the game allows, with
+	 * digits as 0, such as "00s". Overlays size themselves to the widest so they never change size. Built again only
+	 * when these settings change. Every length is kept, not only the longest, because shorter texts are drawn larger.
+	 */
+	public List<String> getPossibleDisplayTexts(EscapeCrystalNotifyConfig.OverlayDisplayType displayFormat,
+		EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat, String timeExpiredText)
+	{
+		String missingText = config.infoBoxMissingCrystalText();
+		if (possibleTexts != null && displayFormat == possibleDisplayFormat && timeFormat == possibleTimeFormat
+			&& Objects.equals(timeExpiredText, possibleExpiredText) && Objects.equals(missingText, possibleMissingText))
+		{
+			return possibleTexts;
+		}
+
+		Set<String> texts = new LinkedHashSet<>();
+		texts.add(missingText);
+		if (displayFormat == EscapeCrystalNotifyConfig.OverlayDisplayType.REMAINING_TIME) texts.add(timeExpiredText);
+		if (displayFormat != EscapeCrystalNotifyConfig.OverlayDisplayType.DISABLED)
+		{
+			for (int ticks = 0; ticks <= MAX_DELAY_TICKS; ticks++)
+			{
+				texts.add(zeroed(settingText(ticks, timeFormat)));
+				if (displayFormat == EscapeCrystalNotifyConfig.OverlayDisplayType.REMAINING_TIME)
+				{
+					texts.add(zeroed(remainingText(timeFormat, ticks)));
+				}
+			}
+		}
+		possibleDisplayFormat = displayFormat;
+		possibleTimeFormat = timeFormat;
+		possibleExpiredText = timeExpiredText;
+		possibleMissingText = missingText;
+		possibleTexts = Collections.unmodifiableList(new ArrayList<>(texts));
+		return possibleTexts;
 	}
 
 	public String getItemModelCurrentSettingDisplayText(EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat)
@@ -78,25 +132,43 @@ public class CrystalStatusText
 
 	private static String remainingText(CrystalState state, EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat)
 	{
+		return remainingText(timeFormat, state.getExpectedTicksUntilTeleport());
+	}
+
+	/** The countdown text for this many ticks shown. */
+	private static String remainingText(EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat, int ticks)
+	{
 		switch (timeFormat)
 		{
-			case SECONDS: return state.getExpectedSecondsUntilTeleport() + "s";
-			case SECONDS_MMSS: return formatMinutesSeconds(state.getExpectedSecondsUntilTeleport());
-			default: return Integer.toString(state.getExpectedTicksUntilTeleport());
+			case SECONDS: return Ticks.toSeconds(ticks) + "s";
+			case SECONDS_MMSS: return formatMinutesSeconds(Ticks.toSeconds(ticks));
+			default: return Integer.toString(ticks);
 		}
 	}
 
 	private static String settingText(CrystalState state, EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat)
 	{
+		return settingText(state.getInactivityTicks(), timeFormat);
+	}
+
+	private static String settingText(int ticks, EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat)
+	{
+		int seconds = Ticks.toSeconds(ticks);
 		switch (timeFormat)
 		{
-			case GAME_TICKS: return state.getInactivityTicks() + "t";
-			case SECONDS: return state.getInactivitySeconds() + "s";
+			case GAME_TICKS: return ticks + "t";
+			case SECONDS: return seconds + "s";
 			case SECONDS_MMSS:
-				if (state.getInactivitySeconds() < 0) return "0:00";
-				return formatMinutesSeconds(state.getInactivitySeconds());
+				if (seconds < 0) return "0:00";
+				return formatMinutesSeconds(seconds);
 			default: return "";
 		}
+	}
+
+	/** The text with every digit as 0, which is as wide as any other digit in the widget's font. */
+	private static String zeroed(String text)
+	{
+		return text.replaceAll("[0-9]", "0");
 	}
 
 	public String getInfoBoxTooltip()
