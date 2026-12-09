@@ -146,11 +146,14 @@ public class DebugReport
 		lines.untracked().row("Expected Ticks Until Teleport:", state.getExpectedTicksUntilTeleport(),
 			state.getExpectedTicksUntilTeleport() <= 0 ? Color.RED : Color.WHITE);
 		lines.panel().untracked().row("Expected Seconds Until Teleport:", state.getExpectedSecondsUntilTeleport());
+		lines.untracked().row("Displayed Ticks:", state.getDisplayedTicksUntilTeleport());
 		lines.untracked().row("Client Idle Cycles:", state.getClientIdleCycles());
 		lines.untracked().row("Expected Server Inactivity:", state.getExpectedServerInactivityTicks());
 		lines.panel().untracked().row("Expected Server Inactivity Seconds:", state.getExpectedServerInactivitySeconds());
 		lines.untracked().row("Moving:", state.isMoving());
 		lines.untracked().row("Teleport Hold Ticks:", state.getTeleportHoldTicks(), state.getTeleportHoldTicks() > 0 ? WARNING : Color.WHITE);
+		lines.row("Teleport Lead Ticks:", state.getTeleportLeadTicks(),
+			state.getTeleportLeadTicks() != CrystalMonitor.TELEPORT_LEAD_TICKS ? WARNING : Color.WHITE);
 		lines.panel().flag("Inactivity Teleport Active:", state.isInactivityTeleportActive());
 		lines.panel().row("Time Expired:", state.isTimeExpired(), state.isTimeExpired() ? Color.RED : Color.WHITE);
 		return "Escape Crystal Status";

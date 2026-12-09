@@ -51,7 +51,7 @@ public class Crystal3d
 	/** Takes the crystal's carried, active and time-left state from this tick's snapshot. */
 	public void updateState(CrystalState state)
 	{
-		updateState(state.isWithPlayer(), state.isActive(), state.getExpectedTicksUntilTeleport(), state.getInactivityTicks());
+		updateState(state.isWithPlayer(), state.isActive(), state.getDisplayedTicksUntilTeleport(), state.getInactivityTicks());
 	}
 
 	public void updateState(boolean carried, boolean active, int remainingTicks, int totalTicks)

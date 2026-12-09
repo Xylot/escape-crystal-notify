@@ -132,7 +132,7 @@ public class CrystalStatusText
 
 	private static String remainingText(CrystalState state, EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat)
 	{
-		return remainingText(timeFormat, state.getExpectedTicksUntilTeleport());
+		return remainingText(timeFormat, state.getDisplayedTicksUntilTeleport());
 	}
 
 	/** The countdown text for this many ticks shown. */

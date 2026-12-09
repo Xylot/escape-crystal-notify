@@ -43,7 +43,7 @@ public class CrystalEventRoutingTest
 	private final CrystalMonitor crystal = new CrystalMonitor(client, clientThread, null, (group, key) -> {
 		lookups++;
 		return null;
-	});
+	}, () -> CrystalMonitor.TELEPORT_LEAD_TICKS);
 
 	public CrystalEventRoutingTest() throws Exception
 	{

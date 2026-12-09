@@ -32,7 +32,7 @@ public class ActiveCrystalOverlayTest
 		@Override public boolean displayDisabledLeftClickTeleportText() { return warningSetting; }
 	};
 	private static final List<String> POSSIBLE = List.of("Missing", "Tele", "0s", "00s", "000s");
-	private final CrystalMonitor crystal = new CrystalMonitor(null, null, null, (group, key) -> null);
+	private final CrystalMonitor crystal = new CrystalMonitor(null, null, null, (group, key) -> null, () -> CrystalMonitor.TELEPORT_LEAD_TICKS);
 	private final ActiveCrystalOverlay overlay;
 	private final CrystalStatusText statusText;
 	private final ImageCache images;

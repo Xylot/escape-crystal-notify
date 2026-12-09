@@ -90,7 +90,7 @@ public class KeptSettingsTest
 	public void aProfileSwitchClearsTheKeptLimits() throws Exception
 	{
 		// The crystal monitor hands its own profile reset to the client thread.
-		CrystalTestSupport.install(plugin, new CrystalMonitor(null, mock(ClientThread.class), null, (group, key) -> null));
+		CrystalTestSupport.install(plugin, new CrystalMonitor(null, mock(ClientThread.class), null, (group, key) -> null, () -> CrystalMonitor.TELEPORT_LEAD_TICKS));
 		limitsSaved.put(CrystalLimits.key(ARAXXOR), "9");
 		assertEquals(9, limits().get(ARAXXOR));
 
@@ -102,7 +102,7 @@ public class KeptSettingsTest
 	@Test
 	public void theTimeTextIsFormattedOncePerCrystalState() throws Exception
 	{
-		CrystalTestSupport.updateState(plugin, s -> s.withPlayer(true).active(true).expectedTicksUntilTeleport(150));
+		CrystalTestSupport.updateState(plugin, s -> s.withPlayer(true).active(true).inactivityTicks(200).expectedTicksUntilTeleport(150));
 		CrystalStatusText text = PluginTestSupport.statusText(plugin);
 		String first = text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, "");
 		assertEquals("1:30", first);

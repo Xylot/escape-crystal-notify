@@ -5,6 +5,7 @@ import com.escapecrystalnotify.account.HardcoreType;
 import com.escapecrystalnotify.util.IdParser;
 import com.escapecrystalnotify.util.Ticks;
 import java.time.Duration;
+import java.util.OptionalInt;
 import java.util.Collections;
 import java.util.Set;
 import javax.inject.Inject;
@@ -57,6 +58,13 @@ public class DebugMode
 	public HardcoreType accountTypeOverride()
 	{
 		return developerMode ? config.testingAccountTypeOverride().getAccountType() : null;
+	}
+
+	/** The teleport lead to use instead of the measured one, while testing mode is on and an override is set. */
+	public OptionalInt teleportLeadTicksOverride()
+	{
+		return isEnabled() && config.teleportLeadTicksOverride() >= 0
+			? OptionalInt.of(config.teleportLeadTicksOverride()) : OptionalInt.empty();
 	}
 
 	/** How long to treat this login as having lasted, or null to measure it. */
