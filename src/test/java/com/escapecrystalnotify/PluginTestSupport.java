@@ -117,6 +117,23 @@ public final class PluginTestSupport
 	}
 
 	/**
+	 * Has the plugin and every component run on this area table instead of the supported one. The caller then
+	 * refreshes what is built from the table, such as by calling {@code onConfigChanged(null)}.
+	 */
+	public static void useTable(EscapeCrystalNotifyPlugin plugin, AreaTable table) throws ReflectiveOperationException
+	{
+		Map<Class<?>, Object> graph = wire(plugin);
+		graph.put(AreaTable.class, table);
+		for (Object owner : graph.values())
+		{
+			for (Field field : fields(owner.getClass()))
+			{
+				if (field.getType() == AreaTable.class) field.set(owner, table);
+			}
+		}
+	}
+
+	/**
 	 * A ConfigManager whose typed reads of the plugin's group call the config method declared with that key on the
 	 * plugin's current config, the way RuneLite's saved value and the config interface agree. Other reads give null.
 	 */
