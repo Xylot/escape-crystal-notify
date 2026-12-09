@@ -28,6 +28,20 @@ public final class Places
 		return new Place(point.getRegionID(), Chunks.id(point), point.getPlane(), point.getPlane(), false);
 	}
 
+	/** A region no supported area covers, where {@link #supportedWithMadeUpArea} puts its made-up area. */
+	public static final int MADE_UP_AREA_REGION = 10284;
+
+	/**
+	 * The supported table with one made-up {@link AreaType#AREA} area added, covering {@link #MADE_UP_AREA_REGION},
+	 * for tests of the area type setting before {@code SupportedAreas} has an area of that type.
+	 */
+	public static AreaTable supportedWithMadeUpArea()
+	{
+		java.util.List<AreaDefinition> definitions = new java.util.ArrayList<>(AreaTable.supported().getDefinitions());
+		definitions.add(AreaBuilder.area("Made-up area").regions(MADE_UP_AREA_REGION).build("AREA_MADE_UP", null, null));
+		return new AreaTable(definitions);
+	}
+
 	/** What the table says in the middle of a region, with no safe rule holding. */
 	public static AreaResult result(int regionId, AreaSelection selection)
 	{

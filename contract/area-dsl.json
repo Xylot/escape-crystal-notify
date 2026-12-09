@@ -4,6 +4,10 @@
   "factories": {
     "area": [
       {
+        "name": "area",
+        "params": "String"
+      },
+      {
         "name": "boss",
         "params": "String"
       },

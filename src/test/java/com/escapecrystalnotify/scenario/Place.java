@@ -51,6 +51,7 @@ public final class Place
 		static Area raid(String name) { return new Area(name, AreaType.RAID); }
 		static Area dungeon(String name) { return new Area(name, AreaType.DUNGEON); }
 		static Area minigame(String name) { return new Area(name, AreaType.MINIGAME); }
+		static Area area(String name) { return new Area(name, AreaType.AREA); }
 
 		Area groupHardcoreOnly() { groupHardcoreOnly = true; return this; }
 		Area teleportDisabled() { teleportDisabled = true; return this; }

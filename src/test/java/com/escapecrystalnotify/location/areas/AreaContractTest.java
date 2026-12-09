@@ -37,7 +37,7 @@ public class AreaContractTest
 	public void dslListsTheTableFactoriesButNotDebugOnes()
 	{
 		String dsl = AreaContractGenerator.dsl();
-		for (String factory : new String[]{"\"boss\"", "\"raid\"", "\"dungeon\"", "\"minigame\"", "\"object\"", "\"npc\"", "\"objectOrNpc\"", "\"safeguard\""})
+		for (String factory : new String[]{"\"boss\"", "\"raid\"", "\"dungeon\"", "\"minigame\"", "\"area\"", "\"object\"", "\"npc\"", "\"objectOrNpc\"", "\"safeguard\""})
 		{
 			assertTrue(factory + " is missing", dsl.contains("\"name\": " + factory));
 		}

@@ -44,6 +44,7 @@ public final class AreaBuilder
 	public static AreaBuilder raid(String name) { return new AreaBuilder(name, AreaType.RAID); }
 	public static AreaBuilder dungeon(String name) { return new AreaBuilder(name, AreaType.DUNGEON); }
 	public static AreaBuilder minigame(String name) { return new AreaBuilder(name, AreaType.MINIGAME); }
+	public static AreaBuilder area(String name) { return new AreaBuilder(name, AreaType.AREA); }
 
 	public AreaBuilder regions(int... regionIds)
 	{

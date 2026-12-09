@@ -68,7 +68,7 @@ public class DecisionBoundariesTest
 	@Test
 	public void stepOneReadsOnlyItsOwnSettings() throws IOException
 	{
-		assertEquals(Set.of("displayBosses", "displayRaids", "displayDungeons", "displayMinigames", "displayTeleportDisabled",
+		assertEquals(Set.of("displayBosses", "displayRaids", "displayDungeons", "displayMinigames", "displayAreas", "displayTeleportDisabled",
 			"excludeSafeForRegularHardcoreRegions", "includeRegionIds", "excludeRegionIds"),
 			found("location/monitors/SelectedRegions.java", "config\\.(\\w+)\\("));
 		assertEquals(Set.of("displayEverywhere"), found("location/monitors/LocationMonitor.java", "config\\.(\\w+)\\("));

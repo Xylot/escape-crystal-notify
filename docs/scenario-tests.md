@@ -6,7 +6,7 @@ A literal cross-product of every setting, player state and place is about 2.7 ×
 
 | Step | What it decides | Reads | Test | Checks |
 |---|---|---|---|---|
-| 1 | Does this place warn? | The area's rules; account type (4); quests (4); diary (3); 4 area type settings; Teleport Disabled; GH-only areas safe; Zulrah setting | `AreaRulesTest` (768 made-up area kinds × each part × 6,144 situations, called directly); `RealAreasTest` (the real table, the same situations) | ≈15.7 M + 104 k |
+| 1 | Does this place warn? | The area's rules; account type (4); quests (4); diary (3); 5 area type settings; Teleport Disabled; GH-only areas safe; Zulrah setting | `AreaRulesTest` (960 made-up area kinds × each part × 12,288 situations, called directly); `RealAreasTest` (the real table, the same situations) | ≈39 M + 208 k |
 | 1 | The player's own region settings over the table | Exclude/include lists, Display Everywhere | `PlayerSettingsTest` (4 lists × 4 table results × 2) | 32 |
 | 1 + 2 | Is the account on? | "Hardcore accounts only", account type | `AccountsTest` (8 accounts × 2 × 3 places) | 48 |
 | 3 | What is sent | Warns (yes/no); crystal with player, active, left click; 3 notify toggles; threshold (off, not reached, reached); combat required; in combat | `NotificationSendingTest` | 1,536 |

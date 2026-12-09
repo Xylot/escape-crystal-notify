@@ -6,4 +6,5 @@ public enum AreaType
 	RAID,
 	DUNGEON,
 	MINIGAME,
+	AREA,
 }

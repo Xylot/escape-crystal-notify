@@ -39,7 +39,7 @@ public class AreaRulesTest
 		for (HardcoreType type : HardcoreType.values())
 		for (Player.Quests quests : Player.Quests.values())
 		for (Player.Diary diary : Player.Diary.values())
-		for (int typeMask = 0; typeMask < 16; typeMask++)
+		for (int typeMask = 0; typeMask < 1 << AreaType.values().length; typeMask++)
 		for (boolean teleportDisabled : new boolean[]{false, true})
 		for (boolean groupHardcoreSafe : new boolean[]{false, true})
 		for (boolean zulrahSetting : new boolean[]{false, true})

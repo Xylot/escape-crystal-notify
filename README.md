@@ -12,7 +12,7 @@ Useful for HCIM/HCGIM and Hardcore Main. Hardcore Main is detected by world type
 - Optional client-only NPC saying "-10k" during the player's escape crystal teleport animation
 - Boss entrance highlight and overlay reminder
 - Deprioritized left-click entry on boss entrances when an Escape Crystal is not active (Wilderness bosses are always left-click entry)
-- Crystal limits: a side panel to set the highest crystal setting you want for each boss, raid, dungeon and minigame
+- Crystal limits: a side panel to set the highest crystal setting you want for each boss and raid
   - Entrances are highlighted in a separate color when your crystal is set higher than that encounter's limit
   - Optional "Set crystal limit" option in supported entrances' right-click menus
 - All display types support countdown to teleport and/or current setting, in seconds, minutes and seconds (M:SS) or game ticks

@@ -1,6 +1,7 @@
 package com.escapecrystalnotify;
 
 import com.escapecrystalnotify.account.HardcoreType;
+import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.areas.Places;
 import com.escapecrystalnotify.location.monitors.LocationState;
@@ -24,6 +25,8 @@ public class HardcoreTypeTest
 {
 	private static final SafeguardDefinition LEVIATHAN = SupportedAreas.BOSS_THE_LEVIATHAN.definition().getSafeguard();
 	private static final SafeguardDefinition DOOM = SupportedAreas.BOSS_DOOM_OF_MOKHAIOTL.definition().getSafeguard();
+	/** The supported areas and a made-up one of the AREA type, which the supported areas do not have yet. */
+	private static final AreaTable TABLE = Places.supportedWithMadeUpArea();
 	@Test
 	public void hardcoreMainUsesGroupHardcorePolicyWithoutReadingAccountVarbit() throws Exception
 	{
@@ -120,7 +123,7 @@ public class HardcoreTypeTest
 		Fixture group = new Fixture();
 		group.accountVarbit = 5;
 		group.refresh();
-		for (int mask = 0; mask < 256; mask++)
+		for (int mask = 0; mask < 512; mask++)
 		{
 			final int options = mask;
 			EscapeCrystalNotifyConfig config = new EscapeCrystalNotifyConfig()
@@ -134,11 +137,14 @@ public class HardcoreTypeTest
 				@Override public boolean excludeZulrahWithEliteDiary() { return (options & 64) != 0; }
 				@Override public String includeRegionIds() { return (options & 128) != 0 ? "9043,13107,12345" : ""; }
 				@Override public String excludeRegionIds() { return (options & 128) != 0 ? "9043,12582" : ""; }
+				@Override public boolean displayAreas() { return (options & 256) != 0; }
 			};
 			for (Fixture f : new Fixture[]{main, group})
 			{
 				set(f.plugin, "config", config);
 				f.plugin.onConfigChanged(null);
+				assertEquals("options=" + mask + ", made-up area warns", (options & 256) != 0,
+					warnsAt(f.plugin, Places.MADE_UP_AREA_REGION));
 			}
 			assertEquals("options=" + mask, policies(group.plugin), policies(main.plugin));
 		}
@@ -223,6 +229,7 @@ public class HardcoreTypeTest
 		Fixture() throws Exception
 		{
 			set(plugin, "config", new EscapeCrystalNotifyConfig() {});
+			PluginTestSupport.useTable(plugin, TABLE);
 			Player player = answering(Player.class, (name, a) -> name.equals("getHealthScale") ? -1 : null);
 			set(plugin, "client", PluginTestSupport.fakeClient((p, m, a) ->
 			{
@@ -249,6 +256,12 @@ public class HardcoreTypeTest
 		}
 	}
 
+	/** True where the middle of this region, on the ground floor, warns for the plugin's account. */
+	private static boolean warnsAt(EscapeCrystalNotifyPlugin plugin, int region)
+	{
+		return PluginTestSupport.location(plugin).stateAt(Places.centre(region), 0).isInWarningRegion();
+	}
+
 	/** True where the middle of this region, on this floor, is safe for the plugin's account. */
 	private static boolean safeAt(EscapeCrystalNotifyPlugin plugin, int region, int plane)
 	{
@@ -256,11 +269,11 @@ public class HardcoreTypeTest
 		return PluginTestSupport.location(plugin).stateAt(new WorldPoint(centre.getX(), centre.getY(), plane), 0).isInSafeRegion();
 	}
 
-	/** Whether each floor of the middle of every region in the table warns, is safe or warns at its entrance. */
+	/** Whether each floor of the middle of every region in {@link #TABLE} warns, is safe or warns at its entrance. */
 	private static List<String> policies(EscapeCrystalNotifyPlugin plugin)
 	{
 		List<String> policies = new ArrayList<>();
-		for (int region : new TreeSet<>(SupportedAreas.definitions().stream()
+		for (int region : new TreeSet<>(TABLE.getDefinitions().stream()
 			.flatMap(area -> area.getRegionIdSet().stream()).collect(Collectors.toSet())))
 		{
 			for (int plane = 0; plane < 4; plane++)
