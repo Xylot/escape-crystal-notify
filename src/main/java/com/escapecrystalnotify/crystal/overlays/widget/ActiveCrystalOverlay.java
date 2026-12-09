@@ -25,6 +25,11 @@ public class ActiveCrystalOverlay extends Overlay
 	/** What the last image was drawn from, and the image; it is drawn again only when what it shows changes. */
 	private Drawn drawn;
 	private BufferedImage drawnImage;
+	/** What the kept width was measured for, and the width. */
+	private Measured measured;
+	private int measuredWidth;
+	/** Texts measured so far, for tests. */
+	int measurements;
 	private final EscapeCrystalNotifyConfig config;
 	private final CrystalMonitor crystal;
 	private final CrystalVisibility visibility;
@@ -72,10 +77,11 @@ public class ActiveCrystalOverlay extends Overlay
 		boolean displayLeftClickWarning = !crystal.getState().isLeftClickTeleportEnabled() && config.displayDisabledLeftClickTeleportText();
 
 		BufferedImage scaledEscapeCrystalImage = images.getWidget(true, config.activeCrystalWidgetScale());
-		Drawn next = new Drawn(scaledEscapeCrystalImage, overlayText, textColor, displayLeftClickWarning);
+		int width = widestText(targetScale);
+		Drawn next = new Drawn(scaledEscapeCrystalImage, overlayText, textColor, displayLeftClickWarning, width);
 		if (!next.equals(drawn))
 		{
-			drawnImage = drawInfoTextOnImage(scaledEscapeCrystalImage, targetScale, overlayText, textColor, displayLeftClickWarning);
+			drawnImage = drawInfoTextOnImage(scaledEscapeCrystalImage, targetScale, overlayText, textColor, displayLeftClickWarning, width);
 			drawn = next;
 		}
 		return drawnImage;
@@ -86,16 +92,65 @@ public class ActiveCrystalOverlay extends Overlay
 		return statusText.getItemModelDisplayText(config.onScreenWidgetDisplayFormat(), config.onScreenWidgetInactivityTimeFormat(), config.onScreenWidgetTimeExpiredText());
 	}
 
-	private BufferedImage drawInfoTextOnImage(BufferedImage image, double scale, String overlayText, Color textColor, boolean addLeftClickWarning)
+	/**
+	 * The width, margins included, of the widest text the widget can show: the crystal's setting, which the countdown
+	 * never exceeds, or the expired text. Measured again only when the setting, these settings or the size change, so
+	 * the widget keeps one width while the time counts down. A shorter countdown is never wider, though drawn larger.
+	 */
+	private int widestText(double scale)
 	{
-		BufferedImage imageWithInfoText = new BufferedImage(image.getWidth(), image.getHeight(), image.getType());
+		EscapeCrystalNotifyConfig.OverlayDisplayType display = config.onScreenWidgetDisplayFormat();
+		EscapeCrystalNotifyConfig.InactivityTimeFormat format = config.onScreenWidgetInactivityTimeFormat();
+		String expiredText = config.onScreenWidgetTimeExpiredText();
+		Measured next = new Measured(display, format, expiredText, crystal.getState().getInactivityTicks(), scale);
+		if (!next.equals(measured))
+		{
+			switch (display)
+			{
+				case REMAINING_TIME:
+					measuredWidth = Math.max(textWidth(statusText.getLongestRemainingText(format), scale), textWidth(expiredText, scale));
+					measurements += 2;
+					break;
+				case CURRENT_SETTING:
+					measuredWidth = textWidth(statusText.getItemModelCurrentSettingDisplayText(format), scale);
+					measurements++;
+					break;
+				default:
+					measuredWidth = 0;
+			}
+			measured = next;
+		}
+		return measuredWidth;
+	}
 
+	/** The width this text takes in the font it is drawn in, plus margins for the shadow. */
+	static int textWidth(String text, double scale)
+	{
+		if (text == null || text.isEmpty()) return 0;
+		BufferedImage measure = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+		Graphics measuring = measure.getGraphics();
+		int width = measuring.getFontMetrics(font(text, scale)).stringWidth(text);
+		measuring.dispose();
+		return width + 2 * ((int) Math.ceil(scale) + 1);
+	}
+
+	/** Shorter texts are drawn a size larger. */
+	private static Font font(String text, double scale)
+	{
+		int fontSize = text.length() >= 4 ? 5 : 6;
+		return new Font("Arial", Font.BOLD, fontSize * (int) Math.ceil(scale));
+	}
+
+	private BufferedImage drawInfoTextOnImage(BufferedImage image, double scale, String overlayText, Color textColor,
+		boolean addLeftClickWarning, int textWidth)
+	{
+		Font font = font(overlayText, scale);
+		// Text wider than the crystal widens the image around the centred crystal instead of being cut off.
+		int width = Math.max(image.getWidth(), textWidth);
+
+		BufferedImage imageWithInfoText = new BufferedImage(width, image.getHeight(), image.getType());
 		Graphics g = imageWithInfoText.getGraphics();
-		g.drawImage(image, 0, 0, null);
-
-		int fontSize = overlayText.length() >= 4 ? 5 : 6;
-
-		Font font = new Font("Arial", Font.BOLD, fontSize * (int) Math.ceil(scale));
+		g.drawImage(image, (width - image.getWidth()) / 2, 0, null);
 
 		g.setFont(font);
 		g.setColor(Color.BLACK);
@@ -150,5 +205,16 @@ public class ActiveCrystalOverlay extends Overlay
 		String text;
 		Color textColor;
 		boolean leftClickWarning;
+		int width;
+	}
+
+	@Value
+	private static class Measured
+	{
+		EscapeCrystalNotifyConfig.OverlayDisplayType display;
+		EscapeCrystalNotifyConfig.InactivityTimeFormat format;
+		String expiredText;
+		int settingTicks;
+		double scale;
 	}
 }

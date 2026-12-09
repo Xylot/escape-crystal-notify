@@ -75,4 +75,15 @@ public class CrystalStatusTextTest
 		CrystalTestSupport.updateState(plugin, s -> s.inactivityTicks(-5));
 		assertEquals("0:00", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
 	}
+
+	@Test
+	public void theLongestCountdownIsTheSettingInTheCountdownsFormat() throws Exception
+	{
+		// Set to 100 ticks: 60 s.
+		assertEquals("100", text.getLongestRemainingText(InactivityTimeFormat.GAME_TICKS));
+		assertEquals("60s", text.getLongestRemainingText(InactivityTimeFormat.SECONDS));
+		assertEquals("1:00", text.getLongestRemainingText(InactivityTimeFormat.SECONDS_MMSS));
+		CrystalTestSupport.updateState(plugin, s -> s.inactivityTicks(-5));
+		assertEquals("0", text.getLongestRemainingText(InactivityTimeFormat.GAME_TICKS));
+	}
 }

@@ -3,6 +3,7 @@ package com.escapecrystalnotify.crystal.overlays;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.crystal.monitors.CrystalMonitor;
 import com.escapecrystalnotify.crystal.monitors.CrystalState;
+import com.escapecrystalnotify.util.Ticks;
 import java.awt.Color;
 import java.util.Arrays;
 import javax.inject.Inject;
@@ -21,7 +22,6 @@ public class CrystalStatusText
 	private CrystalState formattedState;
 	private final String[] remainingTexts = new String[EscapeCrystalNotifyConfig.InactivityTimeFormat.values().length];
 	private final String[] settingTexts = new String[EscapeCrystalNotifyConfig.InactivityTimeFormat.values().length];
-
 	public String getItemModelDisplayText(EscapeCrystalNotifyConfig.OverlayDisplayType displayFormat,
 		EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat, String timeExpiredText)
 	{
@@ -48,6 +48,12 @@ public class CrystalStatusText
 			return getItemModelCurrentSettingDisplayText(timeFormat);
 		}
 		return "";
+	}
+
+	/** The countdown text at its longest: the setting itself, in this format. The countdown never shows more. */
+	public String getLongestRemainingText(EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat)
+	{
+		return remainingText(timeFormat, Math.max(0, crystal.getState().getInactivityTicks()));
 	}
 
 	public String getItemModelCurrentSettingDisplayText(EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat)
@@ -78,11 +84,17 @@ public class CrystalStatusText
 
 	private static String remainingText(CrystalState state, EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat)
 	{
+		return remainingText(timeFormat, state.getExpectedTicksUntilTeleport());
+	}
+
+	/** The countdown text for this many ticks shown. */
+	private static String remainingText(EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat, int ticks)
+	{
 		switch (timeFormat)
 		{
-			case SECONDS: return state.getExpectedSecondsUntilTeleport() + "s";
-			case SECONDS_MMSS: return formatMinutesSeconds(state.getExpectedSecondsUntilTeleport());
-			default: return Integer.toString(state.getExpectedTicksUntilTeleport());
+			case SECONDS: return Ticks.toSeconds(ticks) + "s";
+			case SECONDS_MMSS: return formatMinutesSeconds(Ticks.toSeconds(ticks));
+			default: return Integer.toString(ticks);
 		}
 	}
 
