@@ -388,7 +388,11 @@ public enum SupportedAreas
 	MG_PEST_CONTROL(minigame("Pest Control").groupHardcoreOnly().regions(10536)),
 	MG_PYRAMID_PLUNDER(minigame("Pyramid Plunder").regions(7749)),
 	MG_TEMPLE_TREKKING(minigame("Temple Trekking").regions(8014, 8270, 8256, 8782, 9038, 9294, 9550, 9806)),
-	MG_VOLCANIC_MINE(minigame("Volcanic Mine").regions(15263, 15262));
+	MG_VOLCANIC_MINE(minigame("Volcanic Mine").regions(15263, 15262)),
+	AREA_ABYSS(area("Abyss").regions(12107, 12108)),
+	AREA_BLACK_KNIGHT_CATACOMBS(area("Black Knight Catacombs").regions(16201, 16457, 16458, 16459, 16713)),
+	AREA_DARK_WARRIORS_FORTRESS(area("Dark Warriors' Fortress").regions(12088)),
+	AREA_GORAK_PLANE(area("Gorak Plane").regions(12115));
 
 	/** IDs that more than one rule needs. A nested class, since enum entries cannot read the enum's own constants. */
 	private static final class Ids
