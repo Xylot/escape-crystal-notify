@@ -20,7 +20,7 @@ public final class CrystalTestSupport
 	 */
 	public static CrystalMonitor installDefault(EscapeCrystalNotifyPlugin plugin) throws ReflectiveOperationException
 	{
-		CrystalMonitor crystal = new CrystalMonitor(null, null, null, (group, key) -> null);
+		CrystalMonitor crystal = new CrystalMonitor(null, null, null, (group, key) -> null, () -> CrystalMonitor.TELEPORT_LEAD_TICKS);
 		install(plugin, crystal);
 		return crystal;
 	}

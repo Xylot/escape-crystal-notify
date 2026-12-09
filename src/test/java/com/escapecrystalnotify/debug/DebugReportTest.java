@@ -29,6 +29,7 @@ public class DebugReportTest
 			.expectedServerInactivityTicks(5)
 			.moving(true)
 			.teleportHoldTicks(2)
+			.teleportLeadTicks(3)
 			.expectedTicksUntilTeleport(0)
 			.build();
 
@@ -43,11 +44,13 @@ public class DebugReportTest
 		expected.put("Inactivity Seconds", "6");
 		expected.put("Expected Ticks Until Teleport", "0");
 		expected.put("Expected Seconds Until Teleport", "0");
+		expected.put("Displayed Ticks", "0");
 		expected.put("Client Idle Cycles", "37");
 		expected.put("Expected Server Inactivity", "5");
 		expected.put("Expected Server Inactivity Seconds", "3");
 		expected.put("Moving", "true");
 		expected.put("Teleport Hold Ticks", "2");
+		expected.put("Teleport Lead Ticks", "3");
 		expected.put("Inactivity Teleport Active", "false");
 		expected.put("Time Expired", "true");
 		assertEquals(expected, rows(state));
@@ -56,7 +59,7 @@ public class DebugReportTest
 	/** The crystal section's rows, by label, for a crystal in this state. */
 	private static Map<String, String> rows(CrystalState state) throws Exception
 	{
-		CrystalMonitor crystal = new CrystalMonitor(null, null, null, (group, key) -> null);
+		CrystalMonitor crystal = new CrystalMonitor(null, null, null, (group, key) -> null, () -> CrystalMonitor.TELEPORT_LEAD_TICKS);
 		Reflect.field(CrystalMonitor.class, "state").set(crystal, state);
 		DebugReport report = new DebugReport();
 		Reflect.field(DebugReport.class, "crystal").set(report, crystal);

@@ -1493,6 +1493,16 @@ public interface EscapeCrystalNotifyConfig extends Config
 	)
 	default boolean debugTeleportNpcOnAnyTeleport() { return false; }
 
+	@ConfigItem(
+		keyName = "teleportLeadTicksOverride",
+		name = "Teleport Lead Ticks Override",
+		description = "Override how many ticks after the inactivity delay the server starts the teleport, for the countdown. Only used while Enable Testing Mode is on. Set to -1 to use the default of 3.",
+		section = "debugSettings",
+		position = 17
+	)
+	@Range(min = -1, max = 20)
+	default int teleportLeadTicksOverride() { return -1; }
+
 	@RequiredArgsConstructor
 	enum TestingZulrahDiary {
 		DEFAULT ("Default (Actual Values)", null),

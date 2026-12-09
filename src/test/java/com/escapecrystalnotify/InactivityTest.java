@@ -487,7 +487,7 @@ public class InactivityTest
 			crystal = new CrystalMonitor(client, clientThread, keyManager, (group, key) -> {
 				configReads++;
 				return "menuentryswapper".equals(group) && ("item_" + ItemID.TOB_TELEPORT).equals(key) ? menuSwap : null;
-			});
+			}, () -> 0); // These tests are about idle tracking; CountdownTest covers the lead.
 			CrystalTestSupport.install(plugin, crystal);
 			PluginTestSupport.set(plugin, "crystal3d", new Crystal3d(client, null, null));
 		}

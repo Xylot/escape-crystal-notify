@@ -83,7 +83,8 @@ public class ConfigRoutingTest
 		Fixture f = new Fixture();
 		// The crystal monitor hands its own profile reset to the client thread.
 		CrystalTestSupport.install(f.plugin, new com.escapecrystalnotify.crystal.monitors.CrystalMonitor(null,
-			org.mockito.Mockito.mock(net.runelite.client.callback.ClientThread.class), null, (group, key) -> null));
+			org.mockito.Mockito.mock(net.runelite.client.callback.ClientThread.class), null, (group, key) -> null,
+			() -> com.escapecrystalnotify.crystal.monitors.CrystalMonitor.TELEPORT_LEAD_TICKS));
 		f.plugin.onProfileChanged(new net.runelite.client.events.ProfileChanged());
 		assertTrue(f.settings.regionReads > 0);
 		assertTrue(f.settings.notificationReads > 0);

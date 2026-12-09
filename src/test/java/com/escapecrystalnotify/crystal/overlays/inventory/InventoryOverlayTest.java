@@ -157,7 +157,7 @@ public class InventoryOverlayTest
 
 	private static CrystalMonitor crystal(boolean active)
 	{
-		CrystalMonitor crystal = new CrystalMonitor(null, null, null, (group, key) -> null);
+		CrystalMonitor crystal = new CrystalMonitor(null, null, null, (group, key) -> null, () -> CrystalMonitor.TELEPORT_LEAD_TICKS);
 		try
 		{
 			Field state = CrystalMonitor.class.getDeclaredField("state");

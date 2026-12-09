@@ -45,7 +45,7 @@ public class CrystalResetTest
 	public CrystalResetTest() throws Exception
 	{
 		crystal = new CrystalMonitor(client, clientThread, CrystalTestSupport.createKeyManager(client, new EventBus()),
-			(group, key) -> null);
+			(group, key) -> null, () -> CrystalMonitor.TELEPORT_LEAD_TICKS);
 		crystal.startUp();
 	}
 

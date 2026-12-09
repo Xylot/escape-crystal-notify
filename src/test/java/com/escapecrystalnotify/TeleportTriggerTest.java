@@ -215,7 +215,7 @@ public class TeleportTriggerTest
 				set(plugin, "client", client);
 				CrystalMonitor crystal = new CrystalMonitor(client, null,
 					CrystalTestSupport.createKeyManager(client, eventBus),
-					(group, key) -> null);
+					(group, key) -> null, () -> CrystalMonitor.TELEPORT_LEAD_TICKS);
 				CrystalTestSupport.install(plugin, crystal);
 				crystal.startUp();
 				set(plugin, "config", settings);

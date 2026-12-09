@@ -36,7 +36,12 @@ public class CrystalState
 	boolean moving;
 	/** Game ticks a due teleport is still held for after the player's last step. */
 	int teleportHoldTicks;
-	/** The inactivity countdown, but no less than {@link #teleportHoldTicks}. */
+	/** The lead used for this snapshot; see {@link CrystalMonitor#TELEPORT_LEAD_TICKS}. */
+	int teleportLeadTicks;
+	/**
+	 * Ticks until the teleport: the inactivity countdown plus the ticks the server takes to start the teleport, and
+	 * no less than {@link #teleportHoldTicks}. "Tele" shows when it reaches 0.
+	 */
 	int expectedTicksUntilTeleport;
 
 	/** True when carrying the crystal with its inactivity teleport switched on. */
@@ -63,5 +68,15 @@ public class CrystalState
 	public int getExpectedSecondsUntilTeleport()
 	{
 		return Ticks.toSeconds(expectedTicksUntilTeleport);
+	}
+
+	/**
+	 * The number the overlays show: the ticks left less those shown as 0, between 0 and the setting; see
+	 * {@link CrystalMonitor#SHOWN_ZERO_TICKS}.
+	 */
+	public int getDisplayedTicksUntilTeleport()
+	{
+		int shownZero = Math.min(teleportLeadTicks, CrystalMonitor.SHOWN_ZERO_TICKS);
+		return Math.max(0, Math.min(inactivityTicks, expectedTicksUntilTeleport - shownZero));
 	}
 }
