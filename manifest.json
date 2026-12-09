@@ -1,0 +1,325 @@
+{
+  "submission": "96736783-b108-4e4d-80ce-e4d485739279",
+  "revision": "Gbmwheaive1GoWaWTF6mbi4GcZKJMmpRifRrBu9R9PE",
+  "base": "e481fc6a67fe3e131b4373d6688b17fb84791889",
+  "evidence": {
+    "panels": [
+      {
+        "id": "AREA_ABYSS-arena-1",
+        "bossId": "AREA_ABYSS",
+        "name": "Abyss",
+        "kind": "arena",
+        "label": "Area coverage",
+        "context": {
+          "x": 3011,
+          "y": 4862,
+          "plane": 0,
+          "source": "https://oldschool.runescape.wiki/w/Abyss",
+          "revision": 15403511
+        },
+        "regions": [
+          12107,
+          12108
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 47,
+        "maxY": 76,
+        "columns": 1,
+        "rows": 2
+      },
+      {
+        "id": "AREA_BLACK_KNIGHT_CATACOMBS-arena-1",
+        "bossId": "AREA_BLACK_KNIGHT_CATACOMBS",
+        "name": "Black Knight Catacombs",
+        "kind": "arena",
+        "label": "Area coverage",
+        "context": {
+          "x": 4128,
+          "y": 4735,
+          "plane": 1,
+          "tiles": {
+            "version": "2026-11-25_b",
+            "mapId": -1,
+            "plane": 1
+          },
+          "source": "https://oldschool.runescape.wiki/w/Black_Knight_Catacombs",
+          "revision": 15398009
+        },
+        "regions": [
+          16201,
+          16457,
+          16458,
+          16459,
+          16713
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 63,
+        "maxY": 75,
+        "columns": 3,
+        "rows": 3
+      },
+      {
+        "id": "AREA_DARK_WARRIORS_FORTRESS-arena-1",
+        "bossId": "AREA_DARK_WARRIORS_FORTRESS",
+        "name": "Dark Warriors' Fortress",
+        "kind": "arena",
+        "label": "Area coverage",
+        "context": {
+          "x": 3029,
+          "y": 3630,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": 0,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Dark_Warriors'_Fortress",
+          "revision": 15285152
+        },
+        "regions": [
+          12088
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 47,
+        "maxY": 56,
+        "columns": 1,
+        "rows": 1
+      },
+      {
+        "id": "AREA_GORAK_PLANE-arena-1",
+        "bossId": "AREA_GORAK_PLANE",
+        "name": "Gorak Plane",
+        "kind": "arena",
+        "label": "Area coverage",
+        "context": {
+          "x": 3040,
+          "y": 5344,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": 10073,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Gorak_Plane",
+          "revision": 15175312
+        },
+        "regions": [
+          12115
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 47,
+        "maxY": 83,
+        "columns": 1,
+        "rows": 1
+      }
+    ],
+    "contexts": {
+      "AREA_ABYSS": {
+        "arena": {
+          "x": 3011,
+          "y": 4862,
+          "plane": 0,
+          "source": "https://oldschool.runescape.wiki/w/Abyss",
+          "revision": 15403511
+        }
+      },
+      "AREA_BLACK_KNIGHT_CATACOMBS": {
+        "arena": {
+          "x": 4128,
+          "y": 4735,
+          "plane": 1,
+          "tiles": {
+            "version": "2026-11-25_b",
+            "mapId": -1,
+            "plane": 1
+          },
+          "source": "https://oldschool.runescape.wiki/w/Black_Knight_Catacombs",
+          "revision": 15398009
+        }
+      },
+      "AREA_DARK_WARRIORS_FORTRESS": {
+        "arena": {
+          "x": 3029,
+          "y": 3630,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": 0,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Dark_Warriors'_Fortress",
+          "revision": 15285152
+        }
+      },
+      "AREA_GORAK_PLANE": {
+        "arena": {
+          "x": 3040,
+          "y": 5344,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_a",
+            "mapId": 10073,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Gorak_Plane",
+          "revision": 15175312
+        }
+      }
+    },
+    "sources": {
+      "AREA_ABYSS": [
+        "https://oldschool.runescape.wiki/w/Abyss",
+        "https://oldschool.runescape.wiki/w/Abyss?oldid=15403511"
+      ],
+      "AREA_BLACK_KNIGHT_CATACOMBS": [
+        "https://oldschool.runescape.wiki/w/Black_Knight_Catacombs",
+        "https://oldschool.runescape.wiki/w/Black_Knight_Catacombs?oldid=15398009"
+      ],
+      "AREA_DARK_WARRIORS_FORTRESS": [
+        "https://oldschool.runescape.wiki/w/Dark_Warriors'_Fortress",
+        "https://oldschool.runescape.wiki/w/Dark_Warriors'_Fortress?oldid=15285152"
+      ],
+      "AREA_GORAK_PLANE": [
+        "https://oldschool.runescape.wiki/w/Gorak_Plane",
+        "https://oldschool.runescape.wiki/w/Gorak_Plane?oldid=15175312"
+      ]
+    }
+  },
+  "presentation": {
+    "AREA_ABYSS": {
+      "scope": "area",
+      "images": []
+    },
+    "AREA_BLACK_KNIGHT_CATACOMBS": {
+      "scope": "area",
+      "images": []
+    },
+    "AREA_DARK_WARRIORS_FORTRESS": {
+      "scope": "area",
+      "images": []
+    },
+    "AREA_GORAK_PLANE": {
+      "scope": "area",
+      "images": []
+    }
+  },
+  "states": {
+    "AREA_ABYSS": {
+      "before": null,
+      "after": {
+        "id": "AREA_ABYSS",
+        "type": "AREA",
+        "name": "Abyss",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          12107,
+          12108
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "AREA_BLACK_KNIGHT_CATACOMBS": {
+      "before": null,
+      "after": {
+        "id": "AREA_BLACK_KNIGHT_CATACOMBS",
+        "type": "AREA",
+        "name": "Black Knight Catacombs",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          16201,
+          16457,
+          16458,
+          16459,
+          16713
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "AREA_DARK_WARRIORS_FORTRESS": {
+      "before": null,
+      "after": {
+        "id": "AREA_DARK_WARRIORS_FORTRESS",
+        "type": "AREA",
+        "name": "Dark Warriors' Fortress",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          12088
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "AREA_GORAK_PLANE": {
+      "before": null,
+      "after": {
+        "id": "AREA_GORAK_PLANE",
+        "type": "AREA",
+        "name": "Gorak Plane",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          12115
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    }
+  }
+}
