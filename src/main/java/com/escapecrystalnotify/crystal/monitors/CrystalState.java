@@ -32,6 +32,11 @@ public class CrystalState
 	int clientIdleCycles;
 	/** Game ticks the server is expected to have counted as inactive. */
 	int expectedServerInactivityTicks;
+	/** True when the player's tile changed since the previous game tick. */
+	boolean moving;
+	/** Game ticks a due teleport is still held for after the player's last step. */
+	int teleportHoldTicks;
+	/** The inactivity countdown, but no less than {@link #teleportHoldTicks}. */
 	int expectedTicksUntilTeleport;
 
 	/** True when carrying the crystal with its inactivity teleport switched on. */

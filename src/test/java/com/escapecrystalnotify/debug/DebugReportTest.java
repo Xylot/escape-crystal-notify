@@ -12,7 +12,7 @@ public class DebugReportTest
 {
 	/**
 	 * The crystal section shows every fact of the crystal's state, some of which nothing else shows: whether the
-	 * game holds the player's items and a crystal among them, the ring of life, the client's idle cycles and the server's expected inactivity in seconds.
+	 * game holds the player's items and a crystal among them, the ring of life, the client's idle cycles, the server's expected inactivity in seconds and the movement hold.
 	 */
 	@Test
 	public void theCrystalSectionShowsEveryFactOfTheCrystalsState() throws Exception
@@ -27,6 +27,8 @@ public class DebugReportTest
 			.inactivityTicks(10)
 			.clientIdleCycles(37)
 			.expectedServerInactivityTicks(5)
+			.moving(true)
+			.teleportHoldTicks(2)
 			.expectedTicksUntilTeleport(0)
 			.build();
 
@@ -44,6 +46,8 @@ public class DebugReportTest
 		expected.put("Client Idle Cycles", "37");
 		expected.put("Expected Server Inactivity", "5");
 		expected.put("Expected Server Inactivity Seconds", "3");
+		expected.put("Moving", "true");
+		expected.put("Teleport Hold Ticks", "2");
 		expected.put("Inactivity Teleport Active", "false");
 		expected.put("Time Expired", "true");
 		assertEquals(expected, rows(state));

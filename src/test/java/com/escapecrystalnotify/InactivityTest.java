@@ -9,6 +9,8 @@ import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.InventoryID;
 import net.runelite.api.ItemContainer;
+import net.runelite.api.Player;
+import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.FocusChanged;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.VarClientID;
@@ -341,6 +343,74 @@ public class InactivityTest
 	}
 
 	@Test
+	public void movementHoldsADueTeleportUntilTwoTicksAfterTheLastStep() throws Exception
+	{
+		Fixture fixture = new Fixture();
+		fixture.tick(0, 0);
+		assertFalse(PluginTestSupport.crystalState(fixture.plugin).isMoving());
+		assertEquals(0, PluginTestSupport.crystalState(fixture.plugin).getTeleportHoldTicks());
+
+		// The countdown carries on while running from a single click.
+		int idle = 0;
+		for (int expected = 9; expected >= 2; expected--)
+		{
+			fixture.step(idle += 30);
+			assertTrue(PluginTestSupport.crystalState(fixture.plugin).isMoving());
+			assertEquals(expected, fixture.ticksUntilTeleport());
+		}
+		// Once due, the teleport waits for the hold however long the player keeps moving.
+		for (int i = 0; i < 5; i++)
+		{
+			fixture.step(idle += 30);
+			assertEquals(2, PluginTestSupport.crystalState(fixture.plugin).getTeleportHoldTicks());
+			assertEquals(2, fixture.ticksUntilTeleport());
+			assertFalse(PluginTestSupport.crystalState(fixture.plugin).isTimeExpired());
+		}
+		assertEquals(13, PluginTestSupport.crystalState(fixture.plugin).getExpectedServerInactivityTicks());
+
+		fixture.tick(idle += 30, idle);
+		assertFalse(PluginTestSupport.crystalState(fixture.plugin).isMoving());
+		assertEquals(1, fixture.ticksUntilTeleport());
+		fixture.tick(idle += 30, idle);
+		assertEquals(0, fixture.ticksUntilTeleport());
+		assertTrue(PluginTestSupport.crystalState(fixture.plugin).isTimeExpired());
+	}
+
+	@Test
+	public void movementOnlyHoldsTheTeleportOnceTheCountdownIsDue() throws Exception
+	{
+		Fixture fixture = new Fixture();
+		fixture.tick(0, 0);
+		fixture.step(30);
+		fixture.tick(60, 60);
+		assertEquals(1, PluginTestSupport.crystalState(fixture.plugin).getTeleportHoldTicks());
+		assertEquals(8, fixture.ticksUntilTeleport());
+
+		// Input during the hold restarts the countdown.
+		Fixture interrupted = new Fixture();
+		for (int idle = 0; idle <= 300; idle += 30) interrupted.step(idle);
+		assertEquals(2, interrupted.ticksUntilTeleport());
+		interrupted.tick(0, 0);
+		assertEquals(10, interrupted.ticksUntilTeleport());
+	}
+
+	@Test
+	public void leavingTheGameForgetsMovement() throws Exception
+	{
+		Fixture fixture = new Fixture();
+		fixture.tick(0, 0);
+		fixture.step(30);
+		fixture.gameState(GameState.LOGIN_SCREEN);
+		assertTrue(PluginTestSupport.crystalState(fixture.plugin).isMoving());
+
+		// A different tile on the first tick back is where the player logged in, not a step.
+		fixture.location = fixture.location.dx(50);
+		fixture.tick(5000, 5000);
+		assertFalse(PluginTestSupport.crystalState(fixture.plugin).isMoving());
+		assertEquals(0, fixture.ticksUntilTeleport());
+	}
+
+	@Test
 	public void shutDownStopsListeningAndRestoresTheInitialState() throws Exception
 	{
 		Fixture fixture = new Fixture();
@@ -379,6 +449,11 @@ public class InactivityTest
 		boolean storedItemsHaveCrystal;
 		boolean containersLoaded = true;
 		boolean cutscene;
+		WorldPoint location = new WorldPoint(3200, 3200, 0);
+		final Player player = answering(Player.class, (name, args) -> {
+			if (name.equals("getWorldLocation")) return location;
+			throw new AssertionError(name);
+		});
 
 		Fixture() throws Exception
 		{
@@ -396,6 +471,7 @@ public class InactivityTest
 						case "getVarcIntValue": return varc((int) args[0]);
 						case "getVarbitValue": return varbit((int) args[0]);
 						case "getItemContainer": return containersLoaded && args[0] == InventoryID.EQUIPMENT ? equipment : null;
+						case "getLocalPlayer": return player;
 						default: throw new AssertionError(method.getName());
 					}
 				});
@@ -449,6 +525,13 @@ public class InactivityTest
 			this.keyboardIdleTicks = keyboardIdleTicks;
 			this.mouseIdleTicks = mouseIdleTicks;
 			PluginTestSupport.crystal(plugin).update();
+		}
+
+		/** Steps one tile east, then advances one game tick with the given idle time. */
+		void step(int idleCycles)
+		{
+			location = location.dx(1);
+			tick(idleCycles, idleCycles);
 		}
 
 		int ticksUntilTeleport()

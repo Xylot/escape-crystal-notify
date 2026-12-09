@@ -29,6 +29,7 @@ public final class CrystalMonitor
 	private final BiFunction<String, String, String> configLookup;
 	private final InventoryMonitor inventoryMonitor;
 	private final ActivityMonitor activityMonitor;
+	private final MovementMonitor movementMonitor;
 	// Written from whichever thread posts the config change, read on the client thread.
 	private volatile boolean leftClickTeleportEnabled = true;
 	@Getter
@@ -49,6 +50,7 @@ public final class CrystalMonitor
 		this.configLookup = configLookup;
 		inventoryMonitor = new InventoryMonitor(client);
 		activityMonitor = new ActivityMonitor(client);
+		movementMonitor = new MovementMonitor(client);
 	}
 
 	public void startUp()
@@ -69,6 +71,8 @@ public final class CrystalMonitor
 		int inactivityTicks = client.getVarbitValue(VarbitID.TELEPORT_CRYSTAL_AFK_DELAY);
 		activityMonitor.update();
 		int expectedServerInactivityTicks = activityMonitor.getExpectedServerInactivityTicks();
+		movementMonitor.update();
+		int teleportHoldTicks = movementMonitor.getTeleportHoldTicks();
 		state = CrystalState.builder()
 			.withPlayer(inventoryMonitor.isWithPlayer())
 			.itemsStored(inventoryMonitor.isItemsStored())
@@ -79,7 +83,9 @@ public final class CrystalMonitor
 			.inactivityTicks(inactivityTicks)
 			.clientIdleCycles(activityMonitor.getClientIdleCycles())
 			.expectedServerInactivityTicks(expectedServerInactivityTicks)
-			.expectedTicksUntilTeleport(Math.max(0, inactivityTicks - expectedServerInactivityTicks))
+			.moving(movementMonitor.isMoving())
+			.teleportHoldTicks(teleportHoldTicks)
+			.expectedTicksUntilTeleport(Math.max(teleportHoldTicks, Math.max(0, inactivityTicks - expectedServerInactivityTicks)))
 			.build();
 	}
 
@@ -99,6 +105,7 @@ public final class CrystalMonitor
 		if (gameState != GameState.LOGGED_IN && gameState != GameState.LOADING)
 		{
 			activityMonitor.reset();
+			movementMonitor.reset();
 			inventoryMonitor.reset();
 		}
 		if (gameState != GameState.LOGGED_IN)
@@ -130,6 +137,7 @@ public final class CrystalMonitor
 	private void reset()
 	{
 		activityMonitor.reset();
+		movementMonitor.reset();
 		inventoryMonitor.reset();
 		state = CrystalState.INITIAL;
 	}

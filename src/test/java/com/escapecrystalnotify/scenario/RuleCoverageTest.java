@@ -109,7 +109,9 @@ public class RuleCoverageTest
 		entry("getExpectedSecondsUntilTeleport", "DisplayAndRegionFixesTest; DebugReportTest"),
 		entry("isTimeExpired", "DisplayAndRegionFixesTest; InactivityTest; DebugReportTest"),
 		entry("isRingOfLifeActive", "InactivityTest; DebugReportTest"),
-		entry("getClientIdleCycles", "InactivityTest; DebugReportTest"));
+		entry("getClientIdleCycles", "InactivityTest; DebugReportTest"),
+		entry("isMoving", "InactivityTest; DebugReportTest"),
+		entry("getTeleportHoldTicks", "InactivityTest; DebugReportTest"));
 
 	/**
 	 * Which crystal facts each class outside {@code crystal/monitors} reads. A new reader, or a reader reading a
