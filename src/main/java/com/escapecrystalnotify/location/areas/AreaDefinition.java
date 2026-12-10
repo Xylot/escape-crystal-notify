@@ -146,7 +146,12 @@ public final class AreaDefinition
 		if (!selection.considers(this)) return AreaResult.NONE;
 		Part part = partAt(place, reads);
 		if (part == null) return AreaResult.NONE;
-		if (safeRule != null && safeNow.test(safeRule)) return AreaResult.SAFE;
+		return resultForPart(part, place, selection, isSafeNow(safeNow), everyType);
+	}
+
+	AreaResult resultForPart(Part part, Place place, AreaSelection selection, boolean safe, boolean everyType)
+	{
+		if (safe) return AreaResult.SAFE;
 		if (!deathType.countsFor(selection.getAccountType()))
 		{
 			return part == Part.OWN && selection.isSafeForRegularHardcore() ? AreaResult.SAFE : AreaResult.NONE;
@@ -155,6 +160,11 @@ public final class AreaDefinition
 		if (part == Part.ENTRANCE && entrance.isOnlyEntranceWarns()) return AreaResult.ENTRANCE;
 		if (onlyInInstance && !place.isInstanced()) return entrance != null ? AreaResult.ENTRANCE : AreaResult.NONE;
 		return AreaResult.DANGEROUS;
+	}
+
+	boolean isSafeNow(Predicate<AreaSafeRule> safeNow)
+	{
+		return safeRule != null && safeNow.test(safeRule);
 	}
 
 	/** True where the place is in the area's own part: inside the encounter, its lobby included if the lobby is there. */

@@ -5,11 +5,7 @@ import com.escapecrystalnotify.EscapeCrystalNotifyPlugin;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics2D;
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 import javax.inject.Inject;
 import net.runelite.api.Client;
 import net.runelite.client.ui.FontManager;
@@ -38,9 +34,8 @@ public class DebugOverlay extends OverlayPanel
 	@Inject
 	private Client client;
 
-	private List<DebugSection> sections = List.of();
 	private int sectionsTick = -1;
-	private Set<DebugTopic> sectionsTopics = EnumSet.noneOf(DebugTopic.class);
+	private int sectionsTopicMask = -1;
 
 	@Inject
 	public DebugOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config)
@@ -49,6 +44,8 @@ public class DebugOverlay extends OverlayPanel
 		this.config = config;
 		setPosition(OverlayPosition.TOP_LEFT);
 		setPriority(OverlayPriority.HIGH);
+		// Only the width matters; the panel works out its own height.
+		panelComponent.setPreferredSize(new Dimension(WIDTH, 0));
 	}
 
 	@Override
@@ -56,30 +53,24 @@ public class DebugOverlay extends OverlayPanel
 	{
 		if (!debugMode.isEnabled() || !config.showDebugOverlay()) return null;
 
-		panelComponent.getChildren().clear();
-		// Only the width matters; the panel works out its own height.
-		panelComponent.setPreferredSize(new Dimension(WIDTH, 0));
-		sections().forEach(this::renderSection);
-		return panelComponent.render(graphics);
-	}
-
-	private List<DebugSection> sections()
-	{
-		Set<DebugTopic> topics = EnumSet.noneOf(DebugTopic.class);
-		for (DebugTopic topic : DebugTopic.values())
+		int topicMask = 0;
+		DebugTopic[] topics = DebugTopic.values();
+		for (int i = 0; i < topics.length; i++)
 		{
-			if (topic.isShownOnOverlay(config)) topics.add(topic);
+			if (topics[i].isShownOnOverlay(config)) topicMask |= 1 << i;
 		}
 		int tick = client.getTickCount();
-		if (tick != sectionsTick || !topics.equals(sectionsTopics))
+		if (tick != sectionsTick || topicMask != sectionsTopicMask)
 		{
-			List<DebugSection> built = new ArrayList<>();
-			for (DebugTopic topic : topics) built.add(report.section(topic));
-			sections = built;
+			panelComponent.getChildren().clear();
+			for (int i = 0; i < topics.length; i++)
+			{
+				if ((topicMask & (1 << i)) != 0) renderSection(report.section(topics[i]));
+			}
 			sectionsTick = tick;
-			sectionsTopics = topics;
+			sectionsTopicMask = topicMask;
 		}
-		return sections;
+		return panelComponent.render(graphics);
 	}
 
 	private void renderSection(DebugSection section)

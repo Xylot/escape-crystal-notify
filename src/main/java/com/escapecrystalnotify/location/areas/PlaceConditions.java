@@ -47,9 +47,10 @@ public final class PlaceConditions
 	/** True when every rule holds at this place, with varbits and carried items read from {@code reads}. */
 	public boolean holdAt(Place place, LiveReads reads)
 	{
+		if (this == NONE) return true;
 		if (regions != null && !regions.contains(place.getRegionId())) return false;
 		if (instancePlanes != null && !instancePlanes.contains(place.getInstancePlane())) return false;
-		Integer required = planeByRegion.getOrDefault(place.getRegionId(), plane);
+		Integer required = planeByRegion.isEmpty() ? plane : planeByRegion.getOrDefault(place.getRegionId(), plane);
 		if (required != null && required != place.getPlane()) return false;
 		for (Map.Entry<Integer, Integer> varbit : varbits.entrySet())
 		{

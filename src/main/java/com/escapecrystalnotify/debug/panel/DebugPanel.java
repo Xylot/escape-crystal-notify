@@ -102,8 +102,21 @@ public final class DebugPanel extends PluginPanel
 		{
 			changedOnTick.put(change.getSection() + "|" + change.getKey(), change.getTick());
 		}
+		int cutoffTick = shown == null ? snapshot.getTick() : Math.min(snapshot.getTick(), shown.getTick());
+		changedOnTick.values().removeIf(tick -> cutoffTick - tick >= HIGHLIGHT_TICKS);
 		latest = snapshot;
-		if (isShowing()) render();
+		if (!isShowing()) return;
+		if (freeze.isSelected() && shown != null)
+		{
+			if (!newChanges.isEmpty())
+			{
+				renderLog();
+				revalidate();
+				repaint();
+			}
+			return;
+		}
+		render();
 	}
 
 	@Override
@@ -129,6 +142,13 @@ public final class DebugPanel extends PluginPanel
 
 	private void renderSection(SectionView view, DebugSection section)
 	{
+		boolean open = !collapsed.contains(section.getTopic()) || !query.isEmpty();
+		if (!open)
+		{
+			view.setVisible(true);
+			view.show(section.getTitle(), false, List.of());
+			return;
+		}
 		boolean titleMatches = matches(section.getTitle());
 		List<RowModel> rows = new ArrayList<>();
 		String sectionName = DebugChangeLog.sectionName(section.getTitle());
@@ -147,13 +167,18 @@ public final class DebugPanel extends PluginPanel
 		boolean visible = query.isEmpty() || !rows.isEmpty();
 		view.setVisible(visible);
 		if (!visible) return;
-		boolean open = !collapsed.contains(section.getTopic()) || !query.isEmpty();
-		view.show(section.getTitle(), open, rows);
+		view.show(section.getTitle(), true, rows);
 	}
 
 	private void renderLog()
 	{
 		List<DebugChangeLog.Change> all = changes.get();
+		boolean open = !logCollapsed || !query.isEmpty();
+		if (!open)
+		{
+			logView.show("Change Log (" + all.size() + ")", false, List.of());
+			return;
+		}
 		List<RowModel> rows = new ArrayList<>();
 		for (DebugChangeLog.Change change : all)
 		{
@@ -166,13 +191,23 @@ public final class DebugPanel extends PluginPanel
 				? ColorScheme.PROGRESS_ERROR_COLOR : Color.WHITE));
 		}
 		if (rows.isEmpty()) rows.add(RowModel.note(query.isEmpty() ? "No changes yet" : "No matching changes", ColorScheme.LIGHT_GRAY_COLOR));
-		logView.show("Change Log (" + all.size() + ")", !logCollapsed || !query.isEmpty(), rows);
+		logView.show("Change Log (" + all.size() + ")", true, rows);
 	}
 
 	private void toggle(DebugTopic topic)
 	{
 		if (!collapsed.remove(topic)) collapsed.add(topic);
-		render();
+		if (shown == null) return;
+		for (DebugSection section : shown.getSections())
+		{
+			if (section.getTopic() == topic)
+			{
+				renderSection(views.get(topic), section);
+				break;
+			}
+		}
+		revalidate();
+		repaint();
 	}
 
 	private void addHeader()
@@ -374,6 +409,7 @@ public final class DebugPanel extends PluginPanel
 			super(new BorderLayout(6, 0));
 			this.model = model;
 			setBorder(new EmptyBorder(1, 2, 1, 2));
+			setBackground(HIGHLIGHT);
 			left.setFont(FONT);
 			right.setFont(FONT);
 			left.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
@@ -396,18 +432,17 @@ public final class DebugPanel extends PluginPanel
 		void set(RowModel next)
 		{
 			model = next;
-			setOpaque(next.highlight);
-			setBackground(HIGHLIGHT);
+			if (isOpaque() != next.highlight) setOpaque(next.highlight);
 			if (next.note)
 			{
 				setText(left, html(next.label));
-				left.setForeground(next.color);
+				if (!next.color.equals(left.getForeground())) left.setForeground(next.color);
 				return;
 			}
 			setText(left, next.label);
 			setText(right, next.stacked ? html(next.value) : next.value);
-			right.setForeground(next.color);
-			right.setToolTipText(next.value);
+			if (!next.color.equals(right.getForeground())) right.setForeground(next.color);
+			if (!next.value.equals(right.getToolTipText())) right.setToolTipText(next.value);
 		}
 
 		private static void setText(JLabel label, String text)

@@ -53,6 +53,17 @@ public final class CrystalLimits
 		cache.clear();
 	}
 
+	/** Forgets only the kept limit for this config key. Safe on any thread. */
+	public void refreshKey(String configKey)
+	{
+		if (configKey == null)
+		{
+			refresh();
+			return;
+		}
+		cache.removeIf(encounter -> key(encounter).equals(configKey));
+	}
+
 	private int readSaved(AreaDefinition encounter)
 	{
 		String saved = read.apply(key(encounter));

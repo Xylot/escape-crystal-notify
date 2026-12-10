@@ -3,6 +3,7 @@ package com.escapecrystalnotify.util;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Settings read by key from {@code ConfigManager}, kept until {@link #clear()}. RuneLite's config interface keeps
@@ -19,6 +20,11 @@ public final class SettingsCache<K, V>
 	public V get(K key, Function<K, V> read)
 	{
 		return values.computeIfAbsent(key, read);
+	}
+
+	public void removeIf(Predicate<K> predicate)
+	{
+		values.keySet().removeIf(predicate);
 	}
 
 	public void clear()

@@ -420,7 +420,7 @@ public class DebugReport
 	 */
 	String regionNames(Place place)
 	{
-		String names = table.getDefinitions().stream()
+		String names = table.getAreas().areasInRegion(place.getRegionId()).stream()
 			.filter(area -> area.partAt(place, reads) != null)
 			.map(AreaDefinition::getName)
 			.distinct()

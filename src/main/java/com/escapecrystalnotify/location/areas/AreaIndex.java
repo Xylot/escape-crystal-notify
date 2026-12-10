@@ -56,14 +56,29 @@ public final class AreaIndex
 		Map<AreaDefinition, AreaResult> each = new LinkedHashMap<>();
 		for (AreaDefinition area : areas)
 		{
-			AreaResult own = area.resultAt(place, reads, selection, safeNow);
+			AreaResult own = AreaResult.NONE;
+			AreaResult entrance = AreaResult.NONE;
+			if (selection.considers(area))
+			{
+				AreaDefinition.Part part = area.partAt(place, reads);
+				if (part != null)
+				{
+					boolean safe = area.isSafeNow(safeNow);
+					own = area.resultForPart(part, place, selection, safe, false);
+					entrance = area.resultForPart(part, place, selection, safe, true);
+					if (area.isTeleportDisabled()) teleportDisabled = true;
+				}
+			}
 			each.put(area, own);
 			result = result.and(own);
-			entranceResult = entranceResult.and(area.entranceResultAt(place, reads, selection, safeNow));
-			if (!selection.considers(area)) continue;
-			if (area.isTeleportDisabled() && area.partAt(place, reads) != null) teleportDisabled = true;
+			entranceResult = entranceResult.and(entrance);
 		}
 		return new PlaceMatch(result, entranceResult, teleportDisabled, Collections.unmodifiableMap(each));
+	}
+
+	public List<AreaDefinition> areasInRegion(int regionId)
+	{
+		return areasByRegion.getOrDefault(regionId, List.of());
 	}
 
 	private static Map<Integer, List<AreaDefinition>> areasByRegion(List<AreaDefinition> definitions)
