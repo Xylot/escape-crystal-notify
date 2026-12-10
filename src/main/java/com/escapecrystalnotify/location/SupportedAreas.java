@@ -208,7 +208,11 @@ public enum SupportedAreas
 		boss("Scurrius").icon(ItemID.SCURRIUSPET).regions(12954, 13210),
 		object(ObjectID.RAT_BOSS_ENTRANCE).foundInChunks(840913).insideWhen(EntranceDirection.EASTWARD)
 	),
-	BOSS_SKOTIZO(boss("Skotizo").icon(ItemID.SKOTIZOPET).crystalLimit(2).regions(9048)),
+	BOSS_SKOTIZO(
+		boss("Skotizo").icon(ItemID.SKOTIZOPET).crystalLimit(2).regions(9048),
+		// The altar in the middle of the Catacombs of Kourend, which only starts the fight with a full dark totem.
+		object(ObjectID.CATA_ALTAR).fromAnyRegion().whenCarrying(ItemID.CATA_TOTEM)
+	),
 	BOSS_SPINDEL(
 		boss("Spindel").icon(ItemID.VENENATIS_PET).crystalLimit(2).regions(6580, 12602),
 		object(ObjectID.WILD_VENENATIS_SINGLES_ENTRANCE01).prioritized().overlayText().foundInChunks(815572)

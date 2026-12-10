@@ -203,6 +203,28 @@ public class EntranceSituationsTest
 		}
 	}
 
+	/**
+	 * An entrance that needs an item, as Skotizo's altar needs a full dark totem, only counts while the player
+	 * carries it: before they pick it up, and once it is used up, the entrance is not highlighted.
+	 */
+	@Test
+	public void anEntranceNeedingAnItemOnlyCountsWhileThePlayerCarriesIt() throws Exception
+	{
+		int totem = 61009;
+		AreaTable table = new AreaTable(List.of(
+			boss("altar boss", SyntheticAreas.FIRST_SPARE_REGION, EntranceDefinition.object(61001).whenCarrying(totem))));
+		try (Game game = Game.start(Player.HC_NO_CRYSTAL.with(Crystal.INACTIVE), CONFIG, table))
+		{
+			game.loginAt(standing("by the altar", MIDDLE));
+			game.spawn("altar", FakeGame.Kind.GAME_OBJECT, 61001, MIDDLE.dx(2)).ticks(2);
+			assertEquals("without the item", Map.of(), game.entranceHighlights());
+			game.pickUp(totem).ticks(2);
+			assertEquals("carrying it", Map.of("altar", FILL), game.entranceHighlights());
+			game.drop(totem).ticks(2);
+			assertEquals("used up", Map.of(), game.entranceHighlights());
+		}
+	}
+
 	/** Entrances stay highlighted through a scene reload, NPCs included, though NPCs still standing send no spawn. */
 	@Test
 	public void entrancesStayHighlightedThroughASceneReload() throws Exception

@@ -7,6 +7,7 @@ import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.SupportedAreas;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
+import com.escapecrystalnotify.testing.Reads;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -260,5 +261,30 @@ public class AreaTableTest
 	{
 		assertEquals(Set.of(12106), SupportedAreas.BOSS_ABYSSAL_SIRE.definition().getEntrance().getConditions().getRegions());
 		assertEquals(Set.of(5139), SupportedAreas.BOSS_CERBERUS.definition().getEntrance().getConditions().getRegions());
+	}
+
+	/** Skotizo's altar is only its entrance while the player carries a full dark totem, the item that starts the fight. */
+	@Test
+	public void skotizosAltarOnlyCountsWithAFullDarkTotem()
+	{
+		AreaDefinition skotizo = SupportedAreas.BOSS_SKOTIZO.definition();
+		EntranceDefinition altar = skotizo.getEntrance();
+		assertArrayEquals(new int[]{net.runelite.api.gameval.ObjectID.CATA_ALTAR}, altar.getEntranceIds());
+		assertEquals(Set.of(net.runelite.api.gameval.ItemID.CATA_TOTEM), altar.getConditions().getCarriedItems());
+		Place catacombs = Places.place(6557);
+		assertFalse(altar.getConditions().holdAt(catacombs, Reads.carrying(item -> false)));
+		assertFalse("Only part of the totem", altar.getConditions().holdAt(catacombs,
+			Reads.carrying(item -> item == net.runelite.api.gameval.ItemID.CATA_TOTEM1)));
+		assertTrue(altar.getConditions().holdAt(catacombs, Reads.carrying(item -> item == net.runelite.api.gameval.ItemID.CATA_TOTEM)));
+		assertTrue("With an entrance, Skotizo's crystal limit can be set", skotizo.hasCrystalLimit());
+	}
+
+	/** The totem is used up to start the fight, so Skotizo's room counts without it: only the altar needs it. */
+	@Test
+	public void skotizosRoomCountsWithoutTheTotem()
+	{
+		AreaDefinition skotizo = SupportedAreas.BOSS_SKOTIZO.definition();
+		assertTrue(skotizo.getConditions().getCarriedItems().isEmpty());
+		assertEquals(AreaDefinition.Part.OWN, skotizo.partAt(Places.place(9048), id -> 0));
 	}
 }

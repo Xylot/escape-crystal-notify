@@ -34,7 +34,7 @@ public final class AreaBuilder
 	AreaSafeRule safeRule;
 	EntranceDefinition entrance;
 	SafeguardDefinition safeguard;
-	/** The floor, scene floor and varbit rules; a floor rule without regions covers all of the area's own. */
+	/** The floor, scene floor, varbit and carried item rules; a floor rule without regions covers all of the area's own. */
 	final PlaceConditions.Builder conditions = new PlaceConditions.Builder();
 	boolean onlyInInstance;
 	int icon = -1;
@@ -91,6 +91,16 @@ public final class AreaBuilder
 	public AreaBuilder whenVarbit(int varbitId, int value)
 	{
 		conditions.whenVarbit(varbitId, value);
+		return this;
+	}
+
+	/**
+	 * The area only applies while the player has this item in their inventory or worn equipment. Several calls
+	 * must all be carried.
+	 */
+	public AreaBuilder whenCarrying(int itemId)
+	{
+		conditions.whenCarrying(itemId);
 		return this;
 	}
 

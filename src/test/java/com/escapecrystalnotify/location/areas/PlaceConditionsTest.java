@@ -1,6 +1,8 @@
 package com.escapecrystalnotify.location.areas;
 
+import com.escapecrystalnotify.testing.Reads;
 import java.util.Map;
+import java.util.Set;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -99,5 +101,19 @@ public class PlaceConditionsTest
 		assertTrue(conditions.holdAt(at(1, 0, 0), id -> id == 11 ? 2 : 0));
 		assertFalse(conditions.holdAt(at(1, 0, 0), id -> 0));
 		assertFalse(conditions.holdAt(at(1, 0, 0), id -> id == 11 ? 2 : 1));
+	}
+
+	@Test
+	public void everyItemMustBeCarried()
+	{
+		PlaceConditions.Builder builder = new PlaceConditions.Builder();
+		builder.whenCarrying(100);
+		builder.whenCarrying(101);
+		PlaceConditions conditions = builder.build(null);
+		assertEquals(Set.of(100, 101), conditions.getCarriedItems());
+		assertTrue(conditions.holdAt(at(1, 0, 0), Reads.carrying(item -> item == 100 || item == 101)));
+		assertFalse("One missing", conditions.holdAt(at(1, 0, 0), Reads.carrying(item -> item == 100)));
+		assertFalse("A varbit-only read carries nothing", conditions.holdAt(at(1, 0, 0), id -> 0));
+		assertTrue("No item rule", PlaceConditions.NONE.holdAt(at(1, 0, 0), id -> 0));
 	}
 }

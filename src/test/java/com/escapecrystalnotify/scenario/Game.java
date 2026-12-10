@@ -275,6 +275,20 @@ public final class Game implements AutoCloseable
 		return this;
 	}
 
+	/** The player puts this item in their inventory, beside what is already there. */
+	public Game pickUp(int itemId)
+	{
+		act("pick up item " + itemId, () -> driver.addToInventory(itemId));
+		return this;
+	}
+
+	/** The item leaves the player's inventory, such as when it is used up. */
+	public Game drop(int itemId)
+	{
+		act("drop item " + itemId, () -> driver.removeFromInventory(itemId));
+		return this;
+	}
+
 	/** A varbit changes, as the server sends it. */
 	public Game varbit(int id, int value)
 	{

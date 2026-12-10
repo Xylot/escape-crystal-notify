@@ -56,7 +56,7 @@ public final class AreaDefinition
 	private final int icon;
 	/** The default crystal limit of a boss or raid, or -1 for the usual default. */
 	private final int crystalLimit;
-	/** The floor, scene floor and varbit rules of the area, its entrance's regions included. */
+	/** The floor, scene floor, varbit and carried item rules of the area, its entrance's regions included. */
 	@Getter
 	private final PlaceConditions conditions;
 	/** True when the area is only dangerous inside an instance; see {@link AreaBuilder#onlyInInstance}. */
@@ -105,7 +105,7 @@ public final class AreaDefinition
 
 	/**
 	 * The part of the area the place is in with every one of its rules met: its region and chunk rules and its
-	 * {@link #conditions}, with varbits read from {@code reads}. Null when it is in neither.
+	 * {@link #conditions}, with varbits and carried items read from {@code reads}. Null when it is in neither.
 	 */
 	public Part partAt(Place place, LiveReads reads)
 	{

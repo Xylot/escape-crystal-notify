@@ -48,7 +48,7 @@ public final class AreaIndex
 	 * What the area table says about this place for this selection. Each area covering its region gives its own
 	 * {@link AreaDefinition#resultAt result}, and the strongest wins: an area that makes the place dangerous
 	 * outranks one that makes it safe, which outranks one where only an entrance warns. {@code safeNow} says
-	 * whether a safe rule holds right now, and {@code reads} reads the varbits the area rules check. Where
+	 * whether a safe rule holds right now, and {@code reads} reads the varbits and carried items the area rules check. Where
 	 * entrances warn is worked out the same way with every area type switched on, as the area type settings only
 	 * decide where being somewhere warns.
 	 */

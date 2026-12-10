@@ -2,6 +2,7 @@ package com.escapecrystalnotify.location.areas;
 
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
+import com.escapecrystalnotify.testing.Reads;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -40,6 +41,20 @@ public class AreaBuilderTest
 		AreaDefinition area = AreaBuilder.minigame("Dreams").regions(1).onInstancePlanes(1)
 			.onInstancePlanes(2, 3).build("DREAMS", null, null);
 		assertEquals(Set.of(1, 2, 3), area.getInstancePlanes());
+	}
+
+	@Test
+	public void itemRulesAddUpOnAreasAndEntrances()
+	{
+		AreaDefinition area = AreaBuilder.boss("Altar").regions(1).whenCarrying(100).whenCarrying(101).build("ALTAR", null, null);
+		assertEquals(Set.of(100, 101), area.getConditions().getCarriedItems());
+		Place inside = new Place(1, 0, 0, 0, false);
+		assertNull("Without the items", area.partAt(inside, id -> 0));
+		assertEquals(AreaDefinition.Part.OWN, area.partAt(inside, Reads.carrying(item -> true)));
+
+		EntranceDefinition entrance = EntranceDefinition.object(10).whenCarrying(100).whenCarrying(101);
+		assertEquals(Set.of(100, 101), entrance.getConditions().getCarriedItems());
+		assertEquals(Set.of(), EntranceDefinition.object(10).getConditions().getCarriedItems());
 	}
 
 	@Test

@@ -51,6 +51,7 @@ public class RuleCoverageTest
 		entry("onPlane", "LocatedEntranceTest, PlaceConditionsTest"),
 		entry("onInstancePlanes", "PlaceConditionsTest, AreaResultTest"),
 		entry("whenVarbit", "LocatedEntranceTest, PlaceConditionsTest"),
+		entry("whenCarrying", "EntranceSituationsTest, AreaBuilderTest, PlaceConditionsTest; GameReadsTest"),
 		entry("onlyInRegions", "PlaceConditionsTest, LocatedEntranceTest; EntranceSituationsTest"),
 		entry("closest", "ClosestEntranceTest; EntranceSituationsTest"),
 		entry("respawnsInPlace", "EntranceRemovalTest"),
@@ -86,6 +87,7 @@ public class RuleCoverageTest
 		entry("onPlane", "AreaBuilderTest, PlaceConditionsTest; PlaceSituationsTest"),
 		entry("onInstancePlanes", "AreaBuilderTest, PlaceConditionsTest"),
 		entry("whenVarbit", "AreaBuilderTest, PlaceConditionsTest"),
+		entry("whenCarrying", "AreaBuilderTest, PlaceConditionsTest"),
 		entry("icon", "AreaTableTest"),
 		entry("crystalLimit", "CrystalLimitDefaultsTest, AreaTableTest"));
 

@@ -234,11 +234,13 @@ public class DebugReport
 			boolean forAccount = entranceMonitor.countsForAccount(entrance.getDefinition());
 			Map<Integer, Integer> varbits = new TreeMap<>();
 			for (int varbit : conditions.getVarbits().keySet()) varbits.put(varbit, client.getVarbitValue(varbit));
+			Map<Integer, Boolean> carried = new TreeMap<>();
+			for (int itemId : conditions.getCarriedItems()) carried.put(itemId, reads.carries(itemId));
 			AreaDefinition owner = table.getEntrances().owner(entrance.getDefinition());
 
 			String details = possible
 				? " (For Account: " + forAccount + ", Valid: " + valid + ", Moved: " + moved + ", Past: " + past + ", Conditions Met: " + conditionsMet
-					+ ", Varbits: " + varbits + ")"
+					+ ", Varbits: " + varbits + (carried.isEmpty() ? "" : ", Carried: " + carried) + ")"
 				: " (Can Deprioritize: " + entrance.getDefinition().canDeprioritize()
 					+ ", Prioritized: " + entrance.getDefinition().isPrioritized() + ")";
 			lines.overlay().note((possible ? "  - " : "- ") + id + " at " + where + details, Color.WHITE);
@@ -254,6 +256,7 @@ public class DebugReport
 				lines.group(group).panel().row("Player Past:", past);
 				lines.group(group).panel().flag("Conditions Met:", conditionsMet);
 				if (!varbits.isEmpty()) lines.group(group).panel().row("Varbits:", varbits);
+				if (!carried.isEmpty()) lines.group(group).panel().row("Carried:", carried);
 			}
 			else
 			{

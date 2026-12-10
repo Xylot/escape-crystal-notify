@@ -108,6 +108,10 @@
         "params": "Integer..."
       },
       {
+        "name": "whenCarrying",
+        "params": "int"
+      },
+      {
         "name": "whenVarbit",
         "params": "int, int"
       }
@@ -192,6 +196,10 @@
       {
         "name": "warnsInChunks",
         "params": "Integer..."
+      },
+      {
+        "name": "whenCarrying",
+        "params": "int"
       },
       {
         "name": "whenVarbit",

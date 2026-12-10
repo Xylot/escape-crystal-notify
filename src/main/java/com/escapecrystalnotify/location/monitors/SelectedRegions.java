@@ -63,7 +63,7 @@ public class SelectedRegions
 		this.excludedRegionIds = Set.copyOf(IdParser.parseIds(config.excludeRegionIds()));
 	}
 
-	/** What the area table says about this place for the current selection, with safe rules read live. */
+	/** What the area table says about this place for the current selection, with safe rules and carried items read live. */
 	public PlaceMatch match(Place place)
 	{
 		return table.getAreas().match(place, reads, selection, this::isSafeNow);

@@ -222,6 +222,22 @@ public final class Driver
 		session.post(new ItemContainerChanged(InventoryID.WORN, game.container(InventoryID.WORN)));
 	}
 
+	/** Adds this item to the inventory, beside what it already holds. */
+	public void addToInventory(int itemId)
+	{
+		int[] held = java.util.Arrays.stream(game.container(InventoryID.INV).getItems()).mapToInt(net.runelite.api.Item::getId).toArray();
+		int[] now = java.util.Arrays.copyOf(held, held.length + 1);
+		now[held.length] = itemId;
+		inventory(now);
+	}
+
+	/** Takes every copy of this item out of the inventory, leaving the rest. */
+	public void removeFromInventory(int itemId)
+	{
+		inventory(java.util.Arrays.stream(game.container(InventoryID.INV).getItems()).mapToInt(net.runelite.api.Item::getId)
+			.filter(id -> id != itemId).toArray());
+	}
+
 	public void equipment(int... itemIds)
 	{
 		game.setContainer(InventoryID.WORN, itemIds);

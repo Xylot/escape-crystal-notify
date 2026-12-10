@@ -27,7 +27,7 @@ public class EntranceDefinition
 	private boolean onlyEntranceWarns;
 	/** Null when no side counts as inside. */
 	private EntranceDirection entranceDirection;
-	/** The floor, scene floor and varbit rules the player's place must meet for the entrance to count. */
+	/** The floor, scene floor, varbit and carried item rules the player's place must meet for the entrance to count. */
 	@Getter(lombok.AccessLevel.NONE)
 	private final PlaceConditions.Builder conditionRules = new PlaceConditions.Builder();
 	/** The rules so far, rebuilt as each is added. */
@@ -268,6 +268,17 @@ public class EntranceDefinition
 	public EntranceDefinition whenVarbit(int varbitId, int value)
 	{
 		conditionRules.whenVarbit(varbitId, value);
+		conditions = conditionRules.build(null);
+		return this;
+	}
+
+	/**
+	 * Only counts while the player has this item in their inventory or worn equipment, such as the item used on
+	 * the entrance to start the encounter. Several calls must all be carried.
+	 */
+	public EntranceDefinition whenCarrying(int itemId)
+	{
+		conditionRules.whenCarrying(itemId);
 		conditions = conditionRules.build(null);
 		return this;
 	}
