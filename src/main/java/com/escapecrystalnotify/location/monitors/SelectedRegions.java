@@ -15,7 +15,6 @@ import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
-import net.runelite.api.Client;
 import net.runelite.api.Quest;
 
 /**
@@ -35,10 +34,10 @@ public class SelectedRegions
 	private EscapeCrystalNotifyConfig config;
 	@Getter(lombok.AccessLevel.NONE)
 	@Inject
-	private Client client;
+	private DebugMode debugMode;
 	@Getter(lombok.AccessLevel.NONE)
 	@Inject
-	private DebugMode debugMode;
+	private GameReads reads;
 
 	private AreaSelection selection = new AreaSelection(Set.of(), false, HardcoreType.NON_HARDCORE, Set.of());
 	/** Regions the player always wants warned about. */
@@ -67,12 +66,12 @@ public class SelectedRegions
 	/** What the area table says about this place for the current selection, with safe rules read live. */
 	public PlaceMatch match(Place place)
 	{
-		return table.getAreas().match(place, id -> client.getVarbitValue(id), selection, this::isSafeNow);
+		return table.getAreas().match(place, reads, selection, this::isSafeNow);
 	}
 
 	/** True while this safe rule makes its area safe. */
 	public boolean isSafeNow(AreaSafeRule rule)
 	{
-		return rule.isSafe(config, debugMode.isDeveloperMode(), client::getVarbitValue);
+		return rule.isSafe(config, debugMode.isDeveloperMode(), id -> reads.varbit(id));
 	}
 }

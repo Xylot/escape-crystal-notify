@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import lombok.Getter;
@@ -49,11 +48,11 @@ public final class AreaIndex
 	 * What the area table says about this place for this selection. Each area covering its region gives its own
 	 * {@link AreaDefinition#resultAt result}, and the strongest wins: an area that makes the place dangerous
 	 * outranks one that makes it safe, which outranks one where only an entrance warns. {@code safeNow} says
-	 * whether a safe rule holds right now, and {@code varbits} reads the varbits the area rules check. Where
+	 * whether a safe rule holds right now, and {@code reads} reads the varbits the area rules check. Where
 	 * entrances warn is worked out the same way with every area type switched on, as the area type settings only
 	 * decide where being somewhere warns.
 	 */
-	public PlaceMatch match(Place place, IntUnaryOperator varbits, AreaSelection selection, Predicate<AreaSafeRule> safeNow)
+	public PlaceMatch match(Place place, LiveReads reads, AreaSelection selection, Predicate<AreaSafeRule> safeNow)
 	{
 		List<AreaDefinition> areas = areasByRegion.get(place.getRegionId());
 		if (areas == null) return PlaceMatch.NONE;
@@ -63,12 +62,12 @@ public final class AreaIndex
 		Map<AreaDefinition, AreaResult> each = new LinkedHashMap<>();
 		for (AreaDefinition area : areas)
 		{
-			AreaResult own = area.resultAt(place, varbits, selection, safeNow);
+			AreaResult own = area.resultAt(place, reads, selection, safeNow);
 			each.put(area, own);
 			result = result.and(own);
-			entranceResult = entranceResult.and(area.entranceResultAt(place, varbits, selection, safeNow));
+			entranceResult = entranceResult.and(area.entranceResultAt(place, reads, selection, safeNow));
 			if (!selection.considers(area)) continue;
-			if (area.isTeleportDisabled() && area.partAt(place, varbits) != null) teleportDisabled = true;
+			if (area.isTeleportDisabled() && area.partAt(place, reads) != null) teleportDisabled = true;
 		}
 		return new PlaceMatch(result, entranceResult, teleportDisabled, Collections.unmodifiableMap(each));
 	}

@@ -15,6 +15,7 @@ import com.escapecrystalnotify.location.areas.Place;
 import com.escapecrystalnotify.location.entrances.LocatedEntrance;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
+import com.escapecrystalnotify.location.monitors.GameReads;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.monitors.LocationState;
 import com.escapecrystalnotify.location.monitors.SelectedRegions;
@@ -70,6 +71,8 @@ public class DebugReport
 	private CrystalMonitor crystal;
 	@Inject
 	private LocationMonitor location;
+	@Inject
+	private GameReads reads;
 	@Inject
 	private SelectedRegions selectedRegions;
 	@Inject
@@ -227,7 +230,7 @@ public class DebugReport
 			boolean moved = entrance.hasMoved();
 			boolean past = entrance.isPlayerPastEntrance(playerPoint);
 			PlaceConditions conditions = entrance.getDefinition().getConditions();
-			boolean conditionsMet = conditions.holdAt(location.getState().getPlace(), varbit -> client.getVarbitValue(varbit));
+			boolean conditionsMet = conditions.holdAt(location.getState().getPlace(), reads);
 			boolean forAccount = entranceMonitor.countsForAccount(entrance.getDefinition());
 			Map<Integer, Integer> varbits = new TreeMap<>();
 			for (int varbit : conditions.getVarbits().keySet()) varbits.put(varbit, client.getVarbitValue(varbit));
@@ -416,7 +419,7 @@ public class DebugReport
 	String regionNames(Place place)
 	{
 		String names = table.getDefinitions().stream()
-			.filter(area -> area.partAt(place, client::getVarbitValue) != null)
+			.filter(area -> area.partAt(place, reads) != null)
 			.map(AreaDefinition::getName)
 			.distinct()
 			.collect(Collectors.joining(", "));

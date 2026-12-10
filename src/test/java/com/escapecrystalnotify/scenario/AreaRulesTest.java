@@ -184,7 +184,7 @@ public class AreaRulesTest
 	static Predicate<AreaSafeRule> safeNow(Player player, Config config)
 	{
 		EscapeCrystalNotifyConfig settings = settings(config);
-		return rule -> rule.isSafe(settings, false, player.varbits());
+		return rule -> rule.isSafe(settings, false, player.varbits()::varbit);
 	}
 
 	private static EscapeCrystalNotifyConfig settings(Config config)

@@ -22,6 +22,7 @@ import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.entrances.monitors.EntranceMonitor;
 import com.escapecrystalnotify.location.entrances.overlays.EntranceOverlay;
 import com.escapecrystalnotify.location.entrances.warnings.EntranceWarnings;
+import com.escapecrystalnotify.location.monitors.GameReads;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.location.monitors.LocationState;
 import com.escapecrystalnotify.location.monitors.SelectedRegions;
@@ -59,6 +60,7 @@ public final class PluginTestSupport
 		DebugMode.class,
 		AccountMonitor.class,
 		SessionMonitor.class,
+		GameReads.class,
 		SelectedRegions.class,
 		LocationMonitor.class,
 		EntranceMonitor.class,

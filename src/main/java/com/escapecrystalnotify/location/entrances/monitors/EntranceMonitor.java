@@ -4,6 +4,7 @@ import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.debug.DebugMode;
 import com.escapecrystalnotify.location.AreaTable;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
+import com.escapecrystalnotify.location.monitors.GameReads;
 import com.escapecrystalnotify.location.entrances.EntranceDefinition;
 import com.escapecrystalnotify.location.entrances.EntranceKind;
 import com.escapecrystalnotify.location.entrances.EntranceTarget;
@@ -51,6 +52,8 @@ public class EntranceMonitor
 	private AccountMonitor account;
 	@Inject
 	private LocationMonitor location;
+	@Inject
+	private GameReads reads;
 
 	/** Every entrance object or NPC spawned in the scene, each recorded once. */
 	@Getter
@@ -298,7 +301,7 @@ public class EntranceMonitor
 			&& entrance.isEntranceInValidChunk()
 			&& !entrance.hasMoved()
 			&& !entrance.isPlayerPastEntrance(playerPoint)
-			&& entrance.getDefinition().getConditions().holdAt(location.getState().getPlace(), id -> client.getVarbitValue(id));
+			&& entrance.getDefinition().getConditions().holdAt(location.getState().getPlace(), reads);
 	}
 
 	/**

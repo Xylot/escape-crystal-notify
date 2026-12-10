@@ -1,8 +1,8 @@
 package com.escapecrystalnotify.scenario;
 
+import com.escapecrystalnotify.location.areas.LiveReads;
 import com.escapecrystalnotify.scenario.simulation.FakeGame;
 import com.escapecrystalnotify.scenario.simulation.Settings;
-import java.util.function.IntUnaryOperator;
 import net.runelite.api.Quest;
 import net.runelite.api.gameval.VarbitID;
 
@@ -80,7 +80,7 @@ public final class Player
 	public Player with(Combat combat) { return new Player(account, crystal, quests, diary, combat); }
 
 	/** The diary varbits as the game would report them, for the tests that call the area rules directly. */
-	IntUnaryOperator varbits()
+	LiveReads varbits()
 	{
 		return id ->
 		{

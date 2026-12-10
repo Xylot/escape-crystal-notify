@@ -5,7 +5,6 @@ import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -106,11 +105,11 @@ public final class AreaDefinition
 
 	/**
 	 * The part of the area the place is in with every one of its rules met: its region and chunk rules and its
-	 * {@link #conditions}, with varbits read from {@code varbits}. Null when it is in neither.
+	 * {@link #conditions}, with varbits read from {@code reads}. Null when it is in neither.
 	 */
-	public Part partAt(Place place, IntUnaryOperator varbits)
+	public Part partAt(Place place, LiveReads reads)
 	{
-		if (!conditions.holdAt(place, varbits)) return null;
+		if (!conditions.holdAt(place, reads)) return null;
 		int chunkId = place.getChunkId();
 		if (contains(ownRegionIds, place.getRegionId()))
 		{
@@ -136,22 +135,22 @@ public final class AreaDefinition
 	 * instance of an area only dangerous in one; and {@link AreaResult#DANGEROUS} everywhere else in it.</li>
 	 * </ul>
 	 */
-	public AreaResult resultAt(Place place, IntUnaryOperator varbits, AreaSelection selection, Predicate<AreaSafeRule> safeNow)
+	public AreaResult resultAt(Place place, LiveReads reads, AreaSelection selection, Predicate<AreaSafeRule> safeNow)
 	{
-		return resultAt(place, varbits, selection, safeNow, false);
+		return resultAt(place, reads, selection, safeNow, false);
 	}
 
 	/** As {@link #resultAt}, but with every area type switched on: where this area's entrances warn. */
-	public AreaResult entranceResultAt(Place place, IntUnaryOperator varbits, AreaSelection selection, Predicate<AreaSafeRule> safeNow)
+	public AreaResult entranceResultAt(Place place, LiveReads reads, AreaSelection selection, Predicate<AreaSafeRule> safeNow)
 	{
-		return resultAt(place, varbits, selection, safeNow, true);
+		return resultAt(place, reads, selection, safeNow, true);
 	}
 
-	private AreaResult resultAt(Place place, IntUnaryOperator varbits, AreaSelection selection, Predicate<AreaSafeRule> safeNow,
+	private AreaResult resultAt(Place place, LiveReads reads, AreaSelection selection, Predicate<AreaSafeRule> safeNow,
 		boolean everyType)
 	{
 		if (!selection.considers(this)) return AreaResult.NONE;
-		Part part = partAt(place, varbits);
+		Part part = partAt(place, reads);
 		if (part == null) return AreaResult.NONE;
 		if (safeRule != null && safeNow.test(safeRule)) return AreaResult.SAFE;
 		if (!deathType.countsFor(selection.getAccountType()))
@@ -165,15 +164,15 @@ public final class AreaDefinition
 	}
 
 	/** True where the place is in the area's own part: inside the encounter, its lobby included if the lobby is there. */
-	public boolean isInEncounterAt(Place place, IntUnaryOperator varbits)
+	public boolean isInEncounterAt(Place place, LiveReads reads)
 	{
-		return partAt(place, varbits) == Part.OWN;
+		return partAt(place, reads) == Part.OWN;
 	}
 
 	/** True where the place is in this safeguarded boss's lobby: a lobby chunk, in either part of the area. */
-	public boolean isInLobbyAt(Place place, IntUnaryOperator varbits)
+	public boolean isInLobbyAt(Place place, LiveReads reads)
 	{
-		return safeguard != null && safeguard.isLobbyChunk(place.getChunkId()) && partAt(place, varbits) != null;
+		return safeguard != null && safeguard.isLobbyChunk(place.getChunkId()) && partAt(place, reads) != null;
 	}
 
 	private static boolean contains(int[] ids, int id)

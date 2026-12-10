@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.IntUnaryOperator;
 import java.util.stream.Collectors;
 
 /**
@@ -41,8 +40,8 @@ public final class PlaceConditions
 		this.varbits = varbits;
 	}
 
-	/** True when every rule holds at this place, with varbits read from {@code varbitValue}. */
-	public boolean holdAt(Place place, IntUnaryOperator varbitValue)
+	/** True when every rule holds at this place, with varbits read from {@code reads}. */
+	public boolean holdAt(Place place, LiveReads reads)
 	{
 		if (regions != null && !regions.contains(place.getRegionId())) return false;
 		if (instancePlanes != null && !instancePlanes.contains(place.getInstancePlane())) return false;
@@ -50,7 +49,7 @@ public final class PlaceConditions
 		if (required != null && required != place.getPlane()) return false;
 		for (Map.Entry<Integer, Integer> varbit : varbits.entrySet())
 		{
-			if (varbitValue.applyAsInt(varbit.getKey()) != varbit.getValue()) return false;
+			if (reads.varbit(varbit.getKey()) != varbit.getValue()) return false;
 		}
 		return true;
 	}

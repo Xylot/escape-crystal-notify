@@ -3,6 +3,7 @@ package com.escapecrystalnotify.safeguard.monitors;
 import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.account.monitors.SessionMonitor;
 import com.escapecrystalnotify.debug.DebugMode;
+import com.escapecrystalnotify.location.monitors.GameReads;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import com.escapecrystalnotify.safeguard.SafeguardDefinition;
 import com.escapecrystalnotify.safeguard.SafeguardSettings;
@@ -11,7 +12,6 @@ import java.time.Duration;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
-import net.runelite.api.Client;
 import net.runelite.api.GameObject;
 import net.runelite.api.NPC;
 
@@ -36,7 +36,7 @@ public class SafeguardMonitor
 	@Inject
 	private LocationMonitor location;
 	@Inject
-	private Client client;
+	private GameReads reads;
 
 	/**
 	 * True once one of the encounter's {@code disableOnSpawn} spawns has turned its safeguard off, until one of its
@@ -111,13 +111,13 @@ public class SafeguardMonitor
 	/** True in the boss's lobby, with its area's chunk rules and conditions met. */
 	public boolean isAtLobby(SafeguardDefinition boss)
 	{
-		return boss.getArea().isInLobbyAt(location.getState().getPlace(), id -> client.getVarbitValue(id));
+		return boss.getArea().isInLobbyAt(location.getState().getPlace(), reads);
 	}
 
 	/** True in the boss's own area, with its chunk rules and conditions met; its lobby too if it is there. */
 	public boolean isAtRegion(SafeguardDefinition boss)
 	{
-		return boss.getArea().isInEncounterAt(location.getState().getPlace(), id -> client.getVarbitValue(id));
+		return boss.getArea().isInEncounterAt(location.getState().getPlace(), reads);
 	}
 
 	/** The boss whose lobby panel should show, or null when no panel applies. */
