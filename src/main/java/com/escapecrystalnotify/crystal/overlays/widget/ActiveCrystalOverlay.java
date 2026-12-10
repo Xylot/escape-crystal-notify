@@ -15,10 +15,11 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.util.Objects;
 import javax.inject.Inject;
+import javax.inject.Singleton;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayPosition;
-import net.runelite.client.ui.overlay.components.ImageComponent;
 
+@Singleton
 public class ActiveCrystalOverlay extends Overlay
 {
 	private BufferedImage drawnBaseImage;
@@ -66,9 +67,10 @@ public class ActiveCrystalOverlay extends Overlay
 			return null;
 		}
 
-		BufferedImage generatedEscapeCrystalImage = generateEscapeCrystalImage();
-		ImageComponent imagePanelComponent = new ImageComponent(generatedEscapeCrystalImage);
-		return imagePanelComponent.render(graphics);
+		BufferedImage image = generateEscapeCrystalImage();
+		if (image == null) return null;
+		graphics.drawImage(image, 0, 0, null);
+		return new Dimension(image.getWidth(), image.getHeight());
 	}
 
 	private BufferedImage generateEscapeCrystalImage()

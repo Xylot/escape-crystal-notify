@@ -3,6 +3,8 @@ package com.escapecrystalnotify.safeguard;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig.SafeguardAccountType;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import java.awt.Color;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
@@ -37,8 +39,12 @@ public class SafeguardSettings
 		private final Class<?> type;
 		@Getter
 		private final Object defaultValue;
+		private final Map<SafeguardDefinition, String> keys = new ConcurrentHashMap<>();
 
-		public String key(SafeguardDefinition boss) { return boss.fill(keyTemplate); }
+		public String key(SafeguardDefinition boss)
+		{
+			return keys.computeIfAbsent(boss, b -> b.fill(keyTemplate));
+		}
 	}
 
 	@Inject

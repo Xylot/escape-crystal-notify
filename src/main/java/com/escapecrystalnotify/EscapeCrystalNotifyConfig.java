@@ -382,7 +382,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "displayDisabledLeftClickTeleportText",
 		name = "Display Left Click Disabled",
-		description = "Display text indicating the the crystal is not set to be left click teleport",
+		description = "Display text indicating that the crystal is not set to left-click teleport",
 		section = "onScreenWidgetSettings",
 		position = 4
 	)
@@ -440,7 +440,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "onScreenWidgetTimeExpiredText",
 		name = "Time Expired Text",
-		description = "Text to draw onto the crystal's inventory model when the inactivity time has been reached",
+		description = "Text to draw onto the on-screen widget when the inactivity time has been reached",
 		section = "onScreenWidgetSettings",
 		position = 9
 	)
@@ -535,7 +535,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "infoBoxTimeExpiredText",
 		name = "Time Expired Text",
-		description = "Text to draw onto the crystal's inventory model when the inactivity time has been reached",
+		description = "Text to draw onto the info box when the inactivity time has been reached",
 		section = "infoBoxDisplaySettings",
 		position = 5
 	)
@@ -544,7 +544,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "infoBoxMissingCrystalText",
 		name = "Missing Crystal Text",
-		description = "Text to draw onto the crystal's inventory model when you are missing an Escape Crystal",
+		description = "Text to draw onto the info box when you are missing an Escape Crystal",
 		section = "infoBoxDisplaySettings",
 		position = 6
 	)
@@ -728,7 +728,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigItem(
 		keyName = "crystal3dDisplayEverywhere", name = "Show Everywhere",
-		description = "On: show in every location. Off: show only in notification regions, using the inventory display's region rules. The inventory display does not need to be enabled.",
+		description = "On: show in every location. Off: show only in notification regions configured in Location Filter.",
 		section = crystal3dSettings, position = 2
 	)
 	default boolean crystal3dDisplayEverywhere() { return DEFAULT_DISPLAY_EVERYWHERE; }

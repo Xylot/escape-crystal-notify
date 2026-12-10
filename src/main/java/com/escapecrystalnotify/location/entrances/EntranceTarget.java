@@ -66,16 +66,13 @@ public class EntranceTarget
 		if (!OBJECT_ACTIONS.contains(entry.getType()) || entry.getIdentifier() != object.getId()) return false;
 		WorldView view = object.getWorldView();
 		if (view != null && entry.getWorldViewId() != view.getId()) return false;
-		net.runelite.api.Point tile = sceneTile();
-		return tile != null && entry.getParam0() == tile.getX() && entry.getParam1() == tile.getY();
-	}
-
-	/** The scene tile the client gives the object's menu options: a game object's south-west tile, else its own. */
-	private net.runelite.api.Point sceneTile()
-	{
-		if (object instanceof GameObject) return ((GameObject) object).getSceneMinLocation();
+		if (object instanceof GameObject)
+		{
+			net.runelite.api.Point tile = ((GameObject) object).getSceneMinLocation();
+			return tile != null && entry.getParam0() == tile.getX() && entry.getParam1() == tile.getY();
+		}
 		LocalPoint local = object.getLocalLocation();
-		return local == null ? null : new net.runelite.api.Point(local.getSceneX(), local.getSceneY());
+		return local != null && entry.getParam0() == local.getSceneX() && entry.getParam1() == local.getSceneY();
 	}
 
 	public int getId()

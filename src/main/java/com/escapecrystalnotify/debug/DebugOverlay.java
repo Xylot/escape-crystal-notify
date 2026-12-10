@@ -7,6 +7,7 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.util.Locale;
 import javax.inject.Inject;
+import javax.inject.Singleton;
 import net.runelite.api.Client;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.JagexColors;
@@ -20,6 +21,7 @@ import net.runelite.client.ui.overlay.components.LineComponent;
  * The debug panel shows the same sections and more; both are built by {@link DebugReport}. What the monitors know
  * changes once per game tick, so the sections are built once per tick, or when the sections chosen change.
  */
+@Singleton
 public class DebugOverlay extends OverlayPanel
 {
 	private static final Font FONT = FontManager.getRunescapeSmallFont();
