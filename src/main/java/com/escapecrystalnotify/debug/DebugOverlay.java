@@ -12,7 +12,6 @@ import java.util.Locale;
 import java.util.Set;
 import javax.inject.Inject;
 import net.runelite.api.Client;
-import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.JagexColors;
 import net.runelite.client.ui.overlay.OverlayPanel;
@@ -44,7 +43,7 @@ public class DebugOverlay extends OverlayPanel
 	private Set<DebugTopic> sectionsTopics = EnumSet.noneOf(DebugTopic.class);
 
 	@Inject
-	public DebugOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config) throws PluginInstantiationException
+	public DebugOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config)
 	{
 		super(plugin);
 		this.config = config;

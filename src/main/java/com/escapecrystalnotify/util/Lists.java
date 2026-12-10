@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.IntStream;
 
 /**
  * Adding to the lists the area table is written with, so a rule can be given in several calls, each adding to
@@ -17,7 +16,9 @@ public final class Lists
 
 	public static int[] append(int[] first, int... second)
 	{
-		return IntStream.concat(Arrays.stream(first), Arrays.stream(second)).toArray();
+		int[] all = Arrays.copyOf(first, first.length + second.length);
+		System.arraycopy(second, 0, all, first.length, second.length);
+		return all;
 	}
 
 	public static List<Integer> append(List<Integer> first, Integer... second)

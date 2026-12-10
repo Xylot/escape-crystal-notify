@@ -13,18 +13,25 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
+import java.util.Objects;
 import javax.inject.Inject;
-import lombok.Value;
-import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.components.ImageComponent;
 
 public class ActiveCrystalOverlay extends Overlay
 {
-	private Drawn drawn;
+	private BufferedImage drawnBaseImage;
+	private String drawnText;
+	private Color drawnTextColor;
+	private boolean drawnLeftClickWarning;
+	private int drawnWidth;
 	private BufferedImage drawnImage;
-	private Measured measured;
+	private EscapeCrystalNotifyConfig.OverlayDisplayType measuredDisplay;
+	private EscapeCrystalNotifyConfig.InactivityTimeFormat measuredFormat;
+	private String measuredExpiredText;
+	private int measuredSettingTicks;
+	private int measuredScale;
 	private int measuredWidth;
 	/** Texts measured so far, for tests. */
 	int measurements;
@@ -37,7 +44,6 @@ public class ActiveCrystalOverlay extends Overlay
 	@Inject
 	ActiveCrystalOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config, CrystalMonitor crystal,
 		CrystalVisibility visibility, CrystalStatusText statusText, ImageCache images)
-		throws PluginInstantiationException
 	{
 		super(plugin);
 		setPriority(config.activeWidgetPriority().getPriority());
@@ -67,7 +73,7 @@ public class ActiveCrystalOverlay extends Overlay
 
 	private BufferedImage generateEscapeCrystalImage()
 	{
-		double targetScale = Math.max(config.activeCrystalWidgetScale(), 1);
+		int targetScale = Math.max(config.activeCrystalWidgetScale(), 1);
 
 		// Cache on exactly what is drawn, so any setting that changes the text, colour or warning redraws it.
 		String overlayText = determineActiveEscapeCrystalOverlayText();
@@ -76,11 +82,16 @@ public class ActiveCrystalOverlay extends Overlay
 
 		BufferedImage scaledEscapeCrystalImage = images.getWidget(true, config.activeCrystalWidgetScale());
 		int width = widestText(targetScale);
-		Drawn next = new Drawn(scaledEscapeCrystalImage, overlayText, textColor, displayLeftClickWarning, width);
-		if (!next.equals(drawn))
+		if (drawnImage == null || drawnBaseImage != scaledEscapeCrystalImage
+			|| !Objects.equals(drawnText, overlayText) || !Objects.equals(drawnTextColor, textColor)
+			|| drawnLeftClickWarning != displayLeftClickWarning || drawnWidth != width)
 		{
 			drawnImage = drawInfoTextOnImage(scaledEscapeCrystalImage, targetScale, overlayText, textColor, displayLeftClickWarning, width);
-			drawn = next;
+			drawnBaseImage = scaledEscapeCrystalImage;
+			drawnText = overlayText;
+			drawnTextColor = textColor;
+			drawnLeftClickWarning = displayLeftClickWarning;
+			drawnWidth = width;
 		}
 		return drawnImage;
 	}
@@ -95,13 +106,14 @@ public class ActiveCrystalOverlay extends Overlay
 	 * never exceeds, or the expired text. Measured again only when the setting, these settings or the size change, so
 	 * the widget keeps one width while the time counts down. A shorter countdown is never wider, though drawn larger.
 	 */
-	private int widestText(double scale)
+	private int widestText(int scale)
 	{
 		EscapeCrystalNotifyConfig.OverlayDisplayType display = config.onScreenWidgetDisplayFormat();
 		EscapeCrystalNotifyConfig.InactivityTimeFormat format = config.onScreenWidgetInactivityTimeFormat();
 		String expiredText = config.onScreenWidgetTimeExpiredText();
-		Measured next = new Measured(display, format, expiredText, crystal.getState().getInactivityTicks(), scale);
-		if (!next.equals(measured))
+		int settingTicks = crystal.getState().getInactivityTicks();
+		if (measuredDisplay != display || measuredFormat != format || !Objects.equals(measuredExpiredText, expiredText)
+			|| measuredSettingTicks != settingTicks || measuredScale != scale)
 		{
 			switch (display)
 			{
@@ -116,29 +128,33 @@ public class ActiveCrystalOverlay extends Overlay
 				default:
 					measuredWidth = 0;
 			}
-			measured = next;
+			measuredDisplay = display;
+			measuredFormat = format;
+			measuredExpiredText = expiredText;
+			measuredSettingTicks = settingTicks;
+			measuredScale = scale;
 		}
 		return measuredWidth;
 	}
 
 	/** The width this text takes in the font it is drawn in, plus margins for the shadow. */
-	static int textWidth(String text, double scale)
+	static int textWidth(String text, int scale)
 	{
 		if (text == null || text.isEmpty()) return 0;
 		BufferedImage measure = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
 		Graphics measuring = measure.getGraphics();
 		int width = measuring.getFontMetrics(font(text, scale)).stringWidth(text);
 		measuring.dispose();
-		return width + 2 * ((int) Math.ceil(scale) + 1);
+		return width + 2 * (scale + 1);
 	}
 
-	private static Font font(String text, double scale)
+	private static Font font(String text, int scale)
 	{
 		int fontSize = text.length() >= 4 ? 5 : 6;
-		return new Font("Arial", Font.BOLD, fontSize * (int) Math.ceil(scale));
+		return new Font("Arial", Font.BOLD, fontSize * scale);
 	}
 
-	private BufferedImage drawInfoTextOnImage(BufferedImage image, double scale, String overlayText, Color textColor,
+	private BufferedImage drawInfoTextOnImage(BufferedImage image, int scale, String overlayText, Color textColor,
 		boolean addLeftClickWarning, int textWidth)
 	{
 		Font font = font(overlayText, scale);
@@ -159,7 +175,7 @@ public class ActiveCrystalOverlay extends Overlay
 
 		if (addLeftClickWarning)
 		{
-			Font warningMessageFont = new Font("Arial", Font.BOLD, (int) (2.5 * Math.ceil(scale)));
+			Font warningMessageFont = new Font("Arial", Font.BOLD, (int) (2.5 * scale));
 			g.setFont(warningMessageFont);
 			g.setColor(Color.RED);
 			FontMetrics metrics = g.getFontMetrics(warningMessageFont);
@@ -192,26 +208,5 @@ public class ActiveCrystalOverlay extends Overlay
 		int textWidth = metrics.stringWidth(text);
 		int xDrawLocation = (x - textWidth) / 2;
 		g.drawString(text, xDrawLocation, y);
-	}
-
-	/** Cache key for the rendered widget image (base image compared by identity). */
-	@Value
-	private static class Drawn
-	{
-		BufferedImage baseImage;
-		String text;
-		Color textColor;
-		boolean leftClickWarning;
-		int width;
-	}
-
-	@Value
-	private static class Measured
-	{
-		EscapeCrystalNotifyConfig.OverlayDisplayType display;
-		EscapeCrystalNotifyConfig.InactivityTimeFormat format;
-		String expiredText;
-		int settingTicks;
-		double scale;
 	}
 }

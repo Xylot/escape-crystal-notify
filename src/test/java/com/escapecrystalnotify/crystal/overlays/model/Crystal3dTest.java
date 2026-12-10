@@ -382,9 +382,9 @@ public class Crystal3dTest
 	public void sideOffsetPreservesWorldViewAndSupportsForwardAndBackward()
 	{
 		LocalPoint origin = new LocalPoint(6400, 6400, 42);
-		LocalPoint rightAndForward = CrystalSidePosition.position(origin, 1536, 40, 24);
+		LocalPoint rightAndForward = Crystal3d.sidePosition(origin, 1536, 40, 24);
 		assertEquals(new LocalPoint(6424, 6360, 42), rightAndForward);
-		LocalPoint leftAndBack = CrystalSidePosition.position(origin, 1536, -40, -24);
+		LocalPoint leftAndBack = Crystal3d.sidePosition(origin, 1536, -40, -24);
 		assertEquals(new LocalPoint(6376, 6440, 42), leftAndBack);
 	}
 
@@ -523,7 +523,7 @@ public class Crystal3dTest
 			double angle = orientation * Math.PI / 1024;
 			int x = 6400 + (int) Math.round(-128 * Math.cos(angle) + 93 * Math.sin(angle));
 			int y = 6400 + (int) Math.round(128 * Math.sin(angle) + 93 * Math.cos(angle));
-			LocalPoint actual = CrystalSidePosition.position(origin, orientation, 128, -93);
+			LocalPoint actual = Crystal3d.sidePosition(origin, orientation, 128, -93);
 			assertTrue(Math.abs(x - actual.getX()) <= 1);
 			assertTrue(Math.abs(y - actual.getY()) <= 1);
 		}

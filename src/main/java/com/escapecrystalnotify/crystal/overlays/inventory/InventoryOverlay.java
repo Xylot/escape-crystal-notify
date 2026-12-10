@@ -71,25 +71,25 @@ public class InventoryOverlay extends WidgetItemOverlay
 		}
 
 		final Rectangle bounds = widgetItem.getCanvasBounds();
+		boolean active = crystal.getState().isActive();
 
 		if (shouldRenderMainDisplay)
 		{
 			graphics.setFont(FontManager.getRunescapeSmallFont());
-			renderHighlight(graphics, bounds, config.inventoryOverlayType(), crystal.getState().isActive()
+			renderHighlight(graphics, bounds, config.inventoryOverlayType(), active
 				? config.inventoryActiveFillColor() : config.inventoryInactiveFillColor());
-			renderCrystalModelSubtext(graphics, bounds);
+			renderCrystalModelSubtext(graphics, bounds, active);
 			renderCrystalModelInfoText(graphics, bounds);
 		}
 		else if (shouldRenderNonHardcoreHighlight)
 		{
-			renderHighlight(graphics, bounds, config.nonHardcoreInventoryOverlayType(), crystal.getState().isActive()
+			renderHighlight(graphics, bounds, config.nonHardcoreInventoryOverlayType(), active
 				? config.nonHardcoreInventoryActiveFillColor() : config.nonHardcoreInventoryInactiveFillColor());
 		}
 	}
 
-	private void renderCrystalModelSubtext(Graphics2D graphics, Rectangle modelBounds)
+	private void renderCrystalModelSubtext(Graphics2D graphics, Rectangle modelBounds, boolean active)
 	{
-		boolean active = crystal.getState().isActive();
 		String text = active ? config.inventoryActiveText() : config.inventoryInactiveText();
 		if (text.isEmpty()) return;
 		renderText(graphics, text, active ? config.inventoryActiveTextColor() : config.inventoryInactiveTextColor(),
@@ -141,11 +141,10 @@ public class InventoryOverlay extends WidgetItemOverlay
 		FontMetrics metrics = graphics.getFontMetrics(graphics.getFont());
 
 		int textWidth = metrics.stringWidth(infoText);
-		int textAscent = metrics.getAscent();
 		int textDescent = metrics.getDescent();
 
 		int xDrawLocation = modelBounds.x + (int) (modelBounds.getWidth() - textWidth) / 2 - 2;
-		int yDrawLocation = modelBounds.y +  (int) (modelBounds.getHeight() - (textAscent + (modelBounds.getHeight() - (textAscent + textDescent))) / 3);
+		int yDrawLocation = modelBounds.y + (int) (modelBounds.getHeight() - (modelBounds.getHeight() - textDescent) / 3);
 		renderText(graphics, infoText, color, xDrawLocation, yDrawLocation);
 	}
 

@@ -21,21 +21,30 @@ public class DebugChangeLog
 	@Value
 	public static class Change
 	{
+		public enum Kind
+		{
+			ADDED,
+			CHANGED,
+			REMOVED
+		}
+
 		int tick;
 		Instant time;
 		/** The section's title without its count, such as "Valid Entrances". */
 		String section;
 		String key;
-		/** Null when the row or group first appeared. */
+		Kind kind;
 		String before;
-		/** Null when the row or group went away. */
 		String after;
 
 		public String describe()
 		{
-			if (before == null) return after == null ? key + " appeared" : key + ": " + after + " (new)";
-			if (after == null) return key + " went away";
-			return key + ": " + before + " → " + after;
+			switch (kind)
+			{
+				case ADDED: return after == null ? key + " appeared" : key + ": " + after + " (new)";
+				case REMOVED: return key + " went away";
+				default: return key + ": " + before + " → " + after;
+			}
 		}
 	}
 
@@ -77,12 +86,12 @@ public class DebugChangeLog
 				{
 					if (now.group == null || previousGroups.containsKey(groupId(now)))
 					{
-						found.add(new Change(snapshot.getTick(), snapshot.getTime(), now.section, now.key, null, now.value));
+						found.add(new Change(snapshot.getTick(), snapshot.getTime(), now.section, now.key, Change.Kind.ADDED, null, now.value));
 					}
 				}
 				else if (!before.value.equals(now.value))
 				{
-					found.add(new Change(snapshot.getTick(), snapshot.getTime(), now.section, now.key, before.value, now.value));
+					found.add(new Change(snapshot.getTick(), snapshot.getTime(), now.section, now.key, Change.Kind.CHANGED, before.value, now.value));
 				}
 			}
 			for (Map.Entry<String, Row> entry : previous.entrySet())
@@ -91,7 +100,7 @@ public class DebugChangeLog
 				if (current.containsKey(entry.getKey())) continue;
 				if (before.group == null || currentGroups.containsKey(groupId(before)))
 				{
-					found.add(new Change(snapshot.getTick(), snapshot.getTime(), before.section, before.key, before.value, null));
+					found.add(new Change(snapshot.getTick(), snapshot.getTime(), before.section, before.key, Change.Kind.REMOVED, before.value, null));
 				}
 			}
 		}
@@ -123,9 +132,8 @@ public class DebugChangeLog
 
 	private static Change groupChange(DebugSnapshot snapshot, Row row, boolean appeared)
 	{
-		return appeared
-			? new Change(snapshot.getTick(), snapshot.getTime(), row.section, row.group, null, null)
-			: new Change(snapshot.getTick(), snapshot.getTime(), row.section, row.group, "", null);
+		return new Change(snapshot.getTick(), snapshot.getTime(), row.section, row.group,
+			appeared ? Change.Kind.ADDED : Change.Kind.REMOVED, null, null);
 	}
 
 	private static String groupId(Row row)

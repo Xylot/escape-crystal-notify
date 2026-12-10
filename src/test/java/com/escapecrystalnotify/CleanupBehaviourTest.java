@@ -35,7 +35,10 @@ public class CleanupBehaviourTest
 	{
 		java.util.Map<Integer, Integer> expected = new java.util.HashMap<>();
 		for (int region : new int[]{5525, 5526, 5527, 5528, 5783, 6037, 6038, 6039}) expected.put(region, 0);
-		assertEquals(expected, com.escapecrystalnotify.location.AreaTable.supported().getAreas().getRegionPlaneMap());
+		java.util.Map<Integer, Integer> actual = new java.util.HashMap<>();
+		com.escapecrystalnotify.location.AreaTable.supported().getDefinitions()
+			.forEach(area -> actual.putAll(area.getConditions().getPlaneByRegion()));
+		assertEquals(expected, actual);
 	}
 
 	/** JUnit 4.12 has no assertThrows. */

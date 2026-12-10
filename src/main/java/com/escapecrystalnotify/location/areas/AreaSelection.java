@@ -43,15 +43,6 @@ public class AreaSelection
 		return area.isConsidered(completedQuests);
 	}
 
-	/**
-	 * True when the area is still considered, a death there costs this account type its status, and it is of a
-	 * selected type or, with {@link #teleportDisabled} on, marked teleportDisabled().
-	 */
-	public boolean includes(AreaDefinition area)
-	{
-		return considers(area) && area.getDeathType().countsFor(accountType) && selectsType(area);
-	}
-
 	/** True when the area's type is switched on or, with {@link #teleportDisabled} on, it is marked teleportDisabled(). */
 	public boolean selectsType(AreaDefinition area)
 	{

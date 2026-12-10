@@ -162,7 +162,8 @@ public final class DebugPanel extends PluginPanel
 			if (!matches(text + " " + change.getSection())) continue;
 			rows.add(RowModel.note("Tick " + change.getTick() + " · " + TIME_FORMATTER.format(change.getTime())
 				+ " · " + change.getSection(), ColorScheme.LIGHT_GRAY_COLOR));
-			rows.add(RowModel.note(text, change.getAfter() == null ? ColorScheme.PROGRESS_ERROR_COLOR : Color.WHITE));
+			rows.add(RowModel.note(text, change.getKind() == DebugChangeLog.Change.Kind.REMOVED
+				? ColorScheme.PROGRESS_ERROR_COLOR : Color.WHITE));
 		}
 		if (rows.isEmpty()) rows.add(RowModel.note(query.isEmpty() ? "No changes yet" : "No matching changes", ColorScheme.LIGHT_GRAY_COLOR));
 		logView.show("Change Log (" + all.size() + ")", !logCollapsed || !query.isEmpty(), rows);

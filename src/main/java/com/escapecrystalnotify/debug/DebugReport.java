@@ -140,26 +140,27 @@ public class DebugReport
 	{
 		CrystalState state = crystal.getState();
 		lines.flag("With Player:", state.isWithPlayer());
-		lines.panel().row("Items Stored:", state.isItemsStored(), state.isItemsStored() ? WARNING : Color.WHITE);
-		lines.panel().row("Crystal Stored:", state.isCrystalStored(), state.isCrystalStored() ? WARNING : Color.WHITE);
+		lines.panel().warn("Items Stored:", state.isItemsStored());
+		lines.panel().warn("Crystal Stored:", state.isCrystalStored());
 		lines.flag("Active:", state.isActive());
 		lines.flag("Ring of Life:", state.isRingOfLifeActive());
 		lines.flag("Left Click Teleport:", state.isLeftClickTeleportEnabled());
 		lines.row("Inactivity Ticks:", state.getInactivityTicks());
 		lines.panel().row("Inactivity Seconds:", state.getInactivitySeconds());
-		lines.untracked().row("Expected Ticks Until Teleport:", state.getExpectedTicksUntilTeleport(),
-			state.getExpectedTicksUntilTeleport() <= 0 ? Color.RED : Color.WHITE);
+		int ticksUntil = state.getExpectedTicksUntilTeleport();
+		lines.untracked().row("Expected Ticks Until Teleport:", ticksUntil, ticksUntil <= 0 ? Color.RED : Color.WHITE);
 		lines.panel().untracked().row("Expected Seconds Until Teleport:", state.getExpectedSecondsUntilTeleport());
 		lines.untracked().row("Displayed Ticks:", state.getDisplayedTicksUntilTeleport());
 		lines.untracked().row("Client Idle Cycles:", state.getClientIdleCycles());
 		lines.untracked().row("Expected Server Inactivity:", state.getExpectedServerInactivityTicks());
 		lines.panel().untracked().row("Expected Server Inactivity Seconds:", state.getExpectedServerInactivitySeconds());
 		lines.untracked().row("Moving:", state.isMoving());
-		lines.untracked().row("Teleport Hold Ticks:", state.getTeleportHoldTicks(), state.getTeleportHoldTicks() > 0 ? WARNING : Color.WHITE);
-		lines.row("Teleport Lead Ticks:", state.getTeleportLeadTicks(),
-			state.getTeleportLeadTicks() != CrystalMonitor.TELEPORT_LEAD_TICKS ? WARNING : Color.WHITE);
+		int holdTicks = state.getTeleportHoldTicks();
+		lines.untracked().row("Teleport Hold Ticks:", holdTicks, holdTicks > 0 ? WARNING : Color.WHITE);
+		int leadTicks = state.getTeleportLeadTicks();
+		lines.row("Teleport Lead Ticks:", leadTicks, leadTicks != CrystalMonitor.TELEPORT_LEAD_TICKS ? WARNING : Color.WHITE);
 		lines.panel().flag("Inactivity Teleport Active:", state.isInactivityTeleportActive());
-		lines.panel().row("Time Expired:", state.isTimeExpired(), state.isTimeExpired() ? Color.RED : Color.WHITE);
+		lines.panel().danger("Time Expired:", state.isTimeExpired());
 		return "Escape Crystal Status";
 	}
 
@@ -287,22 +288,18 @@ public class DebugReport
 		}
 		lines.flag("Disabled By Spawn:", safeguard.isDisabledBySpawn());
 		lines.flag("In Safe Region:", location.getState().isInSafeRegion());
-		boolean teleportDisabled = location.getState().isInTeleportDisabledRegion();
-		lines.panel().row("In Teleport Disabled Region:", teleportDisabled, teleportDisabled ? WARNING : Color.WHITE);
+		lines.panel().warn("In Teleport Disabled Region:", location.getState().isInTeleportDisabledRegion());
 		return "Special Region Status";
 	}
 
 	private String notificationStatus(Lines lines)
 	{
-		lines.row("In Time Remaining Threshold:", notifications.isInTimeRemainingThreshold(),
-			notifications.isInTimeRemainingThreshold() ? Color.RED : Color.WHITE);
+		lines.danger("In Time Remaining Threshold:", notifications.isInTimeRemainingThreshold());
 		lines.row("Time Remaining Threshold Ticks:", notifications.getTimeRemainingThresholdTicks());
-		lines.panel().row("Pending Missing:", notifications.isNotifyMissing(), pending(notifications.isNotifyMissing()));
-		lines.panel().row("Pending Inactive:", notifications.isNotifyInactive(), pending(notifications.isNotifyInactive()));
-		lines.panel().row("Pending Time Remaining:", notifications.isNotifyTimeRemainingThreshold(),
-			pending(notifications.isNotifyTimeRemainingThreshold()));
-		lines.panel().row("Pending Not Left Click:", notifications.isNotifyNonLeftClickTeleport(),
-			pending(notifications.isNotifyNonLeftClickTeleport()));
+		lines.panel().warn("Pending Missing:", notifications.isNotifyMissing());
+		lines.panel().warn("Pending Inactive:", notifications.isNotifyInactive());
+		lines.panel().warn("Pending Time Remaining:", notifications.isNotifyTimeRemainingThreshold());
+		lines.panel().warn("Pending Not Left Click:", notifications.isNotifyNonLeftClickTeleport());
 		lines.panel().row("Combat Required:", config.requireCombatForNotifications());
 		if (config.requireCombatForNotifications())
 		{
@@ -318,14 +315,12 @@ public class DebugReport
 	{
 		int regionId = location.getState().getRegionId();
 		lines.row("Regions In Table:", regionNames(location.getState().getPlace()));
-		lines.row("Display Everywhere:", config.displayEverywhere(), config.displayEverywhere() ? WARNING : Color.WHITE);
+		lines.warn("Display Everywhere:", config.displayEverywhere());
 		location.getState().getMatch().getAreas().forEach((area, result) ->
 			lines.row(area.getName() + ":", result, result == AreaResult.DANGEROUS ? Color.RED : Color.WHITE));
 		lines.row("In Instance:", client.isInInstancedRegion());
-		boolean included = selectedRegions.getIncludedRegionIds().contains(regionId);
-		lines.row("Manually Included:", included, included ? WARNING : Color.WHITE);
-		boolean excluded = selectedRegions.getExcludedRegionIds().contains(regionId);
-		lines.row("Manually Excluded:", excluded, excluded ? WARNING : Color.WHITE);
+		lines.warn("Manually Included:", selectedRegions.getIncludedRegionIds().contains(regionId));
+		lines.warn("Manually Excluded:", selectedRegions.getExcludedRegionIds().contains(regionId));
 		lines.row("Teleport Disabled Panel:", teleportDisabledPanel.isWarningShown());
 		return "Region Rules";
 	}
@@ -359,7 +354,7 @@ public class DebugReport
 
 	private String safeguards(Lines lines)
 	{
-		lines.row("Logout Blocked:", safeguard.isLogoutBlocked(), safeguard.isLogoutBlocked() ? Color.RED : Color.WHITE);
+		lines.danger("Logout Blocked:", safeguard.isLogoutBlocked());
 		lines.row("Lobby Panel:", name(safeguard.getPanelBoss()));
 		lines.row("Lobby Six-Hour Warning:", name(safeguard.getLobbySixHourWarning()));
 		for (SafeguardDefinition boss : SafeguardDefinition.all())
@@ -371,8 +366,7 @@ public class DebugReport
 			lines.group(group).row("Six-Hour Mode:", safeguard.getSettings().sixHourMode(boss));
 			lines.group(group).flag("Six-Hour Enabled:", safeguard.isSixHourWarningEnabled(boss));
 			lines.group(group).row("Six-Hour Warning Ticks:", safeguard.getSettings().sixHourWarningTicks(boss));
-			lines.group(group).row("Close To Six Hours:", safeguard.isCloseToSixHourLogout(boss),
-				safeguard.isCloseToSixHourLogout(boss) ? WARNING : Color.WHITE);
+			lines.group(group).warn("Close To Six Hours:", safeguard.isCloseToSixHourLogout(boss));
 		}
 		return "Safeguards";
 	}
@@ -408,11 +402,6 @@ public class DebugReport
 		WorldPoint point = entrance.getInitialWorldPoint();
 		return entrance.getInitialTargetId() + (point == null ? ""
 			: " at " + point.getX() + "," + point.getY() + "," + point.getPlane());
-	}
-
-	private static Color pending(boolean value)
-	{
-		return value ? WARNING : Color.WHITE;
 	}
 
 	private static String name(SafeguardDefinition boss)
@@ -498,6 +487,16 @@ public class DebugReport
 		void flag(String label, boolean value)
 		{
 			row(label, value, value ? Color.GREEN : Color.RED);
+		}
+
+		void warn(String label, boolean value)
+		{
+			row(label, value, value ? WARNING : Color.WHITE);
+		}
+
+		void danger(String label, boolean value)
+		{
+			row(label, value, value ? Color.RED : Color.WHITE);
 		}
 
 		void note(String text, Color color)

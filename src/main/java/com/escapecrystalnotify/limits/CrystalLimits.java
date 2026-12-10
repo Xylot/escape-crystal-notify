@@ -3,7 +3,6 @@ package com.escapecrystalnotify.limits;
 import com.escapecrystalnotify.EscapeCrystalNotifyConfig;
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.util.SettingsCache;
-import java.math.BigInteger;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -83,10 +82,18 @@ public final class CrystalLimits
 	 */
 	public static int parseSeconds(String text)
 	{
-		if (text == null || !text.trim().matches("[0-9]+")) throw new NumberFormatException();
-		BigInteger seconds = new BigInteger(text.trim());
-		if (seconds.compareTo(BigInteger.valueOf(MIN_SECONDS)) < 0) throw new NumberFormatException();
-		return seconds.min(BigInteger.valueOf(MAX_SECONDS)).intValue();
+		if (text == null) throw new NumberFormatException();
+		String trimmed = text.trim();
+		if (trimmed.isEmpty()) throw new NumberFormatException();
+		int value = 0;
+		for (int i = 0; i < trimmed.length(); i++)
+		{
+			char c = trimmed.charAt(i);
+			if (c < '0' || c > '9') throw new NumberFormatException();
+			if (value < MAX_SECONDS) value = Math.min(MAX_SECONDS, value * 10 + (c - '0'));
+		}
+		if (value < MIN_SECONDS) throw new NumberFormatException();
+		return value;
 	}
 
 	public static String key(AreaDefinition encounter)

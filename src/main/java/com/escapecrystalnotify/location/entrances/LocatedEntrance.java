@@ -1,7 +1,5 @@
 package com.escapecrystalnotify.location.entrances;
 
-import com.escapecrystalnotify.location.entrances.EntranceDefinition;
-import com.escapecrystalnotify.location.entrances.EntranceDirection;
 import com.escapecrystalnotify.util.Chunks;
 import java.util.List;
 import lombok.Getter;

@@ -18,14 +18,7 @@ public final class SettingsCache<K, V>
 
 	public V get(K key, Function<K, V> read)
 	{
-		Map<K, V> current = values;
-		V value = current.get(key);
-		if (value == null)
-		{
-			value = read.apply(key);
-			if (value != null) current.put(key, value);
-		}
-		return value;
+		return values.computeIfAbsent(key, read);
 	}
 
 	public void clear()

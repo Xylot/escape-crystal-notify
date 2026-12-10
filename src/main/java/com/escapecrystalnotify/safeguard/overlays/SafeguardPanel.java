@@ -13,7 +13,6 @@ import java.awt.Graphics2D;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import net.runelite.api.MenuAction;
-import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.JagexColors;
 import net.runelite.client.ui.overlay.OverlayPanel;
@@ -38,7 +37,7 @@ public class SafeguardPanel extends OverlayPanel
 	private final SafeguardMonitor safeguard;
 
 	@Inject
-	public SafeguardPanel(EscapeCrystalNotifyPlugin plugin, SafeguardMonitor safeguard) throws PluginInstantiationException
+	public SafeguardPanel(EscapeCrystalNotifyPlugin plugin, SafeguardMonitor safeguard)
 	{
 		super(plugin);
 

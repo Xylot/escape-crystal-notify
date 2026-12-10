@@ -20,8 +20,6 @@ import net.runelite.api.Quest;
  */
 public final class AreaIndex
 {
-	/** Every area, in table order. */
-	private final List<AreaDefinition> definitions;
 	/** Every boss and raid, by name, as the side panel lists them. */
 	@Getter
 	private final List<AreaDefinition> encounters;
@@ -33,7 +31,6 @@ public final class AreaIndex
 
 	public AreaIndex(List<AreaDefinition> definitions)
 	{
-		this.definitions = List.copyOf(definitions);
 		this.encounters = definitions.stream().filter(AreaDefinition::isEncounter)
 			.sorted(Comparator.comparing(AreaDefinition::getName)).collect(Collectors.toUnmodifiableList());
 		this.areaQuests = definitions.stream().map(AreaDefinition::getUntilQuest).filter(Objects::nonNull)
@@ -67,17 +64,6 @@ public final class AreaIndex
 			if (area.isTeleportDisabled() && area.partAt(place, reads) != null) teleportDisabled = true;
 		}
 		return new PlaceMatch(result, entranceResult, teleportDisabled, Collections.unmodifiableMap(each));
-	}
-
-	/**
-	 * Every floor rule in the table, by region; where two areas give one region a floor, the later one. The plugin
-	 * checks each area's own rules; tests use the combined map to verify the supported table.
-	 */
-	public Map<Integer, Integer> getRegionPlaneMap()
-	{
-		Map<Integer, Integer> planes = new HashMap<>();
-		for (AreaDefinition area : definitions) planes.putAll(area.getPlaneRules());
-		return Map.copyOf(planes);
 	}
 
 	private static Map<Integer, List<AreaDefinition>> areasByRegion(List<AreaDefinition> definitions)
