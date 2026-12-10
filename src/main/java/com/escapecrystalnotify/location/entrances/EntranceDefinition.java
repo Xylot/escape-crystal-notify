@@ -22,6 +22,8 @@ public class EntranceDefinition
 	private final int[] entranceIds;
 	private boolean prioritized;
 	private List<Integer> foundInChunkIds;
+	@Getter(lombok.AccessLevel.NONE)
+	private Set<Integer> foundInChunkIdSet;
 	private int[] regionIds = new int[0];
 	private List<Integer> warnChunkIds;
 	private boolean onlyEntranceWarns;
@@ -111,7 +113,18 @@ public class EntranceDefinition
 	public EntranceDefinition foundInChunks(Integer... chunkIds)
 	{
 		this.foundInChunkIds = Lists.append(this.foundInChunkIds, chunkIds);
+		this.foundInChunkIdSet = Set.copyOf(this.foundInChunkIds);
 		return this;
+	}
+
+	public boolean hasFoundInChunkRule()
+	{
+		return foundInChunkIdSet != null;
+	}
+
+	public boolean isFoundInChunk(int chunkId)
+	{
+		return foundInChunkIdSet == null || foundInChunkIdSet.contains(chunkId);
 	}
 
 	/** The player is already inside once they are on this side of the entrance. */

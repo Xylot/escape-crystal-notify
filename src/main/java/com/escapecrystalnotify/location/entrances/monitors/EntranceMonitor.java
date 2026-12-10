@@ -72,7 +72,7 @@ public class EntranceMonitor
 	{
 		Match match = match(spawnedObject.getId(), false);
 		if (match == Match.NONE) return;
-		recordSpawn(new EntranceTarget(spawnedObject), spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation(), match);
+		recordSpawn(new EntranceTarget(spawnedObject), spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation(), match, true);
 	}
 
 	/**
@@ -84,17 +84,28 @@ public class EntranceMonitor
 		// A scene load despawns thousands of objects, usually with no entrance around to remove.
 		if (possibleEntrances.isEmpty()) return;
 		int id = despawnedObject.getId();
-		EntranceDefinition alias = table.getEntrances().getDespawnAliases().get(id);
-		if (alias != null && match(id, false) == Match.NONE)
+		if (match(id, false) == Match.NONE)
 		{
-			remove(entrance -> entrance.getDefinition() == alias);
+			EntranceDefinition alias = table.getEntrances().getDespawnAliases().get(id);
+			if (alias != null) remove(entrance -> entrance.getDefinition() == alias);
 			return;
 		}
-		removeDespawned(despawnedObject, id,
-			RealMap.location(despawnedObject.getWorldView(), despawnedObject.getWorldLocation(), despawnedObject.getLocalLocation()));
+		removeDespawned(despawnedObject, id, despawnedObject.getWorldView(),
+			despawnedObject.getWorldLocation(), despawnedObject.getLocalLocation());
 	}
 
 	public void onNpcSpawned(NPC spawnedNpc)
+	{
+		onNpcSpawned(spawnedNpc, true);
+	}
+
+	/** Records an NPC rechecked right before {@link #update()} without refreshing valid entrances redundantly. */
+	public void onRecheckedNpcSpawned(NPC spawnedNpc)
+	{
+		onNpcSpawned(spawnedNpc, false);
+	}
+
+	private void onNpcSpawned(NPC spawnedNpc, boolean refreshIfLoggedIn)
 	{
 		int id = spawnedNpc.getId();
 		EntranceDefinition ended = table.getEntrances().getEndingNpcs().get(id);
@@ -106,14 +117,14 @@ public class EntranceMonitor
 		}
 		Match match = match(id, true);
 		if (match == Match.NONE) return;
-		recordSpawn(new EntranceTarget(spawnedNpc), spawnedNpc.getWorldLocation(), spawnedNpc.getLocalLocation(), match);
+		recordSpawn(new EntranceTarget(spawnedNpc), spawnedNpc.getWorldLocation(), spawnedNpc.getLocalLocation(), match, refreshIfLoggedIn);
 	}
 
 	public void onNpcDespawned(NPC despawnedNpc)
 	{
 		if (possibleEntrances.isEmpty()) return;
-		removeDespawned(despawnedNpc, despawnedNpc.getId(),
-			RealMap.location(despawnedNpc.getWorldView(), despawnedNpc.getWorldLocation(), despawnedNpc.getLocalLocation()));
+		removeDespawned(despawnedNpc, despawnedNpc.getId(), despawnedNpc.getWorldView(),
+			despawnedNpc.getWorldLocation(), despawnedNpc.getLocalLocation());
 	}
 
 	/**
@@ -122,14 +133,18 @@ public class EntranceMonitor
 	 * NPCs, removes every copy of it. One of an ID that respawns in place removes every copy of it in its region,
 	 * since the game may send the despawn after the respawn.
 	 */
-	private void removeDespawned(Object despawned, int id, WorldPoint located)
+	private void removeDespawned(Object despawned, int id, WorldView worldView, WorldPoint worldPoint, LocalPoint localPoint)
 	{
 		if (table.getEntrances().getDespawnClearIds().contains(id))
 		{
 			clearPossibleEntranceId(id);
 			return;
 		}
-		if (table.getEntrances().getRespawnIds().contains(id) && located != null) removeCopiesInRegion(id, located);
+		if (table.getEntrances().getRespawnIds().contains(id))
+		{
+			WorldPoint located = RealMap.location(worldView, worldPoint, localPoint);
+			if (located != null) removeCopiesInRegion(id, located);
+		}
 		remove(entrance -> entrance.getTarget().refersTo(despawned));
 	}
 
@@ -152,6 +167,7 @@ public class EntranceMonitor
 
 	public void onNpcChanged(NPC changedNpc)
 	{
+		if (possibleEntrances.isEmpty()) return;
 		removeChangedEntrances();
 	}
 
@@ -180,7 +196,7 @@ public class EntranceMonitor
 	 * a copy of its ID that is no entrance, or is in another region, leaves them alone. An object or NPC already
 	 * recorded is not recorded again, such as an NPC that spawned during a region load and is then rechecked after it.
 	 */
-	private void recordSpawn(EntranceTarget target, WorldPoint worldPoint, LocalPoint localPoint, Match match)
+	private void recordSpawn(EntranceTarget target, WorldPoint worldPoint, LocalPoint localPoint, Match match, boolean refreshIfLoggedIn)
 	{
 		int id = target.getId();
 		boolean npc = target.getNpc() != null;
@@ -194,7 +210,7 @@ public class EntranceMonitor
 		// An entrance that swaps objects, such as the Abyssal Nexus eyes, leaves the valid list when the old object
 		// despawns. Pick the new one up now, or the overlay and menu lose it until the next tick. A loading scene
 		// waits for the tick, since the player's location is not known yet.
-		if (client.getGameState() == GameState.LOGGED_IN) refreshValidEntrances();
+		if (refreshIfLoggedIn && client.getGameState() == GameState.LOGGED_IN) refreshValidEntrances();
 	}
 
 	/**
@@ -256,31 +272,45 @@ public class EntranceMonitor
 		ClosestChoice closest = new ClosestChoice(currentWorldPoint, currentPlayer != null ? currentPlayer.getWorldView() : null);
 		for (LocatedEntrance entrance : this.possibleEntrances)
 		{
-			if (!isValid(entrance, currentWorldPoint)) continue;
-			if (entrance.getDefinition().isClosest()) closest.offer(entrance);
+			WorldPoint targetLocation = entrance.getTarget().getWorldLocation();
+			if (!isValid(entrance, targetLocation, currentWorldPoint)) continue;
+			if (entrance.getDefinition().isClosest()) closest.offer(entrance, targetLocation);
 			else this.validEntrances.add(entrance);
 		}
 
+		if (this.validEntrances.isEmpty())
+		{
+			updateNearbyBosses(Collections.emptySet());
+			return;
+		}
 		Set<AreaDefinition> found = new HashSet<>();
 		for (LocatedEntrance entrance : this.validEntrances)
 		{
 			AreaDefinition encounter = table.getEntrances().encounterOf(entrance.getDefinition());
 			if (encounter != null) found.add(encounter);
 		}
+		if (found.size() <= 1)
+		{
+			updateNearbyBosses(found.isEmpty() ? Collections.emptySet() : found);
+			return;
+		}
 		// In table order, as the debug report lists them.
 		Set<AreaDefinition> nearby = new LinkedHashSet<>();
-		if (!found.isEmpty()) table.getDefinitions().stream().filter(found::contains).forEach(nearby::add);
+		for (AreaDefinition area : table.getDefinitions())
+		{
+			if (found.contains(area)) nearby.add(area);
+		}
 		updateNearbyBosses(nearby);
 	}
 
 	/** True when the entrance counts for this account and where the player is now: right debug mode, chunk, side and conditions. */
-	private boolean isValid(LocatedEntrance entrance, WorldPoint playerPoint)
+	private boolean isValid(LocatedEntrance entrance, WorldPoint targetLocation, WorldPoint playerPoint)
 	{
 		return !(entrance.getDefinition().isDebug() && !debugMode.isEnabled())
 			&& countsForAccount(entrance.getDefinition())
-			&& entrance.isEntranceInValidChunk()
-			&& !entrance.hasMoved()
-			&& !entrance.isPlayerPastEntrance(playerPoint)
+			&& entrance.isEntranceInValidChunk(targetLocation)
+			&& !entrance.hasMoved(targetLocation)
+			&& !entrance.isPlayerPastEntrance(targetLocation, playerPoint)
 			&& entrance.getDefinition().getConditions().holdAt(location.getState().getPlace(), reads);
 	}
 
@@ -307,11 +337,10 @@ public class EntranceMonitor
 		private final Map<Integer, Integer> distances = new HashMap<>();
 		private final Map<Integer, Integer> indices = new HashMap<>();
 
-		void offer(LocatedEntrance entrance)
+		void offer(LocatedEntrance entrance, WorldPoint targetLocation)
 		{
 			EntranceTarget target = entrance.getTarget();
 			int id = target.getId();
-			WorldPoint targetLocation = target.getWorldLocation();
 			if (playerView != null && target.getWorldView() != playerView) return;
 			if (targetLocation == null || playerPoint == null) return;
 

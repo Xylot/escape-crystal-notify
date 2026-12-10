@@ -39,32 +39,28 @@ public class CrystalLimitPanelController
 	@Inject
 	private EntranceMonitor entrance;
 
-	private CrystalLimitPanel panel;
+	private volatile boolean started;
+	private volatile Set<Quest> completedQuests = Set.of();
+	private volatile CrystalLimitPanel panel;
 	private NavigationButton navigation;
 
 	public void startUp()
 	{
-		CrystalLimitPanel created = new CrystalLimitPanel(limits, table.getAreas().getEncounters(), (id, label) -> itemManager.getImage(id).addTo(label));
-		created.setNearbyBosses(entrance.getNearbyBosses());
-		panel = created;
+		started = true;
 		entrance.setNearbyBossesListener(this::showNearbyBosses);
-		AsyncBufferedImage crystalIcon = images.getActiveCrystalItem();
-		crystalIcon.onLoaded(() -> SwingUtilities.invokeLater(() ->
-		{
-			if (panel != created) return; // The plugin was stopped or restarted while loading.
-			navigation = NavigationButton.builder().tooltip("Escape Crystal Notify")
-				.icon(ImageUtil.resizeCanvas(ImageUtil.resizeImage(crystalIcon, 16, 16, true), 16, 16))
-				.priority(5).panel(created).build();
-			updateNavigation();
-		}));
+		refreshNavigation();
 	}
 
 	public void shutDown()
 	{
+		started = false;
 		entrance.setNearbyBossesListener(null);
-		if (navigation != null) clientToolbar.removeNavigation(navigation);
-		panel = null;
-		navigation = null;
+		SwingUtilities.invokeLater(() ->
+		{
+			if (navigation != null) clientToolbar.removeNavigation(navigation);
+			panel = null;
+			navigation = null;
+		});
 	}
 
 	/** Shows or hides the toolbar button to match the "show side panel" setting. */
@@ -84,23 +80,39 @@ public class CrystalLimitPanelController
 
 	private void updateNavigation()
 	{
-		if (navigation == null) return;
-		if (config.showSidePanel())
+		if (!started || !config.showSidePanel())
+		{
+			if (navigation != null) clientToolbar.removeNavigation(navigation);
+			return;
+		}
+		if (navigation != null)
 		{
 			clientToolbar.addNavigation(navigation);
+			return;
 		}
-		else
+		if (panel != null) return;
+		CrystalLimitPanel created = new CrystalLimitPanel(limits, table.getAreas().getEncounters(), (id, label) -> itemManager.getImage(id).addTo(label));
+		created.setNearbyBosses(entrance.getNearbyBosses());
+		created.setCompletedQuests(completedQuests);
+		panel = created;
+		AsyncBufferedImage crystalIcon = images.getActiveCrystalItem();
+		crystalIcon.onLoaded(() -> SwingUtilities.invokeLater(() ->
 		{
-			clientToolbar.removeNavigation(navigation);
-		}
+			if (!started || panel != created) return; // The plugin was stopped or restarted while loading.
+			navigation = NavigationButton.builder().tooltip("Escape Crystal Notify")
+				.icon(ImageUtil.resizeCanvas(ImageUtil.resizeImage(crystalIcon, 16, 16, true), 16, 16))
+				.priority(5).panel(created).build();
+			if (config.showSidePanel()) clientToolbar.addNavigation(navigation);
+		}));
 	}
 
 	/** Hides the bosses and raids whose quest is among these completed ones, and shows the rest again. */
 	public void setCompletedQuests(Set<Quest> completedQuests)
 	{
+		Set<Quest> quests = Set.copyOf(completedQuests);
+		this.completedQuests = quests;
 		CrystalLimitPanel current = panel;
 		if (current == null) return;
-		Set<Quest> quests = Set.copyOf(completedQuests);
 		SwingUtilities.invokeLater(() ->
 		{
 			if (panel == current) current.setCompletedQuests(quests);

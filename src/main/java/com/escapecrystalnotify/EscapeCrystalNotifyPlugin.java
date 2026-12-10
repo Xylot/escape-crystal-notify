@@ -193,7 +193,11 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		updateAccount();
 		if (!location.update()) return;
 		// NPCs still standing after a load sent no spawn event, so they are handled as new spawns now.
-		entrance.takeNpcsToRecheck().forEach(this::npcSpawned);
+		for (NPC npc : entrance.takeNpcsToRecheck())
+		{
+			entrance.onRecheckedNpcSpawned(npc);
+			safeguard.onNpcSpawned(npc);
+		}
 		entrance.update();
 		crystal.update();
 		updateCrystal3dState();
@@ -281,14 +285,8 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 	@Subscribe
 	public void onNpcSpawned(NpcSpawned event)
 	{
-		npcSpawned(event.getNpc());
-	}
-
-	/** Every monitor that hears of an NPC spawning, for real spawns and for NPCs rechecked after a load. */
-	private void npcSpawned(NPC npc)
-	{
-		entrance.onNpcSpawned(npc);
-		safeguard.onNpcSpawned(npc);
+		entrance.onNpcSpawned(event.getNpc());
+		safeguard.onNpcSpawned(event.getNpc());
 	}
 
 	@Subscribe
@@ -355,7 +353,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		// A crystal limit changes with every step of its spinner and only the side panel shows it.
 		if (key != null && key.startsWith(CrystalLimits.PREFIX))
 		{
-			limits.refresh();
+			limits.refreshKey(key);
 			limitPanel.refreshLimits(key);
 			return;
 		}

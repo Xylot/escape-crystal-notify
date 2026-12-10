@@ -77,9 +77,9 @@ public final class EntranceIndex
 			EntranceDefinition entrance = area.getEntrance();
 			if (entrance.getKind() != kind && entrance.getKind() != EntranceKind.OBJECT_OR_NPC) continue;
 			if (entrance.isFromAnyRegion()) return entrance;
-			if (entrance.getFoundInChunkIds() != null)
+			if (entrance.hasFoundInChunkRule())
 			{
-				if (entrance.getFoundInChunkIds().contains(chunkId)) return entrance;
+				if (entrance.isFoundInChunk(chunkId)) return entrance;
 			}
 			else
 			{
