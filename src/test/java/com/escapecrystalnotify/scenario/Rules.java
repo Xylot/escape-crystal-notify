@@ -18,6 +18,12 @@ import java.util.List;
  */
 public final class Rules
 {
+	/**
+	 * Ticks the server takes to start the inactivity teleport after its idle count reaches the crystal's delay. The
+	 * time left before the teleport is the delay plus these, less the idle ticks.
+	 */
+	public static final int SERVER_TELEPORT_LEAD_TICKS = 3;
+
 	private Rules()
 	{
 	}
@@ -550,7 +556,7 @@ public final class Rules
 				if (crystal.active) inactive = false;
 				if (crystal.leftClickTeleport || !crystal.withPlayer()) leftClick = false;
 				boolean wasInThreshold = inThreshold;
-				inThreshold = Math.max(0, crystal.delayTicks - idle) <= thresholdTicks(config);
+				inThreshold = Math.max(0, crystal.delayTicks + SERVER_TELEPORT_LEAD_TICKS - idle) <= thresholdTicks(config);
 				if (inThreshold && !wasInThreshold && crystal.withPlayer() && crystal.active) timeRemaining = true;
 			}
 
@@ -590,12 +596,13 @@ public final class Rules
 	/**
 	 * The tick after arriving, counting the arrival as 1, on which the time left before the crystal teleports
 	 * first falls to the threshold, with no input since logging in; or -1 when its inactivity teleport is not
-	 * running. The server counts one idle tick per tick, so on tick k the time left is the delay less k.
+	 * running. The server counts one idle tick per tick and starts the teleport {@link #SERVER_TELEPORT_LEAD_TICKS}
+	 * after the count reaches the delay, so on tick k the time left is the delay plus the lead, less k.
 	 */
 	public static int timeRemainingTick(Crystal crystal, Config config)
 	{
 		if (!crystal.withPlayer() || !crystal.active) return -1;
-		return Math.max(1, crystal.delayTicks - thresholdTicks(config));
+		return Math.max(1, crystal.delayTicks + SERVER_TELEPORT_LEAD_TICKS - thresholdTicks(config));
 	}
 
 	/** The threshold in ticks: as entered for the ticks format, otherwise seconds rounded to the nearest tick. */
