@@ -279,6 +279,20 @@ public class AreaTableTest
 		assertTrue("With an entrance, Skotizo's crystal limit can be set", skotizo.hasCrystalLimit());
 	}
 
+	/**
+	 * The table lists every varbit and item a rule checks, with the areas that check it: entrance varbits, safe rule
+	 * varbits and entrance items alike. The debug panel shows them with their values.
+	 */
+	@Test
+	public void theTableTracksEveryVarbitAndItemTheRulesCheck()
+	{
+		AreaTable table = AreaTable.supported();
+		assertEquals(Set.of("The Hueycoatl"), table.getTrackedVarbits().get(net.runelite.api.gameval.VarbitID.HUEY_IN_AREA));
+		assertEquals(Set.of("Zulrah"), table.getTrackedVarbits().get(net.runelite.api.gameval.VarbitID.ZULRAH_REVIVE));
+		assertEquals(Set.of("Chambers of Xeric"), table.getTrackedVarbits().get(net.runelite.api.gameval.VarbitID.RAIDS_TIMER));
+		assertEquals(Map.of(net.runelite.api.gameval.ItemID.CATA_TOTEM, Set.of("Skotizo")), table.getTrackedItems());
+	}
+
 	/** The totem is used up to start the fight, so Skotizo's room counts without it: only the altar needs it. */
 	@Test
 	public void skotizosRoomCountsWithoutTheTotem()

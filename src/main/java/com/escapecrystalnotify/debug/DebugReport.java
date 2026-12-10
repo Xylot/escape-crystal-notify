@@ -110,6 +110,7 @@ public class DebugReport
 			case SPECIAL_REGIONS: title = specialRegions(lines); break;
 			case NOTIFICATIONS: title = notificationStatus(lines); break;
 			case REGION_RULES: title = regionRules(lines); break;
+			case TRACKED_READS: title = trackedReads(lines); break;
 			case CRYSTAL_LIMITS: title = crystalLimits(lines); break;
 			case SAFEGUARDS: title = safeguards(lines); break;
 			case SELECTED_REGIONS: title = selectedRegions(lines); break;
@@ -327,6 +328,16 @@ public class DebugReport
 		lines.row("Manually Excluded:", excluded, excluded ? WARNING : Color.WHITE);
 		lines.row("Teleport Disabled Panel:", teleportDisabledPanel.isWarningShown());
 		return "Region Rules";
+	}
+
+	/** Every varbit and item the area, entrance and safe rules check, with the areas that check it and its value now. */
+	private String trackedReads(Lines lines)
+	{
+		table.getTrackedVarbits().forEach((id, areas) ->
+			lines.group("Varbits").row(id + " (" + String.join(", ", areas) + "):", reads.varbit(id)));
+		table.getTrackedItems().forEach((id, areas) ->
+			lines.group("Carried Items").flag(id + " (" + String.join(", ", areas) + "):", reads.carries(id)));
+		return "Tracked Varbits & Items";
 	}
 
 	private String crystalLimits(Lines lines)

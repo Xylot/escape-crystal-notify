@@ -2,8 +2,15 @@ package com.escapecrystalnotify.location;
 
 import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.location.areas.AreaIndex;
+import com.escapecrystalnotify.location.areas.PlaceConditions;
 import com.escapecrystalnotify.location.entrances.EntranceIndex;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
@@ -23,6 +30,10 @@ public final class AreaTable
 	private final List<AreaDefinition> definitions;
 	private final AreaIndex areas;
 	private final EntranceIndex entrances;
+	/** Every varbit an area, entrance or safe rule checks, by ID, with the names of the areas that check it. */
+	private final Map<Integer, Set<String>> trackedVarbits;
+	/** Every item an area or entrance rule needs carried, by ID, with the names of the areas that need it. */
+	private final Map<Integer, Set<String>> trackedItems;
 
 	/** The supported areas, as the plugin runs. */
 	@Inject
@@ -36,6 +47,28 @@ public final class AreaTable
 		this.definitions = List.copyOf(definitions);
 		this.areas = new AreaIndex(this.definitions);
 		this.entrances = new EntranceIndex(this.definitions);
+		Map<Integer, Set<String>> varbits = new TreeMap<>();
+		Map<Integer, Set<String>> items = new TreeMap<>();
+		for (AreaDefinition area : this.definitions)
+		{
+			track(area, area.getConditions(), varbits, items);
+			if (area.getEntrance() != null) track(area, area.getEntrance().getConditions(), varbits, items);
+			if (area.getSafeRule() != null) add(varbits, area.getSafeRule().getVarbits().keySet(), area);
+		}
+		this.trackedVarbits = Collections.unmodifiableMap(varbits);
+		this.trackedItems = Collections.unmodifiableMap(items);
+	}
+
+	private static void track(AreaDefinition area, PlaceConditions conditions, Map<Integer, Set<String>> varbits,
+		Map<Integer, Set<String>> items)
+	{
+		add(varbits, conditions.getVarbits().keySet(), area);
+		add(items, conditions.getCarriedItems(), area);
+	}
+
+	private static void add(Map<Integer, Set<String>> tracked, Collection<Integer> ids, AreaDefinition area)
+	{
+		for (int id : ids) tracked.computeIfAbsent(id, key -> new LinkedHashSet<>()).add(area.getName());
 	}
 
 	/** The supported areas' table, shared by tests and tools that read it outside the plugin. */
