@@ -1,0 +1,220 @@
+{
+  "submission": "c6dfdab5-f8ae-4580-a38e-7677114f4d22",
+  "revision": "v4rIZMce4JbmzlY_RV9YX1UtAzmKVGntkYbya2y0ctM",
+  "base": "bec8345e2670cafaf3f612bbd28fbb6d495e1010",
+  "evidence": {
+    "panels": [
+      {
+        "id": "AREA_VAMPYRIUM-arena-1",
+        "bossId": "AREA_VAMPYRIUM",
+        "name": "Vampyrium",
+        "kind": "arena",
+        "label": "Area coverage",
+        "context": {
+          "x": 2583,
+          "y": 7773,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_b",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Apsul_Hunting_Ground",
+          "revision": 15266513
+        },
+        "regions": [
+          10104,
+          10105,
+          10360,
+          10361,
+          10362,
+          10617,
+          10618,
+          10873,
+          10874
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 39,
+        "maxY": 122,
+        "columns": 4,
+        "rows": 3
+      },
+      {
+        "id": "BOSS_VAMPYRE_SNAIL-arena-1",
+        "bossId": "BOSS_VAMPYRE_SNAIL",
+        "name": "Vampyre Snail",
+        "kind": "arena",
+        "label": "Arena coverage",
+        "context": {
+          "x": 2583,
+          "y": 7773,
+          "plane": 0
+        },
+        "regions": [
+          10874
+        ],
+        "chunks": [],
+        "restrictChunks": false,
+        "renderScale": 2,
+        "minX": 42,
+        "maxY": 122,
+        "columns": 1,
+        "rows": 1
+      },
+      {
+        "id": "BOSS_VAMPYRE_SNAIL-entrance-1",
+        "bossId": "BOSS_VAMPYRE_SNAIL",
+        "name": "Vampyre Snail",
+        "kind": "entrance",
+        "label": "Entrance object detection",
+        "context": {
+          "x": 2743,
+          "y": 7851,
+          "plane": 0
+        },
+        "regions": [
+          10874
+        ],
+        "chunks": [
+          701397
+        ],
+        "restrictChunks": true,
+        "renderScale": 2,
+        "minX": 42,
+        "maxY": 122,
+        "columns": 1,
+        "rows": 1
+      }
+    ],
+    "contexts": {
+      "AREA_VAMPYRIUM": {
+        "arena": {
+          "x": 2583,
+          "y": 7773,
+          "plane": 0,
+          "tiles": {
+            "version": "2026-11-25_b",
+            "mapId": -1,
+            "plane": 0
+          },
+          "source": "https://oldschool.runescape.wiki/w/Apsul_Hunting_Ground",
+          "revision": 15266513
+        }
+      },
+      "BOSS_VAMPYRE_SNAIL": {
+        "arena": {
+          "x": 2583,
+          "y": 7773,
+          "plane": 0
+        },
+        "entrance": {
+          "x": 2743,
+          "y": 7851,
+          "plane": 0
+        }
+      }
+    },
+    "sources": {
+      "AREA_VAMPYRIUM": [
+        "https://oldschool.runescape.wiki/w/Apsul_Hunting_Ground",
+        "https://oldschool.runescape.wiki/w/Apsul_Hunting_Ground?oldid=15266513"
+      ],
+      "BOSS_VAMPYRE_SNAIL": [
+        "https://oldschool.runescape.wiki/w/Vampyre_Snail"
+      ]
+    }
+  },
+  "presentation": {
+    "AREA_VAMPYRIUM": {
+      "scope": "area",
+      "images": []
+    },
+    "BOSS_VAMPYRE_SNAIL": {
+      "scope": "boss",
+      "images": [
+        "62406"
+      ]
+    }
+  },
+  "states": {
+    "AREA_VAMPYRIUM": {
+      "before": null,
+      "after": {
+        "id": "AREA_VAMPYRIUM",
+        "type": "AREA",
+        "name": "Vampyrium",
+        "icon": null,
+        "crystalLimit": null,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          10104,
+          10105,
+          10360,
+          10361,
+          10362,
+          10617,
+          10618,
+          10873,
+          10874
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": null,
+        "layout": null,
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    },
+    "BOSS_VAMPYRE_SNAIL": {
+      "before": null,
+      "after": {
+        "id": "BOSS_VAMPYRE_SNAIL",
+        "type": "BOSS",
+        "name": "Vampyre Snail",
+        "icon": "34063",
+        "crystalLimit": 2,
+        "teleportDisabled": false,
+        "deathType": "ALL_HARDCORE",
+        "onlyInInstance": false,
+        "regions": [
+          10874
+        ],
+        "planeAll": null,
+        "planeByRegion": {},
+        "warnChunks": null,
+        "excludeChunks": [],
+        "untilQuest": null,
+        "entrance": {
+          "kind": "OBJECT",
+          "ids": [
+            "ObjectID.DARKWOOD_TREE_VAMPYRE_SNAIL_DOORWAY"
+          ],
+          "regions": [],
+          "warnChunks": null,
+          "onlyEntranceWarns": false,
+          "prioritized": false,
+          "overlayText": false,
+          "foundInChunks": [
+            701397
+          ],
+          "direction": null,
+          "plane": null,
+          "onlyInRegions": null,
+          "sharedText": false
+        },
+        "layout": "inside",
+        "rules": [],
+        "preserved": [],
+        "safeguard": null
+      }
+    }
+  }
+}
