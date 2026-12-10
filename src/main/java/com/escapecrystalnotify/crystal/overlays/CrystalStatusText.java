@@ -35,7 +35,7 @@ public class CrystalStatusText
 		{
 			if (!state.isActive())
 			{
-				return getItemModelCurrentSettingDisplayText(timeFormat);
+				return formatted(state, settingTexts, timeFormat);
 			}
 			if (state.isTimeExpired())
 			{
@@ -45,7 +45,7 @@ public class CrystalStatusText
 		}
 		if (displayFormat == EscapeCrystalNotifyConfig.OverlayDisplayType.CURRENT_SETTING)
 		{
-			return getItemModelCurrentSettingDisplayText(timeFormat);
+			return formatted(state, settingTexts, timeFormat);
 		}
 		return "";
 	}

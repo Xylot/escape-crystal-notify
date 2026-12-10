@@ -9,7 +9,6 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import javax.inject.Inject;
-import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.components.ImageComponent;
@@ -23,7 +22,7 @@ public class InactiveCrystalOverlay extends Overlay
 
 	@Inject
 	InactiveCrystalOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config, CrystalMonitor crystal,
-		CrystalVisibility visibility, ImageCache images) throws PluginInstantiationException
+		CrystalVisibility visibility, ImageCache images)
 	{
 		super(plugin);
 		setPriority(config.inactiveWidgetPriority().getPriority());

@@ -70,8 +70,9 @@ public class EntranceMonitor
 	/** A game, wall or decorative object spawned. */
 	public void onObjectSpawned(TileObject spawnedObject)
 	{
-		if (match(spawnedObject.getId(), false) == Match.NONE) return;
-		add(spawn(new EntranceTarget(spawnedObject), spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation()));
+		Match match = match(spawnedObject.getId(), false);
+		if (match == Match.NONE) return;
+		recordSpawn(new EntranceTarget(spawnedObject), spawnedObject.getWorldLocation(), spawnedObject.getLocalLocation(), match);
 	}
 
 	/**
@@ -103,8 +104,9 @@ public class EntranceMonitor
 			remove(entrance -> entrance.getDefinition() == ended);
 			return;
 		}
-		if (match(id, true) == Match.NONE) return;
-		add(spawn(new EntranceTarget(spawnedNpc), spawnedNpc.getWorldLocation(), spawnedNpc.getLocalLocation()));
+		Match match = match(id, true);
+		if (match == Match.NONE) return;
+		recordSpawn(new EntranceTarget(spawnedNpc), spawnedNpc.getWorldLocation(), spawnedNpc.getLocalLocation(), match);
 	}
 
 	public void onNpcDespawned(NPC despawnedNpc)
@@ -160,19 +162,6 @@ public class EntranceMonitor
 			&& entrance.getDefinition().getGoneWhenChangedIds().contains(entrance.getInitialTargetId()));
 	}
 
-	/** Locates a spawned object or NPC and finds its definition, or returns null when it is not an entrance. */
-	private Spawn spawn(EntranceTarget target, WorldPoint worldPoint, LocalPoint localPoint)
-	{
-		int id = target.getId();
-		boolean npc = target.getNpc() != null;
-		Match match = match(id, npc);
-		if (match == Match.NONE) return null;
-		WorldPoint point = RealMap.location(target.getWorldView(), worldPoint, localPoint);
-		EntranceDefinition definition = match == Match.DEBUG ? EntranceDefinition.debug(id)
-			: table.getEntrances().findEntrance(id, point, npc ? EntranceKind.NPC : EntranceKind.OBJECT);
-		return new Spawn(target, id, point, definition);
-	}
-
 	/** How an object or NPC ID counts as an entrance: listed in the area table, added as a debug entrance, or not. */
 	private enum Match
 	{
@@ -186,28 +175,22 @@ public class EntranceMonitor
 		return debugMode.isDebugEntrance(id, npc) ? Match.DEBUG : Match.NONE;
 	}
 
-	/** A spawned entrance object or NPC, located on the real map. */
-	@RequiredArgsConstructor
-	private static final class Spawn
-	{
-		final EntranceTarget target;
-		final int id;
-		final WorldPoint point;
-		final EntranceDefinition definition;
-
-	}
-
 	/**
-	 * Records a spawned entrance. One that respawns in place replaces its old copies in the same region; a copy of
-	 * its ID that is no entrance, or is in another region, leaves them alone. An object or NPC already recorded is
-	 * not recorded again, such as an NPC that spawned during a region load and is then rechecked after it.
+	 * Locates and records a spawned entrance. One that respawns in place replaces its old copies in the same region;
+	 * a copy of its ID that is no entrance, or is in another region, leaves them alone. An object or NPC already
+	 * recorded is not recorded again, such as an NPC that spawned during a region load and is then rechecked after it.
 	 */
-	private void add(Spawn spawn)
+	private void recordSpawn(EntranceTarget target, WorldPoint worldPoint, LocalPoint localPoint, Match match)
 	{
-		if (spawn == null || spawn.definition == null) return;
-		if (table.getEntrances().getRespawnIds().contains(spawn.id) && spawn.point != null) removeCopiesInRegion(spawn.id, spawn.point);
-		if (possibleEntrances.stream().anyMatch(entrance -> entrance.getTarget().sameAs(spawn.target))) return;
-		possibleEntrances.add(new LocatedEntrance(spawn.target, spawn.definition, spawn.point, spawn.id));
+		int id = target.getId();
+		boolean npc = target.getNpc() != null;
+		WorldPoint point = RealMap.location(target.getWorldView(), worldPoint, localPoint);
+		EntranceDefinition definition = match == Match.DEBUG ? EntranceDefinition.debug(id)
+			: table.getEntrances().findEntrance(id, point, npc ? EntranceKind.NPC : EntranceKind.OBJECT);
+		if (definition == null) return;
+		if (table.getEntrances().getRespawnIds().contains(id) && point != null) removeCopiesInRegion(id, point);
+		if (possibleEntrances.stream().anyMatch(entrance -> entrance.getTarget().sameAs(target))) return;
+		possibleEntrances.add(new LocatedEntrance(target, definition, point, id));
 		// An entrance that swaps objects, such as the Abyssal Nexus eyes, leaves the valid list when the old object
 		// despawns. Pick the new one up now, or the overlay and menu lose it until the next tick. A loading scene
 		// waits for the tick, since the player's location is not known yet.

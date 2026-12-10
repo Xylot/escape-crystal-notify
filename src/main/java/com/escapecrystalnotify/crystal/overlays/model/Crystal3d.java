@@ -12,6 +12,7 @@ import net.runelite.api.GameState;
 import net.runelite.api.JagexColor;
 import net.runelite.api.Model;
 import net.runelite.api.ModelData;
+import net.runelite.api.Perspective;
 import net.runelite.api.Player;
 import net.runelite.api.RuneLiteObject;
 import net.runelite.api.Skill;
@@ -237,7 +238,7 @@ public class Crystal3d
 			// Use the rendered facing direction and the player's ground height, not the camera or offset tile.
 			int distance = Math.max(0, Math.min(MAX_SIDE_OFFSET,
 				placement.leftOfHead ? config.crystal3dLeftOffset() : config.crystal3dSideOffset()));
-			LocalPoint side = CrystalSidePosition.position(location, player.getCurrentOrientation(),
+			LocalPoint side = sidePosition(location, player.getCurrentOrientation(),
 				placement.leftOfHead ? -distance : distance,
 				placement.leftOfHead ? config.crystal3dLeftForwardOffset() : config.crystal3dForwardOffset());
 			if (!SceneBounds.contains(side, worldView)) return null;
@@ -306,6 +307,16 @@ public class Crystal3d
 			Arrays.fill(data.getFaceTransparencies(), (byte) 0);
 		}
 		return data.light();
+	}
+
+	static LocalPoint sidePosition(LocalPoint origin, int orientation, int side, int forward)
+	{
+		// Actor angles: 0 = south, 512 = west, 1024 = north, 1536 = east.
+		int angle = orientation & (FULL_TURN - 1);
+		double sin = Perspective.SINEF[angle], cos = Perspective.COSINEF[angle];
+		int dx = (int) Math.round(-side * cos - forward * sin);
+		int dy = (int) Math.round(side * sin - forward * cos);
+		return new LocalPoint(origin.getX() + dx, origin.getY() + dy, origin.getWorldView());
 	}
 
 	static void normalizeAxis(float[] vertices, int count, float extent)

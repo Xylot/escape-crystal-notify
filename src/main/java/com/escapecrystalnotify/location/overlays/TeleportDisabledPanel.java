@@ -11,7 +11,6 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.JagexColors;
 import net.runelite.client.ui.overlay.OverlayPanel;
@@ -40,7 +39,6 @@ public class TeleportDisabledPanel extends OverlayPanel
 	@Inject
 	TeleportDisabledPanel(EscapeCrystalNotifyPlugin plugin, LocationMonitor location, AccountMonitor account,
 		EscapeCrystalNotifyConfig config)
-		throws PluginInstantiationException
 	{
 		super(plugin);
 

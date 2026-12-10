@@ -22,7 +22,6 @@ import javax.inject.Inject;
 import lombok.RequiredArgsConstructor;
 import net.runelite.api.Point;
 import net.runelite.api.coords.WorldPoint;
-import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
@@ -48,7 +47,7 @@ public class EntranceOverlay extends Overlay
 
 	@Inject
 	public EntranceOverlay(EscapeCrystalNotifyPlugin plugin, EscapeCrystalNotifyConfig config, ImageCache images,
-		EntranceMonitor entrance, EntranceWarnings warnings, SafeguardSettings safeguardSettings) throws PluginInstantiationException
+		EntranceMonitor entrance, EntranceWarnings warnings, SafeguardSettings safeguardSettings)
 	{
 		super(plugin);
 

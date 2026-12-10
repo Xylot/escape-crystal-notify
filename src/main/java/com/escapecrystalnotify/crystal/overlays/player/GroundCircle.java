@@ -163,7 +163,7 @@ final class GroundCircle
 			{
 				int iconHeight = Math.round(SIZE * 0.6f);
 				int iconWidth = CRYSTAL.getWidth() * iconHeight / CRYSTAL.getHeight();
-				g.setComposite(java.awt.AlphaComposite.SrcOver.derive(color.getAlpha() / 255f));
+				g.setComposite(AlphaComposite.SrcOver.derive(color.getAlpha() / 255f));
 				g.drawImage(CRYSTAL, (SIZE - iconWidth) / 2, (SIZE - iconHeight) / 2, iconWidth, iconHeight, null);
 			}
 		}
