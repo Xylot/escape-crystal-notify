@@ -11,8 +11,6 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import net.runelite.api.Client;
-import net.runelite.api.GameState;
 import net.runelite.client.plugins.PluginInstantiationException;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.JagexColors;
@@ -33,8 +31,6 @@ public class TeleportDisabledPanel extends OverlayPanel
 	private static final int OVERLAY_PANEL_HEIGHT = 40;
 	private static final String TELEPORT_DISABLED_WARNING_TEXT = "WARNING: THE ESCAPE CRYSTAL DOES NOT WORK HERE";
 
-	@Inject
-	private Client client;
 	private final LocationMonitor location;
 	private final AccountMonitor account;
 	private final EscapeCrystalNotifyConfig config;
@@ -59,12 +55,7 @@ public class TeleportDisabledPanel extends OverlayPanel
 	/** True where the crystal cannot teleport the player out, with the Teleport Disabled setting on and the account on. */
 	public boolean isWarningShown()
 	{
-		if (client != null)
-		{
-			GameState state = client.getGameState();
-			if (state != null && state != GameState.LOGGED_IN && state != GameState.LOADING) return false;
-		}
-		return location.getState().isInTeleportDisabledRegion() && config.displayTeleportDisabled()
+		return location.isInGame() && location.getState().isInTeleportDisabledRegion() && config.displayTeleportDisabled()
 			&& account.isAccountTypeEnabled();
 	}
 
