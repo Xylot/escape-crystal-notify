@@ -61,7 +61,7 @@ public class LocationMonitor
 		this.state = LocationState.INITIAL;
 	}
 
-	/** Works out the location and region rules for a player standing on this real-map tile, outside an instance. */
+	/** Works out the location and region rules for a player standing on this real-map tile on its own plane. */
 	public LocationState stateAt(WorldPoint point, int z)
 	{
 		return this.stateAt(point, point.getPlane(), z);

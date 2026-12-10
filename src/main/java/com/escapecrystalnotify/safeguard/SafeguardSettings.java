@@ -20,7 +20,6 @@ import net.runelite.client.config.ConfigManager;
 @Singleton
 public class SafeguardSettings
 {
-	/** Each boss's settings: the key template, filled in by {@link SafeguardDefinition#fill}, its type and default. */
 	@RequiredArgsConstructor
 	public enum Setting
 	{

@@ -26,7 +26,6 @@ public class CrystalVisibility
 	@Inject
 	private LocationMonitor location;
 
-	/** True in a warning region, or anywhere this category allows when the display is set to show everywhere. */
 	public boolean isInDisplayArea(Category category, boolean everywhere)
 	{
 		// Warning regions are never safe, so the safe check only matters for "show everywhere".

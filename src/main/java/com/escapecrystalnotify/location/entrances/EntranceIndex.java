@@ -18,21 +18,17 @@ import lombok.Getter;
 import net.runelite.api.coords.WorldPoint;
 
 /**
- * The entrance lookups built from one area table: which entrance an object or NPC is, which area owns it, and the
- * ID and rule sets the entrance monitor checks each spawn and despawn. Held by
- * {@link com.escapecrystalnotify.location.AreaTable}. Adding an entrance rule means adding a field to
- * {@link EntranceDefinition} and, if it is looked up by ID, one index here.
+ * Entrance lookups built from an {@link com.escapecrystalnotify.location.AreaTable}: object/NPC entrance matching,
+ * area ownership, and despawn/ending-NPC indexes.
  */
 @Getter
 public final class EntranceIndex
 {
-	/** Every entry with an entrance, by each of its entrance's IDs, in table order. Some IDs belong to several. */
+	/** Every entry with an entrance, by each of its entrance IDs, in table order. */
 	@Getter(lombok.AccessLevel.NONE)
 	private final Map<Integer, List<AreaDefinition>> byEntranceId;
-	/** The entry each table entrance belongs to. */
 	@Getter(lombok.AccessLevel.NONE)
 	private final Map<EntranceDefinition, AreaDefinition> owners;
-	/** Every table entrance, in table order. */
 	@Getter(lombok.AccessLevel.NONE)
 	private final List<EntranceDefinition> entrances;
 

@@ -113,7 +113,6 @@ public final class SafeguardDefinition
 	}
 
 	public boolean isLobbyChunk(int chunkId) { return lobbyChunkIds.contains(chunkId); }
-	/** True when some spawn can turn this safeguard off. */
 	public boolean isDisabledBySpawns() { return !disableSpawnIds.isEmpty(); }
 	public boolean enablesOnSpawn(int id) { return enableSpawnIds.contains(id); }
 	public boolean disablesOnSpawn(int id) { return disableSpawnIds.contains(id); }

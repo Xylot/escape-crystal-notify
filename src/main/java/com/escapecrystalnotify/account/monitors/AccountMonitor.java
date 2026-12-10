@@ -32,22 +32,18 @@ public class AccountMonitor
 
 	@Getter
 	private HardcoreType accountType = HardcoreType.NON_HARDCORE;
-	/** The quests whose completion matters, given once at startup by {@link #watchQuests}. */
 	private Set<Quest> watchedQuests = Set.of();
-	/** The watched quests the account has completed, as of the last read. */
 	@Getter
 	private Set<Quest> completedQuests = Set.of();
-	/** True when the watched quests should be read at the next update: after a login or a completed quest. */
+	/** True when watched quests should be re-read on the next tick (e.g. after login or quest completion). */
 	private boolean questsDue = true;
 
-	/** Sets the quests to keep track of, and reads them at the next update. */
 	public void watchQuests(Set<Quest> quests)
 	{
 		this.watchedQuests = Set.copyOf(quests);
 		this.questsDue = true;
 	}
 
-	/** Reads the watched quests again at the next update, such as after a login or when a quest is completed. */
 	public void readQuestsSoon()
 	{
 		this.questsDue = true;
@@ -65,7 +61,6 @@ public class AccountMonitor
 		return this.accountType != previousAccountType || questsChanged;
 	}
 
-	/** Reads the watched quests; returns true when the completed ones changed. */
 	private boolean readQuests()
 	{
 		questsDue = false;

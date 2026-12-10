@@ -19,10 +19,8 @@ final class MovementMonitor
 	private WorldPoint previousLocation;
 	@Getter
 	private boolean moving;
-	/** Capped at {@link #TELEPORT_HOLD_TICKS}. */
 	private int ticksSinceMovement = TELEPORT_HOLD_TICKS;
 
-	/** Samples the player's tile once per game tick. */
 	void update()
 	{
 		Player player = client.getLocalPlayer();
@@ -38,7 +36,6 @@ final class MovementMonitor
 		return TELEPORT_HOLD_TICKS - ticksSinceMovement;
 	}
 
-	/** Forgets the player's tile. Called when leaving the game. */
 	void reset()
 	{
 		previousLocation = null;

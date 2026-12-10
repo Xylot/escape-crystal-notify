@@ -46,7 +46,6 @@ import net.runelite.client.ui.components.IconTextField;
  */
 public final class DebugPanel extends PluginPanel
 {
-	/** How many ticks a changed row stays highlighted. */
 	static final int HIGHLIGHT_TICKS = 3;
 	private static final int SHOWN_CHANGES = 100;
 	/** Rows longer than this, label and value together, put the value on its own line. */

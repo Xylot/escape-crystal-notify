@@ -160,10 +160,7 @@ public class EntranceMonitor
 			&& entrance.getDefinition().getGoneWhenChangedIds().contains(entrance.getInitialTargetId()));
 	}
 
-	/**
-	 * Locates a spawned object or NPC and finds its definition, or returns null when it is neither a
-	 * listed entrance for this account nor a debug entrance.
-	 */
+	/** Locates a spawned object or NPC and finds its definition, or returns null when it is not an entrance. */
 	private Spawn spawn(EntranceTarget target, WorldPoint worldPoint, LocalPoint localPoint)
 	{
 		int id = target.getId();

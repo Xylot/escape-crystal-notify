@@ -18,10 +18,8 @@ final class InventoryMonitor
 	private final Client client;
 	@Getter
 	private boolean withPlayer = true;
-	/** True while the game holds the player's items, such as after a death in some areas. */
 	@Getter
 	private boolean itemsStored;
-	/** True while the game holds the player's items and a crystal is among them. */
 	@Getter
 	private boolean crystalStored;
 	private int previousCount = -1;
@@ -77,9 +75,6 @@ final class InventoryMonitor
 		return countDecreased;
 	}
 
-	/**
-	 * Forgets possession and consumption. Called when leaving the game, so the next account starts fresh.
-	 */
 	void reset()
 	{
 		withPlayer = true;

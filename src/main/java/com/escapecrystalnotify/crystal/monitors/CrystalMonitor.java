@@ -107,7 +107,6 @@ public final class CrystalMonitor
 			.build();
 	}
 
-	/** Ticks until the inactivity teleport, lead included; 0 when no delay is set. */
 	static int countdown(int inactivityTicks, int expectedServerInactivityTicks, int leadTicks)
 	{
 		if (inactivityTicks <= 0) return 0;

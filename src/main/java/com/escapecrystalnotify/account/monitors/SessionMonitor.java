@@ -9,9 +9,9 @@ import lombok.Getter;
 import net.runelite.api.GameState;
 
 /**
- * Tracks how long the current login has lasted, for the six-hour logout warnings. The time is read from the
- * clock rather than counted in ticks, because the server's six hours keep running while the client receives no
- * ticks, such as while the connection is lost.
+ * Tracks how long the current login has lasted, for the six-hour logout warnings. Uses wall-clock time rather
+ * than ticks because the server's six-hour timer keeps running during disconnects. RuneLite does not expose the
+ * original login time, so starting the plugin mid-session counts from {@link #startUp()} until the next login or hop.
  */
 @Singleton
 public class SessionMonitor
@@ -19,20 +19,10 @@ public class SessionMonitor
 	/** The system clock, unless something binds another, such as a test. Optional so RuneLite needs no binding. */
 	@com.google.inject.Inject(optional = true)
 	private Clock clock = Clock.systemUTC();
-	/**
-	 * When this login started, as far as the plugin can tell, or null before the plugin starts and while logged
-	 * out. RuneLite gives no way to read the real login time, so a plugin started part way through a login counts
-	 * from its own start, until the next login or hop.
-	 */
 	@Getter
 	private Instant loginTime;
 	private boolean ready;
 
-	/**
-	 * Called when the plugin starts: the session is counted from now. A login already under way began earlier, so
-	 * the six-hour warning comes late by that much for the rest of it. The plugin hears nothing while it is
-	 * switched off, so a time from before then is never kept: the player may have logged out or hopped meanwhile.
-	 */
 	public void startUp()
 	{
 		loginTime = clock.instant();
@@ -65,7 +55,7 @@ public class SessionMonitor
 		}
 	}
 
-	/** How long this login has lasted, or null before the plugin starts and while logged out or hopping. */
+	/** Duration since {@link #loginTime}, or null when no session is active. */
 	public Duration getTimeSinceLogin()
 	{
 		return loginTime == null ? null : Duration.between(loginTime, clock.instant());

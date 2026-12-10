@@ -39,7 +39,6 @@ public class DebugOverlay extends OverlayPanel
 	@Inject
 	private Client client;
 
-	/** The sections drawn, the tick they were built on, and which topics they cover. */
 	private List<DebugSection> sections = List.of();
 	private int sectionsTick = -1;
 	private Set<DebugTopic> sectionsTopics = EnumSet.noneOf(DebugTopic.class);

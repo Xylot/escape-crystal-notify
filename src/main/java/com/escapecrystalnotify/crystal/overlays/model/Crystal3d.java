@@ -48,7 +48,6 @@ public class Crystal3d
 		this.visibility = visibility;
 	}
 
-	/** Takes the crystal's carried, active and time-left state from this tick's snapshot. */
 	public void updateState(CrystalState state)
 	{
 		updateState(state.isWithPlayer(), state.isActive(), state.getDisplayedTicksUntilTeleport(), state.getInactivityTicks());
@@ -79,10 +78,6 @@ public class Crystal3d
 		}
 	}
 
-	/**
-	 * Places the crystal for this frame. Each step can stop early: reset releases the crystal when it can no
-	 * longer be drawn, hide keeps it for when it returns, and a model still loading simply waits.
-	 */
 	public void update()
 	{
 		if (client.getGameState() != GameState.LOGGED_IN || !config.enableCrystal3d())
@@ -138,7 +133,6 @@ public class Crystal3d
 		}
 	}
 
-	/** Size and bob height for the chosen placement. The smaller beside-the-head styles scale both down. */
 	private static final class Placement
 	{
 		final boolean leftOfHead;
@@ -233,10 +227,7 @@ public class Crystal3d
 		return (int) Math.round(Math.sin(bobPhase) * bobHeight);
 	}
 
-	/**
-	 * How far to raise the crystal above the ground this frame, or null to hide it. Beside the head, this also
-	 * moves the crystal to the side. Above the head, it either clears the overheads or uses the manual height.
-	 */
+	/** Height above ground for this frame, or null to hide. Also positions the crystal laterally when beside the head. */
 	private Integer lift(Placement placement, Player player, LocalPoint location, WorldView worldView, long now,
 		double elapsed, int bob)
 	{

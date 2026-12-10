@@ -24,9 +24,7 @@ public class DebugLine
 	Kind kind;
 	/** What the line belongs to within its section, such as one entrance, or null. Keeps change log keys apart. */
 	String group;
-	/** The row's label, or a note's whole text. */
 	String label;
-	/** The row's value, or null for a note. */
 	String value;
 	Color color;
 	Scope scope;
@@ -48,7 +46,6 @@ public class DebugLine
 		return kind == Kind.NOTE;
 	}
 
-	/** The label without the overlay's trailing colon. */
 	public String getPlainLabel()
 	{
 		return label.endsWith(":") ? label.substring(0, label.length() - 1) : label;

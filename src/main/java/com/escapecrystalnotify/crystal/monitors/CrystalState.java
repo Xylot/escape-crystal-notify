@@ -22,29 +22,22 @@ public class CrystalState
 	boolean active;
 	boolean ringOfLifeActive;
 	boolean leftClickTeleportEnabled;
-	/** True while the game holds the player's items. */
+	/** True while the game holds the player's items (e.g. death storage). */
 	boolean itemsStored;
-	/** True while the game holds the player's items and a crystal is among them. */
 	boolean crystalStored;
-	/** Configured inactivity delay, in game ticks. */
 	int inactivityTicks;
-	/** Since the most recent keyboard or mouse input. */
 	int clientIdleCycles;
-	/** Game ticks the server is expected to have counted as inactive. */
 	int expectedServerInactivityTicks;
-	/** True when the player's tile changed since the previous game tick. */
 	boolean moving;
 	/** Game ticks a due teleport is still held for after the player's last step. */
 	int teleportHoldTicks;
-	/** The lead used for this snapshot; see {@link CrystalMonitor#TELEPORT_LEAD_TICKS}. */
 	int teleportLeadTicks;
 	/**
-	 * Ticks until the teleport: the inactivity countdown plus the ticks the server takes to start the teleport, and
-	 * no less than {@link #teleportHoldTicks}. "Tele" shows when it reaches 0.
+	 * Ticks until the teleport: the inactivity countdown plus the lead ticks, and no less than
+	 * {@link #teleportHoldTicks}. "Tele" shows when it reaches 0.
 	 */
 	int expectedTicksUntilTeleport;
 
-	/** True when carrying the crystal with its inactivity teleport switched on. */
 	public boolean isInactivityTeleportActive()
 	{
 		return withPlayer && active;

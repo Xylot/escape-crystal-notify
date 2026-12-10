@@ -386,8 +386,8 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		});
 	}
 
-	@Subscribe
 	/** Another settings profile can change every setting at once, so everything worked out from them is rebuilt. */
+	@Subscribe
 	public void onProfileChanged(ProfileChanged event)
 	{
 		crystal.onProfileChanged();

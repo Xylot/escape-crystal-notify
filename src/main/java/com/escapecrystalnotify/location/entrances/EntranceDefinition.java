@@ -27,10 +27,8 @@ public class EntranceDefinition
 	private boolean onlyEntranceWarns;
 	/** Null when no side counts as inside. */
 	private EntranceDirection entranceDirection;
-	/** The floor, scene floor, varbit and carried item rules the player's place must meet for the entrance to count. */
 	@Getter(lombok.AccessLevel.NONE)
 	private final PlaceConditions.Builder conditionRules = new PlaceConditions.Builder();
-	/** The rules so far, rebuilt as each is added. */
 	private PlaceConditions conditions = PlaceConditions.NONE;
 	private boolean escapeCrystalDisabled;
 	private boolean logoutBugPossible;
@@ -43,7 +41,6 @@ public class EntranceDefinition
 	private boolean fromAnyRegion;
 	/** -1 when it despawns under the ID it spawned with. */
 	private int despawnId = -1;
-	/** -1 for none. */
 	private int endingNpcId = -1;
 	private boolean sharedText;
 	private boolean overlayText;

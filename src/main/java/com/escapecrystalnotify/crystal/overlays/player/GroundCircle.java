@@ -31,15 +31,9 @@ final class GroundCircle
 	private Color textureColor;
 	private int textureWidth, textureGlow;
 	private PlayerCircleDisplay textureDisplay;
-	/** The frame being drawn: the warped texture with the player's faces erased. */
 	private BufferedImage buffer;
-	/** The texture mapped onto the ground, kept while the quad it was mapped onto stays the same. */
 	private BufferedImage warped;
-	/**
-	 * Quads, each its four corners' x then y, then its visible bounds: the one the kept mapping was made for, the
-	 * one of the frame before (a quad is only kept once it has stayed for two frames), and this frame's. Their
-	 * textures are compared by identity, as texture() returns the same image until one of its inputs changes.
-	 */
+	// Quad corners (4 x, 4 y) + clipped viewport bounds (x, y, w, h); kept once unchanged for two frames.
 	private final int[] warpedQuad = new int[12], previousQuad = new int[12], currentQuad = new int[12];
 	private BufferedImage warpedTexture, previousTexture;
 	private final Polygon corners = new Polygon(new int[4], new int[4], 4);
@@ -112,7 +106,6 @@ final class GroundCircle
 		return buffer;
 	}
 
-	/** Maps the texture onto the ground quad in the target, whose origin is the corner of these bounds. */
 	private static void warp(BufferedImage target, BufferedImage image, Polygon corners, Rectangle bounds)
 	{
 		Graphics2D g = target.createGraphics();

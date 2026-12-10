@@ -38,7 +38,6 @@ public class ImageCache
 	/** Item images requested for copying or combining; usable only once their ID is in {@link #loaded}. */
 	private final Map<Integer, AsyncBufferedImage> requested = new ConcurrentHashMap<>();
 	private final Set<Integer> loaded = ConcurrentHashMap.newKeySet();
-	/** The latest scaled copy of each image, by name. */
 	private final Map<String, Scaled> scaled = new ConcurrentHashMap<>();
 
 	/** The info box image while the crystal is switched off. RuneLite repaints it once it loads. */
@@ -48,7 +47,7 @@ public class ImageCache
 		return inactiveCrystalItem;
 	}
 
-	/** The info box image while the crystal is switched on. RuneLite repaints it once it loads. */
+	/** The active crystal item sprite (used by the info box and sidebar icon). RuneLite repaints it once loaded. */
 	public AsyncBufferedImage getActiveCrystalItem()
 	{
 		if (activeCrystalItem == null) activeCrystalItem = itemManager.getImage(ItemID.TOB_TELEPORT);

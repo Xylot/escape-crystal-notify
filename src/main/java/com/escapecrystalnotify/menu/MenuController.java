@@ -68,7 +68,7 @@ public class MenuController
 			for (MenuEntry entry : event.getMenuEntries())
 			{
 				if (!located.getTarget().matches(entry)) continue;
-				// Index 1 keeps it off the left-click slot.
+				// Index 1 places it just above Cancel in the right-click menu.
 				client.createMenuEntry(1).setOption("Set crystal limit")
 					.setTarget(ColorUtil.wrapWithColorTag(encounter.getName(), Color.ORANGE))
 					.setType(MenuAction.RUNELITE).onClick(e -> limitInput.openLimitInput(encounter));
