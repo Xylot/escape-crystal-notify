@@ -35,11 +35,13 @@ final class PlayerMask
 	void eraseFaces(Graphics2D graphics, Model model, int[] x, int[] y, Rectangle bounds)
 	{
 		int[] first = model.getFaceIndices1(), second = model.getFaceIndices2(), third = model.getFaceIndices3();
+		int[] colors3 = model.getFaceColors3();
 		byte[] transparency = model.getFaceTransparencies();
 		graphics.setComposite(AlphaComposite.Clear);
 		graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
 		for (int face = 0; face < model.getFaceCount(); face++)
 		{
+			if (colors3 != null && colors3[face] == -2) continue;
 			if (transparency != null && (transparency[face] & 255) >= 254) continue;
 			int a = first[face], b = second[face], c = third[face];
 			if (x[a] == Integer.MIN_VALUE || x[b] == Integer.MIN_VALUE || x[c] == Integer.MIN_VALUE) continue;

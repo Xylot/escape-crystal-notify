@@ -4,6 +4,8 @@ import com.escapecrystalnotify.account.monitors.AccountMonitor;
 import com.escapecrystalnotify.location.monitors.LocationMonitor;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import net.runelite.api.Client;
+import net.runelite.api.GameState;
 
 /**
  * Where the crystal displays may draw. A display shows when its setting is on, the account passes the
@@ -22,6 +24,8 @@ public class CrystalVisibility
 	}
 
 	@Inject
+	private Client client;
+	@Inject
 	private AccountMonitor account;
 	@Inject
 	private LocationMonitor location;
@@ -36,6 +40,11 @@ public class CrystalVisibility
 
 	public boolean isShown(Category category, boolean enabled, boolean everywhere)
 	{
+		if (client != null)
+		{
+			GameState state = client.getGameState();
+			if (state != null && state != GameState.LOGGED_IN && state != GameState.LOADING) return false;
+		}
 		return enabled && account.isAccountTypeEnabled() && isInDisplayArea(category, everywhere);
 	}
 }

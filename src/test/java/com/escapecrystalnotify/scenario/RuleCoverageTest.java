@@ -126,7 +126,7 @@ public class RuleCoverageTest
 		entry("crystal/overlays/CrystalStatusText.java", Set.of("isWithPlayer", "isActive", "isTimeExpired",
 			"getInactivityTicks", "getInactivitySeconds", "getDisplayedTicksUntilTeleport")),
 		entry("crystal/overlays/infobox/InfoBoxController.java", Set.of("isInactivityTeleportActive")),
-		entry("crystal/overlays/inventory/InventoryOverlay.java", Set.of("isActive")),
+		entry("crystal/overlays/inventory/InventoryOverlay.java", Set.of("isActive", "isWithPlayer")),
 		entry("crystal/overlays/model/Crystal3d.java", Set.of("isWithPlayer", "isActive", "getInactivityTicks",
 			"getDisplayedTicksUntilTeleport")),
 		entry("crystal/overlays/player/PlayerOutlineOverlay.java", Set.of("isInactivityTeleportActive")),

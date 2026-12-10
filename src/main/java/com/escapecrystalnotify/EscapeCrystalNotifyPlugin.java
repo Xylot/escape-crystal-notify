@@ -30,6 +30,7 @@ import com.escapecrystalnotify.safeguard.overlays.SafeguardPanel;
 import com.google.inject.Provides;
 import java.util.List;
 import javax.inject.Inject;
+import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.NPC;
 import net.runelite.api.events.AnimationChanged;
@@ -72,6 +73,8 @@ import net.runelite.client.ui.overlay.OverlayManager;
 )
 public class EscapeCrystalNotifyPlugin extends Plugin
 {
+	@Inject
+	private Client client;
 	@Inject
 	private AreaTable table;
 	@Inject
@@ -150,16 +153,20 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		location.reset();
 		safeguard.reset();
 		notifications.reset();
+		entrance.reset();
 		limitPanel.startUp();
 		refreshRegionSettings();
 		notifications.refreshNotificationSettings();
-		entrance.reset();
 
 		refreshOnScreenWidgetSettings();
 		overlays().forEach(overlayManager::add);
 		if (debugMode.isDeveloperMode()) overlayManager.add(debugOverlay);
 		debugPanel.startUp();
 		crystal.startUp();
+		clientThread.invoke(() ->
+		{
+			if (client != null && client.getGameState() == GameState.LOGGED_IN) entrance.scanScene();
+		});
 	}
 
 	@Override
@@ -246,6 +253,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 			teleportNpc.reset();
 			crystal3d.reset();
 		}
+		if (state == GameState.LOGIN_SCREEN) location.reset();
 
 		boolean newSession = session.onGameStateChanged(state);
 		notifications.onGameStateChanged(state, newSession);

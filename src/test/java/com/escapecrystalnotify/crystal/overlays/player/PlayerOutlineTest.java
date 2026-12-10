@@ -110,6 +110,7 @@ public class PlayerOutlineTest
 					case "getFaceIndices1": return new int[]{0};
 					case "getFaceIndices2": return new int[]{direction < 0 ? 1 : 2};
 					case "getFaceIndices3": return new int[]{direction < 0 ? 2 : 1};
+					case "getFaceColors3": return null;
 					case "getFaceTransparencies": return null;
 					default: throw new AssertionError(name);
 				}

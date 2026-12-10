@@ -29,12 +29,14 @@ public class ImageCache
 	public static final BufferedImage INACTIVE_CRYSTAL = ImageUtil.loadImageResource(EscapeCrystalNotifyPlugin.class, "/escape-crystal-inactive.png");
 	private static final double WIDGET_ARTWORK_SIZE = 5;
 
+	private static final int MAX_SCALED_DIMENSION = 2048;
+
 	@Inject
 	private ItemManager itemManager;
 
-	private BufferedImage inactiveCrystalItem;
-	private AsyncBufferedImage activeCrystalItem;
-	private BufferedImage entranceIcon;
+	private volatile BufferedImage inactiveCrystalItem;
+	private volatile AsyncBufferedImage activeCrystalItem;
+	private volatile BufferedImage entranceIcon;
 	/** Item images requested for copying or combining; usable only once their ID is in {@link #loaded}. */
 	private final Map<Integer, AsyncBufferedImage> requested = new ConcurrentHashMap<>();
 	private final Set<Integer> loaded = ConcurrentHashMap.newKeySet();
@@ -114,9 +116,16 @@ public class ImageCache
 	 */
 	static BufferedImage scale(BufferedImage image, double scale)
 	{
-		BufferedImage result = new BufferedImage((int) (scale * image.getWidth()), (int) (scale * image.getHeight()),
-			BufferedImage.TYPE_INT_ARGB);
-		AffineTransformOp scaleOp = new AffineTransformOp(AffineTransform.getScaleInstance(scale, scale),
+		double safeScale = Math.max(0.01, scale);
+		int width = Math.max(1, Math.min(MAX_SCALED_DIMENSION, (int) (safeScale * image.getWidth())));
+		int height = Math.max(1, Math.min(MAX_SCALED_DIMENSION, (int) (safeScale * image.getHeight())));
+		double scaleX = width / (double) image.getWidth();
+		double scaleY = height / (double) image.getHeight();
+		// Preserve exact scale factors when unclamped so pixel output matches AffineTransformOp directly.
+		boolean clamped = width != (int) (safeScale * image.getWidth()) || height != (int) (safeScale * image.getHeight());
+		BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+		AffineTransformOp scaleOp = new AffineTransformOp(
+			AffineTransform.getScaleInstance(clamped ? scaleX : safeScale, clamped ? scaleY : safeScale),
 			AffineTransformOp.TYPE_BILINEAR);
 		return scaleOp.filter(image, result);
 	}

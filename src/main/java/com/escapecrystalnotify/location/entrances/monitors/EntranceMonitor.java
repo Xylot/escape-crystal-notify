@@ -27,9 +27,12 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import net.runelite.api.Client;
+import net.runelite.api.GameObject;
 import net.runelite.api.GameState;
 import net.runelite.api.NPC;
 import net.runelite.api.Player;
+import net.runelite.api.Scene;
+import net.runelite.api.Tile;
 import net.runelite.api.TileObject;
 import net.runelite.api.WorldView;
 import net.runelite.api.coords.LocalPoint;
@@ -65,7 +68,7 @@ public class EntranceMonitor
 	private boolean recheckLocalNpcs = false;
 	/** Told about each change to {@link #getNearbyBosses()}, on the client thread. */
 	@Setter
-	private Consumer<Set<AreaDefinition>> nearbyBossesListener;
+	private volatile Consumer<Set<AreaDefinition>> nearbyBossesListener;
 
 	/** A game, wall or decorative object spawned. */
 	public void onObjectSpawned(TileObject spawnedObject)
@@ -364,6 +367,46 @@ public class EntranceMonitor
 		this.validEntrances.removeIf(inactiveDebugEntrance.or(entrance -> entrance.getDefinition().isDebug() && !debugMode.isEnabled()));
 	}
 
+	/**
+	 * Scans already-loaded scene objects and schedules an NPC recheck when the plugin is enabled while already
+	 * logged in, so nearby entrances appear without waiting for a scene reload.
+	 */
+	public void scanScene()
+	{
+		this.recheckLocalNpcs = true;
+		WorldView view = client.getTopLevelWorldView();
+		Scene scene = view == null ? null : view.getScene();
+		if (scene == null) return;
+		Tile[][][] tiles = scene.getTiles();
+		if (tiles == null) return;
+		for (Tile[][] plane : tiles)
+		{
+			if (plane == null) continue;
+			for (Tile[] column : plane)
+			{
+				if (column == null) continue;
+				for (Tile tile : column)
+				{
+					if (tile == null) continue;
+					scanObject(tile.getWallObject());
+					scanObject(tile.getDecorativeObject());
+					GameObject[] gameObjects = tile.getGameObjects();
+					if (gameObjects == null) continue;
+					for (GameObject gameObject : gameObjects) scanObject(gameObject);
+				}
+			}
+		}
+		if (client.getGameState() == GameState.LOGGED_IN) refreshValidEntrances();
+	}
+
+	private void scanObject(TileObject object)
+	{
+		if (object == null) return;
+		Match match = match(object.getId(), false);
+		if (match == Match.NONE) return;
+		recordSpawn(new EntranceTarget(object), object.getWorldLocation(), object.getLocalLocation(), match, false);
+	}
+
 	public void reset()
 	{
 		this.possibleEntrances.clear();
@@ -385,6 +428,7 @@ public class EntranceMonitor
 	{
 		if (nearbyBosses.equals(nearby)) return;
 		nearbyBosses = Collections.unmodifiableSet(nearby);
-		if (nearbyBossesListener != null) nearbyBossesListener.accept(nearbyBosses);
+		Consumer<Set<AreaDefinition>> listener = nearbyBossesListener;
+		if (listener != null) listener.accept(nearbyBosses);
 	}
 }

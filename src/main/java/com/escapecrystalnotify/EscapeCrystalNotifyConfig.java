@@ -412,6 +412,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		return InactivityTimeFormat.SECONDS;
 	}
 
+	@Range(min = 1, max = 20)
 	@ConfigItem(
 		keyName = "activeCrystalWidgetScale",
 		name = "Active Widget Size",
@@ -424,6 +425,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		return 4;
 	}
 
+	@Range(min = 1, max = 20)
 	@ConfigItem(
 		keyName = "inactiveCrystalWidgetScale",
 		name = "Inactive Widget Size",
@@ -1064,6 +1066,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	)
 	default boolean requireCombatForNotifications() { return true; }
 
+	@Range(min = 0)
 	@ConfigItem(
 		keyName = "combatGracePeriodSeconds",
 		name = "Combat Grace Period",
@@ -1103,6 +1106,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	)
 	default boolean notifyMissing() { return true; }
 
+	@Range(min = 0)
 	@ConfigItem(
 		keyName = "notifyTimeUntilTeleportThreshold",
 		name = "Time Remaining Threshold",
@@ -1457,6 +1461,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	)
 	default TestingZulrahDiary testingZulrahDiaryOverride() { return TestingZulrahDiary.DEFAULT; }
 
+	@Range(min = -1)
 	@ConfigItem(
 		keyName = "ticksSinceLoginOverride",
 		name = "Ticks Since Login Override",

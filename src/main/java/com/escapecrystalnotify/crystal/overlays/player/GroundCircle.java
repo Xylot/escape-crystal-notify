@@ -153,7 +153,7 @@ final class GroundCircle
 				int left = SIZE / 2 - radius;
 				if (glow > 0)
 				{
-					int spread = width + glow * 3;
+					int spread = Math.max(1, Math.min(radius - 1, width + glow * 3));
 					int outerRadius = radius + spread;
 					Color clear = new Color(color.getRed(), color.getGreen(), color.getBlue(), 0);
 					Color halo = new Color(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha() * 2 / 3);
@@ -165,13 +165,13 @@ final class GroundCircle
 				g.setColor(color);
 				g.setStroke(new BasicStroke(width * 2));
 				g.drawOval(left, left, radius * 2, radius * 2);
-				}
+			}
 			if (display != PlayerCircleDisplay.CIRCLE_ONLY)
 			{
 				int iconHeight = Math.round(SIZE * 0.6f);
 				int iconWidth = CRYSTAL.getWidth() * iconHeight / CRYSTAL.getHeight();
-				g.setComposite(java.awt.AlphaComposite.SrcOver.derive(color.getAlpha() / 255f));
-				g.drawImage(CRYSTAL, (SIZE - iconWidth) / 2, (SIZE - iconHeight) / 2, iconWidth, iconHeight, null);
+				g.setComposite(AlphaComposite.SrcOver.derive(color.getAlpha() / 255f));
+				g.drawImage(tintCrystal(color), (SIZE - iconWidth) / 2, (SIZE - iconHeight) / 2, iconWidth, iconHeight, null);
 			}
 		}
 		finally { g.dispose(); }
@@ -180,6 +180,29 @@ final class GroundCircle
 		textureGlow = glow;
 		textureDisplay = display;
 		return texture;
+	}
+
+	private static BufferedImage tintCrystal(Color color)
+	{
+		int width = CRYSTAL.getWidth(), height = CRYSTAL.getHeight();
+		BufferedImage tinted = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+		int targetR = color.getRed(), targetG = color.getGreen(), targetB = color.getBlue();
+		for (int y = 0; y < height; y++)
+		{
+			for (int x = 0; x < width; x++)
+			{
+				int argb = CRYSTAL.getRGB(x, y);
+				int a = argb >>> 24;
+				if (a == 0) continue;
+				int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+				int value = Math.max(r, Math.max(g, b));
+				int outR = targetR * value / 255;
+				int outG = targetG * value / 255;
+				int outB = targetB * value / 255;
+				tinted.setRGB(x, y, (a << 24) | (outR << 16) | (outG << 8) | outB);
+			}
+		}
+		return tinted;
 	}
 
 	static void drawTriangle(Graphics2D graphics, BufferedImage image, Polygon corners, int origin)

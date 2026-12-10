@@ -250,7 +250,7 @@ public final class Rules
 		if (carried && inventoryRegion)
 		{
 			if (config.flag("enableInventoryDisplay") && on) shown.add(crystal.active ? INVENTORY_ACTIVE : INVENTORY_INACTIVE);
-			else if (config.flag("enableNonHardcoreInventoryHighlight") && !player.account.isHardcore())
+			else if (!on && config.flag("enableNonHardcoreInventoryHighlight") && !player.account.isHardcore())
 			{
 				shown.add(crystal.active ? HIGHLIGHT_ACTIVE : HIGHLIGHT_INACTIVE);
 			}
@@ -518,6 +518,7 @@ public final class Rules
 		List<String> sent = new ArrayList<>();
 		Moment now = start;
 		boolean watching = false;
+		boolean wasWithPlayer = false, wasActive = false, wasLeftClick = false;
 		boolean missing = false, inactive = false, leftClick = false, timeRemaining = false, inThreshold = false;
 		int idle = 0;
 		Integer lastCombat = null;
@@ -545,19 +546,33 @@ public final class Rules
 				boolean entered = !watching;
 				watching = true;
 				if (player.combat == Player.Combat.IN_COMBAT) lastCombat = tick;
+				boolean withPlayer = crystal.withPlayer();
+				boolean active = crystal.active;
+				boolean lc = crystal.leftClickTeleport;
 				if (entered)
 				{
-					missing = !crystal.withPlayer();
-					inactive = !crystal.active;
-					leftClick = !crystal.leftClickTeleport && crystal.withPlayer();
+					missing = !withPlayer;
+					inactive = !active;
+					leftClick = !lc && withPlayer;
 				}
+				else
+				{
+					if (!withPlayer && wasWithPlayer) missing = true;
+					if (!active && wasActive) inactive = true;
+					if (!lc && withPlayer && (wasLeftClick || !wasWithPlayer)) leftClick = true;
+				}
+				wasWithPlayer = withPlayer;
+				wasActive = active;
+				wasLeftClick = lc;
 				// One still waiting is dropped once the crystal is fixed.
-				if (crystal.withPlayer()) missing = false;
-				if (crystal.active) inactive = false;
-				if (crystal.leftClickTeleport || !crystal.withPlayer()) leftClick = false;
+				if (withPlayer) missing = false;
+				if (active) inactive = false;
+				if (lc || !withPlayer) leftClick = false;
 				boolean wasInThreshold = inThreshold;
-				inThreshold = Math.max(0, crystal.delayTicks + SERVER_TELEPORT_LEAD_TICKS - idle) <= thresholdTicks(config);
-				if (inThreshold && !wasInThreshold && crystal.withPlayer() && crystal.active) timeRemaining = true;
+				int threshold = thresholdTicks(config);
+				inThreshold = threshold > 0 && withPlayer && active
+					&& Math.max(0, crystal.delayTicks + SERVER_TELEPORT_LEAD_TICKS - idle) <= threshold;
+				if (inThreshold && !wasInThreshold) timeRemaining = true;
 			}
 
 			boolean combatOpen = !config.requireCombat

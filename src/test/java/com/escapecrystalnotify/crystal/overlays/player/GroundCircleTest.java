@@ -133,6 +133,21 @@ public class GroundCircleTest
 		assertNotEquals(0, circle.getRGB(213, 128));
 	}
 
+	@Test
+	public void crystalArtworkIsTintedByStatusColorAndClampsExtremeGlow()
+	{
+		GroundCircle renderer = new GroundCircle();
+		BufferedImage green = renderer.texture(new Color(0, 255, 0, 255), 4, 8, CRYSTAL_ONLY);
+		BufferedImage red = renderer.texture(new Color(255, 0, 0, 255), 4, 8, CRYSTAL_ONLY);
+		int greenCenter = green.getRGB(128, 128);
+		int redCenter = red.getRGB(128, 128);
+		assertNotEquals(greenCenter, redCenter);
+		assertTrue(((greenCenter >>> 8) & 0xFF) > ((greenCenter >>> 16) & 0xFF));
+		assertTrue(((redCenter >>> 16) & 0xFF) > ((redCenter >>> 8) & 0xFF));
+		// Extreme config values must not throw from RadialGradientPaint.
+		assertNotNull(renderer.texture(Color.RED, 100, 100, CIRCLE_AND_CRYSTAL));
+	}
+
 	private static int paintedPixels(BufferedImage image)
 	{
 		int count = 0;

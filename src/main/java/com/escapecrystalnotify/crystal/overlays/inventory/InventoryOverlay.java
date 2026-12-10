@@ -19,6 +19,7 @@ import net.runelite.client.game.ItemManager;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.overlay.WidgetItemOverlay;
 import net.runelite.client.ui.overlay.components.TextComponent;
+import net.runelite.client.util.AsyncBufferedImage;
 import net.runelite.client.util.ImageUtil;
 
 public class InventoryOverlay extends WidgetItemOverlay
@@ -31,6 +32,8 @@ public class InventoryOverlay extends WidgetItemOverlay
 	private final ItemManager itemManager;
 	private final Cache<Integer, Image> fillCache;
 	private final TextComponent textComponent = new TextComponent();
+	private volatile AsyncBufferedImage crystalSprite;
+	private volatile boolean crystalSpriteLoaded;
 
 	@Inject
 	public InventoryOverlay(ItemManager itemManager, EscapeCrystalNotifyConfig config, CrystalMonitor crystal,
@@ -62,7 +65,7 @@ public class InventoryOverlay extends WidgetItemOverlay
 
 		boolean shouldRenderMainDisplay = visibility.isShown(CrystalVisibility.Category.ALWAYS_WHEN_EVERYWHERE, config.enableInventoryDisplay(), true);
 
-		boolean shouldRenderNonHardcoreHighlight = !shouldRenderMainDisplay &&
+		boolean shouldRenderNonHardcoreHighlight = !account.isAccountTypeEnabled() &&
 			config.enableNonHardcoreInventoryHighlight() && !account.isHardcoreAccountType();
 
 		if (!shouldRenderMainDisplay && !shouldRenderNonHardcoreHighlight)
@@ -105,7 +108,7 @@ public class InventoryOverlay extends WidgetItemOverlay
 			case ITEM_FILL:
 			{
 				Image image = getCrystalFillImage(color);
-				graphics.drawImage(image, modelBounds.x, modelBounds.y, null);
+				if (image != null) graphics.drawImage(image, modelBounds.x, modelBounds.y, null);
 				break;
 			}
 			case BACKGROUND_FILL:
@@ -124,7 +127,22 @@ public class InventoryOverlay extends WidgetItemOverlay
 		Image image = fillCache.getIfPresent(key);
 		if (image == null)
 		{
-			image = ImageUtil.fillImage(itemManager.getImage(ItemID.TOB_TELEPORT, 1, false), color);
+			AsyncBufferedImage sprite = itemManager.getImage(ItemID.TOB_TELEPORT, 1, false);
+			if (sprite != crystalSprite)
+			{
+				crystalSprite = sprite;
+				crystalSpriteLoaded = false;
+				sprite.onLoaded(() ->
+				{
+					if (crystalSprite == sprite)
+					{
+						crystalSpriteLoaded = true;
+						fillCache.invalidateAll();
+					}
+				});
+			}
+			if (!crystalSpriteLoaded) return null;
+			image = ImageUtil.fillImage(sprite, color);
 			fillCache.put(key, image);
 		}
 		return image;
@@ -132,6 +150,8 @@ public class InventoryOverlay extends WidgetItemOverlay
 
 	private void renderCrystalModelInfoText(Graphics2D graphics, Rectangle modelBounds)
 	{
+		// Avoid flashing "Missing" on top of a crystal picked up before the next game tick updates CrystalState.
+		if (!crystal.getState().isWithPlayer()) return;
 		EscapeCrystalNotifyConfig.OverlayDisplayType format = config.inventoryDisplayFormat();
 		String infoText = statusText.getItemModelDisplayText(format, config.inventoryInactivityTimeFormat(), config.inventoryTimeExpiredText());
 		if (infoText.isEmpty()) return;

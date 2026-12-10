@@ -57,7 +57,8 @@ public class NotificationTest
 		PluginTestSupport.set(plugin, "developerMode", false);
 		PluginTestSupport.set(plugin, "notifier", notifier);
 		PluginTestSupport.set(plugin, "accountType", com.escapecrystalnotify.account.HardcoreType.STANDARD_HARDCORE);
-		Player player = answering(Player.class, (name, args) -> name.equals("getHealthScale") ? healthScale : null);
+		Player player = answering(Player.class, (name, args) -> name.equals("getHealthScale") ? healthScale
+			: name.equals("getAnimation") ? -1 : null);
 		PluginTestSupport.set(plugin, "client", PluginTestSupport.fakeClient((proxy, method, args) -> method.getName().equals("getLocalPlayer") ? player : null));
 		crystal(s -> s.withPlayer(true).active(true).leftClickTeleportEnabled(true).inactivityTicks(100)
 			.expectedTicksUntilTeleport(100));
@@ -276,8 +277,13 @@ public class NotificationTest
 		monitor().refreshNotificationSettings();
 		crystal(s -> s.active(false).expectedTicksUntilTeleport(1));
 		enter();
-		assertTrue(monitor().isInTimeRemainingThreshold());
+		assertFalse(monitor().isInTimeRemainingThreshold());
 		assertFalse(monitor().isNotifyTimeRemainingThreshold());
+
+		crystal(s -> s.active(true).expectedTicksUntilTeleport(1));
+		stay();
+		assertTrue(monitor().isInTimeRemainingThreshold());
+		assertTrue(monitor().isNotifyTimeRemainingThreshold());
 	}
 
 	@Test
@@ -313,12 +319,42 @@ public class NotificationTest
 	@Test
 	public void hoppingInsideAWarningRegionIsNotEnteringIt() throws Exception
 	{
-		enter();
 		crystal(s -> s.withPlayer(false));
+		enter();
+		monitor().sendRequestedNotifications();
+		verify(notifier).notify(MISSING);
 		plugin.onGameStateChanged(gameState(net.runelite.api.GameState.HOPPING));
 		plugin.onGameStateChanged(gameState(net.runelite.api.GameState.LOGGED_IN));
 		stay();
 		assertFalse(monitor().isNotifyMissing());
+	}
+
+	/** Dropping, deactivating, or un-swapping left-click while staying in a warning region notifies once. */
+	@Test
+	public void crystalBecomingInvalidWhileInsideAWarningRegionNotifies() throws Exception
+	{
+		enter();
+		assertFalse(monitor().isNotifyMissing());
+		assertFalse(monitor().isNotifyInactive());
+		assertFalse(monitor().isNotifyNonLeftClickTeleport());
+
+		crystal(s -> s.active(false));
+		stay();
+		assertTrue(monitor().isNotifyInactive());
+		monitor().sendRequestedNotifications();
+		verify(notifier).notify(INACTIVE);
+
+		crystal(s -> s.leftClickTeleportEnabled(false));
+		stay();
+		assertTrue(monitor().isNotifyNonLeftClickTeleport());
+		monitor().sendRequestedNotifications();
+		verify(notifier).notify(NOT_LEFT_CLICK);
+
+		crystal(s -> s.withPlayer(false));
+		stay();
+		assertTrue(monitor().isNotifyMissing());
+		monitor().sendRequestedNotifications();
+		verify(notifier).notify(MISSING);
 	}
 
 	/** The account type can read as not hardcore for a tick after login; the player is still entering. */

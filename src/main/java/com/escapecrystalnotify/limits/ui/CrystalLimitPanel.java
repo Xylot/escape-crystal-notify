@@ -187,7 +187,7 @@ public final class CrystalLimitPanel extends PluginPanel
 
 	private boolean ensureCurrentProfile()
 	{
-		if (displayedProfile == limits.profile()) return true;
+		if (CrystalLimits.sameProfile(displayedProfile, limits.profile())) return true;
 		refresh();
 		return false;
 	}
@@ -200,7 +200,7 @@ public final class CrystalLimitPanel extends PluginPanel
 	public void refresh(String key)
 	{
 		Object profile = limits.profile();
-		boolean refreshAll = key == null || displayedProfile != profile;
+		boolean refreshAll = key == null || !CrystalLimits.sameProfile(displayedProfile, profile);
 		refreshing = true;
 		try
 		{
