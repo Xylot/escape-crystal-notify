@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 /**
@@ -128,6 +129,7 @@ public final class AreaContractGenerator
 		out.put("planeByRegion", new TreeMap<>(area.getPlaneRules()));
 		out.put("instancePlanes", sortedOrNull(area.getInstancePlanes()));
 		out.put("varbits", new TreeMap<>(area.getConditions().getVarbits()));
+		out.put("carriedItems", new TreeSet<>(area.getConditions().getCarriedItems()));
 		out.put("onlyInInstance", area.isOnlyInInstance());
 		out.put("teleportDisabled", area.isTeleportDisabled());
 		out.put("untilQuest", area.getUntilQuest() == null ? null : area.getUntilQuest().name());
@@ -155,6 +157,7 @@ public final class AreaContractGenerator
 		out.put("onlyInRegions", sortedOrNull(e.getConditions().getRegions()));
 		out.put("instancePlanes", sortedOrNull(e.getConditions().getInstancePlanes()));
 		out.put("varbits", new TreeMap<>(e.getConditions().getVarbits()));
+		out.put("carriedItems", new TreeSet<>(e.getConditions().getCarriedItems()));
 		out.put("crystalDisabled", e.isEscapeCrystalDisabled());
 		out.put("logoutBug", e.isLogoutBugPossible());
 		out.put("closest", e.isClosest());
