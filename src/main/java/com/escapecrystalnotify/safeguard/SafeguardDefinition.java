@@ -5,6 +5,7 @@ import com.escapecrystalnotify.location.areas.AreaDefinition;
 import com.escapecrystalnotify.util.Lists;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.AccessLevel;
@@ -43,6 +44,11 @@ public final class SafeguardDefinition
 	/** NPCs or objects whose spawn in the encounter turns the safeguard off until an enabling spawn. */
 	@Getter
 	private Set<Integer> disableSpawnIds = Set.of();
+	private String fixTarget;
+	private String bugHeader;
+	private String fixedHeader;
+	private String fixInfoText;
+	private String instructionText;
 
 	/**
 	 * A safeguard whose settings section and notices use this name. It becomes part of the settings' keys and the
@@ -89,6 +95,11 @@ public final class SafeguardDefinition
 	public void attach(AreaDefinition area)
 	{
 		this.area = area;
+		this.fixTarget = fill(FIX_TARGET);
+		this.bugHeader = fill(BUG_HEADER);
+		this.fixedHeader = fill(FIXED_HEADER);
+		this.fixInfoText = fill(FIX_INFO);
+		this.instructionText = fill(INSTRUCTION);
 	}
 
 	private static Set<Integer> ids(int[] ids)
@@ -118,11 +129,11 @@ public final class SafeguardDefinition
 	public boolean disablesOnSpawn(int id) { return disableSpawnIds.contains(id); }
 
 	/** The target of this boss's "Confirm fix" menu entry. */
-	public String getFixTarget() { return fill(FIX_TARGET); }
-	public String getBugHeader() { return fill(BUG_HEADER); }
-	public String getFixedHeader() { return fill(FIXED_HEADER); }
-	public String getFixInfoText() { return fill(FIX_INFO); }
-	public String getInstructionText() { return fill(INSTRUCTION); }
+	public String getFixTarget() { return fixTarget != null ? fixTarget : fill(FIX_TARGET); }
+	public String getBugHeader() { return bugHeader != null ? bugHeader : fill(BUG_HEADER); }
+	public String getFixedHeader() { return fixedHeader != null ? fixedHeader : fill(FIXED_HEADER); }
+	public String getFixInfoText() { return fixInfoText != null ? fixInfoText : fill(FIX_INFO); }
+	public String getInstructionText() { return instructionText != null ? instructionText : fill(INSTRUCTION); }
 	/** Extra protected-status line for bosses whose safeguard a spawn can turn off, or null. */
 	public String getProtectedNote() { return isDisabledBySpawns() ? DISABLED_BY_SPAWN_NOTE : null; }
 
@@ -137,7 +148,7 @@ public final class SafeguardDefinition
 		return template
 			.replace("{Name}", shortName)
 			.replace("{name}", Character.toLowerCase(shortName.charAt(0)) + shortName.substring(1))
-			.replace("{NAME}", shortName.toUpperCase())
+			.replace("{NAME}", shortName.toUpperCase(Locale.ROOT))
 			.replace("{The Full Name}", fullName.startsWith("The ") ? fullName : "The " + fullName);
 	}
 

@@ -162,6 +162,9 @@ public class EntranceWarnings
 	@Value
 	public static class Warning
 	{
+		static final Warning CRYSTAL_DOES_NOT_WORK = new Warning(Kind.CRYSTAL_DOES_NOT_WORK, 0, 0, null);
+		static final Warning CRYSTAL_INACTIVE = new Warning(Kind.CRYSTAL_INACTIVE, 0, 0, null);
+
 		Kind kind;
 		int currentSeconds;
 		int limitSeconds;
@@ -169,6 +172,8 @@ public class EntranceWarnings
 
 		static Warning of(Kind kind)
 		{
+			if (kind == Kind.CRYSTAL_DOES_NOT_WORK) return CRYSTAL_DOES_NOT_WORK;
+			if (kind == Kind.CRYSTAL_INACTIVE) return CRYSTAL_INACTIVE;
 			return new Warning(kind, 0, 0, null);
 		}
 	}
@@ -206,10 +211,10 @@ public class EntranceWarnings
 	/** The warning for this entrance, or null when the crystal is ready for it. */
 	public Warning warningFor(LocatedEntrance located)
 	{
-		if (located.getDefinition().isEscapeCrystalDisabled()) return Warning.of(Kind.CRYSTAL_DOES_NOT_WORK);
+		if (located.getDefinition().isEscapeCrystalDisabled()) return Warning.CRYSTAL_DOES_NOT_WORK;
 		CrystalState state = crystal.getState();
-		if (!state.isInactivityTeleportActive()) return Warning.of(Kind.CRYSTAL_INACTIVE);
-		int limit = getExceededLimitSeconds(located);
+		if (!state.isInactivityTeleportActive()) return Warning.CRYSTAL_INACTIVE;
+		int limit = exceededLimitSeconds(located, state);
 		return limit > 0 ? new Warning(Kind.SETTING_TOO_HIGH, state.getInactivitySeconds(), limit, null) : null;
 	}
 
@@ -232,6 +237,11 @@ public class EntranceWarnings
 	{
 		CrystalState state = crystal.getState();
 		if (!state.isInactivityTeleportActive() || located.getDefinition().isEscapeCrystalDisabled()) return 0;
+		return exceededLimitSeconds(located, state);
+	}
+
+	private int exceededLimitSeconds(LocatedEntrance located, CrystalState state)
+	{
 		AreaDefinition encounter = table.getEntrances().encounterOf(located.getDefinition());
 		if (encounter == null) return 0;
 		int limit = limits.get(encounter);

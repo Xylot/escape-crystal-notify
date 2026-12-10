@@ -64,18 +64,29 @@ public class EntranceOverlay extends Overlay
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{
+		List<LocatedEntrance> validEntrances = entrance.getValidEntrances();
+		if (validEntrances.isEmpty()) return null;
+
 		boolean crystalWarningsShown = config.displayEntranceOverlay() && warnings.applyHere();
-		List<TextGroup> groups = new ArrayList<>();
-		for (LocatedEntrance located : entrance.getValidEntrances())
+		List<TextGroup> groups = null;
+		for (LocatedEntrance located : validEntrances)
 		{
 			EntranceWarnings.Warning warning = warnings.topWarningFor(located, crystalWarningsShown);
 			if (warning == null) continue;
 			EntranceWarnings.Kind kind = warning.getKind();
 			EntranceWarnings.Highlight highlight = new EntranceWarnings.Highlight(config, safeguardSettings, located, warning);
 			Point label = drawHighlight(graphics, located.getTarget(), kind, highlight);
-			if (label != null) addText(groups, located, label, kind.textColor(highlight), kind.lines(highlight));
+			if (label != null)
+			{
+				String[] lines = kind.lines(highlight);
+				if (lines.length > 0)
+				{
+					if (groups == null) groups = new ArrayList<>();
+					addText(groups, located, label, kind.textColor(highlight), lines);
+				}
+			}
 		}
-		drawText(graphics, groups);
+		if (groups != null) drawText(graphics, groups);
 		return null;
 	}
 
@@ -110,9 +121,8 @@ public class EntranceOverlay extends Overlay
 
 	private static void addText(List<TextGroup> groups, LocatedEntrance located, Point label, Color color, String[] lines)
 	{
-		if (lines.length == 0) return;
 		EntranceDefinition definition = located.getDefinition();
-		WorldPoint tile = located.getTarget().getWorldLocation();
+		WorldPoint tile = definition.isSharedText() ? located.getTarget().getWorldLocation() : null;
 		if (definition.isSharedText())
 		{
 			for (TextGroup group : groups)

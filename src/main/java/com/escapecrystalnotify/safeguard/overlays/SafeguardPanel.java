@@ -43,6 +43,7 @@ public class SafeguardPanel extends OverlayPanel
 
 		setPosition(OverlayPosition.TOP_RIGHT);
 		setPriority(OverlayPriority.HIGH);
+		panelComponent.setPreferredSize(new Dimension(OVERLAY_PANEL_WIDTH, OVERLAY_PANEL_HEIGHT));
 
 		this.safeguard = safeguard;
 	}
@@ -78,7 +79,6 @@ public class SafeguardPanel extends OverlayPanel
 		}
 
 		final FontMetrics metrics = graphics.getFontMetrics(OVERLAY_PANEL_FONT);
-		panelComponent.setPreferredSize(new Dimension(OVERLAY_PANEL_WIDTH, OVERLAY_PANEL_HEIGHT));
 
 		if (bugInfoHeaderText != null)
 		{

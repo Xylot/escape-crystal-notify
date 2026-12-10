@@ -7,6 +7,7 @@ import com.escapecrystalnotify.util.SceneBounds;
 import java.awt.Color;
 import java.util.Arrays;
 import javax.inject.Inject;
+import javax.inject.Singleton;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.JagexColor;
@@ -21,6 +22,7 @@ import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.gameval.ItemID;
 import static com.escapecrystalnotify.crystal.overlays.model.CrystalDefaults.*;
 
+@Singleton
 public class Crystal3d
 {
 	private final Client client;

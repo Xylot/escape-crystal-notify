@@ -38,10 +38,17 @@ public class LocationState
 	/** True where entrances warn, as {@link PlaceMatch} works out, unless the player excluded the region. */
 	boolean inEntranceRegion;
 	boolean inTeleportDisabledRegion;
+	Place place;
 
 	/** The place the area rules are checked at. */
 	public Place getPlace()
 	{
+		if (place != null && place.getRegionId() == regionId && place.getChunkId() == chunkId
+			&& place.getPlane() == planeId && place.getInstancePlane() == instancePlaneId
+			&& place.isInstanced() == instanced)
+		{
+			return place;
+		}
 		return new Place(regionId, chunkId, planeId, instancePlaneId, instanced);
 	}
 }

@@ -94,6 +94,7 @@ public class LocationMonitor
 			.inSafeRegion(result == AreaResult.SAFE)
 			.inEntranceRegion(entranceRegion)
 			.inTeleportDisabledRegion(match.isTeleportDisabled())
+			.place(place)
 			.build();
 	}
 

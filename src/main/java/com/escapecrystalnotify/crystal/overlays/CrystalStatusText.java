@@ -22,6 +22,7 @@ public class CrystalStatusText
 	private CrystalState formattedState;
 	private final String[] remainingTexts = new String[EscapeCrystalNotifyConfig.InactivityTimeFormat.values().length];
 	private final String[] settingTexts = new String[EscapeCrystalNotifyConfig.InactivityTimeFormat.values().length];
+	private String tooltipText;
 	public String getItemModelDisplayText(EscapeCrystalNotifyConfig.OverlayDisplayType displayFormat,
 		EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat, String timeExpiredText)
 	{
@@ -67,12 +68,7 @@ public class CrystalStatusText
 	 */
 	private String formatted(CrystalState state, String[] texts, EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat)
 	{
-		if (state != formattedState)
-		{
-			Arrays.fill(remainingTexts, null);
-			Arrays.fill(settingTexts, null);
-			formattedState = state;
-		}
+		ensureFormattedState(state);
 		String text = texts[timeFormat.ordinal()];
 		if (text == null)
 		{
@@ -80,6 +76,17 @@ public class CrystalStatusText
 			texts[timeFormat.ordinal()] = text;
 		}
 		return text;
+	}
+
+	private void ensureFormattedState(CrystalState state)
+	{
+		if (state != formattedState)
+		{
+			Arrays.fill(remainingTexts, null);
+			Arrays.fill(settingTexts, null);
+			tooltipText = null;
+			formattedState = state;
+		}
 	}
 
 	private static String remainingText(CrystalState state, EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat)
@@ -113,12 +120,20 @@ public class CrystalStatusText
 	public String getInfoBoxTooltip()
 	{
 		CrystalState state = crystal.getState();
-		if (!state.isWithPlayer())
+		ensureFormattedState(state);
+		if (tooltipText == null)
 		{
-			return "Status: MISSING";
+			if (!state.isWithPlayer())
+			{
+				tooltipText = "Status: MISSING";
+			}
+			else
+			{
+				String setting = "(set to " + state.getInactivitySeconds() + " seconds / " + state.getInactivityTicks() + " ticks)";
+				tooltipText = state.isActive() ? "Status: ACTIVE " + setting : "Status: DISABLED " + setting;
+			}
 		}
-		String setting = "(set to " + state.getInactivitySeconds() + " seconds / " + state.getInactivityTicks() + " ticks)";
-		return state.isActive() ? "Status: ACTIVE " + setting : "Status: DISABLED " + setting;
+		return tooltipText;
 	}
 
 	public Color getItemModelDisplayTextColor(EscapeCrystalNotifyConfig.OverlayDisplayType displayFormat)

@@ -2,7 +2,6 @@ package com.escapecrystalnotify.crystal.overlays.player;
 
 import java.awt.AlphaComposite;
 import java.awt.Graphics2D;
-import java.awt.Polygon;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import net.runelite.api.Client;
@@ -15,7 +14,7 @@ import net.runelite.api.coords.LocalPoint;
 final class PlayerMask
 {
 	private int[] screenX = new int[0], screenY = new int[0];
-	private final Polygon triangle = new Polygon(new int[3], new int[3], 3);
+	private final int[] triX = new int[3], triY = new int[3];
 
 	void erase(Graphics2D graphics, Client client, Player player, LocalPoint location, int height, Rectangle bounds)
 	{
@@ -36,6 +35,8 @@ final class PlayerMask
 	{
 		int[] first = model.getFaceIndices1(), second = model.getFaceIndices2(), third = model.getFaceIndices3();
 		byte[] transparency = model.getFaceTransparencies();
+		int boundsLeft = bounds.x, boundsTop = bounds.y;
+		int boundsRight = boundsLeft + bounds.width, boundsBottom = boundsTop + bounds.height;
 		graphics.setComposite(AlphaComposite.Clear);
 		graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
 		for (int face = 0; face < model.getFaceCount(); face++)
@@ -47,12 +48,11 @@ final class PlayerMask
 			if (direction >= 0) continue;
 			int left = Math.min(x[a], Math.min(x[b], x[c])), right = Math.max(x[a], Math.max(x[b], x[c]));
 			int top = Math.min(y[a], Math.min(y[b], y[c])), bottom = Math.max(y[a], Math.max(y[b], y[c]));
-			if (!bounds.intersects(left, top, right - left, bottom - top)) continue;
-			triangle.xpoints[0] = x[a]; triangle.ypoints[0] = y[a];
-			triangle.xpoints[1] = x[b]; triangle.ypoints[1] = y[b];
-			triangle.xpoints[2] = x[c]; triangle.ypoints[2] = y[c];
-			triangle.invalidate();
-			graphics.fill(triangle);
+			if (right <= boundsLeft || left >= boundsRight || bottom <= boundsTop || top >= boundsBottom) continue;
+			triX[0] = x[a]; triY[0] = y[a];
+			triX[1] = x[b]; triY[1] = y[b];
+			triX[2] = x[c]; triY[2] = y[c];
+			graphics.fillPolygon(triX, triY, 3);
 		}
 	}
 }

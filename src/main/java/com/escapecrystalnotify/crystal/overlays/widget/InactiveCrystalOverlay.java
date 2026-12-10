@@ -9,10 +9,11 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import javax.inject.Inject;
+import javax.inject.Singleton;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayPosition;
-import net.runelite.client.ui.overlay.components.ImageComponent;
 
+@Singleton
 public class InactiveCrystalOverlay extends Overlay
 {
 	private final ImageCache images;
@@ -44,8 +45,10 @@ public class InactiveCrystalOverlay extends Overlay
 			return null;
 		}
 
-		ImageComponent imagePanelComponent = new ImageComponent(images.getWidget(false, config.inactiveCrystalWidgetScale()));
-		return imagePanelComponent.render(graphics);
+		BufferedImage image = images.getWidget(false, config.inactiveCrystalWidgetScale());
+		if (image == null) return null;
+		graphics.drawImage(image, 0, 0, null);
+		return new Dimension(image.getWidth(), image.getHeight());
 	}
 
 }
