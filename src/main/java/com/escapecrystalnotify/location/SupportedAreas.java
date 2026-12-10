@@ -234,6 +234,10 @@ public enum SupportedAreas
 		boss("Tzhaar Fight Caves").icon(ItemID.JAD_PET).crystalLimit(2).groupHardcoreOnly().regions(9551),
 		object(ObjectID.TZHAAR_FIGHTCAVE_WALL_ENTRANCE).regions(9808).foundInChunks(623237).respawnsInPlace()
 	),
+	BOSS_VAMPYRE_SNAIL(
+		boss("Vampyre Snail").icon(34063).crystalLimit(2).regions(10874),
+		object(ObjectID.DARKWOOD_TREE_VAMPYRE_SNAIL_DOORWAY).foundInChunks(701397)
+	),
 	BOSS_VARDORVIS(
 		boss("Vardorvis").icon(ItemID.VARDORVISPET).crystalLimit(2).regions(4405, 4661),
 		object(ObjectID.DT2_STRANGLEWOOD_BOSS_ENTRY_OP, ObjectID.DT2_STRANGLEWOOD_BOSS_ENTRY).foundInChunks(285100)
@@ -396,7 +400,8 @@ public enum SupportedAreas
 	AREA_ABYSS(area("Abyss").regions(12107, 12108)),
 	AREA_BLACK_KNIGHT_CATACOMBS(area("Black Knight Catacombs").regions(16201, 16457, 16458, 16459, 16713)),
 	AREA_DARK_WARRIORS_FORTRESS(area("Dark Warriors' Fortress").regions(12088)),
-	AREA_GORAK_PLANE(area("Gorak Plane").regions(12115));
+	AREA_GORAK_PLANE(area("Gorak Plane").regions(12115)),
+	AREA_VAMPYRIUM(area("Vampyrium").regions(10104, 10105, 10360, 10361, 10362, 10617, 10618, 10873, 10874));
 
 	/** IDs that more than one rule needs. A nested class, since enum entries cannot read the enum's own constants. */
 	private static final class Ids
