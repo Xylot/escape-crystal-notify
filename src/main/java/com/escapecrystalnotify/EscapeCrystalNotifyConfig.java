@@ -98,7 +98,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigItem(
 		keyName = "requireHardcoreAccountType",
-		name = "Only display for hardcore modes",
+		name = "Only Display for Hardcore Modes",
 		description = "Only display when logged in as a HCIM, HCGIM, or on a Hardcore Main world",
 		position = 1
 	)
@@ -107,14 +107,14 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "showSidePanel",
 		name = "Show Side Panel",
-		description = "Show the sidebar icon and panel for configuring crystal limits",
+		description = "Show the sidebar icon and panel for configuring escape crystal limits",
 		position = 2
 	)
 	default boolean showSidePanel() { return true; }
 
 	@ConfigSection(
 			name = "Location Filter",
-			description = "Filter locations where the reminder is shown",
+			description = "Filter locations where reminders are shown",
 			closedByDefault = true,
 			position = 3
 	)
@@ -123,7 +123,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "displayBosses",
 			name = "Enable for Unsafe Bosses",
-			description = "Enable the overlays for unsafe bosses",
+			description = "Enable overlays for unsafe bosses",
 			section = "displayRegionFilter",
 			position = 1
 	)
@@ -132,7 +132,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "displayRaids",
 			name = "Enable in Unsafe Raids",
-			description = "Enable the overlays in unsafe raids",
+			description = "Enable overlays in unsafe raids",
 			section = "displayRegionFilter",
 			position = 2
 	)
@@ -141,7 +141,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "displayDungeons",
 			name = "Enable in Unsafe Dungeons",
-			description = "Enable the overlays when inside unsafe dungeons",
+			description = "Enable overlays in unsafe dungeons",
 			section = "displayRegionFilter",
 			position = 3
 	)
@@ -150,7 +150,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "displayMinigames",
 			name = "Enable in Unsafe Minigames",
-			description = "Enable the overlays when in unsafe minigames",
+			description = "Enable overlays in unsafe minigames",
 			section = "displayRegionFilter",
 			position = 4
 	)
@@ -159,7 +159,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "displayAreas",
 			name = "Enable in Unsafe Areas",
-			description = "Enable the overlays in unsafe areas that are not a boss, raid, dungeon or minigame",
+			description = "Enable overlays in unsafe areas that are not a boss, raid, dungeon, or minigame",
 			section = "displayRegionFilter",
 			position = 5
 	)
@@ -168,7 +168,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "displayTeleportDisabled",
 			name = "Enable in Teleport Disabled Areas",
-			description = "Enable the reminder overlay when in areas where your escape crystal cannot teleport you out",
+			description = "Enable the reminder overlay in areas where your escape crystal cannot teleport you out",
 			section = "displayRegionFilter",
 			position = 6
 	)
@@ -177,7 +177,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "displayEverywhere",
 			name = "Enable Everywhere",
-			description = "Enable the overlays at all times",
+			description = "Enable overlays in all non-safe locations",
 			section = "displayRegionFilter",
 			position = 7
 	)
@@ -186,7 +186,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "excludeZulrahWithEliteDiary",
 			name = "Exclude Zulrah With Elite Diary",
-			description = "Don't display at Zulrah when you have completed the Western Elite Diary. Note: This exclusion is removed if you die and proc the revival.",
+			description = "Don't display at Zulrah when you have completed the Western Elite Diary. Note: this exclusion is removed if you die and trigger the revival.",
 			section = "displayRegionFilter",
 			position = 8
 	)
@@ -195,7 +195,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "excludeSafeForRegularHardcoreRegions",
 			name = "Exclude Safe Regular HC Regions",
-			description = "Don't display at regions that are explicitly safe for regular hardcores (Cox, inferno, etc..). Displays will still be enabled when playing on a HCGIM or Hardcore Main.",
+			description = "Don't display in regions that are explicitly safe for regular hardcores (CoX, Inferno, etc.). Displays remain enabled on HCGIM and Hardcore Main.",
 			section = "displayRegionFilter",
 			position = 9
 	)
@@ -204,7 +204,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "excludeRegionIds",
 			name = "Exclude Region IDs",
-			description = "Region IDs to exclude, separated by commas or whitespace.",
+			description = "Region IDs to exclude, separated by commas or whitespace",
 			section = "displayRegionFilter",
 			position = 10
 	)
@@ -213,7 +213,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "includeRegionIds",
 			name = "Include Region IDs",
-			description = "Region IDs to include, separated by commas or whitespace.",
+			description = "Region IDs to include, separated by commas or whitespace",
 			section = "displayRegionFilter",
 			position = 11
 	)
@@ -221,7 +221,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigSection(
 			name = "Entrance Overlay",
-			description = "Add a reminder overlay to boss/dungeon entrances and optional deprioritization of the enter menu option",
+			description = "Reminder overlay on boss and dungeon entrances with optional enter-option deprioritization",
 			closedByDefault = true,
 			position = 4
 	)
@@ -230,7 +230,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "deprioritizeEntranceEnterOption",
 			name = "Deprioritize Entrance Enter Option",
-			description = "Deprioritize the enter menu option when your Escape Crystal is missing, inactive, or above the limit set in the sidebar panel",
+			description = "Deprioritize the enter menu option when your escape crystal is missing, inactive, or above the limit set in the sidebar panel",
 			section = "entranceOverlaySettings",
 			position = 1
 	)
@@ -239,7 +239,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "displayEntranceOverlay",
 			name = "Display Entrance Overlay",
-			description = "Display entrance reminders when your Escape Crystal is missing, inactive, or above the limit set in the sidebar panel",
+			description = "Display entrance reminders when your escape crystal is missing, inactive, or above the limit set in the sidebar panel",
 			section = "entranceOverlaySettings",
 			position = 2
 	)
@@ -268,7 +268,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "entranceOverlayImageScale",
 			name = "Image Scale",
-			description = "The scale of the inactive Escape Crystal image",
+			description = "Scale of the inactive escape crystal image",
 			section = "entranceOverlaySettings",
 			position = 5
 	)
@@ -280,7 +280,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "deprioritizedMenuText",
 			name = "Deprioritized Menu Text",
-			description = "Text to display in the deprioritized menu option for entrances",
+			description = "Text displayed in the deprioritized menu option for entrances",
 			section = "entranceOverlaySettings",
 			position = 6
 	)
@@ -300,7 +300,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "escapeCrystalDisabledTextColor",
 			name = "Escape Crystal Disabled Text Color",
-			description = "Color of the Escape Crystal disabled text overlay (Some regions of the game do not allow Escape Crystals)",
+			description = "Color of the warning text on entrances where escape crystals cannot teleport you out",
 			section = "entranceOverlaySettings",
 			position = 8
 	)
@@ -310,7 +310,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "highSettingOverlayFillColor",
 			name = "High Setting Overlay Fill Color",
-			description = "Entrance fill color when your Escape Crystal setting exceeds the encounter's limit",
+			description = "Entrance fill color when your escape crystal setting exceeds the encounter's limit",
 			section = "entranceOverlaySettings",
 			position = 9
 	)
@@ -320,7 +320,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "highSettingOverlayTextColor",
 			name = "High Setting Overlay Text Color",
-			description = "Color of the excessive-setting warning and current/limit values above an entrance",
+			description = "Color of the high-setting warning and current/limit values above an entrance",
 			section = "entranceOverlaySettings",
 			position = 10
 	)
@@ -329,7 +329,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "highSettingMenuTextColor",
 			name = "High Setting Menu Text Color",
-			description = "Color of the entrance menu reminder when your Escape Crystal setting exceeds the encounter's limit",
+			description = "Color of the entrance menu reminder when your escape crystal setting exceeds the encounter's limit",
 			section = "entranceOverlaySettings",
 			position = 11
 	)
@@ -338,7 +338,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 			keyName = "showSetCrystalMaximumOption",
 			name = "Show Set Crystal Limit Option",
-			description = "Add Set crystal limit to supported entrances' right-click menus to edit their crystal limit",
+			description = "Add 'Set crystal limit' to supported entrances' right-click menus to edit their crystal limit",
 			section = "entranceOverlaySettings",
 			position = 12
 	)
@@ -364,7 +364,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "alwaysDisplayOnScreenWidget",
 		name = "Display Everywhere",
-		description = "Always enable the on-screen display regardless of location",
+		description = "Display the on-screen widget in all non-safe locations, ignoring Location Filter",
 		section = "onScreenWidgetSettings",
 		position = 2
 	)
@@ -373,7 +373,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "onlyDisplayInactiveOnScreenWidget",
 		name = "Only Show When Inactive",
-		description = "Only enable the on-screen display when your crystal is inactive",
+		description = "Only display the on-screen widget when your escape crystal is inactive or missing",
 		section = "onScreenWidgetSettings",
 		position = 3
 	)
@@ -381,8 +381,8 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigItem(
 		keyName = "displayDisabledLeftClickTeleportText",
-		name = "Display Left Click Disabled",
-		description = "Display text indicating the the crystal is not set to be left click teleport",
+		name = "Display Left-Click Disabled",
+		description = "Display text indicating that your escape crystal is not set to left-click teleport",
 		section = "onScreenWidgetSettings",
 		position = 4
 	)
@@ -403,7 +403,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "onScreenWidgetInactivityTimeFormat",
 		name = "Time Format",
-		description = "Format for displaying the time information shown on the on-screen widget",
+		description = "Format for displaying time information on the on-screen widget",
 		section = "onScreenWidgetSettings",
 		position = 6
 	)
@@ -416,7 +416,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "activeCrystalWidgetScale",
 		name = "Active Widget Size",
-		description = "The size of the active crystal widget",
+		description = "Size of the active on-screen widget",
 		section = "onScreenWidgetSettings",
 		position = 7
 	)
@@ -429,7 +429,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "inactiveCrystalWidgetScale",
 		name = "Inactive Widget Size",
-		description = "The size of the inactive crystal widget",
+		description = "Size of the inactive on-screen widget",
 		section = "onScreenWidgetSettings",
 		position = 8
 	)
@@ -442,7 +442,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "onScreenWidgetTimeExpiredText",
 		name = "Time Expired Text",
-		description = "Text to draw onto the crystal's inventory model when the inactivity time has been reached",
+		description = "Text drawn on the on-screen widget when the inactivity time has been reached",
 		section = "onScreenWidgetSettings",
 		position = 9
 	)
@@ -451,7 +451,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "activeWidgetPriority",
 		name = "Active Widget Priority",
-		description = "Higher priority places the active widget closer to its chosen corner when overlays share a corner.",
+		description = "Higher priority places the active widget closer to its chosen corner when overlays share a corner",
 		section = onScreenWidgetSettings,
 		position = 10
 	)
@@ -460,7 +460,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "activeWidgetLayer",
 		name = "Active Widget Layer",
-		description = "Controls where the active widget draws relative to the scene and game interface.",
+		description = "Controls where the active widget draws relative to the scene and game interface",
 		section = onScreenWidgetSettings,
 		position = 11
 	)
@@ -469,7 +469,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "inactiveWidgetPriority",
 		name = "Inactive Widget Priority",
-		description = "Higher priority places the inactive widget closer to its chosen corner when overlays share a corner.",
+		description = "Higher priority places the inactive widget closer to its chosen corner when overlays share a corner",
 		section = onScreenWidgetSettings,
 		position = 12
 	)
@@ -478,7 +478,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "inactiveWidgetLayer",
 		name = "Inactive Widget Layer",
-		description = "Controls where the inactive widget draws relative to the scene and game interface.",
+		description = "Controls where the inactive widget draws relative to the scene and game interface",
 		section = onScreenWidgetSettings,
 		position = 13
 	)
@@ -486,7 +486,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigSection(
 		name = "Info Box",
-		description = "Settings for Info Box",
+		description = "Settings for the info box display",
 		closedByDefault = true,
 		position = 6
 )
@@ -504,7 +504,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "alwaysDisplayInfoBox",
 		name = "Display Everywhere",
-		description = "Always enable the info box display regardless of location",
+		description = "Display the info box in all non-safe locations, ignoring Location Filter",
 		section = "infoBoxDisplaySettings",
 		position = 2
 	)
@@ -525,7 +525,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "infoBoxInactivityTimeFormat",
 		name = "Time Format",
-		description = "Format for displaying the time left before triggering the inactivity teleport on the info box",
+		description = "Format for displaying time information on the info box",
 		section = "infoBoxDisplaySettings",
 		position = 4
 	)
@@ -537,7 +537,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "infoBoxTimeExpiredText",
 		name = "Time Expired Text",
-		description = "Text to draw onto the crystal's inventory model when the inactivity time has been reached",
+		description = "Text shown on the info box when the inactivity time has been reached",
 		section = "infoBoxDisplaySettings",
 		position = 5
 	)
@@ -546,7 +546,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "infoBoxMissingCrystalText",
 		name = "Missing Crystal Text",
-		description = "Text to draw onto the crystal's inventory model when you are missing an Escape Crystal",
+		description = "Text shown on the info box when you are missing an escape crystal",
 		section = "infoBoxDisplaySettings",
 		position = 6
 	)
@@ -554,7 +554,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigSection(
 		name = "Inventory Highlight",
-		description = "Settings for inventory & equipment screen",
+		description = "Settings for inventory and equipment highlighting",
 		closedByDefault = true,
 		position = 7
 	)
@@ -563,7 +563,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "enableInventoryDisplay",
 		name = "Enable Inventory Display",
-		description = "Enable the Inventory display",
+		description = "Enable highlighting and status text on the escape crystal in your inventory and equipment",
 		section = "inventoryDisplaySettings",
 		position = 1
 	)
@@ -572,7 +572,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "alwaysDisplayInventory",
 		name = "Display Everywhere",
-		description = "Always enable the inventory display regardless of location",
+		description = "Display the inventory highlight in all locations, including safe regions",
 		section = "inventoryDisplaySettings",
 		position = 2
 	)
@@ -581,7 +581,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "inventoryDisplayFormat",
 		name = "Display Format",
-		description = "Type of information shown on the inventory model",
+		description = "Type of information shown on the escape crystal in your inventory and equipment",
 		section = "inventoryDisplaySettings",
 		position = 3
 	)
@@ -593,7 +593,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "inventoryTimeFormat",
 		name = "Time Format",
-		description = "Format for displaying the time left before triggering the inactivity teleport in the inventory & equipment menus",
+		description = "Format for displaying time information in your inventory and equipment",
 		section = "inventoryDisplaySettings",
 		position = 4
 	)
@@ -605,7 +605,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "inventoryOverlayType",
 		name = "Overlay Type",
-		description = "Method of highlighting the crystal's inventory & equipment model",
+		description = "Method of highlighting the escape crystal in your inventory and equipment",
 		section = "inventoryDisplaySettings",
 		position = 5
 	)
@@ -618,7 +618,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "inventoryActiveFillColor",
 		name = "Active Fill Color",
-		description = "Color of the background fill to draw onto the crystal's inventory model while active",
+		description = "Highlight fill color on the escape crystal in your inventory and equipment while active",
 		section = "inventoryDisplaySettings",
 		position = 6
 	)
@@ -628,7 +628,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "inventoryInactiveFillColor",
 		name = "Inactive Fill Color",
-		description = "Color of the background fill to draw onto the crystal's inventory model while inactive",
+		description = "Highlight fill color on the escape crystal in your inventory and equipment while inactive",
 		section = "inventoryDisplaySettings",
 		position = 7
 	)
@@ -637,7 +637,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "inventoryActiveText",
 		name = "Active Crystal Text",
-		description = "Text to draw onto the crystal's inventory model while active",
+		description = "Status text drawn on the escape crystal in your inventory and equipment while active",
 		section = "inventoryDisplaySettings",
 		position = 8
 	)
@@ -647,7 +647,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "inventoryActiveTextColor",
 		name = "Active Text Color",
-		description = "Color of the text to draw onto the crystal's inventory model while active",
+		description = "Color of the status text drawn on the escape crystal while active",
 		section = "inventoryDisplaySettings",
 		position = 9
 	)
@@ -656,7 +656,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "inventoryInactiveText",
 		name = "Inactive Crystal Text",
-		description = "Text to draw onto the crystal's inventory model while inactive",
+		description = "Status text drawn on the escape crystal in your inventory and equipment while inactive",
 		section = "inventoryDisplaySettings",
 		position = 10
 	)
@@ -666,7 +666,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "inventoryInactiveTextColor",
 		name = "Inactive Text Color",
-		description = "Color of the text to draw onto the crystal's inventory model while inactive",
+		description = "Color of the status text drawn on the escape crystal while inactive",
 		section = "inventoryDisplaySettings",
 		position = 11
 	)
@@ -675,7 +675,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "inventoryTimeExpiredText",
 		name = "Time Expired Text",
-		description = "Text to draw onto the crystal's inventory model when the inactivity time has been reached",
+		description = "Text drawn on the escape crystal in your inventory and equipment when the inactivity time has been reached",
 		section = "inventoryDisplaySettings",
 		position = 12
 	)
@@ -699,7 +699,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigSection(
 		name = "3D Crystal: Above Head",
-		description = "Position adjustments used only when Placement is Above head",
+		description = "Size and position settings used when Placement is Above Head",
 		closedByDefault = true,
 		position = 10
 	)
@@ -707,7 +707,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigSection(
 		name = "3D Crystal: Left of Head",
-		description = "Saved size and position used only when Placement is Left of head",
+		description = "Size and position settings used when Placement is Left of Head",
 		closedByDefault = true,
 		position = 11
 	)
@@ -715,7 +715,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigSection(
 		name = "3D Crystal: Right of Head",
-		description = "Saved size and position used only when Placement is Right of head",
+		description = "Size and position settings used when Placement is Right of Head",
 		closedByDefault = true,
 		position = 12
 	)
@@ -723,14 +723,14 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigItem(
 		keyName = "enableCrystal3d", name = "Enable 3D Crystal",
-		description = "Show a floating 3D crystal near your character",
+		description = "Display a floating 3D crystal near your character",
 		section = crystal3dSettings, position = 1
 	)
 	default boolean enableCrystal3d() { return DEFAULT_ENABLED; }
 
 	@ConfigItem(
-		keyName = "crystal3dDisplayEverywhere", name = "Show Everywhere",
-		description = "On: show in every location. Off: show only in notification regions, using the inventory display's region rules. The inventory display does not need to be enabled.",
+		keyName = "crystal3dDisplayEverywhere", name = "Display Everywhere",
+		description = "Display the 3D crystal in all non-safe locations, ignoring Location Filter",
 		section = crystal3dSettings, position = 2
 	)
 	default boolean crystal3dDisplayEverywhere() { return DEFAULT_DISPLAY_EVERYWHERE; }
@@ -744,21 +744,21 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigItem(
 		keyName = "crystal3dActiveColor", name = "Active Color",
-		description = "Crystal color when carried with inactivity teleport enabled. Game lighting affects its rendered appearance.",
+		description = "Crystal color when carrying an active escape crystal. Game lighting affects its rendered appearance.",
 		section = crystal3dAppearanceSettings, position = 1
 	)
 	default Color crystal3dActiveColor() { return DEFAULT_ACTIVE_COLOR; }
 
 	@ConfigItem(
 		keyName = "crystal3dInactiveColor", name = "Inactive Color",
-		description = "Crystal color when inactivity teleport is disabled or the escape crystal is missing",
+		description = "Crystal color when your escape crystal is inactive or missing",
 		section = crystal3dAppearanceSettings, position = 2
 	)
 	default Color crystal3dInactiveColor() { return DEFAULT_INACTIVE_COLOR; }
 
 	@ConfigItem(
 		keyName = "crystal3dFillMode", name = "Fill Shows",
-		description = "Show remaining inactivity time, hitpoints or prayer as the crystal's fill level. Hitpoints and prayer are capped at your normal maximum. Solid color uses only the active/inactive color.",
+		description = "Show remaining inactivity time, hitpoints, or prayer as the crystal's fill level. Hitpoints and prayer are capped at your normal maximum; Solid Color uses only the active/inactive color.",
 		section = crystal3dSettings, position = 4
 	)
 	default Crystal3dFillMode crystal3dFillMode() { return DEFAULT_FILL_MODE; }
@@ -767,7 +767,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@Units(Units.PERCENT)
 	@ConfigItem(
 		keyName = "crystal3dSize", name = "Size",
-		description = "Saved size for Above head, relative to its default size. Left and right have their own size settings.",
+		description = "Relative size for the Above Head placement",
 		section = crystal3dAboveHeadSettings, position = 0
 	)
 	default int crystal3dSize() { return DEFAULT_SIZE; }
@@ -775,7 +775,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@Range(min = MIN_HEIGHT, max = MAX_HEIGHT)
 	@ConfigItem(
 		keyName = "crystal3dHeight", name = "Manual Height",
-		description = "Above head only, when Avoid overhead icons is off: gap above your head. 128 scene units = one tile.",
+		description = "Gap above your head when Avoid Overhead Icons is off (128 scene units = 1 tile)",
 		section = crystal3dAboveHeadSettings, position = 3
 	)
 	default int crystal3dHeight() { return DEFAULT_HEIGHT; }
@@ -792,14 +792,14 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@Range(min = MIN_BOB_HEIGHT, max = MAX_BOB_HEIGHT)
 	@ConfigItem(
 		keyName = "crystal3dBobHeight", name = "Bobbing Amount",
-		description = "Amount of gentle up-and-down movement in scene units. 0 turns bobbing off.",
+		description = "Amount of up-and-down movement in scene units (0 turns bobbing off)",
 		section = crystal3dAppearanceSettings, position = 4
 	)
 	default int crystal3dBobHeight() { return DEFAULT_BOB_HEIGHT; }
 
 	@ConfigItem(
 		keyName = "crystal3dAutomaticClearance", name = "Avoid Overhead Icons",
-		description = "Above head only: automatically move above prayers, skulls, bars, chat and hint arrows. Stay close when these are absent; hide if there is no room. Turn off to use Manual height.",
+		description = "Automatically move above prayers, skulls, bars, chat, and hint arrows, hiding if there is no room. Turn off to use Manual Height.",
 		section = crystal3dAboveHeadSettings, position = 1
 	)
 	default boolean crystal3dAutomaticClearance() { return DEFAULT_AUTOMATIC_CLEARANCE; }
@@ -807,7 +807,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@Range(min = MIN_PADDING, max = MAX_PADDING)
 	@ConfigItem(
 		keyName = "crystal3dClearancePadding", name = "Extra Gap (Pixels)",
-		description = "Above head only, when Avoid overhead icons is on: extra space between the crystal and overhead icons or text, in screen pixels.",
+		description = "Extra screen-pixel gap between the crystal and overhead icons or text when Avoid Overhead Icons is on",
 		section = crystal3dAboveHeadSettings, position = 2
 	)
 	default int crystal3dClearancePadding() { return DEFAULT_CLEARANCE_PADDING; }
@@ -815,7 +815,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@Range(min = 0, max = MAX_SIDE_OFFSET)
 	@ConfigItem(
 		keyName = "crystal3dSideOffset", name = "Distance to Right",
-		description = "Right of head only: distance to your character's right. 0 centers it. 128 scene units = one tile.",
+		description = "Distance to your character's right; 0 centers it (128 scene units = 1 tile)",
 		section = crystal3dBesideSettings, position = 1
 	)
 	default int crystal3dSideOffset() { return DEFAULT_SIDE_OFFSET; }
@@ -823,7 +823,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@Range(min = MIN_SIDE_OFFSET, max = MAX_SIDE_OFFSET)
 	@ConfigItem(
 		keyName = "crystal3dForwardOffset", name = "Back / Forward",
-		description = "Right of head only: negative moves behind your character, positive moves in front. 0 centers it. 128 scene units = one tile.",
+		description = "Negative moves behind your character, positive moves in front; 0 centers it (128 scene units = 1 tile)",
 		section = crystal3dBesideSettings, position = 2
 	)
 	default int crystal3dForwardOffset() { return DEFAULT_FORWARD_OFFSET; }
@@ -831,7 +831,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@Range(min = MIN_SIDE_HEIGHT, max = MAX_SIDE_HEIGHT)
 	@ConfigItem(
 		keyName = "crystal3dSideHeight", name = "Down / Up",
-		description = "Right of head only: negative lowers the crystal, positive raises it. 0 aligns its center with the top of your head. 128 scene units = one tile.",
+		description = "Negative lowers the crystal, positive raises it; 0 aligns its center with the top of your head (128 scene units = 1 tile)",
 		section = crystal3dBesideSettings, position = 3
 	)
 	default int crystal3dSideHeight() { return DEFAULT_SIDE_HEIGHT; }
@@ -840,7 +840,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@Units(Units.PERCENT)
 	@ConfigItem(
 		keyName = "crystal3dRightSize", name = "Size",
-		description = "Saved size for Right of head. At 100%, the crystal is 40% as large as the default Above head crystal.",
+		description = "Relative size for Right of Head (at 100%, 40% as large as the default Above Head crystal)",
 		section = crystal3dBesideSettings, position = 0
 	)
 	default int crystal3dRightSize() { return DEFAULT_SIZE; }
@@ -849,7 +849,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@Units(Units.PERCENT)
 	@ConfigItem(
 		keyName = "crystal3dLeftSize", name = "Size",
-		description = "Saved size for Left of head. At 100%, the crystal is 40% as large as the default Above head crystal.",
+		description = "Relative size for Left of Head (at 100%, 40% as large as the default Above Head crystal)",
 		section = crystal3dLeftSettings, position = 0
 	)
 	default int crystal3dLeftSize() { return DEFAULT_SIZE; }
@@ -857,7 +857,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@Range(min = 0, max = MAX_SIDE_OFFSET)
 	@ConfigItem(
 		keyName = "crystal3dLeftOffset", name = "Distance to Left",
-		description = "Left of head only: distance to your character's left. 0 centers it. 128 scene units = one tile.",
+		description = "Distance to your character's left; 0 centers it (128 scene units = 1 tile)",
 		section = crystal3dLeftSettings, position = 1
 	)
 	default int crystal3dLeftOffset() { return DEFAULT_SIDE_OFFSET; }
@@ -865,7 +865,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@Range(min = MIN_SIDE_OFFSET, max = MAX_SIDE_OFFSET)
 	@ConfigItem(
 		keyName = "crystal3dLeftForwardOffset", name = "Back / Forward",
-		description = "Left of head only: negative moves behind your character, positive moves in front. 0 centers it. 128 scene units = one tile.",
+		description = "Negative moves behind your character, positive moves in front; 0 centers it (128 scene units = 1 tile)",
 		section = crystal3dLeftSettings, position = 2
 	)
 	default int crystal3dLeftForwardOffset() { return DEFAULT_FORWARD_OFFSET; }
@@ -873,16 +873,16 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@Range(min = MIN_SIDE_HEIGHT, max = MAX_SIDE_HEIGHT)
 	@ConfigItem(
 		keyName = "crystal3dLeftHeight", name = "Down / Up",
-		description = "Left of head only: negative lowers the crystal, positive raises it. 0 aligns its center with the top of your head. 128 scene units = one tile.",
+		description = "Negative lowers the crystal, positive raises it; 0 aligns its center with the top of your head (128 scene units = 1 tile)",
 		section = crystal3dLeftSettings, position = 3
 	)
 	default int crystal3dLeftHeight() { return DEFAULT_SIDE_HEIGHT; }
 
 	@RequiredArgsConstructor
 	enum Crystal3dDisplayStyle {
-		ABOVE_HEAD("Above head"),
-		LEFT_OF_HEAD("Left of head"),
-		RIGHT_OF_HEAD("Right of head");
+		ABOVE_HEAD("Above Head"),
+		LEFT_OF_HEAD("Left of Head"),
+		RIGHT_OF_HEAD("Right of Head");
 
 		private final String displayName;
 		@Override public String toString() { return displayName; }
@@ -890,10 +890,10 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@RequiredArgsConstructor
 	enum Crystal3dFillMode {
-		INACTIVITY_TIME("Inactivity time remaining"),
+		INACTIVITY_TIME("Inactivity Time Remaining"),
 		HITPOINTS("Hitpoints"),
-		PRAYER_POINTS("Prayer points"),
-		DISABLED("Solid color");
+		PRAYER_POINTS("Prayer Points"),
+		DISABLED("Solid Color");
 
 		private final String displayName;
 		@Override public String toString() { return displayName; }
@@ -909,14 +909,14 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigItem(
 		keyName = "enablePlayerOutline", name = "Enable Player Outline",
-		description = "Outline your character using the active or inactive color. Follows the hardcore mode filter.",
+		description = "Outline your character using the active or inactive color",
 		section = playerOutlineSettings, position = 1
 	)
 	default boolean enablePlayerOutline() { return false; }
 
 	@ConfigItem(
 		keyName = "alwaysDisplayPlayerOutline", name = "Display Everywhere",
-		description = "Always enable the player outline regardless of location",
+		description = "Display the player outline in all non-safe locations, ignoring Location Filter",
 		section = playerOutlineSettings, position = 3
 	)
 	default boolean alwaysDisplayPlayerOutline() { return false; }
@@ -924,7 +924,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@Alpha
 	@ConfigItem(
 		keyName = "playerOutlineActiveColor", name = "Active Color",
-		description = "Outline color while carrying or wearing an active escape crystal",
+		description = "Outline color while carrying or wearing an active escape crystal (transparent by default)",
 		section = playerOutlineSettings, position = 4
 	)
 	default Color playerOutlineActiveColor() { return new Color(50, 205, 50, 0); }
@@ -948,7 +948,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@Range(min = 0, max = 4)
 	@ConfigItem(
 		keyName = "playerOutlineFeather", name = "Outline Feather",
-		description = "How much the body outline edge fades (0-4).",
+		description = "How much the body outline edge fades (0-4)",
 		section = playerOutlineSettings, position = 7
 	)
 	default int playerOutlineFeather() { return 4; }
@@ -962,7 +962,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigItem(
 		keyName = "enablePlayerCircle", name = "Enable Player Circle",
-		description = "Show a ground circle using the active or inactive color. Follows the hardcore mode filter.",
+		description = "Display a ground circle beneath your character using the active or inactive color",
 		section = playerCircleSettings, position = 1
 	)
 	default boolean enablePlayerCircle() { return false; }
@@ -985,7 +985,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigItem(
 		keyName = "alwaysDisplayPlayerCircle", name = "Display Everywhere",
-		description = "Always enable the player circle regardless of location",
+		description = "Display the player circle in all non-safe locations, ignoring Location Filter",
 		section = playerCircleSettings, position = 3
 	)
 	default boolean alwaysDisplayPlayerCircle() { return false; }
@@ -993,7 +993,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@Alpha
 	@ConfigItem(
 		keyName = "playerCircleActiveColor", name = "Active Color",
-		description = "Circle color while carrying or wearing an active escape crystal",
+		description = "Circle color while carrying or wearing an active escape crystal (transparent by default)",
 		section = playerCircleSettings, position = 4
 	)
 	default Color playerCircleActiveColor() { return new Color(50, 205, 50, 0); }
@@ -1050,8 +1050,8 @@ public interface EscapeCrystalNotifyConfig extends Config
 	default String teleportNpcText() { return "-10k"; }
 
 	@ConfigSection(
-		name = "Notification Settings",
-		description = "Configure preferences for Runelite notifications",
+		name = "Notifications",
+		description = "Configure preferences for RuneLite notifications",
 		closedByDefault = true,
 		position = 16
 	)
@@ -1060,17 +1060,18 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "requireCombatForNotifications",
 		name = "Only Send in Combat",
-		description = "Only show notifications when in combat or recently in combat",
+		description = "Only send notifications while in combat or within the combat grace period",
 		section = "notificationSettings",
 		position = 1
 	)
 	default boolean requireCombatForNotifications() { return true; }
 
 	@Range(min = 0)
+	@Units(Units.SECONDS)
 	@ConfigItem(
 		keyName = "combatGracePeriodSeconds",
 		name = "Combat Grace Period",
-		description = "How many seconds after combat to enable notifications (0 = only during combat)",
+		description = "Seconds after leaving combat during which notifications can still be sent (0 = only during combat)",
 		section = "notificationSettings",
 		position = 2
 	)
@@ -1079,7 +1080,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "notificationInactivityTimeFormat",
 		name = "Time Format",
-		description = "Format for displaying the time information shown in your RuneLite notifications",
+		description = "Format for displaying time information in RuneLite notifications",
 		section = "notificationSettings",
 		position = 3
 	)
@@ -1091,7 +1092,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "notifyInactive",
 		name = "Inactive Crystal",
-		description = "Sends a notification when your escape crystal is not enabled",
+		description = "Send a notification when your escape crystal is not active",
 		section = "notificationSettings",
 		position = 4
 	)
@@ -1100,7 +1101,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "notifyMissing",
 		name = "Missing Crystal",
-		description = "Sends a notification when you are not carrying your escape crystal",
+		description = "Send a notification when you are not carrying an escape crystal",
 		section = "notificationSettings",
 		position = 5
 	)
@@ -1110,7 +1111,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "notifyTimeUntilTeleportThreshold",
 		name = "Time Remaining Threshold",
-		description = "Sends a notification when your escape crystal is about to trigger. Note that this respects the time format you specified above (Ticks vs Seconds). A value of 0 will disable the notification.",
+		description = "Send a notification when your escape crystal is about to trigger. Uses ticks when Time Format is Ticks, or seconds for Seconds and Seconds (M:SS); 0 disables this notification.",
 		section = "notificationSettings",
 		position = 6
 	)
@@ -1118,8 +1119,8 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigItem(
 		keyName = "notifyNonLeftClickTeleport",
-		name = "Non Left Click Teleport",
-		description = "Sends a notification when the left click option on your escape crystal is not set to teleport",
+		name = "Non-Left-Click Teleport",
+		description = "Send a notification when the left-click option on your escape crystal is not set to teleport",
 		section = "notificationSettings",
 		position = 7
 	)
@@ -1298,7 +1299,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 
 	@ConfigSection(
 		name = "Non-HC Inventory Highlight",
-		description = "Settings for minimal inventory highlighting for non-hardcore accounts",
+		description = "Minimal inventory and equipment highlight for non-hardcore accounts",
 		closedByDefault = true,
 		position = AFTER_SAFEGUARD_SECTIONS
 	)
@@ -1307,7 +1308,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "enableNonHardcoreInventoryHighlight",
 		name = "Enable Non-HC Inventory Highlight",
-		description = "Enable minimal inventory highlighting for non-hardcore accounts (no overlay text, just highlight)",
+		description = "Enable minimal highlighting (no text) when Only Display for Hardcore Modes is on and you are on a non-hardcore account",
 		section = "nonHardcoreInventorySettings",
 		position = 1
 	)
@@ -1316,7 +1317,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "nonHardcoreInventoryOverlayType",
 		name = "Overlay Type",
-		description = "Method of highlighting the crystal's inventory & equipment model for non-hardcore accounts",
+		description = "Method of highlighting the escape crystal in your inventory and equipment for non-hardcore accounts",
 		section = "nonHardcoreInventorySettings",
 		position = 2
 	)
@@ -1329,7 +1330,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "nonHardcoreInventoryActiveFillColor",
 		name = "Active Fill Color",
-		description = "Color of the background fill to draw onto the crystal's inventory model while active for non-hardcore accounts",
+		description = "Highlight fill color on the escape crystal in your inventory and equipment while active for non-hardcore accounts",
 		section = "nonHardcoreInventorySettings",
 		position = 3
 	)
@@ -1339,7 +1340,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "nonHardcoreInventoryInactiveFillColor",
 		name = "Inactive Fill Color",
-		description = "Color of the background fill to draw onto the crystal's inventory model while inactive for non-hardcore accounts",
+		description = "Highlight fill color on the escape crystal in your inventory and equipment while inactive for non-hardcore accounts",
 		section = "nonHardcoreInventorySettings",
 		position = 4
 	)
