@@ -62,7 +62,7 @@ public class DebugPanelController
 		enabled = wanted;
 		// Rows seen before the panel was hidden would otherwise all look changed when it comes back.
 		if (!wanted) changeLog.reset();
-		SwingUtilities.invokeLater(() -> showNavigation(wanted));
+		SwingUtilities.invokeLater(this::syncNavigation);
 	}
 
 	/**
@@ -80,9 +80,9 @@ public class DebugPanelController
 		});
 	}
 
-	private void showNavigation(boolean wanted)
+	private void syncNavigation()
 	{
-		if (!wanted)
+		if (!enabled)
 		{
 			if (navigation != null) clientToolbar.removeNavigation(navigation);
 			return;

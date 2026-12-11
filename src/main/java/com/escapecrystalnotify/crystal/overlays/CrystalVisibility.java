@@ -36,6 +36,6 @@ public class CrystalVisibility
 
 	public boolean isShown(Category category, boolean enabled, boolean everywhere)
 	{
-		return enabled && account.isAccountTypeEnabled() && isInDisplayArea(category, everywhere);
+		return enabled && location.isInGame() && account.isAccountTypeEnabled() && isInDisplayArea(category, everywhere);
 	}
 }

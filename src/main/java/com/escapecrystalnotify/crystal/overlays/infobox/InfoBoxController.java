@@ -76,5 +76,6 @@ public class InfoBoxController
 	public void removeInfoBoxes()
 	{
 		infoBoxManager.removeIf(b -> b instanceof CrystalInfoBox);
+		this.activeInfoBox = null;
 	}
 }

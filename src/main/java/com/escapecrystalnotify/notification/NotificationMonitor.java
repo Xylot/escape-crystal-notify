@@ -14,6 +14,8 @@ import javax.inject.Singleton;
 import lombok.Getter;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
+import net.runelite.api.Player;
+import net.runelite.api.gameval.AnimationID;
 import net.runelite.client.Notifier;
 
 /**
@@ -62,6 +64,9 @@ public class NotificationMonitor
 	 * the account type becoming enabled there, such as when it is first read after login.
 	 */
 	private boolean watching = false;
+	private boolean wasWithPlayer = false;
+	private boolean wasActive = false;
+	private boolean wasLeftClickTeleportEnabled = false;
 
 	/**
 	 * Forgets everything raised and where the player was, as the plugin starts. It heard nothing while it was
@@ -91,7 +96,11 @@ public class NotificationMonitor
 	public void onGameStateChanged(GameState state, boolean newSession)
 	{
 		if (newSession || state == GameState.LOGGING_IN || state == GameState.HOPPING) resetCombatTime();
-		if (state == GameState.LOGGING_IN) this.watching = false;
+		if (state == GameState.LOGIN_SCREEN || state == GameState.LOGGING_IN)
+		{
+			resetNotificationFlags();
+			this.watching = false;
+		}
 	}
 
 	public void resetCombatTime()
@@ -117,28 +126,49 @@ public class NotificationMonitor
 		boolean entered = !this.watching;
 		this.watching = true;
 
-		if (client.getLocalPlayer().getHealthScale() != -1)
+		Player localPlayer = client.getLocalPlayer();
+		if (localPlayer != null && localPlayer.getHealthScale() != -1)
 		{
 			this.lastCombatTime = clock.instant();
 		}
 
+		boolean teleporting = localPlayer != null && localPlayer.getAnimation() == AnimationID.HUMAN_CASTTELEPORT;
 		CrystalState state = crystal.getState();
+		boolean withPlayer = state.isWithPlayer();
+		boolean active = state.isActive();
+		boolean leftClick = state.isLeftClickTeleportEnabled();
 		if (entered)
 		{
-			// Raised once on entering; each stays raised until it is sent, the crystal is fixed or the player leaves.
-			if (!state.isWithPlayer()) this.notifyMissing = true;
-			if (!state.isActive()) this.notifyInactive = true;
-			if (!state.isLeftClickTeleportEnabled() && state.isWithPlayer()) this.notifyNonLeftClickTeleport = true;
+			// Raised on entering; each stays raised until it is sent, the crystal is fixed or the player leaves.
+			if (!withPlayer) this.notifyMissing = true;
+			if (!active) this.notifyInactive = true;
+			if (!leftClick && withPlayer) this.notifyNonLeftClickTeleport = true;
 		}
-		// One still waiting, such as for combat, is dropped once the crystal no longer needs it.
-		if (state.isWithPlayer()) this.notifyMissing = false;
-		if (state.isActive()) this.notifyInactive = false;
-		if (state.isLeftClickTeleportEnabled() || !state.isWithPlayer()) this.notifyNonLeftClickTeleport = false;
+		else if (!teleporting)
+		{
+			// Also edge-trigger when the crystal becomes missing, inactive, or non-left-click while staying,
+			// except during a teleport animation so using the crystal to escape does not trigger a missing alert.
+			if (!withPlayer && this.wasWithPlayer) this.notifyMissing = true;
+			if (!active && this.wasActive) this.notifyInactive = true;
+			if (!leftClick && withPlayer && (this.wasLeftClickTeleportEnabled || !this.wasWithPlayer))
+			{
+				this.notifyNonLeftClickTeleport = true;
+			}
+		}
+		this.wasWithPlayer = withPlayer;
+		this.wasActive = active;
+		this.wasLeftClickTeleportEnabled = leftClick;
 
-		// Raised on crossing into the threshold, so coming back in after input warns again.
+		// One still waiting, such as for combat, is dropped once the crystal no longer needs it.
+		if (withPlayer) this.notifyMissing = false;
+		if (active) this.notifyInactive = false;
+		if (leftClick || !withPlayer) this.notifyNonLeftClickTeleport = false;
+
+		// Raised on crossing into the threshold while active, so coming back in after input warns again.
 		boolean wasInTimeRemainingThreshold = this.inTimeRemainingThreshold;
-		this.inTimeRemainingThreshold = state.getExpectedTicksUntilTeleport() <= this.timeRemainingThresholdTicks;
-		if (this.inTimeRemainingThreshold && !wasInTimeRemainingThreshold && state.isInactivityTeleportActive())
+		this.inTimeRemainingThreshold = this.timeRemainingThresholdTicks > 0 && state.isInactivityTeleportActive()
+			&& state.getExpectedTicksUntilTeleport() <= this.timeRemainingThresholdTicks;
+		if (this.inTimeRemainingThreshold && !wasInTimeRemainingThreshold)
 		{
 			this.notifyTimeRemainingThreshold = true;
 		}
@@ -174,7 +204,7 @@ public class NotificationMonitor
 			notifier.notify("Your escape crystal is inactive!");
 			this.notifyInactive = false;
 		}
-		else if (config.notifyTimeUntilTeleportThreshold() != 0 && this.notifyTimeRemainingThreshold)
+		else if (config.notifyTimeUntilTeleportThreshold() > 0 && this.notifyTimeRemainingThreshold)
 		{
 			notifier.notify(this.notifyTimeRemainingThresholdMessage);
 			this.notifyTimeRemainingThreshold = false;

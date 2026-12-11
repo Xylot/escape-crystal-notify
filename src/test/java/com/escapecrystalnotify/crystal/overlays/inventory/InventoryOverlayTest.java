@@ -57,7 +57,7 @@ public class InventoryOverlayTest
 				// Preserve the original conditions and main-display precedence as the oracle.
 				boolean inRegion = (state & 16) != 0 || (state & 32) != 0;
 				boolean main = (state & 1) != 0 && inRegion && (state & 2) != 0;
-				boolean nonHc = (state & 4) != 0 && (state & 8) == 0 && inRegion;
+				boolean nonHc = (state & 4) != 0 && (state & 8) == 0 && (state & 2) == 0 && inRegion;
 				boolean active = (state & 64) != 0;
 				EscapeCrystalNotifyConfig.ModelOverlayType type = main ? mainType : nonHcType;
 				Color color = main ? (active ? Color.GREEN : Color.RED) : (active ? Color.BLUE : Color.ORANGE);

@@ -44,7 +44,9 @@ final class InventoryMonitor
 			// Neither container has loaded yet, such as just after login, so keep the last known value.
 			return;
 		}
-		withPlayer = count(inventory) + count(equipment) > 0;
+		int total = count(inventory) + count(equipment);
+		withPlayer = total > 0;
+		if (previousCount < 0) previousCount = total;
 	}
 
 	void onItemContainerChanged(ItemContainerChanged event)
@@ -61,7 +63,7 @@ final class InventoryMonitor
 
 		ItemContainer inventory = client.getItemContainer(InventoryID.INVENTORY);
 		ItemContainer equipment = client.getItemContainer(InventoryID.EQUIPMENT);
-		int count = inventory == null || equipment == null ? -1 : count(inventory) + count(equipment);
+		int count = inventory == null && equipment == null ? -1 : count(inventory) + count(equipment);
 		if (count != previousCount)
 		{
 			// An increase cancels the recorded decrease when the crystal moves between containers.

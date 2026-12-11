@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.config.ConfigProfile;
 
 /**
  * Reads from RuneLite's active profile. The entrance overlay and menu read a limit every frame, so each is kept
@@ -31,7 +32,12 @@ public final class CrystalLimits
 	public CrystalLimits(ConfigManager configManager)
 	{
 		this(key -> configManager.getConfiguration(EscapeCrystalNotifyConfig.GROUP, key),
-			(key, value) -> configManager.setConfiguration(EscapeCrystalNotifyConfig.GROUP, key, value), configManager::getProfile);
+			(key, value) -> configManager.setConfiguration(EscapeCrystalNotifyConfig.GROUP, key, value),
+			() ->
+			{
+				ConfigProfile current = configManager.getProfile();
+				return current == null ? null : current.getId();
+			});
 	}
 
 	public CrystalLimits(Function<String, String> read, BiConsumer<String, Integer> write, Supplier<Object> profile)
@@ -42,6 +48,12 @@ public final class CrystalLimits
 	}
 
 	public Object profile() { return profile.get(); }
+
+	public static boolean sameProfile(Object a, Object b)
+	{
+		if (a == b) return true;
+		return a instanceof Long && b instanceof Long && a.equals(b);
+	}
 
 	public int get(AreaDefinition encounter)
 	{
@@ -70,7 +82,7 @@ public final class CrystalLimits
 
 	public void set(AreaDefinition encounter, int seconds, Object editedProfile)
 	{
-		if (seconds >= MIN_SECONDS && editedProfile == profile())
+		if (seconds >= MIN_SECONDS && sameProfile(editedProfile, profile()))
 		{
 			write.accept(key(encounter), Math.min(seconds, MAX_SECONDS));
 			refresh();

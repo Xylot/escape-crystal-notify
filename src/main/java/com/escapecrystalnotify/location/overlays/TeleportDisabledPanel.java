@@ -55,7 +55,7 @@ public class TeleportDisabledPanel extends OverlayPanel
 	/** True where the crystal cannot teleport the player out, with the Teleport Disabled setting on and the account on. */
 	public boolean isWarningShown()
 	{
-		return location.getState().isInTeleportDisabledRegion() && config.displayTeleportDisabled()
+		return location.isInGame() && location.getState().isInTeleportDisabledRegion() && config.displayTeleportDisabled()
 			&& account.isAccountTypeEnabled();
 	}
 

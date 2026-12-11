@@ -258,7 +258,14 @@ public final class DebugPanel extends PluginPanel
 			text.append("  [tick ").append(change.getTick()).append(' ').append(TIME_FORMATTER.format(change.getTime()))
 				.append("] ").append(change.getSection()).append(": ").append(change.describe()).append('\n');
 		}
-		Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text.toString()), null);
+		try
+		{
+			Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text.toString()), null);
+		}
+		catch (IllegalStateException ignored)
+		{
+			// Windows transiently locks the system clipboard when another process reads or writes it.
+		}
 	}
 
 	/** Softens the overlay's pure greens and reds, which are hard to read on the panel's grey. */

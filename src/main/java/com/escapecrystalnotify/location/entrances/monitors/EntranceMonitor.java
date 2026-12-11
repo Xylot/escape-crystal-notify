@@ -65,7 +65,7 @@ public class EntranceMonitor
 	private boolean recheckLocalNpcs = false;
 	/** Told about each change to {@link #getNearbyBosses()}, on the client thread. */
 	@Setter
-	private Consumer<Set<AreaDefinition>> nearbyBossesListener;
+	private volatile Consumer<Set<AreaDefinition>> nearbyBossesListener;
 
 	/** A game, wall or decorative object spawned. */
 	public void onObjectSpawned(TileObject spawnedObject)
@@ -385,6 +385,7 @@ public class EntranceMonitor
 	{
 		if (nearbyBosses.equals(nearby)) return;
 		nearbyBosses = Collections.unmodifiableSet(nearby);
-		if (nearbyBossesListener != null) nearbyBossesListener.accept(nearbyBosses);
+		Consumer<Set<AreaDefinition>> listener = nearbyBossesListener;
+		if (listener != null) listener.accept(nearbyBosses);
 	}
 }

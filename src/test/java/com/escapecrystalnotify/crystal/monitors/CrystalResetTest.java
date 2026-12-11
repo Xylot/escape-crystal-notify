@@ -20,6 +20,7 @@ public class CrystalResetTest
 	private int crystals = 1;
 	private boolean itemsStored;
 	private boolean containersLoaded = true;
+	private boolean equipmentLoaded = true;
 	private final ItemContainer inventory = answering(ItemContainer.class, (name, args) -> crystals);
 	private final ItemContainer equipment = answering(ItemContainer.class, (name, args) -> 0);
 	private final Client client = answering(Client.class, (name, args) -> {
@@ -28,7 +29,8 @@ public class CrystalResetTest
 			case "getVarbitValue": return (int) args[0] == VarbitID.HOLDING_INVENTORY_LOCATION && itemsStored ? 1 : 0;
 			case "getItemContainer":
 				if (!containersLoaded) return null;
-				return args[0] == InventoryID.INVENTORY ? inventory : equipment;
+				if (args[0] == InventoryID.INVENTORY) return inventory;
+				return equipmentLoaded ? equipment : null;
 			default: return null;
 		}
 	});
@@ -107,6 +109,25 @@ public class CrystalResetTest
 		crystal.shutDown();
 		crystal.startUp();
 		assertFalse(crystal.pollCrystalCountDecrease());
+	}
+
+	@Test
+	public void usingACrystalAfterLoadingOrWithoutEquipmentIsStillDetected()
+	{
+		crystals = 1;
+		crystal.onGameStateChanged(GameState.LOADING);
+		crystal.onGameStateChanged(GameState.LOGGED_IN);
+		crystal.update();
+		crystals = 0;
+		containerChanged();
+		assertTrue("Baseline seeded on game tick after LOADING", crystal.pollCrystalCountDecrease());
+
+		equipmentLoaded = false;
+		crystals = 1;
+		containerChanged();
+		crystals = 0;
+		containerChanged();
+		assertTrue("Detected even when equipment container is null", crystal.pollCrystalCountDecrease());
 	}
 
 	/** Records one crystal and then none, which reads as the crystal being used. */

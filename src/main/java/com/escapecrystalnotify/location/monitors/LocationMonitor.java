@@ -9,6 +9,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
 import net.runelite.api.Client;
+import net.runelite.api.GameState;
 import net.runelite.api.Perspective;
 import net.runelite.api.Player;
 import net.runelite.api.coords.WorldPoint;
@@ -32,6 +33,8 @@ public class LocationMonitor
 	private Player currentPlayer;
 	@Getter
 	private LocationState state = LocationState.INITIAL;
+	@Getter
+	private volatile boolean inGame = true;
 
 	/**
 	 * Updates the player's location and region rules. Returns false, changing nothing, when there is no
@@ -51,6 +54,12 @@ public class LocationMonitor
 		return true;
 	}
 
+	public void onGameStateChanged(GameState state)
+	{
+		this.inGame = isInGame(state);
+		if (state == GameState.LOGIN_SCREEN) reset();
+	}
+
 	/**
 	 * Forgets the player and their location, as the plugin starts, so nothing is drawn from where the player was
 	 * when it was switched off. The first tick works them out again.
@@ -59,6 +68,12 @@ public class LocationMonitor
 	{
 		this.currentPlayer = null;
 		this.state = LocationState.INITIAL;
+		this.inGame = client == null || isInGame(client.getGameState());
+	}
+
+	private static boolean isInGame(GameState state)
+	{
+		return state == null || state == GameState.LOGGED_IN || state == GameState.LOADING;
 	}
 
 	/** Works out the location and region rules for a player standing on this real-map tile, outside an instance. */

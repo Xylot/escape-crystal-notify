@@ -150,10 +150,10 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 		location.reset();
 		safeguard.reset();
 		notifications.reset();
+		entrance.reset();
 		limitPanel.startUp();
 		refreshRegionSettings();
 		notifications.refreshNotificationSettings();
-		entrance.reset();
 
 		refreshOnScreenWidgetSettings();
 		overlays().forEach(overlayManager::add);
@@ -246,6 +246,7 @@ public class EscapeCrystalNotifyPlugin extends Plugin
 			teleportNpc.reset();
 			crystal3d.reset();
 		}
+		location.onGameStateChanged(state);
 
 		boolean newSession = session.onGameStateChanged(state);
 		notifications.onGameStateChanged(state, newSession);

@@ -132,6 +132,22 @@ public class CrystalLimitsTest
 		assertEquals(SupportedAreas.BOSS_ARAXXOR.definition().getDefaultLimitSeconds(), limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
 	}
 
+	@Test public void distinctLongProfileIdsWithSameValueAreTreatedAsSameProfile()
+	{
+		Map<String, String> saved = new HashMap<>();
+		long[] profileId = {1000L};
+		CrystalLimits idLimits = new CrystalLimits(saved::get, (k, v) -> saved.put(k, v.toString()),
+			() -> Long.valueOf(profileId[0]));
+		AreaDefinition araxxor = SupportedAreas.BOSS_ARAXXOR.definition();
+		Object initial = idLimits.profile();
+		// Simulates RuneLite replacing ConfigProfile with a new instance having the same id.
+		idLimits.set(araxxor, 12, initial);
+		assertEquals(12, idLimits.get(araxxor));
+		profileId[0] = 2000L;
+		idLimits.set(araxxor, 25, initial);
+		assertEquals("Different profile ID must not be overwritten", 12, idLimits.get(araxxor));
+	}
+
 	@Test public void profilesPersistIndependentlyAndRejectStaleEdits()
 	{
 		assertEquals(SupportedAreas.BOSS_ARAXXOR.definition().getDefaultLimitSeconds(), limits.get(SupportedAreas.BOSS_ARAXXOR.definition()));
