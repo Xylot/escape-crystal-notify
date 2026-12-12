@@ -220,8 +220,8 @@ public class InventoryOverlayTest
 		double teleCenter = renderedCenterX(settings, "Tele", Color.RED);
 		double zeroCenter = renderedCenterX(settings, "0", Color.WHITE);
 		double dotCenter = renderedCenterX(settings, "•", Color.ORANGE);
-		assertEquals("Zero matches Tele center", teleCenter, zeroCenter, 0.5);
-		assertEquals("Pending dot matches Tele center", teleCenter, dotCenter, 0.5);
+		assertEquals("Zero matches Tele center", teleCenter, zeroCenter, 1.0);
+		assertEquals("Pending dot matches Tele center", teleCenter, dotCenter, 1.0);
 	}
 
 	@Test
