@@ -38,7 +38,7 @@ tasks.named('test', Test) {
 }
 
 group = 'com.escapecrystalnotify'
-version = '1.17'
+version = '1.18'
 
 tasks.withType(JavaCompile) {
 	options.encoding = 'UTF-8'
