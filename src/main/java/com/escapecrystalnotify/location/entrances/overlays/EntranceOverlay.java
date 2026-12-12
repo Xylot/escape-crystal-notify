@@ -29,13 +29,8 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.OverlayUtil;
 
 /**
- * Highlights each valid entrance that warns, with the one warning {@link EntranceWarnings#topWarningFor}
- * picks: the crystal warnings where entrance warnings apply and the overlay is switched on, otherwise a
- * safeguarded boss's six-hour warning, which has no switch of its own here. Each entrance is filled and outlined
- * with its {@link EntranceWarnings.Kind}'s icon at its label point, and its text is drawn below once every
- * entrance is filled, so no fill covers text. Copies of an entrance marked {@link EntranceDefinition#sharedText}
- * that are next to each other with the same text share one copy of it, centred between their icons. Uses the
- * font already set on the graphics, like the rest of the scene overlays.
+ * Highlights each valid entrance with the warning selected by {@link EntranceWarnings#topWarningFor}.
+ * Text is drawn after all fills so no fill covers text.
  */
 public class EntranceOverlay extends Overlay
 {
@@ -72,7 +67,6 @@ public class EntranceOverlay extends Overlay
 	{
 		boolean crystalWarningsShown = config.displayEntranceOverlay() && warnings.applyHere();
 		List<TextGroup> groups = new ArrayList<>();
-		// Valid entrances are only those the player is not already past.
 		for (LocatedEntrance located : entrance.getValidEntrances())
 		{
 			EntranceWarnings.Warning warning = warnings.topWarningFor(located, crystalWarningsShown);

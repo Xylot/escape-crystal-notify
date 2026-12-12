@@ -15,11 +15,8 @@ import lombok.Getter;
 import net.runelite.api.Quest;
 
 /**
- * The lookups built from one area table: the bosses and raids the side panel lists, the quests that remove areas,
- * and the areas covering each region, which {@link #match} combines for one place. Entrance lookups are in
- * {@link com.escapecrystalnotify.location.entrances.EntranceIndex}; both are held by
- * {@link com.escapecrystalnotify.location.AreaTable}. Adding an area rule means adding it to
- * {@link AreaDefinition#partAt} or {@link AreaDefinition#resultAt}.
+ * Area lookups built from an {@link com.escapecrystalnotify.location.AreaTable}: encounters for the side panel,
+ * watched quests, and per-region area matching via {@link #match}.
  */
 public final class AreaIndex
 {

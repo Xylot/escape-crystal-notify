@@ -115,13 +115,11 @@ public class EntranceWarnings
 			return lines.apply(highlight);
 		}
 
-		/** A colour straight from a setting. */
 		private static Function<Highlight, Color> config(Function<EscapeCrystalNotifyConfig, Color> setting)
 		{
 			return highlight -> setting.apply(highlight.config);
 		}
 
-		/** Fixed text, or none. */
 		private static Function<Highlight, String[]> text(String... lines)
 		{
 			return highlight -> lines;
@@ -135,14 +133,12 @@ public class EntranceWarnings
 				? new String[]{text} : new String[0];
 		}
 
-		/** The entrance's own fill: the prioritized colour for a prioritized entrance. */
 		private static Color entranceFill(Highlight highlight)
 		{
 			return highlight.entrance.getDefinition().isPrioritized()
 				? highlight.config.prioritizedEntranceOverlayFillColor() : highlight.config.entranceOverlayFillColor();
 		}
 
-		/** The safeguarded boss's highlight colour. */
 		private static Color bossFill(Highlight highlight)
 		{
 			return highlight.safeguard.highlightColor(highlight.warning.getBoss());

@@ -8,7 +8,7 @@ import net.runelite.api.coords.WorldPoint;
 
 /**
  * Snapshot of where the player is and which region rules apply there, published once per game tick by
- * {@link LocationMonitor}. Rules that depend on settings or quests read when asked stay on the monitor.
+ * {@link LocationMonitor}.
  */
 @Value
 @Builder(toBuilder = true)

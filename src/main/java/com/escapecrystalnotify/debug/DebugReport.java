@@ -425,7 +425,6 @@ public class DebugReport
 		return ids.isEmpty() ? "None" : new TreeSet<>(ids).toString();
 	}
 
-	/** The names of the area table's entries that cover this region. */
 	/**
 	 * The areas whose rules all hold at this place, not just those listing its region: Nightmare Zone and the King
 	 * Black Dragon share region 9033 and are only told apart by the floor of the scene.

@@ -18,7 +18,6 @@ public final class Ticks
 		return (int) Math.round(seconds / 0.6);
 	}
 
-	/** The time that many game ticks take. */
 	public static Duration toDuration(int ticks)
 	{
 		return Duration.ofMillis((long) ticks * Constants.GAME_TICK_LENGTH);

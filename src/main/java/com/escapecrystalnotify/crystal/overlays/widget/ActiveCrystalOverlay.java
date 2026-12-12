@@ -22,10 +22,8 @@ import net.runelite.client.ui.overlay.components.ImageComponent;
 
 public class ActiveCrystalOverlay extends Overlay
 {
-	/** What the last image was drawn from, and the image; it is drawn again only when what it shows changes. */
 	private Drawn drawn;
 	private BufferedImage drawnImage;
-	/** What the kept width was measured for, and the width. */
 	private Measured measured;
 	private int measuredWidth;
 	/** Texts measured so far, for tests. */
@@ -134,7 +132,6 @@ public class ActiveCrystalOverlay extends Overlay
 		return width + 2 * ((int) Math.ceil(scale) + 1);
 	}
 
-	/** Shorter texts are drawn a size larger. */
 	private static Font font(String text, double scale)
 	{
 		int fontSize = text.length() >= 4 ? 5 : 6;
@@ -197,7 +194,7 @@ public class ActiveCrystalOverlay extends Overlay
 		g.drawString(text, xDrawLocation, y);
 	}
 
-	/** The base image (compared by identity, as images are), the text, its colour and the left-click warning. */
+	/** Cache key for the rendered widget image (base image compared by identity). */
 	@Value
 	private static class Drawn
 	{

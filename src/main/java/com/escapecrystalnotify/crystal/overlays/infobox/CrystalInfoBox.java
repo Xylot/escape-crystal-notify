@@ -34,7 +34,6 @@ public class CrystalInfoBox extends InfoBox
 	@Override
 	public String getTooltip()
 	{
-		// Built on each hover so it follows changes to the crystal's setting.
 		return this.statusText.getInfoBoxTooltip();
 	}
 

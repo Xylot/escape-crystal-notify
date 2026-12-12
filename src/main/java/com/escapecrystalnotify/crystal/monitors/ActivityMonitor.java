@@ -34,9 +34,6 @@ final class ActivityMonitor implements KeyListener
 	@Getter
 	private int expectedServerInactivityTicks;
 
-	/**
-	 * Samples input once per game tick and updates the expected server inactivity in game ticks.
-	 */
 	void update()
 	{
 		int idleCycles = Math.min(client.getKeyboardIdleTicks(), client.getMouseIdleTicks());
@@ -53,7 +50,6 @@ final class ActivityMonitor implements KeyListener
 		}
 		else
 		{
-			// Input happened since the previous sample when the last input is newer than that sample.
 			int elapsedCycles = gameCycle - previousGameCycle;
 			boolean inputSinceSample = idleCycles < elapsedCycles;
 			// A cutscene moves the camera itself. Its first and last tick are skipped too, because the game
@@ -71,9 +67,6 @@ final class ActivityMonitor implements KeyListener
 		clientIdleCycles = idleCycles;
 	}
 
-	/**
-	 * Forgets every sample so the next update starts a new estimate. Called when leaving the game.
-	 */
 	void reset()
 	{
 		heldKeys.clear();

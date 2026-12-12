@@ -16,7 +16,6 @@ public final class SettingsCache<K, V>
 {
 	private volatile Map<K, V> values = new ConcurrentHashMap<>();
 
-	/** The kept value for this key, read with {@code read} the first time it is asked for since the last clear. */
 	public V get(K key, Function<K, V> read)
 	{
 		Map<K, V> current = values;

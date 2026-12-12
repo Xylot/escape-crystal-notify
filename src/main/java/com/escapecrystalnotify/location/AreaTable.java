@@ -26,7 +26,7 @@ import lombok.Getter;
 @Getter
 public final class AreaTable
 {
-	/** Every area, in table order: where several match, the first wins. */
+	/** Every area, in table order. */
 	private final List<AreaDefinition> definitions;
 	private final AreaIndex areas;
 	private final EntranceIndex entrances;
@@ -35,7 +35,6 @@ public final class AreaTable
 	/** Every item an area or entrance rule needs carried, by ID, with the names of the areas that need it. */
 	private final Map<Integer, Set<String>> trackedItems;
 
-	/** The supported areas, as the plugin runs. */
 	@Inject
 	public AreaTable()
 	{
@@ -77,7 +76,6 @@ public final class AreaTable
 		return Supported.TABLE;
 	}
 
-	/** Built on first use, after {@link SupportedAreas} itself. */
 	private static final class Supported
 	{
 		static final AreaTable TABLE = new AreaTable();

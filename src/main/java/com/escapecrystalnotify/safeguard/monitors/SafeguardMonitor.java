@@ -23,7 +23,6 @@ import net.runelite.api.NPC;
 @Singleton
 public class SafeguardMonitor
 {
-	/** Each boss's settings, read by the keys its name gives. */
 	@Inject
 	@Getter
 	private SafeguardSettings settings;

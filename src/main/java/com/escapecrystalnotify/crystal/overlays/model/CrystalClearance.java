@@ -13,7 +13,6 @@ import net.runelite.api.coords.WorldPoint;
 
 class CrystalClearance
 {
-	/** The crystal's bounding box is measured at both ends of each axis. */
 	private static final int[] BOX_CORNERS = {-1, 1};
 
 	private double reservedPixels;
@@ -65,7 +64,7 @@ class CrystalClearance
 		// The Actor API only says which overheads are present, not where they are drawn, so each takes a fixed height.
 		// Hitsplats sit below the head anchor, and CLEARANCE_HOLD_NANOS smooths over prayer flicking.
 		int pixels = 0;
-		if (health) pixels += HEALTH_PIXELS; // Space for stacked standard health/status bars.
+		if (health) pixels += HEALTH_PIXELS;
 		if (skull) pixels += SKULL_PIXELS;
 		if (prayer) pixels += PRAYER_PIXELS;
 		if (hint) pixels += HINT_PIXELS; // Player-target and nearby coordinate hint arrows, including blinking.

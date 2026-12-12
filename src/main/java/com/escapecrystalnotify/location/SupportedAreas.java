@@ -23,14 +23,9 @@ import static com.escapecrystalnotify.location.entrances.EntranceDefinition.obje
 import static com.escapecrystalnotify.safeguard.SafeguardDefinition.safeguard;
 
 /**
- * Every boss, raid, dungeon, minigame and teleport-disabled area the plugin knows, with its regions, death rule,
- * entrance, safeguard and side-panel details. This is only the data: each entry builds a {@link AreaDefinition},
- * which checks it and answers questions about it, and the lookups built across all of them are in
- * {@link com.escapecrystalnotify.location.areas.AreaIndex} and
- * {@link com.escapecrystalnotify.location.entrances.EntranceIndex}.
- * <p>
- * An entry's name is saved in the player's settings as the key of its crystal limit, so renaming a boss
- * or raid here loses that setting.
+ * Declarative table of every boss, raid, dungeon, minigame, and teleport-disabled area.
+ *
+ * <p>An entry's enum name is saved as the key for its crystal limit, so renaming a boss or raid loses that setting.
  */
 public enum SupportedAreas
 {
@@ -419,19 +414,16 @@ public enum SupportedAreas
 
 	private final AreaDefinition definition;
 
-	/** An area without an entrance, such as a dungeon. */
 	SupportedAreas(AreaBuilder area)
 	{
 		this(area, null, null);
 	}
 
-	/** An area entered through this entrance. */
 	SupportedAreas(AreaBuilder area, EntranceDefinition entrance)
 	{
 		this(area, entrance, null);
 	}
 
-	/** A boss entered through this entrance, with a logout safeguard and six-hour warning. */
 	SupportedAreas(AreaBuilder area, EntranceDefinition entrance, SafeguardDefinition safeguard)
 	{
 		this.definition = area.build(name(), entrance, safeguard);
@@ -442,7 +434,7 @@ public enum SupportedAreas
 		return definition;
 	}
 
-	/** Every area's definition, in table order: where several match, the first wins. */
+	/** Every area's definition, in table order. */
 	public static List<AreaDefinition> definitions()
 	{
 		return DEFINITIONS;

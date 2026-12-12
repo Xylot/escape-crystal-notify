@@ -40,26 +40,21 @@ public final class AreaDefinition
 	private final AreaDeathType deathType;
 	@Getter
 	private final EntranceDefinition entrance;
-	/** The quest whose completion removes the area, or null; see {@link AreaBuilder#untilQuestCompleted}. */
 	@Getter
 	private final Quest untilQuest;
-	/** True where the escape crystal cannot teleport the player out. */
 	@Getter
 	private final boolean teleportDisabled;
-	/** When the area counts as safe instead of dangerous, or null for never; see {@link AreaBuilder#safe}. */
 	@Getter
 	private final AreaSafeRule safeRule;
-	/** The boss's logout safeguard, or null. */
 	@Getter
 	private final SafeguardDefinition safeguard;
 	/** The side panel icon, or -1 for none. */
 	private final int icon;
 	/** The default crystal limit of a boss or raid, or -1 for the usual default. */
 	private final int crystalLimit;
-	/** The floor, scene floor, varbit and carried item rules of the area, its entrance's regions included. */
+	/** The floor, scene floor, varbit, and carried item rules of the area. */
 	@Getter
 	private final PlaceConditions conditions;
-	/** True when the area is only dangerous inside an instance; see {@link AreaBuilder#onlyInInstance}. */
 	@Getter
 	private final boolean onlyInInstance;
 
@@ -100,7 +95,6 @@ public final class AreaDefinition
 		return untilQuest == null || !completedQuests.contains(untilQuest);
 	}
 
-	/** Which part of an area a place is in: the area's own regions, or its entrance's. */
 	public enum Part { OWN, ENTRANCE }
 
 	/**
@@ -187,19 +181,16 @@ public final class AreaDefinition
 		return Arrays.stream(entranceRegionIds).boxed().collect(Collectors.toUnmodifiableSet());
 	}
 
-	/** Chunks of the area's own regions where it never applies. */
 	Set<Integer> getExcludedChunkIds()
 	{
 		return excludedChunkIds;
 	}
 
-	/** The floor the player must be on in each region with a floor rule. */
 	Map<Integer, Integer> getPlaneRules()
 	{
 		return conditions.getPlaneByRegion();
 	}
 
-	/** The floors of the scene where the area applies, or null for all. */
 	Set<Integer> getInstancePlanes()
 	{
 		return conditions.getInstancePlanes();

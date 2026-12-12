@@ -7,7 +7,6 @@ public enum HardcoreType
 	HARDCORE_MAIN,
 	NON_HARDCORE;
 
-	/** True for every hardcore account: standard, group and Hardcore Main. */
 	public boolean isHardcore()
 	{
 		return this != NON_HARDCORE;
