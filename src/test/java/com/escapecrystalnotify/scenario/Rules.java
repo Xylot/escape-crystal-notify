@@ -22,7 +22,7 @@ public final class Rules
 	 * Ticks the server takes to start the inactivity teleport after its idle count reaches the crystal's delay. The
 	 * time left before the teleport is the delay plus these, less the idle ticks.
 	 */
-	public static final int SERVER_TELEPORT_LEAD_TICKS = 3;
+	public static final int SERVER_TELEPORT_LEAD_TICKS = 2;
 
 	private Rules()
 	{

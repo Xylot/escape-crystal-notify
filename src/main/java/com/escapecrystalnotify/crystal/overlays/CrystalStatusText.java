@@ -23,7 +23,7 @@ public class CrystalStatusText
 	private final String[] remainingTexts = new String[EscapeCrystalNotifyConfig.InactivityTimeFormat.values().length];
 	private final String[] settingTexts = new String[EscapeCrystalNotifyConfig.InactivityTimeFormat.values().length];
 	public String getItemModelDisplayText(EscapeCrystalNotifyConfig.OverlayDisplayType displayFormat,
-		EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat, String timeExpiredText)
+		EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat, String timeExpiredText, String pendingTeleportText)
 	{
 		CrystalState state = crystal.getState();
 
@@ -40,6 +40,10 @@ public class CrystalStatusText
 			if (state.isTimeExpired())
 			{
 				return timeExpiredText;
+			}
+			if (state.isTeleportPending())
+			{
+				return pendingTeleportText;
 			}
 			return formatted(state, remainingTexts, timeFormat);
 		}
@@ -129,9 +133,16 @@ public class CrystalStatusText
 		{
 			return Color.RED;
 		}
-		if (displayFormat == EscapeCrystalNotifyConfig.OverlayDisplayType.REMAINING_TIME && state.isTimeExpired() && state.isActive())
+		if (displayFormat == EscapeCrystalNotifyConfig.OverlayDisplayType.REMAINING_TIME && state.isActive())
 		{
-			return Color.RED;
+			if (state.isTimeExpired())
+			{
+				return Color.RED;
+			}
+			if (state.isTeleportPending())
+			{
+				return Color.ORANGE;
+			}
 		}
 
 		return Color.WHITE;

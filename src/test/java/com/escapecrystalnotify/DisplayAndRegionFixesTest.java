@@ -40,11 +40,11 @@ public class DisplayAndRegionFixesTest
 		CrystalTestSupport.updateState(plugin, s -> s.withPlayer(true).active(true)
 			.inactivityTicks(100).expectedTicksUntilTeleport(50));
 
-		assertEquals("0:30", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
-		assertEquals("30s", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS, "Tele"));
+		assertEquals("0:30", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, "Tele", "●"));
+		assertEquals("30s", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS, "Tele", "●"));
 
 		CrystalTestSupport.updateState(plugin, s -> s.active(false));
-		assertEquals("1:00", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
+		assertEquals("1:00", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, "Tele", "●"));
 	}
 
 	@Test
@@ -57,22 +57,83 @@ public class DisplayAndRegionFixesTest
 
 		for (InactivityTimeFormat format : InactivityTimeFormat.values())
 		{
-			assertEquals(format.name(), "Tele", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, format, "Tele"));
+			assertEquals(format.name(), "Tele", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, format, "Tele", "●"));
 		}
 		assertEquals(java.awt.Color.RED, text.getItemModelDisplayTextColor(OverlayDisplayType.REMAINING_TIME));
 		// The current setting shows whatever the time left.
-		assertEquals("1:00", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
+		assertEquals("1:00", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS_MMSS, "Tele", "●"));
 		assertEquals(java.awt.Color.WHITE, text.getItemModelDisplayTextColor(OverlayDisplayType.CURRENT_SETTING));
 
 		// One tick left is not expired.
 		CrystalTestSupport.updateState(plugin, s -> s.expectedTicksUntilTeleport(1));
-		assertEquals("1", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.GAME_TICKS, "Tele"));
+		assertEquals("1", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.GAME_TICKS, "Tele", "●"));
 		assertEquals(java.awt.Color.WHITE, text.getItemModelDisplayTextColor(OverlayDisplayType.REMAINING_TIME));
 
 		// Switched off, it shows its setting instead, in white.
 		CrystalTestSupport.updateState(plugin, s -> s.active(false).expectedTicksUntilTeleport(0));
-		assertEquals("1:00", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
+		assertEquals("1:00", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, "Tele", "●"));
 		assertEquals(java.awt.Color.WHITE, text.getItemModelDisplayTextColor(OverlayDisplayType.REMAINING_TIME));
+	}
+
+	@Test
+	public void countdownGoesFromOneToZeroToPendingTextInAmberToExpiredTextInRed() throws Exception
+	{
+		EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
+		CrystalStatusText text = PluginTestSupport.statusText(plugin);
+		CrystalTestSupport.updateState(plugin, s -> s.withPlayer(true).active(true)
+			.inactivityTicks(16).teleportLeadTicks(2).expectedTicksUntilTeleport(3));
+
+		assertEquals("1", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.GAME_TICKS, "Tele", "●"));
+		assertEquals(java.awt.Color.WHITE, text.getItemModelDisplayTextColor(OverlayDisplayType.REMAINING_TIME));
+
+		CrystalTestSupport.updateState(plugin, s -> s.expectedTicksUntilTeleport(2));
+		assertEquals("0", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.GAME_TICKS, "Tele", "●"));
+		assertEquals("0s", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS, "Tele", "●"));
+		assertEquals("0:00", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS_MMSS, "Tele", "●"));
+		assertEquals(java.awt.Color.WHITE, text.getItemModelDisplayTextColor(OverlayDisplayType.REMAINING_TIME));
+
+		CrystalTestSupport.updateState(plugin, s -> s.expectedTicksUntilTeleport(1));
+		for (InactivityTimeFormat format : InactivityTimeFormat.values())
+		{
+			assertEquals(format.name(), "●", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, format, "Tele", "●"));
+		}
+		assertEquals("Soon", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS, "Tele", "Soon"));
+		assertEquals(java.awt.Color.ORANGE, text.getItemModelDisplayTextColor(OverlayDisplayType.REMAINING_TIME));
+		assertEquals("10s", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS, "Tele", "●"));
+		assertEquals(java.awt.Color.WHITE, text.getItemModelDisplayTextColor(OverlayDisplayType.CURRENT_SETTING));
+
+		CrystalTestSupport.updateState(plugin, s -> s.active(false).expectedTicksUntilTeleport(1));
+		assertEquals("10s", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.SECONDS, "Tele", "●"));
+		assertEquals(java.awt.Color.WHITE, text.getItemModelDisplayTextColor(OverlayDisplayType.REMAINING_TIME));
+
+		CrystalTestSupport.updateState(plugin, s -> s.active(true).expectedTicksUntilTeleport(0));
+		for (InactivityTimeFormat format : InactivityTimeFormat.values())
+		{
+			assertEquals(format.name(), "Tele", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, format, "Tele", "●"));
+		}
+		assertEquals(java.awt.Color.RED, text.getItemModelDisplayTextColor(OverlayDisplayType.REMAINING_TIME));
+	}
+
+	@Test
+	public void pendingTeleportTextDefaultsAndInfoBoxWiringAreConsistent() throws Exception
+	{
+		EscapeCrystalNotifyConfig defaults = new EscapeCrystalNotifyConfig() {};
+		assertEquals("●", defaults.onScreenWidgetPendingTeleportText());
+		assertEquals("•", defaults.infoBoxPendingTeleportText());
+		assertEquals("•", defaults.inventoryPendingTeleportText());
+
+		EscapeCrystalNotifyPlugin plugin = new EscapeCrystalNotifyPlugin();
+		CrystalStatusText statusText = PluginTestSupport.statusText(plugin);
+		CrystalInfoBox box = new CrystalInfoBox(0, null, plugin, defaults, statusText, null);
+
+		CrystalTestSupport.updateState(plugin, s -> s.withPlayer(true).active(true)
+			.inactivityTicks(16).teleportLeadTicks(2).expectedTicksUntilTeleport(1));
+		assertEquals("•", box.getText());
+		assertEquals(java.awt.Color.ORANGE, box.getTextColor());
+
+		CrystalTestSupport.updateState(plugin, s -> s.expectedTicksUntilTeleport(0));
+		assertEquals("Tele", box.getText());
+		assertEquals(java.awt.Color.RED, box.getTextColor());
 	}
 
 	@Test

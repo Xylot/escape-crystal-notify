@@ -47,7 +47,7 @@ public class CrystalStatusTextTest
 			for (InactivityTimeFormat format : InactivityTimeFormat.values())
 			{
 				assertEquals(display + ", " + format, config.infoBoxMissingCrystalText(),
-					text.getItemModelDisplayText(display, format, "Tele"));
+					text.getItemModelDisplayText(display, format, "Tele", "●"));
 			}
 			assertEquals(display.name(), Color.RED, text.getItemModelDisplayTextColor(display));
 		}
@@ -56,24 +56,24 @@ public class CrystalStatusTextTest
 	@Test
 	public void theSettingIsShownInEachTimeFormat() throws Exception
 	{
-		assertEquals("100t", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.GAME_TICKS, "Tele"));
-		assertEquals("60s", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS, "Tele"));
-		assertEquals("1:00", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
+		assertEquals("100t", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.GAME_TICKS, "Tele", "●"));
+		assertEquals("60s", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS, "Tele", "●"));
+		assertEquals("1:00", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS_MMSS, "Tele", "●"));
 
 		// Switched off, the time-left display shows the setting instead.
 		CrystalTestSupport.updateState(plugin, s -> s.active(false));
-		assertEquals("100t", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.GAME_TICKS, "Tele"));
+		assertEquals("100t", text.getItemModelDisplayText(OverlayDisplayType.REMAINING_TIME, InactivityTimeFormat.GAME_TICKS, "Tele", "●"));
 
 		// A new state is formatted afresh, not read from the texts kept for the last one.
 		CrystalTestSupport.updateState(plugin, s -> s.inactivityTicks(200));
-		assertEquals("200t", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.GAME_TICKS, "Tele"));
+		assertEquals("200t", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.GAME_TICKS, "Tele", "●"));
 	}
 
 	@Test
 	public void aNegativeSettingShowsAsZeroInMinutesAndSeconds() throws Exception
 	{
 		CrystalTestSupport.updateState(plugin, s -> s.inactivityTicks(-5));
-		assertEquals("0:00", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS_MMSS, "Tele"));
+		assertEquals("0:00", text.getItemModelDisplayText(OverlayDisplayType.CURRENT_SETTING, InactivityTimeFormat.SECONDS_MMSS, "Tele", "●"));
 	}
 
 	@Test

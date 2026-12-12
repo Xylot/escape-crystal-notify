@@ -24,16 +24,8 @@ public final class CrystalMonitor
 {
 	static final String MENU_SWAPPER_GROUP = "menuentryswapper";
 	static final String LEFT_CLICK_SWAP_KEY = "item_" + ItemID.TOB_TELEPORT;
-	/**
-	 * Game ticks the server starts the teleport after its inactivity count reaches the delay: the smallest measured,
-	 * which was 3 to 5. Testing mode can override it.
-	 */
-	public static final int TELEPORT_LEAD_TICKS = 3;
-	/**
-	 * Of the lead, the ticks the overlays show 0 before "Tele". The rest of the lead holds the countdown at the
-	 * in-game setting when it starts, so a 16-tick delay shows 16, 16, 16, 15 ... 1, 0, Tele.
-	 */
-	public static final int SHOWN_ZERO_TICKS = 1;
+	/** Game ticks added after the inactivity delay before the teleport is expected; testing mode can override it. */
+	public static final int TELEPORT_LEAD_TICKS = 2;
 
 	private final Client client;
 	private final ClientThread clientThread;

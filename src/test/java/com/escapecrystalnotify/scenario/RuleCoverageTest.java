@@ -111,6 +111,7 @@ public class RuleCoverageTest
 		entry("getExpectedSecondsUntilTeleport", "DisplayAndRegionFixesTest; DebugReportTest"),
 		entry("getDisplayedTicksUntilTeleport", "CountdownTest; DebugReportTest"),
 		entry("getTeleportLeadTicks", "TeleportLeadOverrideTest; DebugReportTest"),
+		entry("isTeleportPending", "CountdownTest; DisplayAndRegionFixesTest; DebugReportTest"),
 		entry("isTimeExpired", "DisplayAndRegionFixesTest; InactivityTest; DebugReportTest"),
 		entry("isRingOfLifeActive", "InactivityTest; DebugReportTest"),
 		entry("getClientIdleCycles", "InactivityTest; DebugReportTest"),
@@ -123,8 +124,8 @@ public class RuleCoverageTest
 	 */
 	private static final Map<String, Set<String>> CRYSTAL_READERS = Map.ofEntries(
 		entry("EscapeCrystalNotifyPlugin.java", Set.of()),
-		entry("crystal/overlays/CrystalStatusText.java", Set.of("isWithPlayer", "isActive", "isTimeExpired",
-			"getInactivityTicks", "getInactivitySeconds", "getDisplayedTicksUntilTeleport")),
+		entry("crystal/overlays/CrystalStatusText.java", Set.of("isWithPlayer", "isActive", "isTeleportPending",
+			"isTimeExpired", "getInactivityTicks", "getInactivitySeconds", "getDisplayedTicksUntilTeleport")),
 		entry("crystal/overlays/infobox/InfoBoxController.java", Set.of("isInactivityTeleportActive")),
 		entry("crystal/overlays/inventory/InventoryOverlay.java", Set.of("isActive", "isWithPlayer")),
 		entry("crystal/overlays/model/Crystal3d.java", Set.of("isWithPlayer", "isActive", "getInactivityTicks",

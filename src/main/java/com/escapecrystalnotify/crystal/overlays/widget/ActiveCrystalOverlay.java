@@ -89,27 +89,33 @@ public class ActiveCrystalOverlay extends Overlay
 
 	private String determineActiveEscapeCrystalOverlayText()
 	{
-		return statusText.getItemModelDisplayText(config.onScreenWidgetDisplayFormat(), config.onScreenWidgetInactivityTimeFormat(), config.onScreenWidgetTimeExpiredText());
+		return statusText.getItemModelDisplayText(config.onScreenWidgetDisplayFormat(),
+			config.onScreenWidgetInactivityTimeFormat(), config.onScreenWidgetTimeExpiredText(),
+			config.onScreenWidgetPendingTeleportText());
 	}
 
 	/**
 	 * The width, margins included, of the widest text the widget can show: the crystal's setting, which the countdown
-	 * never exceeds, or the expired text. Measured again only when the setting, these settings or the size change, so
-	 * the widget keeps one width while the time counts down. A shorter countdown is never wider, though drawn larger.
+	 * never exceeds, the pending teleport text, or the expired text. Measured again only when the setting, these
+	 * settings or the size change, so the widget keeps one width while the time counts down. A shorter countdown is
+	 * never wider, though drawn larger.
 	 */
 	private int widestText(double scale)
 	{
 		EscapeCrystalNotifyConfig.OverlayDisplayType display = config.onScreenWidgetDisplayFormat();
 		EscapeCrystalNotifyConfig.InactivityTimeFormat format = config.onScreenWidgetInactivityTimeFormat();
 		String expiredText = config.onScreenWidgetTimeExpiredText();
-		Measured next = new Measured(display, format, expiredText, crystal.getState().getInactivityTicks(), scale);
+		String pendingText = config.onScreenWidgetPendingTeleportText();
+		Measured next = new Measured(display, format, expiredText, pendingText, crystal.getState().getInactivityTicks(), scale);
 		if (!next.equals(measured))
 		{
 			switch (display)
 			{
 				case REMAINING_TIME:
-					measuredWidth = Math.max(textWidth(statusText.getLongestRemainingText(format), scale), textWidth(expiredText, scale));
-					measurements += 2;
+					measuredWidth = Math.max(
+						Math.max(textWidth(statusText.getLongestRemainingText(format), scale), textWidth(expiredText, scale)),
+						textWidth(pendingText, scale));
+					measurements += 3;
 					break;
 				case CURRENT_SETTING:
 					measuredWidth = textWidth(statusText.getItemModelCurrentSettingDisplayText(format), scale);
@@ -214,6 +220,7 @@ public class ActiveCrystalOverlay extends Overlay
 		EscapeCrystalNotifyConfig.OverlayDisplayType display;
 		EscapeCrystalNotifyConfig.InactivityTimeFormat format;
 		String expiredText;
+		String pendingText;
 		int settingTicks;
 		double scale;
 	}

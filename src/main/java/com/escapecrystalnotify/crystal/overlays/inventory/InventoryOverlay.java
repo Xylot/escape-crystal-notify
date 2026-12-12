@@ -8,10 +8,14 @@ import com.escapecrystalnotify.crystal.overlays.CrystalVisibility;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.Rectangle;
+import java.awt.font.FontRenderContext;
+import java.awt.font.TextLayout;
+import java.awt.geom.Rectangle2D;
 import javax.inject.Inject;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.widgets.WidgetItem;
@@ -32,6 +36,13 @@ public class InventoryOverlay extends WidgetItemOverlay
 	private final ItemManager itemManager;
 	private final Cache<Integer, Image> fillCache;
 	private final TextComponent textComponent = new TextComponent();
+	// Visual center cached for the last rendered text so TextLayout is not allocated every frame.
+	private String measuredText;
+	private Font measuredFont;
+	private FontRenderContext measuredFrc;
+	private double measuredVisualCenter;
+	/** Texts measured so far, for tests. */
+	int textMeasurements;
 	private volatile AsyncBufferedImage crystalSprite;
 	private volatile boolean crystalSpriteLoaded;
 
@@ -153,20 +164,38 @@ public class InventoryOverlay extends WidgetItemOverlay
 		// Avoid flashing "Missing" on top of a crystal picked up before the next game tick updates CrystalState.
 		if (!crystal.getState().isWithPlayer()) return;
 		EscapeCrystalNotifyConfig.OverlayDisplayType format = config.inventoryDisplayFormat();
-		String infoText = statusText.getItemModelDisplayText(format, config.inventoryInactivityTimeFormat(), config.inventoryTimeExpiredText());
-		if (infoText.isEmpty()) return;
+		String infoText = statusText.getItemModelDisplayText(format, config.inventoryInactivityTimeFormat(),
+			config.inventoryTimeExpiredText(), config.inventoryPendingTeleportText());
+		if (infoText == null || infoText.isEmpty()) return;
 		Color color = statusText.getItemModelDisplayTextColor(format);
 		if (color.getAlpha() == 0) return;
 
-		FontMetrics metrics = graphics.getFontMetrics(graphics.getFont());
-
-		int textWidth = metrics.stringWidth(infoText);
+		Font font = graphics.getFont();
+		FontMetrics metrics = graphics.getFontMetrics(font);
+		double visualCenter = visualCenter(infoText, font, graphics.getFontRenderContext(), metrics);
 		int textAscent = metrics.getAscent();
 		int textDescent = metrics.getDescent();
 
-		int xDrawLocation = modelBounds.x + (int) (modelBounds.getWidth() - textWidth) / 2 - 2;
-		int yDrawLocation = modelBounds.y +  (int) (modelBounds.getHeight() - (textAscent + (modelBounds.getHeight() - (textAscent + textDescent))) / 3);
+		// Center the rendered glyph (including its 1px shadow) on the crystal sprite, which sits slightly left of the slot center.
+		int xDrawLocation = modelBounds.x + (int) Math.round(modelBounds.getWidth() / 2.0 - 3.0 - visualCenter);
+		int yDrawLocation = modelBounds.y + (int) (modelBounds.getHeight() - (textAscent + (modelBounds.getHeight() - (textAscent + textDescent))) / 3);
 		renderText(graphics, infoText, color, xDrawLocation, yDrawLocation);
+	}
+
+	private double visualCenter(String text, Font font, FontRenderContext frc, FontMetrics metrics)
+	{
+		if (!text.equals(measuredText) || !font.equals(measuredFont) || !frc.equals(measuredFrc))
+		{
+			Rectangle2D textBounds = new TextLayout(text, font, frc).getBounds();
+			measuredVisualCenter = textBounds.getWidth() > 0
+				? textBounds.getX() + textBounds.getWidth() / 2.0
+				: metrics.stringWidth(text) / 2.0;
+			measuredText = text;
+			measuredFont = font;
+			measuredFrc = frc;
+			textMeasurements++;
+		}
+		return measuredVisualCenter;
 	}
 
 	private void renderText(Graphics2D graphics, String text, Color color, int x, int y)

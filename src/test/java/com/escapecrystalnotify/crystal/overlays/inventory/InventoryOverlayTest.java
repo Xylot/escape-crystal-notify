@@ -190,7 +190,7 @@ public class InventoryOverlayTest
 	{
 		return new CrystalStatusText() {
 			@Override public String getItemModelDisplayText(EscapeCrystalNotifyConfig.OverlayDisplayType format,
-				EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat, String expiredText) { return ""; }
+				EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat, String expiredText, String pendingText) { return ""; }
 		};
 	}
 
@@ -206,6 +206,82 @@ public class InventoryOverlayTest
 			for (int x = bounds.x; x < bounds.x + bounds.width; x++)
 				if (color == null ? (image.getRGB(x, y) >>> 24) != 0 : image.getRGB(x, y) == color.getRGB()) count++;
 		return count;
+	}
+
+	@Test
+	public void pendingDotAndCountdownTextShareTheSameHorizontalCenter() throws Exception
+	{
+		EscapeCrystalNotifyConfig settings = new EscapeCrystalNotifyConfig() {
+			@Override public boolean enableInventoryDisplay() { return true; }
+			@Override public boolean alwaysDisplayInventory() { return true; }
+			@Override public ModelOverlayType inventoryOverlayType() { return ModelOverlayType.DISABLED; }
+			@Override public String inventoryActiveText() { return ""; }
+		};
+		double teleCenter = renderedCenterX(settings, "Tele", Color.RED);
+		double zeroCenter = renderedCenterX(settings, "0", Color.WHITE);
+		double dotCenter = renderedCenterX(settings, "•", Color.ORANGE);
+		assertEquals("Zero matches Tele center", teleCenter, zeroCenter, 0.5);
+		assertEquals("Pending dot matches Tele center", teleCenter, dotCenter, 0.5);
+	}
+
+	@Test
+	public void textVisualCenterIsCachedAcrossFramesAndUsesPendingConfigText() throws Exception
+	{
+		EscapeCrystalNotifyConfig settings = new EscapeCrystalNotifyConfig() {
+			@Override public boolean enableInventoryDisplay() { return true; }
+			@Override public boolean alwaysDisplayInventory() { return true; }
+			@Override public ModelOverlayType inventoryOverlayType() { return ModelOverlayType.DISABLED; }
+			@Override public String inventoryActiveText() { return ""; }
+			@Override public String inventoryTimeExpiredText() { return "Tele"; }
+			@Override public String inventoryPendingTeleportText() { return "•"; }
+		};
+		CrystalMonitor monitor = new CrystalMonitor(null, null, null, (group, key) -> null, () -> CrystalMonitor.TELEPORT_LEAD_TICKS);
+		CrystalStatusText realStatus = new CrystalStatusText();
+		com.escapecrystalnotify.testing.Reflect.set(realStatus, "config", settings);
+		com.escapecrystalnotify.testing.Reflect.set(realStatus, "crystal", monitor);
+		InventoryOverlay overlay = new InventoryOverlay(null, settings, monitor, account(true, true),
+			com.escapecrystalnotify.CrystalTestSupport.visibility(account(true, true), location(true)), realStatus);
+		WidgetItem slot = new WidgetItem(ItemID.TOB_TELEPORT, 1, new Rectangle(10, 10, 36, 32), null, null);
+
+		com.escapecrystalnotify.testing.Reflect.set(monitor, "state", com.escapecrystalnotify.crystal.monitors.CrystalState.INITIAL.toBuilder()
+			.inactivityTicks(16).teleportLeadTicks(2).expectedTicksUntilTeleport(1).build());
+		BufferedImage pending = Canvas.paint(64, 64, g -> {
+			overlay.renderItemOverlay(g, ItemID.TOB_TELEPORT, slot);
+			overlay.renderItemOverlay(g, ItemID.TOB_TELEPORT, slot);
+			overlay.renderItemOverlay(g, ItemID.TOB_TELEPORT, slot);
+		});
+		assertEquals("Measured once across frames", 1, overlay.textMeasurements);
+		assertTrue("Pending text drawn in orange", countColor(pending, new Rectangle(0, 0, 64, 64), Color.ORANGE) > 0);
+		assertEquals(0, countColor(pending, new Rectangle(0, 0, 64, 64), Color.RED));
+
+		com.escapecrystalnotify.testing.Reflect.set(monitor, "state", com.escapecrystalnotify.crystal.monitors.CrystalState.INITIAL.toBuilder()
+			.inactivityTicks(16).teleportLeadTicks(2).expectedTicksUntilTeleport(0).build());
+		BufferedImage expired = Canvas.paint(64, 64, g -> overlay.renderItemOverlay(g, ItemID.TOB_TELEPORT, slot));
+		assertEquals("Measured again when text changes", 2, overlay.textMeasurements);
+		assertTrue("Expired text drawn in red", countColor(expired, new Rectangle(0, 0, 64, 64), Color.RED) > 0);
+	}
+
+	private static double renderedCenterX(EscapeCrystalNotifyConfig settings, String displayText, Color color) throws Exception
+	{
+		CrystalStatusText statusText = new CrystalStatusText() {
+			@Override public String getItemModelDisplayText(EscapeCrystalNotifyConfig.OverlayDisplayType format,
+				EscapeCrystalNotifyConfig.InactivityTimeFormat timeFormat, String expiredText, String pendingText) { return displayText; }
+			@Override public Color getItemModelDisplayTextColor(EscapeCrystalNotifyConfig.OverlayDisplayType format) { return color; }
+		};
+		InventoryOverlay overlay = new InventoryOverlay(null, settings, crystal(true), account(true, true),
+			com.escapecrystalnotify.CrystalTestSupport.visibility(account(true, true), location(true)), statusText);
+		BufferedImage image = Canvas.paint(64, 64, g -> overlay.renderItemOverlay(g, ItemID.TOB_TELEPORT,
+			new WidgetItem(ItemID.TOB_TELEPORT, 1, new Rectangle(10, 10, 36, 32), null, null)));
+		int minX = image.getWidth(), maxX = -1;
+		for (int y = 0; y < image.getHeight(); y++)
+			for (int x = 0; x < image.getWidth(); x++)
+				if (image.getRGB(x, y) == color.getRGB())
+				{
+					minX = Math.min(minX, x);
+					maxX = Math.max(maxX, x);
+				}
+		assertTrue(displayText + " was drawn", maxX >= minX);
+		return (minX + maxX) / 2.0;
 	}
 
 	@Test

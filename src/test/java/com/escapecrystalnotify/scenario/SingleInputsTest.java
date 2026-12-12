@@ -99,8 +99,8 @@ public class SingleInputsTest
 		{
 			game.loginAt(WARNS);
 			int arrival = game.now();
-			game.ticks(11).input().ticks(10);
-			assertEquals(List.of("time-remaining@9", "time-remaining@21"), game.since(arrival));
+			game.ticks(10).input().ticks(10);
+			assertEquals(List.of("time-remaining@8", "time-remaining@19"), game.since(arrival));
 		}
 	}
 
@@ -114,8 +114,8 @@ public class SingleInputsTest
 		{
 			game.loginAt(WARNS);
 			int arrival = game.now();
-			game.ticks(11).input().tick().fight().ticks(10);
-			assertEquals(List.of("time-remaining@21"), game.since(arrival));
+			game.ticks(10).input().tick().fight().ticks(10);
+			assertEquals(List.of("time-remaining@19"), game.since(arrival));
 		}
 	}
 

@@ -28,7 +28,9 @@ public class CrystalInfoBox extends InfoBox
 	@Override
 	public String getText()
 	{
-		return this.statusText.getItemModelDisplayText(this.config.infoBoxDisplayFormat(), this.config.infoBoxInactivityTimeFormat(), this.config.infoBoxTimeExpiredText());
+		return this.statusText.getItemModelDisplayText(this.config.infoBoxDisplayFormat(),
+			this.config.infoBoxInactivityTimeFormat(), this.config.infoBoxTimeExpiredText(),
+			this.config.infoBoxPendingTeleportText());
 	}
 
 	@Override

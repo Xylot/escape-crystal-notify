@@ -52,6 +52,7 @@ public class DebugReportTest
 		expected.put("Teleport Hold Ticks", "2");
 		expected.put("Teleport Lead Ticks", "3");
 		expected.put("Inactivity Teleport Active", "false");
+		expected.put("Teleport Pending", "false");
 		expected.put("Time Expired", "true");
 		assertEquals(expected, rows(state));
 	}

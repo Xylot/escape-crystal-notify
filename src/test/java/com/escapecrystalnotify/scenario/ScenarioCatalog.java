@@ -505,9 +505,9 @@ public final class ScenarioCatalog
 		"hoppingInsideDoesNotNotifyAgain", new String[]{"Notified inside, then hop worlds", "nothing more"},
 		"loggingInAgainInsideNotifiesAgain", new String[]{"Notified inside, then log out and in", "missing@1, inactive@2"},
 		"restartingThePluginInsideNotifiesAgain", new String[]{"Notified inside, then switch the plugin off and on", "missing@1, inactive@2"},
-		"inputRestartsTheCountdown", new String[]{"6 s delay, threshold 4 ticks; input on tick 12", "time-remaining@9, time-remaining@21"},
-		"inputDropsAWarningWaitingForCombat", new String[]{"As above out of combat; input on tick 12, fight from tick 13",
-			"time-remaining@21 (the one held for combat is dropped)"});
+		"inputRestartsTheCountdown", new String[]{"6 s delay, threshold 4 ticks; input on tick 11", "time-remaining@8, time-remaining@19"},
+		"inputDropsAWarningWaitingForCombat", new String[]{"As above out of combat; input on tick 11, fight from tick 12",
+			"time-remaining@19 (the one held for combat is dropped)"});
 
 	private static final Map<String, String[]> TRANSITIONS = Map.of(
 		"enablingMissingWhileInsideDeliversThePendingWarningOnce", new String[]{"Enable the missing-crystal notification after entering Cerberus", "one pending warning"},

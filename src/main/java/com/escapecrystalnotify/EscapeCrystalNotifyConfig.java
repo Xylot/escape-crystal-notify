@@ -442,18 +442,27 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "onScreenWidgetTimeExpiredText",
 		name = "Time Expired Text",
-		description = "Text drawn on the on-screen widget when the inactivity time has been reached",
+		description = "Text drawn on the on-screen widget when the inactivity teleport is expected to trigger",
 		section = "onScreenWidgetSettings",
 		position = 9
 	)
 	default String onScreenWidgetTimeExpiredText() { return "Tele"; }
 
 	@ConfigItem(
+		keyName = "onScreenWidgetPendingTeleportText",
+		name = "Pending Teleport Text",
+		description = "Text drawn on the on-screen widget after the countdown reaches 0 while the teleport is pending",
+		section = "onScreenWidgetSettings",
+		position = 10
+	)
+	default String onScreenWidgetPendingTeleportText() { return "●"; }
+
+	@ConfigItem(
 		keyName = "activeWidgetPriority",
 		name = "Active Widget Priority",
 		description = "Higher priority places the active widget closer to its chosen corner when overlays share a corner",
 		section = onScreenWidgetSettings,
-		position = 10
+		position = 11
 	)
 	default WidgetPriority activeWidgetPriority() { return WidgetPriority.NORMAL; }
 
@@ -462,7 +471,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Active Widget Layer",
 		description = "Controls where the active widget draws relative to the scene and game interface",
 		section = onScreenWidgetSettings,
-		position = 11
+		position = 12
 	)
 	default WidgetLayer activeWidgetLayer() { return WidgetLayer.ALWAYS_ON_TOP; }
 
@@ -471,7 +480,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Inactive Widget Priority",
 		description = "Higher priority places the inactive widget closer to its chosen corner when overlays share a corner",
 		section = onScreenWidgetSettings,
-		position = 12
+		position = 13
 	)
 	default WidgetPriority inactiveWidgetPriority() { return WidgetPriority.LOW; }
 
@@ -480,7 +489,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 		name = "Inactive Widget Layer",
 		description = "Controls where the inactive widget draws relative to the scene and game interface",
 		section = onScreenWidgetSettings,
-		position = 13
+		position = 14
 	)
 	default WidgetLayer inactiveWidgetLayer() { return WidgetLayer.ABOVE_SCENE; }
 
@@ -537,18 +546,27 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "infoBoxTimeExpiredText",
 		name = "Time Expired Text",
-		description = "Text shown on the info box when the inactivity time has been reached",
+		description = "Text shown on the info box when the inactivity teleport is expected to trigger",
 		section = "infoBoxDisplaySettings",
 		position = 5
 	)
 	default String infoBoxTimeExpiredText() { return "Tele"; }
 
 	@ConfigItem(
+		keyName = "infoBoxPendingTeleportText",
+		name = "Pending Teleport Text",
+		description = "Text shown on the info box after the countdown reaches 0 while the teleport is pending",
+		section = "infoBoxDisplaySettings",
+		position = 6
+	)
+	default String infoBoxPendingTeleportText() { return "•"; }
+
+	@ConfigItem(
 		keyName = "infoBoxMissingCrystalText",
 		name = "Missing Crystal Text",
 		description = "Text shown on the info box when you are missing an escape crystal",
 		section = "infoBoxDisplaySettings",
-		position = 6
+		position = 7
 	)
 	default String infoBoxMissingCrystalText() { return "Missing"; }
 
@@ -675,11 +693,20 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "inventoryTimeExpiredText",
 		name = "Time Expired Text",
-		description = "Text drawn on the escape crystal in your inventory and equipment when the inactivity time has been reached",
+		description = "Text drawn on the escape crystal in your inventory and equipment when the inactivity teleport is expected to trigger",
 		section = "inventoryDisplaySettings",
 		position = 12
 	)
 	default String inventoryTimeExpiredText() { return "Tele"; }
+
+	@ConfigItem(
+		keyName = "inventoryPendingTeleportText",
+		name = "Pending Teleport Text",
+		description = "Text drawn on the escape crystal in your inventory and equipment after the countdown reaches 0 while the teleport is pending",
+		section = "inventoryDisplaySettings",
+		position = 13
+	)
+	default String inventoryPendingTeleportText() { return "•"; }
 
 	@ConfigSection(
 		name = "3D Crystal",
@@ -1502,7 +1529,7 @@ public interface EscapeCrystalNotifyConfig extends Config
 	@ConfigItem(
 		keyName = "teleportLeadTicksOverride",
 		name = "Teleport Lead Ticks Override",
-		description = "Override how many ticks after the inactivity delay the server starts the teleport, for the countdown. Only used while Enable Testing Mode is on. Set to -1 to use the default of 3.",
+		description = "Override how many ticks after the inactivity delay the server starts the teleport, for the countdown. Only used while Enable Testing Mode is on. Set to -1 to use the default of 2.",
 		section = "debugSettings",
 		position = 17
 	)

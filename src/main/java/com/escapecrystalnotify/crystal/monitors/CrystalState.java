@@ -40,7 +40,7 @@ public class CrystalState
 	int teleportLeadTicks;
 	/**
 	 * Ticks until the teleport: the inactivity countdown plus the ticks the server takes to start the teleport, and
-	 * no less than {@link #teleportHoldTicks}. "Tele" shows when it reaches 0.
+	 * no less than {@link #teleportHoldTicks}. "Tele" turns red when it reaches 0.
 	 */
 	int expectedTicksUntilTeleport;
 
@@ -48,6 +48,12 @@ public class CrystalState
 	public boolean isInactivityTeleportActive()
 	{
 		return withPlayer && active;
+	}
+
+	/** True after the countdown has shown 0 while the teleport lead or a movement hold is still running. */
+	public boolean isTeleportPending()
+	{
+		return !isTimeExpired() && expectedTicksUntilTeleport < teleportLeadTicks;
 	}
 
 	public boolean isTimeExpired()
@@ -70,13 +76,9 @@ public class CrystalState
 		return Ticks.toSeconds(expectedTicksUntilTeleport);
 	}
 
-	/**
-	 * The number the overlays show: the ticks left less those shown as 0, between 0 and the setting; see
-	 * {@link CrystalMonitor#SHOWN_ZERO_TICKS}.
-	 */
+	/** Ticks left before the teleport lead, between 0 and the setting; shows 0 for one tick before {@link #isTeleportPending()}. */
 	public int getDisplayedTicksUntilTeleport()
 	{
-		int shownZero = Math.min(teleportLeadTicks, CrystalMonitor.SHOWN_ZERO_TICKS);
-		return Math.max(0, Math.min(inactivityTicks, expectedTicksUntilTeleport - shownZero));
+		return Math.max(0, Math.min(inactivityTicks, expectedTicksUntilTeleport - teleportLeadTicks));
 	}
 }
